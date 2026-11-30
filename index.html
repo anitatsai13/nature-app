@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自然科學習網｜生物・理化・地球科學</title>
+<meta name="theme-color" content="#2f7a58">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自然科學習網">
+<title>自然科學習網｜生物・理化・地球科學 × AI 刷題王</title>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./shuati-module.css">
 <style>
 :root{--bg:#f6f9f5;--card:#ffffff;--ink:#29342b;--muted:#74807a;--brand:#2f7a58;--brand2:#3d7ea6;--ok:#2e7d32;--bad:#c62828;--line:#dfe8dc;--chip:#ecf3ea;--gold:#e4efe0;--mark:#ffe08a;--todo:#f6a623}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -272,6 +280,11 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
 <header>
   <h1>🧪 自然科學習網</h1>
   <div class="sub" id="subT">學習重點＋題庫測驗</div>
+  <div class="st-top-bar">
+    <button id="install-app-btn" type="button" class="st-install-btn" hidden>📲 安裝 APP</button>
+    <button id="st-open-settings" type="button" class="st-ai-pill">🤖 AI 家教設定</button>
+  </div>
+  <p id="install-status" class="st-sr-only" role="status"></p>
 </header>
 <div class="units" id="unitChips"></div>
   <div class="sbar">
@@ -285,6 +298,7 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
 <div class="tabs">
   <button class="tab active" data-tab="learn">📚 學習重點</button>
   <button class="tab" data-tab="quiz">📝 測驗</button>
+  <button class="tab st-tab-highlight" data-tab="shuati">🤖 AI 刷題王</button>
   <button class="tab" data-tab="progress">📊 學習進度</button>
   <button class="tab" data-tab="wrong">📕 錯題本</button>
   <button class="tab" data-tab="log">📈 紀錄</button>
@@ -305,12 +319,34 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:34px;let
   <div id="qlist"></div>
 </div>
 
+<div class="pane" id="pane-shuati"></div>
+
 <div class="pane" id="pane-progress"><div id="pbox"></div></div>
 <div class="pane" id="pane-wrong"><div id="wbox"></div></div>
 <div class="pane" id="pane-log"><div id="lbox"></div></div>
 
 <footer>自然科學習網・生物／理化／地球科學・自學用教材整理</footer>
 </div>
+
+<dialog id="st-settings-dialog" closedby="any" aria-labelledby="st-settings-title">
+  <form method="dialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h1 id="st-settings-title" style="font-size:1.12rem;color:var(--brand)">🤖 AI 專屬家教設定</h1>
+      <button type="submit" value="cancel" class="btn ghost sm" aria-label="關閉">✕</button>
+    </div>
+    <label for="st-api-key-in" style="display:block;font-weight:800;font-size:0.88rem;margin-bottom:5px">🔑 Gemini API Key（選填，啟用無限自由對話）</label>
+    <p style="font-size:0.8rem;color:var(--muted);line-height:1.6;margin-bottom:9px">未填金鑰時，仍可使用完整的「AI 專屬家教講解卡」與「內建智慧追問／同小節真題抽考」；貼上免費申請的 Gemini API Key 後，即可針對任何題目自由發問聊天（金鑰僅儲存於本機瀏覽器）。</p>
+    <input id="st-api-key-in" type="password" placeholder="AIzaSy..." autocomplete="off" autofocus style="width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:0.9rem;font-family:inherit">
+    <div style="margin-top:8px">
+      <button type="button" id="st-test-key-btn" class="btn ghost sm">測試金鑰連線</button>
+    </div>
+    <div id="st-key-msg" style="font-size:0.82rem;font-weight:800;margin-top:6px;min-height:1.2em" aria-live="polite"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button type="submit" value="cancel" class="btn ghost sm">取消</button>
+      <button type="submit" value="save" class="btn primary sm">儲存設定</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 "use strict";
@@ -14360,6 +14396,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(t.dataset.tab==="wrong")renderWrong();
   if(t.dataset.tab==="log")renderLog();
   if(t.dataset.tab==="progress")renderProgress();
+  if(t.dataset.tab==="shuati"&&window.NAT_SHUATI)window.NAT_SHUATI.renderPane();
 });
 
 /* ===== 測驗 ===== */
@@ -14494,9 +14531,13 @@ function qChoose(btn,q){
   if(ok){QZ.score++;try{wHit(q)}catch(e){console.warn("wHit",e)}}else{QZ.wrong.push(q);try{logMistake(q,k)}catch(e){console.warn("logMistake",e)}}
   try{progQ(QZ.u,q,ok)}catch(e){console.warn("progLog",e)}
   const e=$("#quizBox .expl");
-  let s='<span class="lbl">'+(ok?"✅ 答對了":"❌ 正解")+'</span>（'+"ＡＢＣＤ"[q.ans]+'）'+rep(q.opts[q.ans],false);
-  if(q.exp)s+='<div style="margin-top:6px">💡 '+rep(q.exp,false)+'</div>';
-  e.innerHTML=s;e.classList.add("show");
+  if(window.NAT_SHUATI&&window.NAT_SHUATI.enhanceQuizFeedback){
+    window.NAT_SHUATI.enhanceQuizFeedback(q,k,ok,e);
+  }else{
+    let s='<span class="lbl">'+(ok?"✅ 答對了":"❌ 正解")+'</span>（'+"ＡＢＣＤ"[q.ans]+'）'+rep(q.opts[q.ans],false);
+    if(q.exp)s+='<div style="margin-top:6px">💡 '+rep(q.exp,false)+'</div>';
+    e.innerHTML=s;e.classList.add("show");
+  }
   const nx=$("#qnext");nx.style.display="inline-block";nx.focus();
 }
 function qFinish(){
@@ -14584,6 +14625,7 @@ async function syncDown(){
     await cloudSaveApp(APP_M,mm);await cloudSaveApp(APP_L,ml);
   }catch(e){console.warn("sync",e)}
   await progSyncDown();
+  if(window.NAT_SHUATI&&window.NAT_SHUATI.pullCloudState)window.NAT_SHUATI.pullCloudState();
 }
 function cloudMirror(){if(CLOUD&&loggedIn()){cloudSaveApp(APP_M,loadMAll()).catch(()=>{});cloudSaveApp(APP_L,loadL()).catch(()=>{});}}
 
@@ -15142,6 +15184,18 @@ renderWrong();renderLog();
     if(e.key==="Enter"){e.preventDefault();run();}
     if(e.key==="Escape"){box.value="";out.hidden=true;clr.hidden=true;}
   });
+})();
+
+window.NAT_BRIDGE={loggedIn:loggedIn,acctName:acctName,cloudLoadApp:cloudLoadApp,cloudSaveApp:cloudSaveApp};
+(function(){
+  var m=document.createElement("script");
+  m.src="./data/b5_manifest.js";
+  m.onload=function(){
+    var s=document.createElement("script");
+    s.src="./shuati-module.js";
+    document.body.appendChild(s);
+  };
+  document.body.appendChild(m);
 })();
 </script>
 </body>

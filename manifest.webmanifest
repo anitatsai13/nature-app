@@ -1,0 +1,53 @@
+{
+  "id": "./",
+  "name": "自然科學習網｜生物・理化・地科 × AI 刷題王",
+  "short_name": "自然科學習網",
+  "description": "國中自然科（生物、理化、地球科學）1～6冊學習重點整理、會考題庫測驗與國三上 2,888 題 AI 專屬家教刷題王",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f9f5",
+  "theme_color": "#2f7a58",
+  "lang": "zh-Hant",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "./icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "AI 刷題王（國三上 2,888 題）",
+      "short_name": "AI 刷題王",
+      "url": "./?tab=shuati",
+      "icons": [{ "src": "./icons/app-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "全科重點與題庫測驗",
+      "short_name": "學習重點",
+      "url": "./?tab=learn",
+      "icons": [{ "src": "./icons/app-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
