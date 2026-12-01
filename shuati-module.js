@@ -948,8 +948,9 @@
   function renderQuizView(host) {
     const q = queue[curIdx];
     if (!q) return;
-    const ch = CH_MAP.get(q.chapterId);
-    const kb = SUBTOPIC_KB[q.subCode] || {
+    const qBookId = q.bookId || activeBookId;
+    const ch = getChapterMeta(qBookId, q.chapterId);
+    const kb = getSubtopicKB(qBookId, q.subCode) || {
       name: q.subTopic || q.subCode,
       hint: "仔細閱讀題幹條件，先排除與基本定義矛盾的選項！",
       core: "掌握本節基本定義與單位換算即可破解。",
