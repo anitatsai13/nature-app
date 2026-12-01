@@ -5,7 +5,7 @@
   const BOOK_DEFS = [
     { id: "b1", label: "國一上（第 1 冊）", badge: "國一上", desc: "完整整合題庫、課本習作、素養題組、隨課練、KBOOK 與同步卷。", enabled: true },
     { id: "b2", label: "國一下（第 2 冊）", badge: "國一下", desc: "完整整合題庫、課本習作、素養題組、隨課練、KBOOK 與同步卷。", enabled: true },
-    { id: "b3", label: "國二上（第 3 冊）", badge: "國二上", desc: "完整整合題庫、課本習作、素養題組、隨課練、舊綱理化、KBOOK 與同步卷。", enabled: false },
+    { id: "b3", label: "國二上（第 3 冊）", badge: "國二上", desc: "完整整合題庫、課本習作、素養題組、隨課練、舊綱理化、KBOOK 與同步卷。", enabled: true },
     { id: "b4", label: "國二下（第 4 冊）", badge: "國二下", desc: "完整整合題庫、課本習作、素養題組、隨課練、舊綱理化、KBOOK 與同步卷。", enabled: false },
     { id: "b5", label: "國三上（第 5 冊）", badge: "國三上", desc: "完整整合題庫、課本習作、素養題組、隨課小考、歷屆經典、KBOOK 講義與同步練習卷共 7 大題源、27 個小節，附帶「思路導航」與「AI 專屬家教對話解題」！", enabled: true },
     { id: "b6", label: "國三下（第 6 冊）", badge: "國三下", desc: "待分批匯入", enabled: false }
