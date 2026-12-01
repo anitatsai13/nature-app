@@ -117,8 +117,8 @@
 
 .st-sem-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
-  overflow-x: auto;
   padding: 2px 0 12px;
 }
 
