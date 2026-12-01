@@ -2,11 +2,63 @@
 (function () {
   "use strict";
 
-  const MANIFEST = window.SHUATI_MANIFEST_B5 || { chapters: [], categories: [], subtopicKB: {}, totalQuestions: 0 };
-  const CHAPTERS = MANIFEST.chapters || [];
-  const CATEGORIES = MANIFEST.categories || [];
-  const SUBTOPIC_KB = MANIFEST.subtopicKB || {};
-  const CH_MAP = new Map(CHAPTERS.map((c) => [c.id, c]));
+  const BOOK_DEFS = [
+    { id: "b1", label: "國一上（第 1 冊）", badge: "國一上", desc: "完整整合題庫、課本習作、素養題組、隨課練、KBOOK 與同步卷。", enabled: true },
+    { id: "b2", label: "國一下（第 2 冊）", badge: "國一下", desc: "完整整合題庫、課本習作、素養題組、隨課練、KBOOK 與同步卷。", enabled: false },
+    { id: "b3", label: "國二上（第 3 冊）", badge: "國二上", desc: "完整整合題庫、課本習作、素養題組、隨課練、舊綱理化、KBOOK 與同步卷。", enabled: false },
+    { id: "b4", label: "國二下（第 4 冊）", badge: "國二下", desc: "完整整合題庫、課本習作、素養題組、隨課練、舊綱理化、KBOOK 與同步卷。", enabled: false },
+    { id: "b5", label: "國三上（第 5 冊）", badge: "國三上", desc: "完整整合題庫、課本習作、素養題組、隨課小考、歷屆經典、KBOOK 講義與同步練習卷共 7 大題源、27 個小節，附帶「思路導航」與「AI 專屬家教對話解題」！", enabled: true },
+    { id: "b6", label: "國三下（第 6 冊）", badge: "國三下", desc: "待分批匯入", enabled: false }
+  ];
+
+  window.SHUATI_MANIFESTS = window.SHUATI_MANIFESTS || {};
+  if (window.SHUATI_MANIFEST_B5 && !window.SHUATI_MANIFESTS.b5) {
+    window.SHUATI_MANIFESTS.b5 = Object.assign(
+      { bookId: "b5", bookTitle: "國三上自然", shortTitle: "國三上（第 5 冊）" },
+      window.SHUATI_MANIFEST_B5
+    );
+  }
+  window.SHUATI_BANKS = window.SHUATI_BANKS || {};
+  window.SHUATI_BANK_B5 = window.SHUATI_BANK_B5 || {};
+  window.SHUATI_BANKS.b5 = window.SHUATI_BANK_B5;
+
+  const ACTIVE_BOOK_STORAGE = "shuati_active_book";
+  let activeBookId = (() => {
+    try {
+      const saved = localStorage.getItem(ACTIVE_BOOK_STORAGE);
+      const found = BOOK_DEFS.find((b) => b.id === saved && b.enabled);
+      if (found) return found.id;
+    } catch (_) {}
+    return "b5";
+  })();
+
+  function getBookDef(bookId = activeBookId) {
+    return BOOK_DEFS.find((b) => b.id === bookId) || BOOK_DEFS[4];
+  }
+  function getManifest(bookId = activeBookId) {
+    return window.SHUATI_MANIFESTS[bookId] || { chapters: [], categories: [], subtopicKB: {}, totalQuestions: 0 };
+  }
+  function getBank(bookId = activeBookId) {
+    window.SHUATI_BANKS[bookId] = window.SHUATI_BANKS[bookId] || {};
+    return window.SHUATI_BANKS[bookId];
+  }
+  function getChapters(bookId = activeBookId) {
+    return getManifest(bookId).chapters || [];
+  }
+  function getCategories(bookId = activeBookId) {
+    return getManifest(bookId).categories || [];
+  }
+  function getChapterMeta(bookId, chId) {
+    return getChapters(bookId).find((c) => c.id === chId) || null;
+  }
+  function getSubtopicKB(bookId, subCode) {
+    const kb = getManifest(bookId).subtopicKB?.[subCode];
+    if (kb) return kb;
+    for (const m of Object.values(window.SHUATI_MANIFESTS)) {
+      if (m && m.subtopicKB && m.subtopicKB[subCode]) return m.subtopicKB[subCode];
+    }
+    return null;
+  }
 
   const STORAGE_KEY = "shuati_b5_full_v2";
   const API_KEY_STORAGE = "shuati_gemini_api_key";
@@ -69,18 +121,18 @@
   const THUMB_WM = `<svg class="st-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66-.23-.45-.52-.86-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z"/></svg>`;
   const BULB_WM = `<svg class="st-watermark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>`;
 
-  window.SHUATI_BANK_B5 = window.SHUATI_BANK_B5 || {};
   const Q_MAP = new Map();
   const loadingPromises = new Map();
+  const manifestPromises = new Map();
 
   let state = loadState();
   let subView = "lobby"; // 'lobby' | 'quiz' | 'review'
   let reviewMode = "wrong"; // 'wrong' | 'bookmark' | 'diag'
   let queue = [];
-  let queueTitle = "國三上綜合刷題";
+  let queueTitle = "自然科綜合刷題";
   let curIdx = 0;
 
-  let filterSources = new Set(CATEGORIES.map((c) => c.id));
+  let filterSources = new Set(getCategories(activeBookId).map((c) => c.id));
   let filterDiffs = new Set(["易", "中", "難"]);
   let filterLimit = 20;
   let filterUnseenFirst = true;
@@ -149,25 +201,76 @@
     } catch (_) {}
   }
 
-  // ===== 按需載入各章節題庫 =====
-  function ensureChapterLoaded(chId) {
-    if (window.SHUATI_BANK_B5[chId]) {
-      for (const q of window.SHUATI_BANK_B5[chId]) Q_MAP.set(q.id, q);
-      return Promise.resolve(window.SHUATI_BANK_B5[chId]);
-    }
-    if (loadingPromises.has(chId)) return loadingPromises.get(chId);
+  // ===== 按需載入各冊目錄與各章節題庫 =====
+  function ensureManifestLoaded(bookId) {
+    if (window.SHUATI_MANIFESTS[bookId]) return Promise.resolve(window.SHUATI_MANIFESTS[bookId]);
+    if (manifestPromises.has(bookId)) return manifestPromises.get(bookId);
     const p = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = `./data/b5_${chId}.js`;
+      s.src = `./data/${bookId}_manifest.js`;
+      s.onload = () => resolve(getManifest(bookId));
+      s.onerror = () => reject(new Error(`第 ${bookId} 冊目錄載入失敗`));
+      document.head.appendChild(s);
+    });
+    manifestPromises.set(bookId, p);
+    return p;
+  }
+
+  function preloadEnabledManifests() {
+    const enabled = BOOK_DEFS.filter((b) => b.enabled);
+    Promise.all(enabled.map((b) => ensureManifestLoaded(b.id).catch(() => null))).then(() => {
+      const cats = getCategories(activeBookId);
+      if (filterSources.size === 0 && cats.length) {
+        filterSources = new Set(cats.map((c) => c.id));
+      }
+      if (document.getElementById("pane-shuati")?.classList.contains("show") && subView === "lobby") {
+        renderPane();
+      }
+    });
+  }
+
+  async function switchBook(bookId) {
+    const def = BOOK_DEFS.find((b) => b.id === bookId && b.enabled);
+    if (!def || bookId === activeBookId) return;
+    await ensureManifestLoaded(bookId);
+    activeBookId = bookId;
+    try { localStorage.setItem(ACTIVE_BOOK_STORAGE, bookId); } catch (_) {}
+    filterSources = new Set(getCategories(bookId).map((c) => c.id));
+    subView = "lobby";
+    renderPane();
+  }
+
+  function ensureChapterLoaded(bookId, chId) {
+    if (chId === undefined) {
+      chId = bookId;
+      bookId = activeBookId;
+    }
+    const bank = getBank(bookId);
+    if (bank[chId]) {
+      for (const q of bank[chId]) {
+        if (!q.bookId) q.bookId = bookId;
+        Q_MAP.set(q.id, q);
+      }
+      return Promise.resolve(bank[chId]);
+    }
+    const key = `${bookId}:${chId}`;
+    if (loadingPromises.has(key)) return loadingPromises.get(key);
+    const p = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = `./data/${bookId}_${chId}.js`;
       s.onload = () => {
-        const arr = window.SHUATI_BANK_B5[chId] || [];
-        for (const q of arr) Q_MAP.set(q.id, q);
+        const arr = (bookId === "b5" ? window.SHUATI_BANK_B5[chId] : window.SHUATI_BANKS[bookId]?.[chId]) || [];
+        bank[chId] = arr;
+        for (const q of arr) {
+          if (!q.bookId) q.bookId = bookId;
+          Q_MAP.set(q.id, q);
+        }
         resolve(arr);
       };
       s.onerror = () => reject(new Error("題庫載入失敗"));
       document.head.appendChild(s);
     });
-    loadingPromises.set(chId, p);
+    loadingPromises.set(key, p);
     return p;
   }
 
@@ -525,8 +628,11 @@
       b.addEventListener("click", async () => {
         subView = b.dataset.stView;
         if (subView === "quiz" && queue.length === 0) {
-          await startFilteredQuiz({ chIds: ["ch1"], titlePrefix: "第 1 章｜直線運動" });
-          return;
+          const firstCh = getChapters(activeBookId)[0];
+          if (firstCh) {
+            await startFilteredQuiz({ chIds: [firstCh.id], titlePrefix: `${firstCh.code}｜${firstCh.title}` });
+            return;
+          }
         }
         renderPane();
       });
@@ -539,12 +645,16 @@
   }
 
   function estimateMatchCount() {
+    const manifest = getManifest(activeBookId);
+    const chapters = manifest.chapters || [];
+    const categories = manifest.categories || [];
+    const bank = getBank(activeBookId);
     if (filterSources.size === 0 || filterDiffs.size === 0) return 0;
-    if (filterSources.size === CATEGORIES.length && filterDiffs.size === 3) return MANIFEST.totalQuestions;
+    if (filterSources.size === categories.length && filterDiffs.size === 3) return manifest.totalQuestions || 0;
     let sum = 0;
-    for (const ch of CHAPTERS) {
-      if (window.SHUATI_BANK_B5[ch.id]) {
-        sum += window.SHUATI_BANK_B5[ch.id].filter((q) => filterSources.has(q.sourceType) && filterDiffs.has(q.diff)).length;
+    for (const ch of chapters) {
+      if (bank[ch.id]) {
+        sum += bank[ch.id].filter((q) => filterSources.has(q.sourceType) && filterDiffs.has(q.diff)).length;
       } else {
         const sCnt = Object.entries(ch.sources || {})
           .filter(([k]) => filterSources.has(k))
@@ -560,46 +670,61 @@
   }
 
   function renderLobby(host) {
-    // 學期分批列
+    const def = getBookDef(activeBookId);
+    const manifest = getManifest(activeBookId);
+    const chapters = manifest.chapters || [];
+    const categories = manifest.categories || [];
+
+    // 學期分批切換列
     const semBar = document.createElement("div");
     semBar.className = "st-sem-bar";
-    semBar.innerHTML = `
-      <span class="st-sem-pill on">📘 國三上（第 5 冊・2,888 題 ✓）</span>
-      <span class="st-sem-pill todo-sem">國三下（第 6 冊・待分批匯入）</span>
-      <span class="st-sem-pill todo-sem">國二下（第 4 冊）</span>
-      <span class="st-sem-pill todo-sem">國二上（第 3 冊）</span>
-      <span class="st-sem-pill todo-sem">國一下（第 2 冊）</span>
-      <span class="st-sem-pill todo-sem">國一上（第 1 冊）</span>
-    `;
+    for (const b of BOOK_DEFS) {
+      const m = window.SHUATI_MANIFESTS[b.id];
+      const cntTxt = m && m.totalQuestions ? `・${m.totalQuestions.toLocaleString()} 題` : "";
+      const pill = document.createElement("button");
+      pill.type = "button";
+      if (b.enabled) {
+        pill.className = `st-sem-pill ${b.id === activeBookId ? "on" : ""}`;
+        pill.textContent = `${b.id === activeBookId ? "📘 " : "📗 "}${b.label}${cntTxt} ✓`;
+        pill.addEventListener("click", () => switchBook(b.id));
+      } else {
+        pill.className = "st-sem-pill todo-sem";
+        pill.disabled = true;
+        pill.textContent = `${b.label}（待匯入）`;
+      }
+      semBar.appendChild(pill);
+    }
     host.appendChild(semBar);
 
-    const recs = Object.values(state.records);
+    const recs = Object.values(state.records).filter((r) => (r.bk || "b5") === activeBookId);
     const doneCnt = recs.length;
     const okCnt = recs.filter((r) => r.c === 1).length;
     const acc = doneCnt ? `${Math.round((okCnt / doneCnt) * 100)}%` : "—";
+    const totalQ = manifest.totalQuestions || 0;
+    const subSecCount = chapters.reduce((accN, c) => accN + (c.subSections ? c.subSections.length : 0), 0);
 
     const hero = document.createElement("div");
     hero.className = "st-hero";
     hero.innerHTML = `
       <div>
-        <h2>🤖 國三上自然｜全題本 2,888 題 × AI 專屬家教</h2>
-        <p>完整整合題庫、課本習作、素養題組、隨課小考、歷屆經典、KBOOK 講義與同步練習卷共 7 大題源、27 個小節，附帶「思路導航」與「AI 專屬家教對話解題」！</p>
+        <h2>🤖 ${def.badge}自然｜全題本 ${totalQ.toLocaleString()} 題 × AI 專屬家教</h2>
+        <p>${def.desc}（共 ${categories.length} 大題源、${subSecCount} 個小節）</p>
         <div class="st-hero-btns">
           <button type="button" class="st-btn-white" id="st-go-all">⚡ 依條件全冊抽考</button>
           <button type="button" class="st-btn-glass" id="st-go-lit">📖 素養題組特訓</button>
         </div>
       </div>
       <div class="st-stats-box">
-        <div><div class="st-stat-v">${doneCnt}/${MANIFEST.totalQuestions}</div><div class="st-stat-l">已刷題數</div></div>
-        <div><div class="st-stat-v">${acc}</div><div class="st-stat-l">總正確率</div></div>
+        <div><div class="st-stat-v">${doneCnt}/${totalQ}</div><div class="st-stat-l">已刷題數</div></div>
+        <div><div class="st-stat-v">${acc}</div><div class="st-stat-l">本冊正確率</div></div>
         <div><div class="st-stat-v">${state.streak} 🔥</div><div class="st-stat-l">連續答對</div></div>
       </div>
     `;
     hero.querySelector("#st-go-all").addEventListener("click", () =>
-      startFilteredQuiz({ chIds: CHAPTERS.map((c) => c.id), titlePrefix: "國三上全冊抽考" })
+      startFilteredQuiz({ chIds: chapters.map((c) => c.id), titlePrefix: `${def.badge}全冊抽考` })
     );
     hero.querySelector("#st-go-lit").addEventListener("click", () =>
-      startFilteredQuiz({ chIds: CHAPTERS.map((c) => c.id), forceSource: "literacy", titlePrefix: "素養題組特訓" })
+      startFilteredQuiz({ chIds: chapters.map((c) => c.id), forceSource: "literacy", titlePrefix: `${def.badge}素養題組特訓` })
     );
     host.appendChild(hero);
 
@@ -626,7 +751,7 @@
     lblSrc.textContent = "📂 題本來源（可複選）";
     const srcWrap = document.createElement("div");
     srcWrap.className = "st-checks";
-    for (const cat of CATEGORIES) {
+    for (const cat of categories) {
       const l = document.createElement("label");
       l.className = "st-check-chip";
       const cb = document.createElement("input");
@@ -713,7 +838,7 @@
 
     const chGrid = document.createElement("div");
     chGrid.className = "st-ch-grid";
-    for (const ch of CHAPTERS) {
+    for (const ch of chapters) {
       const d = chDone[ch.id] || 0;
       const ok = chRight[ch.id] || 0;
       const pct = ch.total ? Math.round((d / ch.total) * 100) : 0;
@@ -724,7 +849,7 @@
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span class="wu" style="background:var(--gold);color:var(--brand);padding:2px 9px;border-radius:99px;font-size:0.76rem;font-weight:900">${ch.code} · ${ch.total} 題</span>
-          <span class="stat" style="font-size:0.76rem">國三上・${ch.category}</span>
+          <span class="stat" style="font-size:0.76rem">${def.badge}・${ch.category}</span>
         </div>
         <div style="font-size:1.05rem;font-weight:900">${ch.icon} ${ch.title}</div>
         <div class="st-subsec-wrap"></div>
@@ -789,16 +914,18 @@
     return out;
   }
 
-  async function startFilteredQuiz({ chIds, subCode = null, forceSource = null, titlePrefix }) {
+  async function startFilteredQuiz({ bookId = activeBookId, chIds, subCode = null, forceSource = null, titlePrefix }) {
     const effSrc = forceSource ? new Set([forceSource]) : filterSources;
     if (effSrc.size === 0 || filterDiffs.size === 0) {
       alert("請先勾選至少一種「題本來源」與「難易度」！");
       return;
     }
-    await Promise.all(chIds.map((id) => ensureChapterLoaded(id)));
+    await ensureManifestLoaded(bookId);
+    await Promise.all(chIds.map((id) => ensureChapterLoaded(bookId, id)));
+    const bank = getBank(bookId);
     const pool = [];
     for (const cid of chIds) {
-      for (const q of window.SHUATI_BANK_B5[cid] || []) {
+      for (const q of bank[cid] || []) {
         if (subCode && q.subCode !== subCode) continue;
         if (!effSrc.has(q.sourceType)) continue;
         if (!filterDiffs.has(q.diff)) continue;
@@ -1027,7 +1154,7 @@
     if (sessionAns.has(q.id)) return;
     const ok = key === q.answer;
     sessionAns.set(q.id, { selected: key, correct: ok });
-    state.records[q.id] = { s: key, c: ok ? 1 : 0, ch: q.chapterId };
+    state.records[q.id] = { s: key, c: ok ? 1 : 0, ch: q.chapterId, bk: q.bookId || activeBookId };
     if (ok) {
       state.streak += 1;
       state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
@@ -1040,9 +1167,11 @@
   }
 
   async function renderReviewView(host) {
+    const def = getBookDef(activeBookId);
+    const chapters = getChapters(activeBookId);
     const modeRow = document.createElement("div");
     modeRow.className = "row";
-    for (const [mk, ml] of [["wrong", `📕 刷題錯題本 (${state.wrongIds.length})`], ["bookmark", `⭐ 重點收藏 (${state.bookmarkIds.length})`], ["diag", "📊 國三上章節診斷"]]) {
+    for (const [mk, ml] of [["wrong", `📕 刷題錯題本 (${state.wrongIds.length})`], ["bookmark", `⭐ 重點收藏 (${state.bookmarkIds.length})`], ["diag", `📊 ${def.badge}章節診斷`]]) {
       const c = document.createElement("button");
       c.type = "button";
       c.className = `chip ${reviewMode === mk ? "active" : ""}`;
@@ -1058,12 +1187,12 @@
     if (reviewMode === "diag") {
       const chDone = {}, chRight = {};
       for (const r of Object.values(state.records)) {
-        if (r.ch) {
+        if ((r.bk || "b5") === activeBookId && r.ch) {
           chDone[r.ch] = (chDone[r.ch] || 0) + 1;
           if (r.c === 1) chRight[r.ch] = (chRight[r.ch] || 0) + 1;
         }
       }
-      for (const ch of CHAPTERS) {
+      for (const ch of chapters) {
         const d = chDone[ch.id] || 0;
         const ok = chRight[ch.id] || 0;
         const acc = d ? Math.round((ok / d) * 100) : null;
@@ -1081,7 +1210,7 @@
           </div>
         `;
         row.querySelector("button").addEventListener("click", () =>
-          startFilteredQuiz({ chIds: [ch.id], titlePrefix: `${ch.code}｜${ch.title}` })
+          startFilteredQuiz({ bookId: activeBookId, chIds: [ch.id], titlePrefix: `${ch.code}｜${ch.title}` })
         );
         host.appendChild(row);
       }
@@ -1090,13 +1219,18 @@
 
     const ids = reviewMode === "wrong" ? state.wrongIds : state.bookmarkIds;
     if (ids.length) {
-      const chs = new Set();
+      const pairs = new Map();
       for (const id of ids) {
-        const c = state.records[id]?.ch;
-        if (c) chs.add(c);
-        else CHAPTERS.forEach((x) => chs.add(x.id));
+        const rec = state.records[id];
+        const bk = rec?.bk || (id.startsWith("b") && /^b[1-6]-/.test(id) ? id.slice(0, 2) : "b5");
+        if (rec?.ch) {
+          pairs.set(`${bk}:${rec.ch}`, [bk, rec.ch]);
+        } else {
+          await ensureManifestLoaded(bk).catch(() => null);
+          getChapters(bk).forEach((x) => pairs.set(`${bk}:${x.id}`, [bk, x.id]));
+        }
       }
-      await Promise.all([...chs].map((c) => ensureChapterLoaded(c)));
+      await Promise.all([...pairs.values()].map(([bk, c]) => ensureChapterLoaded(bk, c).catch(() => null)));
     }
     const list = ids.map((id) => Q_MAP.get(id)).filter(Boolean);
     if (!list.length) {
@@ -1129,11 +1263,13 @@
 
     for (const q of list.slice(0, 60)) {
       const rec = state.records[q.id];
+      const qBk = q.bookId || rec?.bk || "b5";
+      const subName = getSubtopicKB(qBk, q.subCode)?.name || q.subTopic || q.subCode;
       const box = document.createElement("div");
       box.className = "wrec";
       box.innerHTML = `
         <div class="wtop">
-          <span class="wu">${SUBTOPIC_KB[q.subCode]?.name || q.subCode}</span>
+          <span class="wu">[${getBookDef(qBk).badge}] ${subName}</span>
           <span class="topic">${q.sourceBadge} #${q.qid}・${q.diff}</span>
         </div>
         <div class="wq">${q.stemHtml.replace(/\n/g, "<br>")}</div>
@@ -1144,7 +1280,7 @@
       `;
       box.querySelector("button").addEventListener("click", () => {
         queue = [q];
-        queueTitle = `${SUBTOPIC_KB[q.subCode]?.name || ""} 單題特訓`;
+        queueTitle = `${subName} 單題特訓`;
         curIdx = 0;
         sessionAns.clear();
         subView = "quiz";
@@ -1161,6 +1297,41 @@
     const keyIn = document.getElementById("st-api-key-in");
     const testBtn = document.getElementById("st-test-key-btn");
     const msgEl = document.getElementById("st-key-msg");
+    const THEME_KEY = "nat_color_scheme";
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const sysLbl = document.getElementById("st-theme-sys-lbl");
+    const sysMq = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function syncThemeUI() {
+      let stored = "light dark";
+      try {
+        const v = localStorage.getItem(THEME_KEY);
+        if (v === "light" || v === "dark") stored = v;
+      } catch (_) {}
+      if (metaScheme) metaScheme.content = stored;
+      if (sysLbl) sysLbl.textContent = `🖥️ 跟隨系統 (${sysMq.matches ? "深色" : "淺色"})`;
+      document.querySelectorAll('input[name="st-theme-mode"]').forEach((r) => {
+        r.checked = r.value === stored;
+      });
+    }
+
+    syncThemeUI();
+    sysMq.addEventListener("change", () => {
+      if (sysLbl) sysLbl.textContent = `🖥️ 跟隨系統 (${sysMq.matches ? "深色" : "淺色"})`;
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === THEME_KEY) syncThemeUI();
+    });
+    document.querySelectorAll('input[name="st-theme-mode"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        const val = r.value;
+        try {
+          if (val === "light" || val === "dark") localStorage.setItem(THEME_KEY, val);
+          else localStorage.removeItem(THEME_KEY);
+        } catch (_) {}
+        if (metaScheme) metaScheme.content = val;
+      });
+    });
 
     if (dlg && openBtn) {
       if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -1174,6 +1345,7 @@
       }
 
       openBtn.addEventListener("click", () => {
+        syncThemeUI();
         if (keyIn) keyIn.value = getApiKey();
         if (msgEl) msgEl.textContent = "";
         dlg.showModal();
@@ -1287,6 +1459,7 @@
     pullCloudState
   };
 
+  preloadEnabledManifests();
   setupSettingsAndPWA();
   pullCloudState();
   if (document.getElementById("pane-shuati")?.classList.contains("show")) {
