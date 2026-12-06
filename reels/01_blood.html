@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>01 血液的組成</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Claude] 於 2026-12-06 審閱修改
+/* 01 血液的組成（無聲版，46 秒）— 分鏡見 台詞/01_血液的組成_分鏡腳本.md
+   每一鏡是 scene(lt)：lt＝這一鏡的經過秒數。window.render(t, {badge}) 由 render.js 逐格呼叫。 */
+const C = { bg: '#f7f1e6', ink: '#3b2f2a', red: '#e8505b', redT: '#d6303d', yel: '#ffe08a', yelT: '#c9900a', green: '#2c7a4b', blue: '#2f4a8a', card: '#fffdf8', mute: '#b9ab9c' };
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[\x00-\xff]/.test(ch) ? .56 : 1), 0); // 字寬（以字級為單位）
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+/* 字卡：lines＝[{at, segs:[[文字, 顏色?, 螢光底?, 亮起時間?]]}]，置中、一行最多 11 字 */
+function caption(lt, lines, y0 = 1400) {
+  const n = lines.length, h = n === 1 ? 170 : 230, size = n === 1 ? 64 : 58, gap = 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".85"/>`;
+      s += text(x, y, str, size, col ? (at == null ? col : mix(on)) : C.ink, 'start', 900, col && at != null ? `style="fill:${on > .5 ? col : C.ink}"` : '');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const mix = () => C.ink;
+
+/* ====== 各鏡 ====== */
+const SCENES = [
+  { dur: 3, f: lt => {   // 0 封面
+    let s = '';
+    const p = back(lt, .05, .55);
+    s += `<g transform="translate(540,${560 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}">
+      <rect x="-380" y="-110" width="760" height="220" rx="56" fill="${C.red}" stroke="${C.ink}" stroke-width="8"/>
+      ${text(0, 44, '血液的組成', 132, '#fff')}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${text(540, 760, '國一自然｜循環系統', 52, C.green, 'middle', 800)}</g>`;
+    ['plt', 'rbc', 'wbc'].forEach((w, i) => {
+      const a = .55 + i * .2, q = back(lt, a, .5), c = CAST[w];
+      if (q <= 0) return;
+      const hop = Math.max(0, Math.sin((lt - a - .6) * 7)) * (lt > a + .6 && lt < a + 1.05 ? 40 : 0);
+      s += chara({ ...c, x: 300 + i * 240, y: 1210 + (1 - q) * 300, s: c.size * 1.05, t: lt + i, hop, mood: lt > 2.2 ? 'surprise' : 'happy' });
+    });
+    s += caption(lt, [{ at: .8, segs: [['誰最多？誰最大？']] }, { at: 1.5, segs: [['誰沒有'], ['細胞核', C.redT, '#ffd6d9'], ['？']] }]);
+    return s;
+  } },
+  { dur: 5, f: lt => {   // 1 兩部分
+    let s = '';
+    const tx = 380, top = 560, bot = 1260, fill = k(lt, .2, 1.2), split = k(lt, 1.4, .8);
+    const liquid = top + 70 + (bot - top - 70) * (1 - fill), mid = liquid + (bot - liquid) * .55 * split;
+    const wave = Math.sin(lt * 5) * 6 * (1 - split * .7);
+    s += `<clipPath id="tube"><path d="M${tx - 100} ${top} v${bot - top - 100} a100 100 0 0 0 200 0 v-${bot - top - 100}z"/></clipPath>
+      <g clip-path="url(#tube)">
+        <path d="M${tx - 110} ${liquid + wave} q55 -14 110 0 t110 0 V${bot + 120} H${tx - 110}z" fill="${C.red}"/>
+        <path d="M${tx - 110} ${liquid + wave} q55 -14 110 0 t110 0 V${mid} H${tx - 110}z" fill="${C.yel}" opacity="${split}"/>
+        ${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${tx - 60 + (i % 3) * 60}" cy="${mid + 70 + Math.floor(i / 3) * 90 + Math.sin(lt * 3 + i) * 8}" r="16" fill="#b8323d" opacity="${split * .6}"/>`).join('')}
+      </g>
+      <path d="M${tx - 100} ${top} v${bot - top - 100} a100 100 0 0 0 200 0 v-${bot - top - 100}" fill="none" stroke="${C.ink}" stroke-width="9"/>
+      <rect x="${tx - 122}" y="${top - 30}" width="244" height="34" rx="14" fill="#fff" stroke="${C.ink}" stroke-width="9"/>`;
+    const lab = (y, name, pct, col, a) => {
+      const p = back(lt, a, .45); if (p <= 0) return '';
+      const n = Math.round(pct * k(lt, a, .7));
+      return `<g opacity="${Math.min(1, p)}" transform="translate(${(1 - p) * 40},0)">
+        <path d="M${tx + 105} ${y} h80" stroke="${C.ink}" stroke-width="6" stroke-dasharray="4 10" stroke-linecap="round"/>
+        <rect x="${tx + 185}" y="${y - 70}" width="300" height="140" rx="36" fill="${col}" stroke="${C.ink}" stroke-width="7"/>
+        ${text(tx + 335, y - 6, name, 58)}${text(tx + 335, y + 52, n + '％', 50, C.ink, 'middle', 800)}</g>`;
+    };
+    s += lab((liquid + mid) / 2, '血漿', 55, C.yel, 2.2);
+    s += lab((mid + bot) / 2 + 30, '血球', 45, '#ff9aa1', 2.8);
+    s += caption(lt, [{ at: .4, segs: [['血液＝'], ['血漿', C.yelT, '#fff0b8', 2.2], ['＋'], ['血球', C.redT, '#ffd6d9', 2.8]] }]);
+    return s;
+  } },
+  { dur: 5, f: lt => {   // 2 血漿
+    let s = '';
+    const pz = k(lt, 0, .5);
+    s += `<clipPath id="pl"><rect x="100" y="470" width="880" height="860" rx="60"/></clipPath><g opacity="${pz}"><rect x="100" y="470" width="880" height="860" rx="60" fill="#fff3c4"/><g clip-path="url(#pl)">`;
+    for (let i = 0; i < 5; i++) {
+      const y = 560 + i * 170, off = (lt * 90 + i * 70) % 160;
+      s += `<path d="M${140 - off} ${y} q40 -18 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" fill="none" stroke="#f2d77c" stroke-width="6" stroke-linecap="round"/>`;
+    }
+    s += `</g><rect x="100" y="470" width="880" height="860" rx="60" fill="none" stroke="${C.ink}" stroke-width="7"/></g>`;
+    s += chara({ ...CAST.drop, x: 540, y: 760, s: 1.25 * back(lt, .2, .5), t: lt, mood: 'happy' });
+    const items = [['養分', '#ffd18a'], ['二氧化碳', '#cfd8e6'], ['尿素', '#e6e0c8'], ['激素', '#f6c7e0'], ['抗體', '#c9ecd2']];
+    items.forEach(([n, col], i) => {
+      const a = .9 + i * .45, p = back(lt, a, .4); if (p <= 0) return;
+      const cx = i < 3 ? 250 + i * 290 : 395 + (i - 3) * 290, cy = (i < 3 ? 1040 : 1180) + Math.sin(lt * 4 + i) * 6;
+      const w = W(n) * 50 + 70;
+      s += `<g transform="translate(${cx},${cy}) scale(${p})"><rect x="${-w / 2}" y="-46" width="${w}" height="92" rx="46" fill="${col}" stroke="${C.ink}" stroke-width="6"/>${text(0, 17, n, 50)}</g>`;
+    });
+    s += caption(lt, [{ at: .3, segs: [['血漿主要是'], ['水', '#2a7fc1', '#cdeaff']] }, { at: 1.0, segs: [['負責'], ['運輸', C.green, '#cdeed9']] }]);
+    return s;
+  } },
+  { dur: 6, f: lt => {   // 3 三種血球
+    let s = '';
+    const who = ['rbc', 'wbc', 'plt'], shapeTxt = ['雙凹圓盤狀', '圓球形', '不規則'];
+    who.forEach((w, i) => {
+      const a = .3 + i * .7, p = back(lt, a, .5), c = CAST[w], x = 220 + i * 320;
+      if (p <= 0) return;
+      s += chara({ ...c, x, y: 870, s: c.size * 1.4 * p, t: lt + i, mood: 'happy' });
+      const q = k(lt, a + .3, .35);
+      s += `<g opacity="${q}" transform="translate(${x},${1060 + (1 - q) * 20})"><rect x="-130" y="-52" width="260" height="104" rx="26" fill="#fff" stroke="${C.ink}" stroke-width="6"/>${text(0, 20, c.name, 56)}</g>`;
+      const r = k(lt, a + .6, .35);
+      s += `<g opacity="${r}">${text(x, 1175, shapeTxt[i], 44, C.green, 'middle', 800)}</g>`;
+    });
+    s += caption(lt, [{ at: .2, segs: [['血球有'], ['三種', C.redT, '#ffd6d9']] }]);
+    return s;
+  } },
+  { dur: 6, f: lt => {   // 4 比大小
+    let s = '';
+    const base = 1250;
+    s += `<g opacity="${k(lt, 0, .3)}"><rect x="120" y="560" width="70" height="${base - 560}" rx="14" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+    for (let i = 0; i <= 12; i++) s += `<path d="M120 ${base - i * 55} h${i % 2 ? 26 : 44}" stroke="${C.ink}" stroke-width="5"/>`;
+    s += `<path d="M110 ${base} H980" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/></g>`;
+    const row = [['plt', 320, .3, 1], ['rbc', 540, .8, 1], ['wbc', 800, 1.3, 1]];
+    row.forEach(([w, x, a]) => {
+      const c = CAST[w], p = back(lt, a, .45); if (p <= 0) return;
+      let sc = c.size * 1.25;
+      if (w === 'wbc') sc = (CAST.rbc.size * 1.25) + (c.size * 1.25 - CAST.rbc.size * 1.25 + .15) * k(lt, 1.6, .9);
+      const y = base - 92 * sc;
+      s += chara({ ...c, x, y, s: sc * Math.min(1, p), t: lt + x, mood: w === 'wbc' && lt > 2.4 ? 'proud' : 'happy' });
+      const topY = y - 80 * sc;
+      s += `<path d="M190 ${topY} H${x - 60}" stroke="${C.mute}" stroke-width="4" stroke-dasharray="10 10" opacity="${k(lt, a + .3, .3)}"/>`;
+      if (w === 'wbc') {
+        const q = back(lt, 2.5, .45);
+        if (q > 0) s += `<g transform="translate(${x},${topY - 40 + Math.sin(lt * 6) * 6}) scale(${q})"><path d="M-60 30 L-70 -30 L-30 0 L0 -44 L30 0 L70 -30 L60 30Z" fill="#ffd34d" stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"/></g>`;
+      }
+    });
+    s += caption(lt, [{ at: .3, segs: [['誰最大？'], ['白血球', C.blue, '#d6e2ff', 2.3]] }, { at: 3.0, segs: [['紅血球次之・血小板最小']] }]);
+    return s;
+  } },
+  { dur: 6, f: lt => {   // 5 比數量
+    let s = '';
+    const base = 1250, cols = [['rbc', 270, 640], ['plt', 540, 300], ['wbc', 810, 100]];
+    s += `<path d="M120 ${base} H960" stroke="${C.ink}" stroke-width="7" stroke-linecap="round" opacity="${k(lt, 0, .3)}"/>`;
+    cols.forEach(([w, x, H], i) => {
+      const c = CAST[w], g = k(lt, .3 + i * .15, 2), h = Math.max(4, H * g);
+      s += `<clipPath id="bar${i}"><rect x="${x - 100}" y="${base - h}" width="200" height="${h}" rx="22"/></clipPath>
+        <rect x="${x - 100}" y="${base - h}" width="200" height="${h}" rx="22" fill="${c.body}" opacity=".35" stroke="${C.ink}" stroke-width="6"/>
+        <g clip-path="url(#bar${i})">`;
+      const n = w === 'rbc' ? 21 : w === 'plt' ? 12 : 1, perRow = w === 'plt' ? 4 : 3, step = w === 'plt' ? 46 : 64;
+      for (let j = 0; j < n; j++) {
+        const cx = n === 1 ? x : x - (perRow - 1) * step / 2 + (j % perRow) * step, cy = base - (w === 'wbc' ? 46 : 40) - Math.floor(j / perRow) * (w === 'plt' ? 50 : 86);
+        s += chara({ ...c, x: cx, y: cy, s: w === 'plt' ? .26 : w === 'wbc' ? .42 : .36, t: lt * 1.3 + j });
+      }
+      s += `</g>${text(x, base + 70, c.name, 50)}`;
+    });
+    const q = back(lt, 2.5, .45);
+    if (q > 0) s += `<g transform="translate(270,${base - 700 + Math.sin(lt * 6) * 6}) scale(${q})"><rect x="-110" y="-46" width="220" height="92" rx="46" fill="${C.red}" stroke="${C.ink}" stroke-width="6"/>${text(0, 18, '最多！', 50, '#fff')}</g>`;
+    s += caption(lt, [{ at: .3, segs: [['誰最多？'], ['紅血球', C.redT, '#ffd6d9', 2.3]] }, { at: 3.0, segs: [['血小板次之・白血球最少']] }]);
+    return s;
+  } },
+  { dur: 5, f: lt => {   // 6 細胞核
+    let s = '';
+    const who = ['rbc', 'wbc', 'plt'], xs = [220, 540, 860];
+    const scan = 60 + 960 * k(lt, .4, 2.2) * 1;          // 掃描線 x
+    who.forEach((w, i) => {
+      const c = CAST[w], x = xs[i], passed = scan > x ? k(lt, .4 + 2.2 * (x - 60) / 960, .3) : 0;
+      s += chara({ ...c, x, y: 900, s: c.size * 1.2 * back(lt, 0, .4), t: lt + i, mood: w === 'wbc' && passed > .5 ? 'surprise' : 'happy' });
+      if (passed > 0) {                 // 放大鏡：看細胞裡面
+        const lx = x, ly = 660, r = 92 * (.7 + .3 * passed);
+        const inner = w === 'wbc'
+          ? '<circle r="70" fill="#eef1fa"/><path d="M-40 6 C-52 -18 -26 -28 -14 -12 C-6 -30 18 -30 20 -12 C34 -24 58 -10 44 12 C34 30 10 20 0 12 C-12 28 -32 26 -40 6Z" fill="#8a5cc7" stroke="#5b3a8f" stroke-width="5"/>'
+          : w === 'rbc' ? '<circle r="70" fill="#e8505b"/><circle r="40" fill="#f08a92"/>'
+          : '<path d="M-30 -20 l24 -10 l10 22 l-20 14z M14 -30 l26 6 l-6 24 l-22 -8z M-10 18 l28 0 l6 22 l-30 4z" fill="#ffb84d" stroke="#d9862a" stroke-width="4"/>';
+        s += `<g opacity="${passed}" transform="translate(${lx},${ly})"><path d="M${r * .68} ${r * .68} l46 46" stroke="${C.ink}" stroke-width="18" stroke-linecap="round"/><circle r="${r}" fill="#fff" stroke="${C.ink}" stroke-width="9"/><g transform="scale(${r / 92})">${inner}</g></g>`;
+        const ok = w === 'wbc';
+        s += `<g opacity="${passed}" transform="translate(${x},${1120}) scale(${.8 + .2 * passed})"><rect x="-120" y="-50" width="240" height="100" rx="50" fill="${ok ? '#cdeed9' : '#eee6dc'}" stroke="${C.ink}" stroke-width="6"/>${text(0, 18, ok ? '有核 ✓' : '無核 ✕', 50, ok ? C.green : '#8a7c6e')}</g>`;
+      }
+    });
+    if (lt > .3 && lt < 2.8) s += `<rect x="${scan - 40}" y="560" width="80" height="460" rx="20" fill="#7ee0b0" opacity=".35"/><path d="M${scan} 590 V1070" stroke="#2fbf7f" stroke-width="6"/>`;
+    s += caption(lt, [{ at: .3, segs: [['只有'], ['白血球', C.blue, '#d6e2ff', 1.5], ['有細胞核']] }, { at: 3.0, segs: [['成熟紅血球'], ['沒有', C.redT, '#ffd6d9'], ['核']] }]);
+    return s;
+  } },
+  { dur: 6, f: lt => {   // 7 功能
+    let s = '';
+    const strips = [480, 760, 1040];
+    strips.forEach((y, i) => {
+      const a = .2 + i * 1.6, p = k(lt, a, .4); if (p <= 0) return;
+      s += `<g opacity="${p}" transform="translate(${(1 - p) * 60},0)"><rect x="100" y="${y}" width="880" height="250" rx="40" fill="${C.card}" stroke="${C.ink}" stroke-width="6"/>`;
+      const l = lt - a;
+      if (i === 0) {                 // 紅血球背氧氣跑
+        const x = 300 + Math.min(1, l / 2.4) * 300;
+        [0, 1, 2].forEach(j => s += `<g transform="translate(${x - 70 - j * 46},${y + 90 + Math.sin(l * 8 + j) * 8})"><circle r="26" fill="#d6f0ff" stroke="${C.ink}" stroke-width="5"/>${text(0, 11, 'O₂', 28, '#2a7fc1', 'middle', 900)}</g>`);
+        s += chara({ ...CAST.rbc, x, y: y + 130, s: .75, t: l * 2, hop: Math.abs(Math.sin(l * 9)) * 14 });
+        s += text(800, y + 115, '含血紅素', 44, C.redT) + text(800, y + 175, '運送氧氣', 44);
+      } else if (i === 1) {          // 白血球抓病菌
+        const gone = k(l, 1.1, .4), x = 240 + Math.min(1, l / 1.1) * 170;
+        if (gone < 1) s += `<g transform="translate(560,${y + 125}) scale(${1 - gone}) rotate(${l * 90})"><path d="${Array.from({ length: 16 }, (_, j) => { const r = j % 2 ? 50 : 32, an = j * Math.PI / 8; return (j ? 'L' : 'M') + (Math.cos(an) * r).toFixed(1) + ' ' + (Math.sin(an) * r).toFixed(1); }).join('') }Z" fill="#9bd36a" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M-14 -6 l8 4 M14 -6 l-8 4" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/></g>`;
+        [0, 1, 2].forEach(j => { const q = k(l, .7 + j * .15, .4); if (q > 0) s += `<g transform="translate(${400 + q * (120 + j * 20)},${y + 70 + j * 50}) rotate(${q * 200})" opacity="${1 - k(l, 1.6, .4)}"><path d="M0 14 V-2 L-12 -14 M0 -2 L12 -14" stroke="#2f4a8a" stroke-width="7" fill="none" stroke-linecap="round"/></g>`; });
+        s += chara({ ...CAST.wbc, x, y: y + 130, s: .7, t: l * 2, mood: gone > .5 ? 'proud' : 'happy' });
+        s += text(800, y + 115, '吞噬病原體', 44, C.blue) + text(800, y + 175, '產生抗體', 44);
+      } else {                       // 血小板貼 OK 繃
+        s += `<rect x="150" y="${y + 150}" width="520" height="60" rx="20" fill="#f6d2b8" stroke="${C.ink}" stroke-width="5"/><path d="M380 ${y + 180} h80" stroke="${C.redT}" stroke-width="10" stroke-linecap="round"/>`;
+        const drip = 1 - k(l, 1.0, .3);
+        if (drip > 0) s += `<circle cx="420" cy="${y + 215 + ((l * 120) % 30)}" r="9" fill="${C.redT}" opacity="${drip}"/>`;
+        const stick = k(l, .9, .3);
+        s += `<g opacity="${stick}" transform="translate(420,${y + 180 - (1 - stick) * 60})"><rect x="-70" y="-24" width="140" height="48" rx="16" fill="#fff" stroke="${C.ink}" stroke-width="5"/><rect x="-24" y="-24" width="48" height="48" fill="#f3d9b5"/></g>`;
+        s += chara({ ...CAST.plt, x: 260, y: y + 100, s: .62, t: l * 2, hop: stick < 1 ? 10 : 0, mood: stick >= 1 ? 'proud' : 'happy' });
+        s += text(830, y + 145, '血液凝固', 44, '#c26a10');
+      }
+      s += '</g>';
+    });
+    s += caption(lt, [{ at: .3, segs: [['紅血球'], ['運氧', C.redT, '#ffd6d9']] }, { at: 1.8, segs: [['白血球'], ['防禦', C.blue, '#d6e2ff', 1.9], ['・血小板'], ['凝血', '#c26a10', '#ffe2bf', 3.5]] }]);
+    return s;
+  } },
+  { dur: 4, f: lt => {   // 8 總整理（照課本表格）
+    let s = '';
+    const rows = [['種類', '紅血球', '白血球', '血小板'], ['形狀', '雙凹圓盤狀', '圓球形', '不規則'], ['大小', '次之', '最大', '最小'], ['數量', '最多', '最少', '次之'], ['細胞核', '無', '有', '無'], ['功能', '含血紅素|運送氧氣', '吞噬病原體|產生抗體', '和血液|凝固有關']];
+    const xs = [100, 260, 500, 740, 980], hs = [100, 96, 96, 96, 96, 150];
+    let y = 470;
+    rows.forEach((r, i) => {
+      const p = k(lt, .15 + i * .3, .3), h = hs[i];
+      s += `<g opacity="${p}">`;
+      r.forEach((cell, j) => {
+        const fill = i === 0 ? (j === 0 ? '#efe6d8' : [null, '#ffd6d9', '#e3ebff', '#ffe2bf'][j]) : (j === 0 ? '#efe6d8' : '#fff');
+        s += `<rect x="${xs[j]}" y="${y}" width="${xs[j + 1] - xs[j]}" height="${h}" fill="${fill}" stroke="${C.ink}" stroke-width="4"/>`;
+        const parts = cell.split('|'), sz = parts.length > 1 ? 36 : (j === 1 && i === 1 ? 38 : 44);
+        parts.forEach((pt, q) => s += text((xs[j] + xs[j + 1]) / 2, y + h / 2 + sz * .36 + (q - (parts.length - 1) / 2) * (sz + 8), pt, sz, i === 0 || j === 0 ? C.ink : C.ink, 'middle', i === 0 || j === 0 ? 900 : 700));
+      });
+      s += '</g>';
+      y += h;
+    });
+    s += `<rect x="100" y="470" width="880" height="${y - 470}" fill="none" stroke="${C.ink}" stroke-width="7" opacity="${k(lt, .15, .3)}"/>`;
+    ['rbc', 'wbc', 'plt'].forEach((w, i) => {
+      const q = back(lt, 2.2 + i * .15, .45); if (q <= 0) return;
+      s += chara({ ...CAST[w], x: 380 + i * 160, y: 1240, s: CAST[w].size * .62 * q, t: lt * 1.5 + i, hop: Math.max(0, Math.sin(lt * 8 + i)) * 14 });
+    });
+    s += caption(lt, [{ at: .3, segs: [['截圖存起來'], ['複習', C.green, '#cdeed9'], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+function header(i, t) {
+  if (i === 0) return dots(i, t);
+  return `${text(540, 340, '血液的組成', 64, C.ink)}<rect x="470" y="362" width="140" height="10" rx="5" fill="${C.red}"/>` + dots(i, t);
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="404" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? C.red : '#ddd2c3'}"/>`; }
+  return s;
+}
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i, t);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (!CARD) s += text(540, 1700, '國一自然｜循環系統', 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; $('.nx').textContent = page === SCENES.length - 1 ? '從頭 ↺' : '下一頁 ▶'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go(0);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

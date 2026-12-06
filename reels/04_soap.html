@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>04 肥皂怎麼做？為什麼能洗掉油？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Claude] 於 2026-12-06 審閱修改
+/* 04 肥皂怎麼做？為什麼能洗掉油？（5-3 肥皂與清潔劑，11 頁）— 分鏡見 台詞/04_肥皂_分鏡腳本.md
+   主圖「實驗台」：bench() 桌面＋beaker() 燒杯跟著步驟變化，講微觀時用分子示意。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  oil: { name: '油脂', col: '#e0a100', txt: '#a87800', light: '#fff0c2', body: '#ffd24d', dark: '#c99400' },
+  base: { name: '鹼', col: '#8a5cc7', txt: '#6e44a8', light: '#ece2fa', body: '#c4a6ee', dark: '#7a5cc0' },
+  soap: { name: '肥皂', col: '#1f9e8f', txt: '#16786c', light: '#d2f2ee', body: '#7fd6cb', dark: '#1f9e8f' },
+  gly: { name: '甘油', col: '#6f8aa0', txt: '#556f84', light: '#e3ebf1', body: '#c3d3df', dark: '#6f8aa0' },
+  al: { name: '乙醇', col: '#2f6fb0', txt: '#2f6fb0', light: '#d6e6ff', body: '#8fbef0', dark: '#2f6fb0' },
+};
+const KEYS = ['oil', 'base', 'soap', 'gly', 'al'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+/* ====== 角色：同一款身體，換顏色＋配件 ====== */
+const tagAcc = (str, col, w) => `<rect x="${-w / 2}" y="40" width="${w}" height="30" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="4"/><text x="0" y="63" text-anchor="middle" font-size="20" font-weight="900" fill="${col}" font-family="${FONT}">${str}</text>`;
+const ACC = {
+  oil: '', gly: '',
+  base: tagAcc('⚠腐蝕', C.exc, 96),
+  soap: [[-74, -56, 14], [80, -40, 11], [66, -88, 8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="3"/>`).join(''),
+  al: tagAcc('OH', F.al.txt, 64),
+};
+const SHP = { oil: 'drop', gly: 'drop' };
+const who = (key, o) => chara({ body: F[key].body, dark: F[key].dark, acc: ACC[key] || '', shape: SHP[key] || 'blob', ...o });
+const GOGGLE = `<rect x="-62" y="-30" width="124" height="40" rx="18" fill="#bfe6ff" fill-opacity=".55" stroke="${C.ink}" stroke-width="5"/>`;
+const xt = o => chara({ ...CAST.carbon, acc: CAST.carbon.acc + GOGGLE, ...o });
+
+/* ====== 主圖：實驗台 ====== */
+const BENCH = 1180;
+const bench = () => `<rect x="120" y="${BENCH}" width="840" height="22" rx="6" fill="#c9a77c" stroke="${C.ink}" stroke-width="5"/><path d="M170 ${BENCH + 22} V1250 M910 ${BENCH + 22} V1250" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>`;
+let UID = 0;
+/* 燒杯：layers＝由下往上 [{h, col}]；stir＝玻璃棒攪拌 */
+function beaker(x, base, o = {}) {
+  const w = o.w || 230, h = o.h || 190, top = base - h, id = 'bk' + (++UID), t = o.t || 0;
+  let s = `<clipPath id="${id}"><path d="M${x - w / 2} ${top} V${base - 20} Q${x - w / 2} ${base} ${x - w / 2 + 20} ${base} H${x + w / 2 - 20} Q${x + w / 2} ${base} ${x + w / 2} ${base - 20} V${top}Z"/></clipPath><g clip-path="url(#${id})">`;
+  let y = base;
+  (o.layers || []).forEach(L => { if (L.h <= 0) return; const wave = L.top ? Math.sin(t * 4) * 3 : 0; s += `<path d="M${x - w / 2} ${y} V${y - L.h + wave} Q${x} ${y - L.h - wave * 2} ${x + w / 2} ${y - L.h + wave} V${y}Z" fill="${L.col}"/>`; y -= L.h; });
+  s += `</g>`;
+  if (o.stir) { const a = Math.sin(t * 5) * 14; s += `<path d="M${x - 20 + a} ${base - 24} L${x + 50 - a * .3} ${top - 70}" stroke="#a9c7d8" stroke-width="10" stroke-linecap="round"/><path d="M${x - 20 + a} ${base - 24} L${x + 50 - a * .3} ${top - 70}" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" opacity=".5"/>`; }
+  s += `<path d="M${x - w / 2 - 14} ${top} H${x - w / 2} V${base - 20} Q${x - w / 2} ${base} ${x - w / 2 + 20} ${base} H${x + w / 2 - 20} Q${x + w / 2} ${base} ${x + w / 2} ${base - 20} V${top} H${x + w / 2 + 8}" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (let i = 1; i <= 3; i++) s += `<path d="M${x + w / 2 - 34} ${base - i * h / 4} h22" stroke="${C.ink}" stroke-width="3" opacity=".4"/>`;
+  return s;
+}
+/* 陶瓷纖維網＋三腳架＋酒精燈 */
+function heater(x, gauze, fire, t) {
+  let s = `<path d="M${x - 130} ${gauze + 10} L${x - 150} ${BENCH} M${x + 130} ${gauze + 10} L${x + 150} ${BENCH}" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<path d="M${x - 46} ${BENCH} Q${x - 54} ${BENCH - 60} ${x - 26} ${BENCH - 72} L${x - 14} ${BENCH - 90} H${x + 14} L${x + 26} ${BENCH - 72} Q${x + 54} ${BENCH - 60} ${x + 46} ${BENCH} Z" fill="#eaf6ff" stroke="${C.ink}" stroke-width="5"/><rect x="${x - 5}" y="${BENCH - 104}" width="10" height="16" fill="${C.ink}"/>`;
+  if (fire > 0) s += `<g opacity="${fire}">${flame(x, BENCH - 102, (BENCH - 102 - gauze - 6) * fire, t)}</g>`;
+  s += `<rect x="${x - 160}" y="${gauze}" width="320" height="12" rx="4" fill="#bdbdbd" stroke="${C.ink}" stroke-width="4"/>`;
+  return s;
+}
+function lens(cx, cy, r, inner, p) {
+  if (p <= 0) return '';
+  return `<g transform="translate(${cx},${cy}) scale(${p})"><path d="M${r * .7} ${r * .7} l${r * .4} ${r * .4}" stroke="${C.ink}" stroke-width="16" stroke-linecap="round"/><circle r="${r}" fill="#fff" stroke="${C.ink}" stroke-width="8"/>${inner}</g>`;
+}
+/* 肥皂分子：圓頭＝親水性端（青綠），尾巴＝親油性端（黃）。tail 朝 +x 方向 */
+const mole = (x, y, ang, s = 1) => `<g transform="translate(${x},${y}) rotate(${ang}) scale(${s})"><path d="M10 0 l8 -7 l8 7 l8 -7 l8 7 l8 -7 l8 7" fill="none" stroke="${F.oil.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle r="11" fill="${F.soap.body}" stroke="${C.ink}" stroke-width="3"/></g>`;
+function micelle(cx, cy, R, n, s = 1) {
+  let out = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${F.oil.body}" stroke="${C.ink}" stroke-width="4"/>`;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, d = R + 52 * s; out += mole(cx + Math.cos(a) * d, cy + Math.sin(a) * d, a * 180 / Math.PI + 180, s); }
+  return out;
+}
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const stepList = (lt, items) => items.map(([str, a, kind], i) => popIn(lt, a, pill(0, 0, str, kind || 'neutral', 28), 0, 0).replace('<g transform="translate(0,0)', `<g transform="translate(${130 + pillW(str, 28) / 2},${600 + i * 66})`)).join('');
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    let s = `<g opacity=".25">${bench()}${beaker(540, BENCH, { layers: [{ h: 90, col: '#cfe8ff' }], t: lt })}</g>`;
+    const p = back(lt, .05, .55);
+    s += `<g transform="translate(540,${720 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-420" y="-140" width="840" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${text(0, -20, `${ts('肥皂', F.soap.txt)}怎麼做？`, 92)}${text(0, 92, '為什麼能洗掉油？', 78)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${text(540, 920, '國二自然｜5-3 肥皂與清潔劑', 44, F.soap.txt, 'middle', 800)}</g>`;
+    const q = back(lt, .9, .5);
+    if (q > 0) s += xt({ x: 300, y: 1110, s: .7 * q, t: lt, hop: lt > 2.2 && lt < 2.6 ? Math.sin((lt - 2.2) / .4 * Math.PI) * 30 : 0 });
+    const r = back(lt, 1.2, .5);
+    if (r > 0) {
+      s += who('soap', { x: 740, y: 1110, s: .7 * r, t: lt + 1, mood: 'proud' });
+      [0, 1, 2, 3].forEach(j => { const ph = ((lt * .45 + j * .25) % 1); s += `<g opacity="${(1 - ph) * Math.min(1, r)}"><circle cx="${700 + j * 30 + Math.sin(ph * 6 + j) * 14}" cy="${1010 - ph * 120}" r="${16 + j * 2}" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="3"/><circle cx="${700 + j * 30 + Math.sin(ph * 6 + j) * 14}" cy="${1010 - ph * 120}" r="5" fill="${F.oil.col}"/></g>`; });
+    }
+    s += caption(lt, '封面', C.ink, [{ at: .9, segs: [seg('oil', '油'), ['加'], seg('base', '鹼'), ['，']] }, { at: 1.5, segs: [['會變成'], seg('soap', '肥皂'), ['？']] }]);
+    return s;
+  } },
+  { dur: 7, ch: '反應', f: lt => {   // 2 由來（傳說）
+    let s = popIn(lt, .2, pill(0, 0, '傳說', 'grey', 32), 540, 580);
+    const nodes = [[230, .4, '動物脂肪滴進', '木材灰燼（鹼性）'], [540, 1.8, '產生', '黃色物質'], [850, 3.2, '拿去洗衣服', '變乾淨了！']];
+    nodes.forEach(([x, a, t1, t2], i) => {
+      const q = back(lt, a, .45); if (q <= 0) return;
+      s += `<g transform="translate(${x},780) scale(${q})"><circle r="110" fill="#fff" stroke="${C.ink}" stroke-width="7"/>`;
+      if (i === 0) s += `<path d="M-70 60 Q0 10 70 60Z" fill="#b8b2aa" stroke="${C.ink}" stroke-width="4"/>${[0, 1, 2].map(j => `<path d="M${-20 + j * 20} ${-70 + ((lt * 60 + j * 30) % 110)} q8 12 0 18 q-8 -6 0 -18Z" fill="${F.oil.body}" stroke="${C.ink}" stroke-width="3"/>`).join('')}${text(0, -78, '🍖', 34)}`;
+      else if (i === 1) s += `<path d="M-60 40 Q-70 -10 -20 -20 Q10 -50 50 -20 Q80 0 60 40Z" fill="#f2d36b" stroke="${C.ink}" stroke-width="5"/>`;
+      else s += `<path d="M-50 -40 L-20 -56 Q0 -40 20 -56 L50 -40 L64 -6 L40 0 V56 H-40 V0 L-64 -6Z" fill="#e3f2ff" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>${[[-44, -70], [50, -66], [0, 74]].map(([sx, sy]) => `<path d="M${sx} ${sy - 12} v24 M${sx - 12} ${sy} h24" stroke="#ffc933" stroke-width="5" stroke-linecap="round" opacity="${.5 + .5 * Math.sin(lt * 6 + sx)}"/>`).join('')}`;
+      s += `</g>`;
+      s += fadeIn(lt, a + .3, text(x, 935, t1, 30, C.ink, 'middle', 800) + text(x, 975, t2, i === 0 ? 28 : 32, i === 0 ? F.base.txt : C.ink));
+      if (i < 2) { const r = k(lt, a + .9, .4); if (r > 0) s += `<g opacity="${r}">${arrowR(x + 120, 780, 70)}</g>`; }
+    });
+    s += popIn(lt, 4.6, `<rect x="-330" y="-50" width="660" height="100" rx="50" fill="${F.soap.light}" stroke="${F.soap.col}" stroke-width="6"/>${text(0, 16, `＝最早的${ts('皂化反應', F.soap.txt)}`, 46)}`, 540, 1110);
+    s += caption(lt, '由來', F.base.col, [{ at: .5, segs: [['脂肪＋木材灰燼（'], seg('base', '鹼性'), ['）']] }, { at: 4.6, segs: [['→最早的'], seg('soap', '肥皂')] }]);
+    return s;
+  } },
+  { dur: 8, ch: '反應', f: lt => {   // 3 反應式
+    let s = bench() + beaker(540, BENCH, { layers: [{ h: 70 + 40 * k(lt, 1.6, 1), col: lt > 2.4 ? '#d9f0e8' : '#fff3cf', top: 1 }], t: lt, stir: lt > 1.6 && lt < 4 });
+    s += fadeIn(lt, .2, text(540, 600, `${ts('油脂', F.oil.txt)}＋${ts('氫氧化鈉', F.base.txt)} → ${ts('肥皂', F.soap.txt)}＋${ts('甘油', F.gly.txt)}`, 50));
+    const ch = [['oil', 210, 830, '油脂', .5], ['base', 380, 830, '氫氧化鈉', .8], ['soap', 700, 830, '肥皂', 3.0, '脂肪酸鈉'], ['gly', 870, 830, '甘油', 3.4, '丙三醇']];
+    ch.forEach(([kk, x, y, nm, a, sub]) => {
+      const q = back(lt, a, .45); if (q <= 0) return;
+      s += who(kk, { x, y, s: .5 * q, t: lt + x, mood: kk === 'soap' ? 'proud' : 'happy' }) + `<g opacity="${Math.min(1, q)}">${pill(x, y + 88, nm, kk, 28)}${sub ? text(x, y + 150, sub, 24, C.mute, 'middle', 800) : ''}</g>`;
+    });
+    // 進出燒杯的箭頭
+    const a1 = k(lt, 1.4, .5), a2 = k(lt, 2.8, .5);
+    if (a1 > 0) s += `<path d="M300 950 Q380 1000 ${300 + 120 * a1} ${950 + 60 * a1}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-dasharray="10 10"/>`;
+    if (a2 > 0) s += `<path d="M660 1030 Q700 1030 ${660 + 90 * a2} ${1030 - 22 * a2}" fill="none" stroke="${C.ink}" stroke-width="5" stroke-dasharray="10 10"/>`;
+    const w = k(lt, 4.4, .3) * (lt < 6 ? .6 + .4 * Math.abs(Math.sin(lt * 6)) : 1);
+    if (w > 0) s += `<g opacity="${w}">${pill(380, 690, '⚠ 強腐蝕性，小心操作', 'exc', 24)}</g>`;
+    s += caption(lt, '反應式', F.soap.col, [{ at: .3, segs: [seg('oil', '油脂'), ['＋'], seg('base', '氫氧化鈉')] }, { at: 3.0, segs: [['→'], seg('soap', '肥皂'), ['＋'], seg('gly', '甘油')] }]);
+    return s;
+  } },
+  { dur: 8, ch: '實驗', f: lt => {   // 4 第 1 步：混合
+    const oil = 40 * k(lt, .6, .6), et = 40 * k(lt, 1.4, .6), na = 40 * k(lt, 3.0, .8), mix = k(lt, 3.4, 1.2);
+    let s = bench() + beaker(620, BENCH, { layers: [{ h: oil + et + na, col: mix > 0 ? lerpC('#ffe9a8', '#efe3f7', mix * .6) : (et > 0 ? '#fff0c4' : F.oil.body), top: 1 }], t: lt, stir: lt > 2.0 });
+    s += stepList(lt, [['椰子油 10 mL', .5, 'oil'], ['乙醇 10 mL', 1.3, 'al'], ['氫氧化鈉水溶液 10 mL', 2.9, 'base']]);
+    s += fadeIn(lt, 2.0, text(760, 930, '玻璃棒攪拌', 28, C.mute, 'start', 800));
+    const q = back(lt, 1.6, .45);
+    if (q > 0) s += who('al', { x: 300, y: 1090, s: .55 * q, t: lt }) + popIn(lt, 2.2, bubble(0, 0, '我只幫忙混合', F.al.txt, 30), 320, 950);
+    s += popIn(lt, 4.6, pill(0, 0, '不是反應物', 'exc', 26), 300, 1160 - 2);
+    s += caption(lt, '第 1 步', F.base.col, [{ at: .3, segs: [['加'], seg('al', '乙醇'), ['：幫助混合']] }, { at: 4.6, segs: [['乙醇'], ['不是', C.exc, C.excL], ['反應物']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '實驗', f: lt => {   // 5 第 2 步：加熱攪拌、加水
+    const fire = k(lt, .4, .4), thick = k(lt, 1.2, 2), water = 30 * k(lt, 4.0, .8);
+    let s = bench() + heater(620, 1000, fire, lt) + beaker(620, 1000, { h: 170, layers: [{ h: 110 + water, col: lerpC('#efe3f7', '#f4e7c4', thick), top: 1 }], t: lt * (1 - .8 * thick), stir: true });
+    [0, 1, 2].forEach(j => { const ph = ((lt * .6 + j * .33) % 1); if (fire > .5) s += `<path d="M${580 + j * 40} ${800 - ph * 60} q-10 -12 0 -24 q10 -12 0 -24" fill="none" stroke="#bdbdbd" stroke-width="5" stroke-linecap="round" opacity="${1 - ph}"/>`; });
+    s += stepList(lt, [['加熱＋攪拌', .4, 'neutral'], ['變成黏稠狀', 2.6, 'oil'], ['加蒸餾水 20 mL', 3.9, 'grey']]);
+    const q = back(lt, 4.4, .45);
+    if (q > 0) s += chara({ ...CAST.drop, x: 270, y: 1100, s: .48 * q, t: lt }) + popIn(lt, 5.0, bubble(0, 0, '我不是催化劑', '#2a7fc1', 30), 300, 960);
+    s += caption(lt, '第 2 步', F.base.col, [{ at: .4, segs: [['加熱攪拌→'], ['加快', C.ok, C.okL], ['反應']] }, { at: 3.9, segs: [['加水幫忙攪拌']] }, { at: 5.0, segs: [['水'], ['不是', C.exc, C.excL], ['催化劑']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '實驗', f: lt => {   // 6 第 3 步：鹽析
+    const pour = k(lt, .8, 1.6), soap = k(lt, 2.6, 1.2);
+    let s = bench();
+    // 小燒杯傾倒
+    const ang = -55 * k(lt, .5, .5) * (1 - k(lt, 3.0, .5));
+    s += `<g transform="rotate(${ang} 330 ${BENCH - 160})">${beaker(330, BENCH - 70, { w: 150, h: 130, layers: [{ h: 80 * (1 - pour), col: '#f4e7c4' }], t: lt })}</g>`;
+    if (pour > 0 && pour < 1) s += `<path d="M420 ${BENCH - 230} Q470 ${BENCH - 200} 520 ${BENCH - 150}" fill="none" stroke="#f4e7c4" stroke-width="12" stroke-linecap="round"/>`;
+    s += beaker(640, BENCH, { w: 280, h: 230, layers: [{ h: 140, col: '#cfe8ff', top: 1 }, { h: 30 * soap, col: F.soap.body }], t: lt, stir: lt > 1 && lt < 3 });
+    s += fadeIn(lt, .3, text(640, 1235, '飽和食鹽水', 28, '#2a7fc1'));
+    s += fadeIn(lt, 3.6, `<path d="M790 ${BENCH - 155} h40" stroke="${C.ink}" stroke-width="4"/>` + text(840, BENCH - 145, ts('上層：肥皂', F.soap.txt), 30, C.ink, 'start'));
+    s += fadeIn(lt, 4.2, `<path d="M790 ${BENCH - 70} h40" stroke="${C.ink}" stroke-width="4"/>` + text(840, BENCH - 78, '下層：', 26, C.ink, 'start', 800) + text(840, BENCH - 44, `食鹽水＋${ts('甘油', F.gly.txt)}`, 26, C.ink, 'start', 800));
+    s += popIn(lt, 5.2, `<rect x="-340" y="-36" width="680" height="72" rx="36" fill="#fff" stroke="${C.mute}" stroke-width="4"/>${text(0, 11, '沒有發生反應，只是靠溶解度、密度分開', 28, C.ink, 'middle', 800)}`, 540, 640);
+    s += caption(lt, '第 3 步', F.base.col, [{ at: .3, segs: [['倒入飽和食鹽水＝'], seg('soap', '鹽析')] }, { at: 3.6, segs: [seg('soap', '肥皂'), ['浮在上層']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '實驗', f: lt => {   // 7 檢驗：酸鹼性＋去汙
+    let s = bench();
+    s += fadeIn(lt, .2, `<rect x="130" y="580" width="400" height="580" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="5"/><rect x="550" y="580" width="400" height="580" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="5"/>` + text(330, 632, '① 酸鹼性', 34) + text(750, 632, '② 去汙能力', 34));
+    // 石蕊試紙
+    const blue = k(lt, 1.6, .6);
+    s += fadeIn(lt, .5, `<ellipse cx="330" cy="900" rx="130" ry="40" fill="#eef6f5" stroke="${C.ink}" stroke-width="5"/><ellipse cx="330" cy="892" rx="90" ry="22" fill="${F.soap.light}"/>` +
+      `<g transform="rotate(-30 330 820)"><rect x="300" y="700" width="40" height="150" rx="6" fill="${lerpC('#f28a8a', '#6a9ae0', blue)}" stroke="${C.ink}" stroke-width="4"/></g>`);
+    s += fadeIn(lt, 2.2, text(330, 1010, '紅色石蕊試紙', 30, C.ink, 'middle', 800) + text(330, 1056, ts('→ 變藍色', '#3a6fc0'), 34) + text(330, 1112, `肥皂水呈${ts('鹼性', F.base.txt)}`, 32));
+    // 試管：水＋沙拉油
+    const shake = lt > 4.0 && lt < 5.2 ? Math.sin(lt * 30) * 8 : 0, mixd = k(lt, 4.6, .6);
+    s += fadeIn(lt, 2.8, `<g transform="rotate(${shake} 750 900)"><path d="M710 700 V960 Q710 1000 750 1000 Q790 1000 790 960 V700" fill="#fff" stroke="${C.ink}" stroke-width="5"/>` +
+      (mixd < 1 ? `<g opacity="${1 - mixd}"><rect x="713" y="860" width="74" height="40" fill="${F.oil.body}"/><path d="M713 900 V960 Q713 996 750 996 Q787 996 787 960 V900Z" fill="#cfe8ff"/></g>` : '') +
+      `<g opacity="${mixd}"><path d="M713 860 V960 Q713 996 750 996 Q787 996 787 960 V860Z" fill="#e6efd6"/></g></g>`);
+    s += fadeIn(lt, 3.2, text(750, 1040, mixd > .5 ? '加肥皂搖一搖' : '油在上、水在下', 28, C.ink, 'middle', 800) + text(750, 1086, mixd > .5 ? ts('界線消失', F.soap.txt) : '分成兩層', 32) + (mixd > .5 ? text(750, 1130, '→ 能去汙', 30, F.soap.txt) : ''));
+    s += caption(lt, '檢驗', F.base.col, [{ at: 2.2, segs: [['紅色石蕊→藍：'], seg('base', '鹼性')] }, { at: 4.8, segs: [['油水不分層：能'], seg('soap', '去汙')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '去汙', f: lt => {   // 8 去汙原理
+    let s = '';
+    // 大分子示意
+    const m = back(lt, .3, .5);
+    if (m > 0) s += `<g transform="translate(400,640) scale(${2.2 * m})">${mole(0, 0, 0, 1)}</g>`;
+    s += fadeIn(lt, .9, `<path d="M400 600 V560" stroke="${C.ink}" stroke-width="4"/>` + text(400, 552, ts('頭：親水性端', F.soap.txt), 30));
+    s += fadeIn(lt, 1.4, `<path d="M560 670 V700" stroke="${C.ink}" stroke-width="4"/>` + text(560, 730, ts('尾巴：親油性端', F.oil.txt), 30));
+    // 三格
+    const panels = [[250, '1 包圍', 2.4], [540, '2 拉起', 4.0], [830, '3 分離', 5.6]];
+    panels.forEach(([x, nm, a], i) => {
+      const q = k(lt, a, .4); if (q <= 0) return;
+      s += `<g opacity="${q}"><rect x="${x - 135}" y="780" width="270" height="330" rx="22" fill="#eef7ff" stroke="${C.ink}" stroke-width="5"/><rect x="${x - 135}" y="1060" width="270" height="50" fill="#c9a77c"/>`;
+      if (i === 0) {
+        s += `<path d="M${x - 60} 1060 Q${x} 960 ${x + 60} 1060Z" fill="${F.oil.body}" stroke="${C.ink}" stroke-width="4"/>`;
+        [200, 228, 256, 284, 312, 340].forEach(a => { const r = a * Math.PI / 180, d = 104; s += mole(x + Math.cos(r) * d, 1060 + Math.sin(r) * d * .8, a + 180, .8); });
+      } else if (i === 1) s += micelle(x, 960 - 20 * k(lt, a, 1), 30, 9, .6) + `<path d="M${x - 40} 1058 Q${x} 1050 ${x + 40} 1058" fill="none" stroke="${F.oil.col}" stroke-width="4" opacity=".5"/>`;
+      else s += micelle(x + 20 * Math.sin(lt), 930 + 10 * Math.sin(lt * 2), 26, 8, .55) + [[x - 60, 1020], [x + 50, 1000]].map(([bx, by]) => `<circle cx="${bx}" cy="${by - ((lt * 30) % 60)}" r="12" fill="#fff" fill-opacity=".6" stroke="${C.ink}" stroke-width="3"/>`).join('');
+      s += text(x, 828, nm, 30, C.ink) + `</g>`;
+      if (i < 2 && lt > a + .6) s += arrowR(x + 112, 940, 40);
+    });
+    s += caption(lt, '去汙原理', F.soap.col, [{ at: 1.4, segs: [['尾巴'], seg('oil', '親油'), ['：鑽進油汙']] }, { at: 4.0, segs: [['頭'], seg('soap', '親水'), ['：帶進水中']] }]);
+    return s;
+  } },
+  { dur: 7, ch: '去汙', f: lt => {   // 9 肥皂 vs 合成清潔劑
+    let s = bench();
+    const L = back(lt, .3, .45), R = back(lt, 1.6, .45);
+    if (L > 0) s += `<g transform="translate(320,0)" opacity="${Math.min(1, L)}">${who('oil', { x: -90, y: 700, s: .4 * L, t: lt })}${text(30, 690, '動植物油脂', 30, F.oil.txt, 'start')}
+      <path d="M0 790 v60" stroke="${C.ink}" stroke-width="6"/><path d="M-12 838 l12 12 l12 -12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-110" y="${BENCH - 160}" width="220" height="150" rx="34" fill="${F.soap.body}" stroke="${C.ink}" stroke-width="6"/>${text(0, BENCH - 72, '肥皂', 44, '#fff')}</g>`;
+    if (R > 0) s += `<g transform="translate(760,0)" opacity="${Math.min(1, R)}"><rect x="-110" y="640" width="90" height="90" rx="12" fill="#5b5b66" stroke="${C.ink}" stroke-width="5"/><path d="M-110 668 h90 M-110 702 h90" stroke="#9a9aa6" stroke-width="4"/>${text(0, 698, '石油提煉', 30, C.ink, 'start')}
+      <path d="M0 790 v60" stroke="${C.ink}" stroke-width="6"/><path d="M-12 838 l12 12 l12 -12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-70 ${BENCH} V${BENCH - 220} Q-70 ${BENCH - 250} -40 ${BENCH - 250} H-10 V${BENCH - 290} H30 V${BENCH - 250} Q70 ${BENCH - 250} 70 ${BENCH - 220} V${BENCH}Z" fill="#9ed8f5" stroke="${C.ink}" stroke-width="6"/>${text(0, BENCH - 120, '清潔劑', 34, C.ink)}${text(0, 1235, '洗碗精、洗髮精、洗衣精', 24, C.mute, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .9, text(320, 1235, '水溶液呈鹼性', 24, C.mute, 'middle', 800));
+    s += popIn(lt, 3.0, pill(0, 0, '兩者都能去汙', 'ok', 32), 540, 930);
+    s += caption(lt, '比一比', F.gly.col, [{ at: .3, segs: [['肥皂：'], seg('oil', '油脂'), ['做的']] }, { at: 1.6, segs: [['合成清潔劑：'], ['石油', C.carb, C.carbL], ['提煉']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '陷阱', f: lt => {   // 10 陷阱：112 會考
+    let s = badge(lt, '112 會考', 870, 560);
+    const steps = [['步驟一', '油＋乙醇＋鹼'], ['步驟二', '加熱攪拌'], ['步驟三', '加水攪拌'], ['步驟四', '倒入食鹽水']];
+    steps.forEach(([a, b], i) => { const x = 130 + i * 210; s += fadeIn(lt, .3 + i * .2, `<rect x="${x}" y="610" width="194" height="120" rx="18" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + text(x + 97, 658, a, 30) + text(x + 97, 702, b, 24, C.mute, 'middle', 800)); });
+    const opts = [['(A) 步驟一的物質都是反應物', '乙醇只幫忙混合', false], ['(B) 步驟二是避免反應太快', '加熱是為了加快反應', false], ['(C) 步驟三加的水是催化劑', '水只是幫忙攪拌', false], ['(D) 步驟四是為了分離生成物', '鹽析：分開肥皂和甘油', true]];
+    opts.forEach(([o, why, ok], i) => {
+      const y = 800 + i * 108, a = 1.2 + i * .3, c = k(lt, 4.0 + i * .5, .35);
+      s += fadeIn(lt, a, `<rect x="120" y="${y - 44}" width="840" height="96" rx="20" fill="${ok && c > .5 ? C.okL : '#fff'}" stroke="${ok && c > .5 ? C.ok : '#d9cdbd'}" stroke-width="4"/>` + text(150, y - 2, o, 32, C.ink, 'start', 800));
+      if (c > 0) s += `<g opacity="${c}">${ok ? '' : `<path d="M150 ${y - 12} H${150 + W(o) * 32}" stroke="${C.exc}" stroke-width="5"/>`}${text(150, y + 38, why, 26, ok ? C.ok : C.exc, 'start')}${ok ? check(910, y, .7) : cross(910, y, .7)}</g>`;
+    });
+    s += swap(lt, 5.6,
+      caption(lt, '陷阱', C.exc, [{ at: .3, segs: [['哪一個說法正確？']] }]),
+      caption(lt, '陷阱', C.exc, [{ at: 5.6, segs: [['乙醇、水都'], ['不是', C.exc, C.excL], ['反應物']] }, { at: 6.2, segs: [['鹽析＝'], seg('soap', '分離'), ['生成物']] }]));
+    return s;
+  } },
+  { dur: 6.5, ch: 'all', f: lt => {   // 11 總整理
+    let s = '';
+    const cards = [['1 反應式', F.soap.col, ['油脂＋氫氧化鈉', '→ 肥皂＋甘油']], ['2 實驗陷阱', F.base.col, ['乙醇：幫助混合', '食鹽水：鹽析分離']], ['3 去汙雙面人', F.oil.col, ['尾巴親油：抓油汙', '頭親水：溶入水']], ['4 比一比', F.gly.col, ['肥皂：油脂，鹼性', '清潔劑：石油提煉']]];
+    cards.forEach(([t, col, lines], i) => {
+      const x = i % 2 ? 550 : 110, y = i < 2 ? 580 : 900;
+      s += fadeIn(lt, .2 + i * .4, `<rect x="${x}" y="${y}" width="420" height="290" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="6"/><path d="M${x} ${y + 66} V${y + 28} Q${x} ${y} ${x + 28} ${y} H${x + 392} Q${x + 420} ${y} ${x + 420} ${y + 28} V${y + 66}Z" fill="${col}" stroke="${C.ink}" stroke-width="6"/>` +
+        text(x + 24, y + 46, t, 36, '#fff', 'start') + lines.map((L, j) => text(x + 24, y + 140 + j * 70, L, 33, C.ink, 'start', 800)).join(''));
+    });
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += xt({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 12, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['反應', F.soap.col], ['實驗', F.base.col], ['去汙', F.oil.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `${ts('肥皂', F.soap.txt)}怎麼做？為什麼能洗掉油？`, 56) + dots(i);
+  const ch = SCENES[i].ch, w = 150, gap = 24, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 32, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.soap.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = ['oil', 'base', 'soap', 'gly'].map(kk => [F[kk].name, F[kk].col]), note = '＊顏色只用來分類';
+  const ws = items.map(([t]) => W(t) * 32 + 64), total = ws.reduce((a, b) => a + b, 0) + W(note) * 24;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 14}" cy="1279" r="13" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 36, 1290, t, 32, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1288, note, 24, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜5-3 肥皂與清潔劑';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>
