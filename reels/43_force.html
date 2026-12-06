@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>43 看不見的力，怎麼看出來？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 43 看不見的力，怎麼看出來？（6-1 力與平衡，12 頁）— 分鏡見 台詞/43_力與平衡_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  push: { name: '施力',   col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  grav: { name: '重力',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  sup:  { name: '支撐力', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#a3d3ac', dark: '#357a44' },
+  net:  { name: '合力',   col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9a97', dark: '#b03a36' },
+};
+const KEYS = ['push', 'grav', 'sup', 'net'];
+const ROUTE = ['種類', '效應', '表示', '平衡'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const scaleMini = `<rect x="-8" y="-20" width="16" height="36" rx="4" fill="#fff" ${SW}/><circle cx="0" cy="-24" r="5" fill="#9a9a9a" ${SW}/><path d="M0 16 v10 a4 4 0 0 0 8 0" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
+
+/* ====== 力箭頭 force(x, y, len, ang, col, label) ====== */
+function force(x, y, len, ang, col, label, lblOff = {}) {
+  const rad = ang * Math.PI / 180;
+  const ex = x + Math.cos(rad) * len, ey = y + Math.sin(rad) * len;
+  const bx = x + Math.cos(rad) * (len - 14), by = y + Math.sin(rad) * (len - 14);
+  const nx = -Math.sin(rad) * 10, ny = Math.cos(rad) * 10;
+  let s = `<line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<polygon points="${ex},${ey} ${bx + nx},${by + ny} ${bx - nx},${by - ny}" fill="${col}"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="6" fill="${C.ink}"/>`;
+  if (label) {
+    const lx = (x + ex) / 2 + (lblOff.dx ?? (Math.abs(Math.sin(rad)) > .5 ? 20 : 0));
+    const ly = (y + ey) / 2 + (lblOff.dy ?? (Math.abs(Math.sin(rad)) > .5 ? 6 : -18));
+    s += T(lx, ly, label, lblOff.size ?? 22, col, lblOff.anchor ?? (Math.abs(Math.sin(rad)) > .5 ? 'start' : 'middle'));
+  }
+  return s;
+}
+
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j;
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.push.light : '#f5f1ea'}" stroke="${on ? F.push.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 26, on ? F.push.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function spring(lt, x, y, o = {}) {
+  const len = o.len ?? 90, w = o.w ?? '';
+  let pts = `M${x} ${y} v12 `;
+  const n = 5, step = len / n;
+  for (let i = 0; i < n; i++) pts += `L${x + (i % 2 ? -14 : 14)} ${y + 12 + (i + .5) * step} `;
+  pts += `L${x} ${y + 12 + len} v12`;
+  let s = `<rect x="${x - 28}" y="${y - 8}" width="56" height="10" rx="4" fill="#8e7f71" ${SW}/>`;
+  s += `<path d="${pts}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  if (w) s += `<rect x="${x - 24}" y="${y + 24 + len}" width="48" height="36" rx="8" fill="${F.push.light}" stroke="${F.push.col}" stroke-width="3.5"/>` + T(x, y + 49 + len, w, 18, F.push.txt);
+  return s;
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '看不見的力', 76)}${T(0, 92, '怎麼看出來？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜6-1 力與平衡', 36, F.push.txt, 'middle', 800)}</g>`;
+    // 封面三個小圖：磁鐵吸迴紋針、手推購物車、拉長橡皮筋
+    const ICON = {
+      magnet: (x, y, lt2) => {
+        const pull = 6 * Math.sin(lt2 * 6);
+        return `<g transform="translate(${2 * (x - 20)},0) scale(-1,1)"><path d="M${x - 70} ${y - 45} h28 v40 a22 22 0 0 0 44 0 v-40 h28 v40 a50 50 0 0 1 -100 0 z" transform="rotate(-90 ${x - 20} ${y})" fill="#d9534f" ${SW}/>` +
+          `<rect x="${x - 72}" y="${y - 52}" width="30" height="26" fill="#9ab" ${SW}/><rect x="${x - 72}" y="${y + 26}" width="30" height="26" fill="#9ab" ${SW}/></g>` +
+          `<path d="M${x + 58 + pull} ${y - 12} h34 a10 10 0 0 1 0 20 h-28 a6 6 0 0 1 0 -12 h22" fill="none" stroke="#7a7a7a" stroke-width="5" stroke-linecap="round"/>` +
+          force(x + 96 + pull, y + 34, 46, 180, F.push.col, '');
+      },
+      cart: (x, y, lt2) => {
+        const dx = 8 * Math.sin(lt2 * 4);
+        return `<g transform="translate(${dx},0)"><path d="M${x - 40} ${y - 40} h90 l-12 50 h-68 z" fill="#cfe3f3" ${SW}/>` +
+          `<path d="M${x - 40} ${y - 40} l-14 -14 h-14" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>` +
+          `<circle cx="${x - 20}" cy="${y + 24}" r="9" fill="${C.ink}"/><circle cx="${x + 28}" cy="${y + 24}" r="9" fill="${C.ink}"/></g>` +
+          force(x - 100 + dx, y - 52, 48, 0, F.push.col, '');
+      },
+      band: (x, y, lt2) => {
+        const st = 20 + 10 * Math.sin(lt2 * 4);
+        return `<circle cx="${x - 40 - st}" cy="${y}" r="9" fill="${C.ink}"/><circle cx="${x + 40 + st}" cy="${y}" r="9" fill="${C.ink}"/>` +
+          `<path d="M${x - 40 - st} ${y - 9} Q${x} ${y - 3} ${x + 40 + st} ${y - 9} M${x - 40 - st} ${y + 9} Q${x} ${y + 3} ${x + 40 + st} ${y + 9}" fill="none" stroke="#c98a3a" stroke-width="6"/>` +
+          force(x - 40 - st, y + 36, 40, 180, F.push.col, '') + force(x + 40 + st, y + 36, 40, 0, F.push.col, '');
+      },
+    };
+    [['磁鐵吸迴紋針', 220, .5, 'magnet'], ['手推購物車', 470, .9, 'cart'], ['拉長橡皮筋', 720, 1.3, 'band']].forEach(([nm, x, at, ic]) => {
+      s += fadeIn(lt, at, card(x - 115, 930, 230, 210, F.push.light, F.push.col, 3.5, 16) + ICON[ic](x, 1010, lt) + T(x, 1118, nm, 24, F.push.txt));
+    });
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 920, y: 1130, s: .4 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, scaleMini, 870, 1120);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['看不見的力']] }, { at: 2.0, segs: [['怎麼'], seg('push', '看出來', 2.2), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '種類', f: lt => {   // 2 力的種類
+    let s = routeStrip(0);
+    s += fadeIn(lt, .2, card(110, 625, 415, 420, F.grav.light, F.grav.col, 4) +
+      pill(318, 672, '超距力（不用碰到）', 'grav', 24) +
+      T(318, 745, '• 跳傘員落下 → 重力', 24, F.grav.txt) +
+      T(318, 815, '• 磁鐵吸迴紋針 → 磁力', 24, C.ink) +
+      T(318, 885, '• 頭髮豎起 → 靜電力', 24, C.ink) +
+      force(318, 925, 70, 90, F.grav.col, '重力'));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 420, F.push.light, F.push.col, 4) +
+      pill(762, 672, '接觸力（需要接觸）', 'push', 24) +
+      T(762, 745, '• 拉購物車 → 拉力', 24, F.push.txt) +
+      T(762, 815, '• 泳圈浮水 → 浮力', 24, C.ink) +
+      T(762, 885, '• 壓縮彈簧 → 彈力', 24, C.ink) +
+      T(762, 955, '• 推箱子 → 摩擦力', 24, C.ink));
+    s += fadeIn(lt, 3.0, card(110, 1070, 860, 135, '#fff', C.ink, 3.5) +
+      T(540, 1122, '磁浮列車懸浮在軌道上方（不碰軌道）', 25, F.grav.txt) +
+      T(540, 1172, `行進時接觸力只有「${ts('空氣阻力', F.push.txt)}」；磁力、重力都是超距力`, 24, C.ink));
+    s += caption(lt, '力的種類', F.push.txt, [{ at: 1.5, segs: [['不用碰到的']] }, { at: 3.0, segs: [['叫'], seg('push', '超距力', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '效應', f: lt => {   // 3 力的效應
+    let s = routeStrip(1) + fadeIn(lt, .2, pill(540, 645, '力看不見，但看得出對物體的影響 ＝ 力的效應', 'push', 24));
+    s += fadeIn(lt, .8, card(110, 690, 415, 360, F.push.light, F.push.col, 4) +
+      pill(318, 738, '① 改變形狀', 'push', 26) +
+      T(318, 810, '拉長橡皮筋・壓扁鋁罐', 22, C.ink) +
+      T(318, 865, '捏陶土・扭毛巾', 22, C.ink) +
+      T(318, 920, '吹氣球・地層隆起', 22, C.ink) +
+      T(318, 990, '（麵團壓扁、海綿擠水）', 20, F.push.txt));
+    s += fadeIn(lt, 1.8, card(555, 690, 415, 360, F.sup.light, F.sup.col, 4) +
+      pill(762, 738, '② 改變運動狀態', 'sup', 26) +
+      T(762, 810, '方向改變：桌球拍擊球轉彎', 22, C.ink) +
+      T(762, 865, '快慢改變：推書桌、投籃、騎車', 22, C.ink) +
+      T(762, 920, '球碰牆回彈・火車煞車減速', 22, C.ink) +
+      T(762, 990, '（蘋果掉落加速）', 20, F.sup.txt));
+    s += fadeIn(lt, 3.4, card(110, 1075, 860, 125, '#fff', C.ink, 3.5) +
+      T(540, 1126, '看物體有沒有「變形」或「改變方向／快慢」', 26, C.ink) +
+      T(540, 1172, '就能知道有沒有受到力的作用！', 25, F.push.txt));
+    s += caption(lt, '力的效應', F.push.txt, [{ at: 1.5, segs: [['改變'], seg('push', '形狀', 1.8)] }, { at: 3.0, segs: [['或改變'], seg('push', '運動', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '測量', f: lt => {   // 4 虎克定律
+    let s = routeStrip(1) + fadeIn(lt, .2, pill(540, 642, '在彈性限度內，用形狀改變程度測量力', 'push', 23));
+    s += fadeIn(lt, .6, card(110, 680, 560, 290, '#fff', C.ink, 4) +
+      spring(lt, 240, 710, { len: 70, w: 'F₁' }) + T(300, 785, 'ΔX₁', 22, F.push.txt) +
+      spring(lt, 440, 710, { len: 140, w: 'F₂＝2F₁' }) + T(525, 815, 'ΔX₂＝2ΔX₁', 22, F.push.txt));
+    s += carbChar({ x: 820, y: 840, s: .28, t: lt, mood: 'happy' });
+    s += fadeIn(lt, 2.2, card(110, 990, 860, 105, F.push.light, F.push.col, 4) +
+      T(540, 1036, `虎克定律（彈性限度內）：${ts('伸長量與外力成正比', F.push.txt)}`, 27) +
+      T(540, 1078, 'F₁ ÷ ΔX₁ ＝ F₂ ÷ ΔX₂ ＝ 定值', 24, C.ink));
+    s += fadeIn(lt, 3.6, card(110, 1112, 860, 102, '#fff', C.exc, 3.5) +
+      T(540, 1156, '超過彈性限度就無法恢復原狀 → 彈簧秤／磅秤（2 kg）有秤量限制', 23, C.exc));
+    s += caption(lt, '虎克定律', F.push.txt, [{ at: 1.5, segs: [['伸長量和外力']] }, { at: 3.0, segs: [['成'], seg('push', '正比', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '測量', f: lt => {   // 5 彈簧題
+    let s = routeStrip(1);
+    s += fadeIn(lt, .2, card(110, 625, 415, 465, '#fff', C.ink, 4) +
+      pill(318, 672, '例題一：求小鴨重量', 'push', 24) +
+      spring(lt, 185, 725, { len: 60 }) + T(185, 830, '原長 12 cm', 20) +
+      spring(lt, 315, 725, { len: 85, w: '20 gw' }) + T(315, 895, '14 cm (+2)', 20, F.push.txt) +
+      spring(lt, 445, 725, { len: 125, w: '小鴨' }) + T(445, 935, '17 cm (+5)', 20, C.exc) +
+      T(318, 1035, '算式：5 ÷ 2 × 20 ＝ 50 gw', 26, F.push.txt));
+    s += fadeIn(lt, 2.0, card(555, 625, 415, 465, F.push.light, F.push.col, 4) +
+      pill(762, 672, '例題二：求空盤彈簧長', 'push', 24) +
+      T(762, 755, '物重：0  |  50  |  70  |  100 gw', 22, C.ink) +
+      T(762, 815, '全長：？ |  16  |  18  |  21 cm', 22, F.push.txt) +
+      T(762, 910, '每多 20 gw 伸長 2 cm → 10 gw＝1 cm', 21, C.ink) +
+      T(762, 970, '50 gw 伸長 5 cm', 22, C.ink) +
+      T(762, 1035, '空盤 ＝ 16 － 5 ＝ 11 cm', 26, C.exc));
+    s += fadeIn(lt, 4.0, card(110, 1112, 860, 96, C.excL, C.exc, 4) +
+      T(540, 1170, '提醒：先算「伸長量 ＝ 全長 － 原長」，再列比例！', 28, C.exc));
+    s += caption(lt, '彈簧題', C.exc, [{ at: 1.5, segs: [['先算'], ['伸長量', C.exc, C.excL]] }, { at: 3.0, segs: [['再算比例']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '測量', f: lt => {   // 6 三要素
+    let s = routeStrip(2);
+    s += fadeIn(lt, .2, card(110, 625, 860, 155, F.grav.light, F.grav.col, 4) +
+      `<rect x="155" y="655" width="56" height="50" rx="8" fill="${F.grav.body}" ${SW}/>` + T(183, 688, '1 kg', 18) +
+      force(183, 705, 55, 90, F.grav.col, '1 kgw') +
+      T(600, 680, '生活常用單位：公克重（gw）、公斤重（kgw）', 24, C.ink) +
+      T(600, 735, '質量 1 kg 在地球表面受的重力 ＝ 1 kgw（重量）', 23, F.grav.txt));
+    s += fadeIn(lt, 1.4, card(110, 805, 860, 275, '#fff', C.ink, 4) +
+      `<rect x="140" y="995" width="800" height="16" rx="4" fill="#d9c09c" ${SW}/>` +
+      `<rect x="330" y="895" width="160" height="100" rx="10" fill="#e6cfa8" ${SW}/>` +
+      force(490, 945, 220, 0, F.push.col, 'F ＝ 30 gw') +
+      T(490, 976, '作用點 A', 20, C.ink) +
+      pill(260, 855, '① 作用點（箭尾）', 'neutral', 21) +
+      pill(540, 855, '② 大小（箭頭長度＋單位）', 'push', 21) +
+      pill(820, 855, '③ 方向（箭頭尖）', 'push', 21));
+    s += fadeIn(lt, 3.2, card(110, 1102, 860, 102, F.push.light, F.push.col, 4) +
+      T(540, 1146, '力的三要素：大小、方向、作用點', 28, F.push.txt) +
+      T(540, 1188, '畫力時，箭頭長度要照比例（例如 0.5 cm 代表 1 gw）', 22, C.ink));
+    s += caption(lt, '力的三要素', F.push.txt, [{ at: 1.5, segs: [['大小、方向']] }, { at: 3.0, segs: [seg('push', '作用點', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '平衡', f: lt => {   // 7 兩力平衡
+    let s = routeStrip(3);
+    s += fadeIn(lt, .2, card(110, 625, 860, 165, '#fff', C.ink, 4) +
+      `<line x1="250" y1="738" x2="830" y2="738" stroke="#c7a07a" stroke-width="10" stroke-linecap="round"/>` +
+      force(540, 738, 180, 180, F.push.col, '左拉力') + force(540, 738, 180, 0, F.sup.col, '右拉力') +
+      pill(540, 662, '同一物體（拔河繩子不動）', 'neutral', 22));
+    s += fadeIn(lt, 1.4, card(110, 810, 860, 95, F.sup.light, F.sup.col, 4) +
+      T(540, 852, `力的效果互相抵消，形狀與運動狀態不變 ＝ ${ts('平衡狀態', F.sup.txt)}`, 26) +
+      T(540, 890, '金屬環兩邊各掛彈簧秤：150 gw ＝ 150 gw', 22, C.mute));
+    [['① 大小相等', 110, 2.6], ['② 方向相反', 405, 3.4], ['③ 作用在同一直線', 700, 4.2]].forEach(([nm, x, at]) => {
+      s += fadeIn(lt, at, card(x, 935, 270, 250, F.sup.light, F.sup.col, 4) +
+        pill(x + 135, 1005, '兩力平衡條件', 'sup', 22) + T(x + 135, 1095, nm, 25, F.sup.txt));
+    });
+    s += caption(lt, '兩力平衡', F.sup.txt, [{ at: 1.5, segs: [['大小相等']] }, { at: 3.0, segs: [['方向'], seg('sup', '相反', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '平衡', f: lt => {   // 8 合力
+    let s = routeStrip(3);
+    s += fadeIn(lt, .2, card(110, 625, 860, 200, '#fff', C.ink, 4) +
+      `<circle cx="480" cy="725" r="24" fill="none" stroke="${C.ink}" stroke-width="6"/>` +
+      force(456, 725, 180, 180, F.push.col, '甲 150 gw') +
+      (lt < 1.5 ? force(504, 725, 120, 0, F.sup.col, '乙 100') + force(504, 755, 70, 0, F.grav.col, '丙 50') :
+      force(504, 725, 180, 0, F.net.col, '合力 丁＝150 gw')));
+    s += fadeIn(lt, 1.8, card(110, 845, 415, 150, F.sup.light, F.sup.col, 3.5) +
+      T(318, 902, '同方向：F合 ＝ F甲 ＋ F乙', 25, F.sup.txt) + T(318, 954, '方向相同直接相加', 22, C.ink) +
+      card(555, 845, 415, 150, F.net.light, F.net.col, 3.5) +
+      T(762, 902, '反方向：F合 ＝ F甲 － F乙', 25, F.net.txt) + T(762, 954, '方向跟較大的力相同', 22, C.ink));
+    s += fadeIn(lt, 3.2, T(540, 1042, '大小相等又反向 → 合力 ＝ 0（就是平衡！）', 26, F.sup.txt));
+    s += fadeIn(lt, 4.2, card(110, 1075, 860, 130, '#fff', C.ink, 3.5) +
+      T(540, 1126, '練習：鐵環三支彈簧秤平衡，左邊 F₁＝80 gw、右邊 F₂＝50 gw', 24, C.ink) +
+      T(540, 1176, `還需要向右 F₃ ＝ 80 － 50 ＝ ${ts('30 gw', F.net.txt)}`, 26));
+    s += caption(lt, '合力', F.net.txt, [{ at: 1.5, segs: [['同向相加']] }, { at: 3.0, segs: [['反向'], seg('net', '相減', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '平衡', f: lt => {   // 9 靜止受力
+    const boxes = [
+      ['① 彈簧秤吊木塊', '拉力 T ＝ 重力 W', '讀數 ＝ 物重', 110, .3],
+      ['② 木塊放桌上', '支撐力 F ＝ 重力 W', '合力 ＝ 0', 405, 1.4],
+      ['③ 秤壓＋彈簧秤', '磅秤 200＋秤 100', '物重 ＝ 300 gw', 700, 2.5],
+    ];
+    let s = routeStrip(3);
+    boxes.forEach(([hd, l1, l2, x, at]) => {
+      s += fadeIn(lt, at, card(x, 635, 270, 340, '#fff', F.sup.col, 4) + pill(x + 135, 688, hd, 'sup', 22) +
+        force(x + 135, 790, 55, 270, F.sup.col, '') + force(x + 135, 790, 55, 90, F.grav.col, '') +
+        T(x + 135, 895, l1, 22, C.ink) + T(x + 135, 940, l2, 24, F.sup.txt));
+    });
+    s += fadeIn(lt, 3.8, card(110, 1005, 860, 195, F.net.light, F.net.col, 4) +
+      T(540, 1068, '玻璃管內：磁鐵甲在管底，磁鐵乙浮在空中不動', 26, C.ink) +
+      T(540, 1126, `只要是「${ts('靜止的物體', F.net.txt)}」，所受的合力都是${ts('零', F.net.txt)}！`, 28));
+    s += caption(lt, '靜止受力', F.net.txt, [{ at: 1.5, segs: [['靜止的物體']] }, { at: 3.0, segs: [['合力是'], seg('net', '零', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '平衡', f: lt => {   // 10 氣球練習
+    let s = routeStrip(3);
+    s += fadeIn(lt, .2, card(110, 630, 860, 480, '#fff', C.ink, 4));
+    for (let x = 210; x <= 870; x += 60) s += `<line x1="${x}" y1="650" x2="${x}" y2="1090" stroke="#eee" stroke-width="2"/>`;
+    for (let y = 690; y <= 1050; y += 60) s += `<line x1="150" y1="${y}" x2="930" y2="${y}" stroke="#eee" stroke-width="2"/>`;
+    s += `<circle cx="420" cy="870" r="36" fill="#ffd9d6" stroke="${C.exc}" stroke-width="4"/>`;
+    s += force(420, 870, 150, 270, F.push.col, '空氣作用力 5 gw（5格）', { dx: -16, dy: -6, anchor: 'end' });
+    s += force(420, 870, 60, 90, F.grav.col, '重力 2 gw（2格）', { dx: -16, dy: 12, anchor: 'end' });
+    s += fadeIn(lt, 1.4, force(660, 870, 90, 270, F.net.col, '合力 3 gw 向上（3格）'));
+    s += fadeIn(lt, 2.6, force(660, 870, 90, 90, F.sup.col, '繩子拉力 3 gw 向下（3格）'));
+    s += fadeIn(lt, 3.6, card(110, 1128, 860, 82, F.sup.light, F.sup.col, 3.5) +
+      T(540, 1179, '拉住氣球的繩子拉力 ＝ 與合力大小相等、方向相反、同一直線', 25, F.sup.txt));
+    s += caption(lt, '氣球練習', F.sup.txt, [{ at: 1.5, segs: [['合力向上']] }, { at: 3.0, segs: [['繩子就'], seg('sup', '向下', 3.2), ['拉']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `彈簧的${ts('伸長量', F.push.txt)}和外力成正比，不是總長度`],
+      ['陷阱二', `力的效應不只改變運動狀態，也能改變${ts('形狀', F.push.txt)}`],
+      ['陷阱三', `寫力的大小一定要帶${ts('單位', C.exc)}（gw、kgw）`],
+      ['陷阱四', `彈簧秤兩端各拉 100 gw，讀數是 ${ts('100 gw', C.exc)}（不是 200 也不是 0）`],
+      ['陷阱五', `靜止的物體不是沒受力，而是${ts('合力為零', F.net.txt)}`],
+    ];
+    let s = routeStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 112, '#fff', C.exc, 3.5) +
+        pillL(132, y + 56, hd, 'exc', 22) + T(265, y + 64, body, 22, C.ink, 'start', 800));
+    });
+    s += carbChar({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['彈簧兩端各拉']] }, { at: 2.2, segs: [['100，讀數 '], ['100', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = routeStrip('all');
+    const items = [
+      ['種類', '超距力（不碰）／接觸力（要碰）', 110, 640],
+      ['效應', '改變形狀 ／ 改變運動狀態', 555, 640],
+      ['三要素', '大小（帶單位）、方向、作用點', 110, 800],
+      ['兩力平衡', '大小相等、方向相反、同一直線', 555, 800],
+    ];
+    items.forEach(([hd, body, x, y], i) => {
+      s += fadeIn(lt, .2 + i * .4, card(x, y, 415, 138, F.push.light, F.push.col, 3.5, 18) +
+        pill(x + 207, y + 42, hd, 'push', 24) + T(x + 207, y + 104, body, 23, C.ink));
+    });
+    s += fadeIn(lt, 2.0, card(110, 975, 650, 195, C.okL, C.ok, 4) +
+      spring(lt, 210, 1005, { len: 70, w: 'F' }) +
+      T(495, 1055, '虎克定律：伸長量 ∝ 外力', 26, F.push.txt) +
+      T(495, 1115, '同向相加、反向相減；靜止合力＝0', 25, C.ok));
+    s += carbChar({ x: 875, y: 1120, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['種類', '#2aa5a0'], ['效應', F.push.col], ['測量', '#e0a820'], ['平衡', F.sup.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `看不見的力，怎麼${ts('看出來', F.push.txt)}？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.push.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-1 力與平衡';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

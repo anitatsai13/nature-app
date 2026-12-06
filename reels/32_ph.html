@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>32 pH 值怎麼看？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 32 pH 值怎麼看？（3-3 水溶液的酸鹼性，12 頁）— 分鏡見 台詞/32_pH值_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  acid: { name: '酸性（H⁺）',   col: '#d0504a', txt: '#a83a35', light: '#f8dedc', body: '#eca29e', dark: '#a83a35' },
+  base: { name: '鹼性（OH⁻）',  col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  neu:  { name: '中性（pH 7）', col: '#4f9a4a', txt: '#357a32', light: '#e0f0dd', body: '#a8d4a2', dark: '#357a32' },
+  sol:  { name: '溶質',         col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+};
+const KEYS = ['acid', 'base', 'neu', 'sol'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+const carbMag = o => chara({ ...CAST.carbon, ...o });
+const magGlass = `<circle r="18" fill="#dff0fa" stroke="${C.ink}" stroke-width="4"/><line x1="12" y1="12" x2="26" y2="26" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`;
+
+/* ====== pH 尺 phRuler(lt, o) ====== */
+function phRuler(lt, o = {}) {
+  const x0 = o.x0 ?? 130, x1 = o.x1 ?? 950, y = o.y ?? 1090, w = x1 - x0, h = 42;
+  const px = ph => x0 + (ph / 14) * w;
+  let s = `<defs><linearGradient id="phG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#d8323c"/><stop offset="22%" stop-color="#ee7a2a"/>
+    <stop offset="43%" stop-color="#f2c81e"/><stop offset="50%" stop-color="#4f9a4a"/>
+    <stop offset="72%" stop-color="#3a7fc4"/><stop offset="100%" stop-color="#8a3ab0"/>
+  </linearGradient></defs>`;
+  s += `<rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="12" fill="url(#phG)" stroke="${C.ink}" stroke-width="4"/>`;
+  for (let p = 0; p <= 14; p++) {
+    const tx = px(p), bold = p === 7;
+    s += `<line x1="${tx}" y1="${y}" x2="${tx}" y2="${y + (bold ? h : 12)}" stroke="${bold ? '#fff' : C.ink}" stroke-width="${bold ? 4 : 2}"/>`;
+    s += T(tx, y - 10, `${p}`, bold ? 26 : 21, bold ? F.neu.txt : C.ink);
+  }
+  s += T(x0 + 28, y + h + 30, '酸性', 24, F.acid.txt) + T(px(7), y + h + 30, '中性', 24, F.neu.txt) + T(x1 - 28, y + h + 30, '鹼性', 24, F.base.txt);
+  if (o.ph != null) {
+    const val = typeof o.ph === 'function' ? o.ph(lt) : o.ph;
+    const tx = px(Math.max(0, Math.min(14, val)));
+    s += `<polygon points="${tx},${y - 2} ${tx - 14},${y - 24} ${tx + 14},${y - 24}" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  }
+  if (o.flags) {
+    o.flags.forEach((fl, i) => {
+      const fx = px(fl.ph), fy = y - 46 - (i % 2) * 56;
+      s += `<line x1="${fx}" y1="${y}" x2="${fx}" y2="${fy + 16}" stroke="${C.ink}" stroke-width="2.5"/>`;
+      s += pill(fx, fy, fl.label, fl.kind || 'neutral', 20);
+    });
+  }
+  return s;
+}
+
+/* ====== 離子蹺蹺板 seesaw(lt, o) ====== */
+function seesaw(lt, o = {}) {
+  const h = typeof o.h === 'function' ? o.h(lt) : (o.h ?? 1);
+  const oh = typeof o.oh === 'function' ? o.oh(lt) : (o.oh ?? 1);
+  const cy = o.cy ?? 0, pivX = o.pivX ?? 540, pivY = 910 + cy, sc = o.s ?? 1;
+  const tilt = Math.max(-14, Math.min(14, (oh - h) * 4)), rad = tilt * Math.PI / 180;
+  const dx = 220 * sc, lx = pivX - dx * Math.cos(rad), ly = pivY - dx * Math.sin(rad);
+  const rx = pivX + dx * Math.cos(rad), ry = pivY + dx * Math.sin(rad);
+  let s = `<polygon points="${pivX},${pivY + 6} ${pivX - 26 * sc},${pivY + 46 * sc} ${pivX + 26 * sc},${pivY + 46 * sc}" fill="#8e7f71" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<g transform="translate(${pivX},${pivY}) rotate(${tilt})"><rect x="${-270 * sc}" y="-6" width="${540 * sc}" height="12" rx="6" fill="#c7b299" stroke="${C.ink}" stroke-width="4"/></g>`;
+  const drawPan = (px, py, cnt, col, txt, lbl) => {
+    let p = `<g transform="translate(${px},${py})">`;
+    p += `<path d="M${-92 * sc} -12 H${92 * sc} L${76 * sc} 4 H${-76 * sc} Z" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+    for (let i = 0; i < Math.min(8, Math.round(cnt)); i++) {
+      const bx = ((i % 4) - 1.5) * 26 * sc, by = -28 * sc - Math.floor(i / 4) * 24 * sc;
+      p += `<circle cx="${bx}" cy="${by}" r="${11 * sc}" fill="${col}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    }
+    p += T(0, 34 * sc, lbl, Math.round(24 * sc), txt);
+    return p + '</g>';
+  };
+  s += drawPan(lx, ly, h, F.acid.col, F.acid.txt, '[H⁺]');
+  s += drawPan(rx, ry, oh, F.base.col, F.base.txt, '[OH⁻]');
+  if (o.eq || Math.abs(h - oh) < .2) s += pill(pivX, pivY - 48 * sc, '＝', 'neu', 24);
+  return s;
+}
+
+/* ====== 燒杯＋積木 beaker(lt, o) ====== */
+function beaker(lt, o = {}) {
+  const cx = o.cx ?? 280, cy = o.cy ?? 820, sc = o.s ?? 1, n = o.blocks ?? 6;
+  let s = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  if (o.flask) {
+    s += `<rect x="-24" y="-120" width="48" height="70" rx="6" fill="#fff" ${SW}/>` +
+      `<circle cx="0" cy="20" r="88" fill="#dff0fa" stroke="${C.ink}" stroke-width="5"/>` +
+      `<line x1="-22" y1="-82" x2="22" y2="-82" stroke="${C.exc}" stroke-width="3.5"/>`;
+  } else {
+    s += `<rect x="-86" y="-86" width="172" height="172" rx="14" fill="#fff" stroke="${C.ink}" stroke-width="5"/>` +
+      `<rect x="-80" y="-26" width="160" height="106" rx="8" fill="#dff0fa"/>`;
+  }
+  const pts = [[-36, 40], [0, 40], [36, 40], [-24, 6], [12, 6], [42, 6], [-30, -24], [18, -24]];
+  for (let i = 0; i < Math.min(n, pts.length); i++) {
+    const [bx, by] = pts[i];
+    s += `<rect x="${bx - 10}" y="${by - 10}" width="20" height="20" rx="4" fill="${F.sol.col}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  }
+  if (o.label) s += T(0, 126, o.label, 24, C.ink);
+  return s + '</g>';
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, 32, 'pH 值怎麼看？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜3-3 水溶液的酸鹼性', 36, F.neu.txt, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .6, phRuler(lt, { x0: 210, x1: 870, y: 1120, ph: lt < 1.5 ? 3 : 6 }));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbMag({ x: 540, y: 1020, s: .42 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, magGlass, 608, 1015);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [seg('neu', 'pH 值', 1.4), ['怎麼看？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '濃度', f: lt => {   // 2 濃度的表示法
+    let s = card(110, 625, 220, 56, '#efe7da', C.ink, 3, 12) + T(220, 663, '表示法', 24) +
+      card(336, 625, 420, 56, '#efe7da', C.ink, 3, 12) + T(546, 663, '意思', 24) +
+      card(762, 625, 208, 56, '#efe7da', C.ink, 3, 12) + T(866, 663, '例子', 24);
+    const rows = [
+      ['重量百分率', '每 100 公克溶液含幾公克溶質', '糖水', false],
+      ['體積百分率', '每 100 毫升溶液含幾毫升溶質', '啤酒 5% vol', false],
+      ['百萬分點 ppm', '一百萬份溶液含幾份溶質', '泳池餘氯', false],
+      ['體積莫耳濃度 M', '每 1 公升溶液含幾莫耳溶質', '1 M 硫酸', true],
+    ];
+    rows.forEach(([nm, m, ex, hi], i) => {
+      const y = 695 + i * 124;
+      s += fadeIn(lt, .4 + i * 1.0, card(110, y, 860, 108, hi ? F.sol.light : '#fff', hi ? F.sol.col : C.ink, hi ? 5 : 3.5, 16) +
+        T(220, y + 62, nm, 22, hi ? F.sol.txt : C.ink) +
+        T(546, y + 62, m, 22, C.ink, 'middle', 800) +
+        T(866, y + 62, ex, 22, hi ? F.sol.txt : C.mute));
+    });
+    s += fadeIn(lt, 4.2, pill(760, 1212, '這一節用的是莫耳濃度 M', 'sol', 22));
+    s += caption(lt, '濃度的表示法', F.sol.txt, [{ at: 1.5, segs: [['化學最常用']] }, { at: 3.5, segs: [seg('sol', '莫耳濃度', 3.8)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '濃度', f: lt => {   // 3 莫耳濃度
+    let s = fadeIn(lt, .2, beaker(lt, { cx: 240, cy: 785, s: .9, flask: true, blocks: 8, label: '1 莫耳葡萄糖' }));
+    s += fadeIn(lt, .8, card(410, 625, 560, 185, F.sol.light, F.sol.col, 4) +
+      T(690, 682, '莫耳濃度 ＝ 溶質莫耳數(mol) ÷ 溶液體積(L)', 23, F.sol.txt) +
+      T(690, 738, '[C₆H₁₂O₆] ＝ 1 莫耳 ÷ 1 公升 ＝ 1 M', 26, C.ink) +
+      T(690, 786, '[ ] 表示濃度，[H⁺]＝0.1 M 即 1 L 含 0.1 mol H⁺', 20, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.4, card(410, 835, 560, 105, '#fff', C.exc, 3.5) +
+      pillL(432, 875, '注意單位', 'exc', 22) + T(580, 883, '體積一定要換成公升！', 24, C.exc, 'start') +
+      T(690, 922, '400 mL ＝ 0.4 L', 24, C.ink));
+    s += fadeIn(lt, 3.8, card(110, 975, 860, 225, '#fff', C.ink, 4) +
+      pillL(135, 1020, '例題', 'sol', 24) +
+      T(260, 1028, '0.1 M 氫氧化鈉水溶液 0.2 公升，含多少溶質？', 26, C.ink, 'start') +
+      T(540, 1102, `溶質莫耳數 ＝ 0.1 × 0.2 ＝ ${ts('0.02 莫耳', F.sol.txt)}`, 28) +
+      T(540, 1158, '質量 ＝ 0.02 × 40 ＝ 0.8 公克', 26, C.mute));
+    s += caption(lt, '莫耳濃度', F.sol.txt, [{ at: 1.5, segs: [['溶質莫耳數']] }, { at: 2.8, segs: [['÷ 溶液'], seg('sol', '公升', 3.0), ['數']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '濃度', f: lt => {   // 4 稀釋混合
+    let s = fadeIn(lt, .2, beaker(lt, { cx: 220, cy: 760, s: .75, blocks: 6, label: '6 M・1 L' }) +
+      arrowR(300, 760, 70) + T(335, 738, '＋水', 22, F.base.txt) +
+      beaker(lt, { cx: 480, cy: 760, s: .9, blocks: 6, label: '3 M・2 L' }) +
+      pill(350, 910, '積木數量（莫耳數）沒變！', 'sol', 22));
+    s += fadeIn(lt, 1.8, card(620, 650, 350, 270, F.sol.light, F.sol.col, 4) +
+      T(795, 718, '稀釋公式', 26, F.sol.txt) +
+      T(795, 782, 'M₁ × V₁ ＝ M₂ × V₂', 30, C.ink) +
+      T(795, 845, '稀釋前莫耳數＝稀釋後莫耳數', 20, C.mute));
+    s += fadeIn(lt, 3.6, card(110, 965, 860, 225, '#fff', C.ink, 4) +
+      pillL(135, 1012, '混合溶液', 'neutral', 24) +
+      T(540, 1072, 'A 液 ＋ B 液 → C 液', 28, F.sol.txt) +
+      T(540, 1134, '總莫耳數 ＝ A 的莫耳數 ＋ B 的莫耳數，再除以總體積', 25, C.ink));
+    s += caption(lt, '稀釋與混合', F.sol.txt, [{ at: 1.5, segs: [['加水稀釋']] }, { at: 2.8, segs: [['溶質'], seg('sol', '莫耳數不變', 3.0)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '水的解離', f: lt => {   // 5 純水
+    let s = fadeIn(lt, .2, card(110, 625, 380, 405, '#eef7fc', C.ink, 4) +
+      `<circle cx="300" cy="760" r="115" fill="#fff" stroke="${C.ink}" stroke-width="4.5"/>` +
+      `<circle cx="245" cy="730" r="14" fill="#bfe3f5"/><circle cx="345" cy="725" r="14" fill="#bfe3f5"/><circle cx="265" cy="805" r="14" fill="#bfe3f5"/>` +
+      `<circle cx="295" cy="760" r="16" fill="${F.acid.col}" ${SW}/>` + T(295, 766, 'H⁺', 14, '#fff') +
+      `<circle cx="345" cy="775" r="16" fill="${F.base.col}" ${SW}/>` + T(345, 781, 'OH⁻', 13, '#fff') +
+      T(300, 922, 'H₂O ⇌ H⁺ ＋ OH⁻', 26, C.ink) +
+      T(300, 976, '離子非常少 → 幾乎不導電', 22, C.exc));
+    s += fadeIn(lt, 1.4, card(520, 625, 450, 405, '#fff', F.neu.col, 4) +
+      seesaw(lt, { pivX: 745, cy: -85, s: .72, h: 1, oh: 1, eq: true }) +
+      T(625, 955, '10⁻⁷ M', 24, F.acid.txt) + T(865, 955, '10⁻⁷ M', 24, F.base.txt));
+    s += fadeIn(lt, 2.8, card(110, 1055, 860, 155, F.neu.light, F.neu.col, 4) +
+      T(540, 1118, `25℃ 時，[H⁺] × [OH⁻] ＝ ${ts('10⁻¹⁴', F.neu.txt)}`, 30) +
+      T(540, 1172, '不管加了酸或鹼，兩者相乘永遠不變！', 25, C.ink, 'middle', 800));
+    s += caption(lt, '純水', F.neu.txt, [{ at: 1.5, segs: [['純水 [H⁺]＝[OH⁻]']] }, { at: 2.8, segs: [['呈'], seg('neu', '中性', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '水的解離', f: lt => {   // 6 酸鹼性
+    const st = lt < 2.5 ? 0 : lt < 5.0 ? 1 : 2;
+    const hVal = st === 0 ? 6 : 1, ohVal = st === 2 ? 6 : 1;
+    const phVal = st === 0 ? 2 : st === 1 ? 7 : 12;
+    let s = seesaw(lt, { cy: -85, s: .85, h: hVal, oh: ohVal, eq: st === 1 });
+    s += pill(540, 645, st === 0 ? '加鹽酸：酸性 [H⁺] ＞ [OH⁻]' : st === 1 ? '加食鹽：中性 [H⁺] ＝ [OH⁻]' : '加氫氧化鈉：鹼性 [H⁺] ＜ [OH⁻]', st === 0 ? 'acid' : st === 1 ? 'neu' : 'base', 26);
+    s += phRuler(lt, { y: 1015, ph: phVal });
+    s += fadeIn(lt, 3.0, T(540, 1212, '一邊變多、另一邊就變少，兩邊相乘還是 10⁻¹⁴', 25, C.mute));
+    s += caption(lt, '酸鹼性', F.neu.txt, [{ at: 1.2, segs: [['比 '], seg('acid', '[H⁺]', 1.4), [' 和 '], seg('base', '[OH⁻]', 2.0)] }, { at: 3.0, segs: [['誰比較多']] }]);
+    return s;
+  } },
+  { dur: 10, ch: 'pH 值', f: lt => {   // 7 pH 值
+    const ph = lt < 3.0 ? 1 : lt < 5.5 ? 7 : 13;
+    let s = fadeIn(lt, .2, card(110, 625, 220, 120, '#fff', C.ink, 3.5) +
+      T(220, 675, '索任生', 26, C.ink) + pill(220, 718, '1909 提出', 'neu', 20));
+    s += fadeIn(lt, .4, pill(455, 685, 'pH＜7 酸性', 'acid', 24) + pill(655, 685, 'pH＝7 中性', 'neu', 24) + pill(855, 685, 'pH＞7 鹼性', 'base', 24));
+    s += phRuler(lt, { y: 805, ph });
+    s += fadeIn(lt, 1.8, card(110, 945, 860, 90, F.neu.light, F.neu.col, 3.5) +
+      T(540, 1000, `[H⁺] ＝ 1 × 10⁻ⁿ M  →  ${ts('pH ＝ n', F.neu.txt)}（25℃）`, 30));
+    [['[H⁺]＝10⁻¹', 'pH 1（酸）', 'acid', 110, 2.2], ['[H⁺]＝10⁻⁷', 'pH 7（中）', 'neu', 405, 3.2], ['[H⁺]＝10⁻¹³', 'pH 13（鹼）', 'base', 700, 5.6]].forEach(([a, b, kk, x, at]) => {
+      s += fadeIn(lt, at, card(x, 1065, 270, 145, F[kk].light, F[kk].col, 3.5) + T(x + 135, 1122, a, 24, C.ink) + T(x + 135, 1175, b, 28, F[kk].txt));
+    });
+    s += caption(lt, 'pH 值', F.neu.txt, [{ at: 1.5, segs: [['pH＜7 酸性']] }, { at: 3.0, segs: [['pH＞7 '], seg('base', '鹼性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: 'pH 值', f: lt => {   // 8 pH 越小
+    let s = phRuler(lt, { y: 660, ph: lt < 3.0 ? 2 : 11 });
+    s += fadeIn(lt, .4, pill(290, 775, '[H⁺] 越大 → 越酸', 'acid', 24) + pill(790, 775, '[H⁺] 越小 → 越鹼', 'base', 24));
+    s += fadeIn(lt, 1.6, card(110, 825, 860, 185, F.acid.light, F.acid.col, 4) +
+      T(540, 875, `pH 每差 1，[H⁺] 差 ${ts('10 倍', C.exc)}！`, 28) +
+      T(540, 926, 'pH 3 的 [H⁺] 是 pH 5 的 100 倍（不是 2 倍）', 26, C.ink) +
+      T(540, 976, 'pH 3：100 顆 H⁺  vs  pH 5：1 顆 H⁺', 24, F.acid.txt));
+    s += fadeIn(lt, 3.4, card(110, 1035, 860, 175, '#fff', C.ink, 4) +
+      T(540, 1090, '同濃度的「鹽酸」vs「醋酸」', 26, C.ink) +
+      T(540, 1146, `鹽酸解離較多 → H⁺ 多 → ${ts('pH 較小', F.acid.txt)}`, 28));
+    s += caption(lt, 'pH 越小', F.acid.txt, [{ at: 1.2, segs: [['pH 越小']] }, { at: 2.5, segs: [['[H⁺] '], seg('acid', '越大', 2.8), ['、越酸']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '生活', f: lt => {   // 9 生活中的 pH
+    let s = phRuler(lt, {
+      y: 945,
+      flags: [
+        { ph: 3, label: '汽水 3', kind: 'acid' },
+        { ph: 5.5, label: '洗面乳 5.5', kind: 'acid' },
+        { ph: 7, label: '糖水 7', kind: 'neu' },
+        { ph: 7.4, label: '血液 7.4', kind: 'neu' },
+        { ph: 9, label: '小蘇打 9', kind: 'base' },
+        { ph: 9.8, label: '海洋離子水', kind: 'base' },
+      ],
+    });
+    s += fadeIn(lt, .4, card(110, 630, 860, 145, '#fff', C.ink, 3.5) +
+      T(540, 690, '常見溶液的 pH 值分布', 28, F.neu.txt) +
+      T(540, 740, '汽水、洗面乳微酸 ｜ 糖水、純水中性 ｜ 小蘇打、海水弱鹼', 23, C.ink));
+    s += fadeIn(lt, 3.4, card(110, 1095, 860, 125, F.neu.light, F.neu.col, 4) +
+      T(540, 1148, `血液 pH 維持在 ${ts('7.35～7.45', F.neu.txt)}，人體會自己調節`, 27) +
+      T(540, 1194, '沒有「酸性體質、鹼性體質」！', 26, C.exc));
+    s += caption(lt, '生活中的 pH', F.neu.txt, [{ at: 1.5, segs: [['血液 pH 約 '], seg('neu', '7.4', 1.8)] }, { at: 3.4, segs: [['人體會調節']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '生活', f: lt => {   // 10 加水稀釋
+    const p = k(lt, 1.0, 2.5);
+    const ph = lt < 4.5 ? (3 + p * 3.8) : (12 - k(lt, 4.5, 2.5) * 4.8);
+    let s = phRuler(lt, { y: 710, ph });
+    s += `<line x1="540" y1="670" x2="540" y2="765" stroke="${C.exc}" stroke-width="5" stroke-dasharray="8 6"/>`;
+    s += fadeIn(lt, .6, pill(540, 645, '加水稀釋：pH 往 7 靠近，不會超過 7！', 'neu', 24));
+    const cards = [
+      ['口香糖', '刺激唾液，餐後變酸的口腔 pH 上升', 110, 2.2],
+      ['養殖池', '投入熟石灰，讓池水 pH 增加', 405, 3.4],
+      ['海洋吸收 CO₂', '[H⁺] 增加，但海水仍是弱鹼性', 700, 4.6],
+    ];
+    cards.forEach(([hd, body, x, at]) => {
+      s += fadeIn(lt, at, card(x, 865, 270, 315, '#fff', C.ink, 3.5) +
+        pill(x + 135, 920, hd, 'neu', 24) + T(x + 135, 1020, body.slice(0, 8), 22, C.ink) + T(x + 135, 1065, body.slice(8), 22, F.neu.txt));
+    });
+    s += caption(lt, '加水稀釋', F.neu.txt, [{ at: 1.5, segs: [['酸加水']] }, { at: 2.8, segs: [['pH '], seg('neu', '往 7 靠近', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `pH 越小，[H⁺] 越${ts('大', C.exc)}，不是越小！`],
+      ['陷阱二', `pH＝0 不是沒有酸性，[H⁺]＝10⁰＝${ts('1 M', C.exc)}，是很強的酸`],
+      ['陷阱三', `酸加水，pH 只會接近 7，${ts('不會變成鹼性', C.exc)}`],
+      ['陷阱四', `加水稀釋溶質${ts('莫耳數不變', F.sol.txt)}；算濃度要先將毫升換公升`],
+      ['陷阱五', `pH 越小越酸，泡過的牙齒重量減少${ts('越多', C.exc)}`],
+    ];
+    let s = '';
+    traps.forEach(([hd, body], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 112, '#fff', C.exc, 3.5) +
+        pillL(132, y + 56, hd, 'exc', 22) + T(265, y + 64, body, 23, C.ink, 'start', 800));
+    });
+    s += carbMag({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['pH＝0']] }, { at: 2.2, segs: [['是'], ['超強的酸', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = seesaw(lt, { cy: -115, s: .82, h: 1, oh: 1, eq: true }) + phRuler(lt, { y: 945, ph: 7 });
+    const cols = [
+      ['莫耳濃度＝mol ÷ L', 110],
+      ['25℃ 純水 10⁻⁷ M', 405],
+      ['10⁻ⁿ → pH＝n', 700],
+    ];
+    cols.forEach(([txt, x], i) => {
+      s += fadeIn(lt, .4 + i * .5, card(x, 1085, 270, 95, F.neu.light, F.neu.col, 3.5, 16) + T(x + 135, 1142, txt, 23, F.neu.txt));
+    });
+    s += carbMag({ x: 890, y: 740, s: .3, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['濃度', F.sol.col], ['水的解離', '#7a6bb8'], ['pH 值', F.neu.col], ['生活', '#e08a3c'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `${ts('pH 值', F.neu.txt)}怎麼看？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.neu.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-3 水溶液的酸鹼性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

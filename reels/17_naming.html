@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>17 生物怎麼取名字、分家？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 17 生物怎麼取名字、分家？（3-2 生物的命名與分類，12 頁）— 分鏡見 台詞/17_命名與分類_分鏡腳本.md
+   主圖為「分類階層塔＋學名牌」：tower() 畫界門綱目科屬種漏斗，nameTag() 畫二名法學名牌。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  gen:  { name: '屬名',   col: '#3a7fc4', txt: '#2d68a6', light: '#d8e8f8', body: '#93c1ec', dark: '#2d68a6' },
+  sp:   { name: '種小名', col: '#e8743b', txt: '#c4561f', light: '#fde3d3', body: '#f5a77c', dark: '#c4561f' },
+  near: { name: '親緣近', col: '#3e9d5a', txt: '#2e7d46', light: '#cdeed9', body: '#8fd0a5', dark: '#2e7d46' },
+  far:  { name: '親緣遠', col: '#8a8a8a', txt: '#666666', light: '#ececec', body: '#c4c4c4', dark: '#666666' },
+};
+const KEYS = ['gen', 'sp', 'near', 'far'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：分類階層塔＋學名牌 ====== */
+const PUR = '#8a5cc7', GEN = F.gen.col, SP = F.sp.col, NEAR = F.near.col, FAR = F.far.col;
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+const RANKS = ['界', '門', '綱', '目', '科', '屬', '種'];
+function tower(lt, o = {}) {
+  const { cx = 540, y0 = 640, h = 70, wTop = 560, wBot = 200, hi = null, stepAt = -1, stepDur = .5, arrowsAt = null, s = 1, noText = false } = o;
+  let g = '';
+  for (let i = 0; i < 7; i++) {
+    const wt = wTop + (wBot - wTop) * (i / 7), wb = wTop + (wBot - wTop) * ((i + 1) / 7), y = i * h;
+    const on = hi === i || (Array.isArray(hi) && hi.includes(i));
+    const fill = on ? '#ebdff8' : '#f4eee4', stroke = on ? PUR : C.ink, sw = on ? 5 : 3.5;
+    const layer = `<polygon points="${-wt / 2},${y} ${wt / 2},${y} ${wb / 2},${y + h} ${-wb / 2},${y + h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+      (noText ? '' : T(0, y + h * .65, RANKS[i], 30, on ? '#6b3fa8' : C.ink));
+    g += stepAt >= 0 ? fadeIn(lt, stepAt + i * stepDur, layer) : layer;
+  }
+  if (arrowsAt != null) {
+    const H = 7 * h;
+    g += fadeIn(lt, arrowsAt, `<path d="M${-wTop / 2 - 40} ${H - 20} V20" stroke="${FAR}" stroke-width="6" stroke-linecap="round"/><path d="M${-wTop / 2 - 52} 36 l12 -16 l12 16" fill="none" stroke="${FAR}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${T(-wTop / 2 - 125, H / 2 - 40, '種類多', 26, F.far.txt)}${T(-wTop / 2 - 125, H / 2, '親緣遠', 26, F.far.txt)}${T(-wTop / 2 - 125, H / 2 + 40, '相似度低', 24, F.far.txt)}
+      <path d="M${wTop / 2 + 40} 20 V${H - 20}" stroke="${NEAR}" stroke-width="6" stroke-linecap="round"/><path d="M${wTop / 2 + 28} ${H - 36} l12 16 l12 -16" fill="none" stroke="${NEAR}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${T(wTop / 2 + 125, H / 2 - 40, '種類少', 26, F.near.txt)}${T(wTop / 2 + 125, H / 2, '親緣近', 26, F.near.txt)}${T(wTop / 2 + 125, H / 2 + 40, '相似度高', 24, F.near.txt)}`);
+  }
+  return `<g transform="translate(${cx},${y0}) scale(${s})">${g}</g>`;
+}
+function nameTag(gen, sp, zh, ul = false) {
+  let g = `<rect x="-260" y="-100" width="520" height="200" rx="26" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
+  g += `<path d="M-260 -52 V-74 Q-260 -100 -234 -100 H234 Q260 -100 260 -74 V-52Z" fill="${GEN}" stroke="${C.ink}" stroke-width="4"/>`;
+  g += T(0, -66, '學名', 26, '#fff');
+  g += `<text x="0" y="20" text-anchor="middle" font-size="48" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">${gen}</tspan> <tspan fill="${F.sp.txt}">${sp}</tspan></text>`;
+  if (ul) g += `<line x1="-180" y1="30" x2="-10" y2="30" stroke="${F.gen.txt}" stroke-width="4"/><line x1="8" y1="30" x2="180" y2="30" stroke="${F.sp.txt}" stroke-width="4"/>`;
+  if (zh) g += T(0, 74, zh, 26, C.mute, 'middle', 800);
+  return g;
+}
+
+/* 剪影小圖（以 0,0 為中心） */
+const person = (col = '#8fb8d8') => `<path d="M-28 40 Q-28 -8 0 -12 Q28 -8 28 40Z" fill="${col}" ${SW}/><circle cy="-36" r="22" fill="#f7d9be" ${SW}/><circle cx="-7" cy="-36" r="2.5" fill="${C.ink}"/><circle cx="7" cy="-36" r="2.5" fill="${C.ink}"/>`;
+const linnaeus = `<path d="M-32 40 Q-32 -8 0 -12 Q32 -8 32 40Z" fill="#3b4d63" ${SW}/><path d="M-26 -24 Q-36 -60 0 -64 Q36 -60 26 -24 Q34 -2 22 6 H-22 Q-34 -2 -26 -24Z" fill="#f0ebe1" ${SW}/><circle cy="-32" r="20" fill="#f7d9be" ${SW}/><circle cx="-6" cy="-32" r="2.5" fill="${C.ink}"/><circle cx="6" cy="-32" r="2.5" fill="${C.ink}"/>`;
+const cat = (col = '#f0d9b5') => `<ellipse cx="0" cy="8" rx="22" ry="16" fill="${col}" ${SW}/><circle cx="-12" cy="-14" r="14" fill="${col}" ${SW}/><path d="M-24 -22 L-22 -36 L-12 -26Z M-2 -26 L0 -36 L4 -22Z" fill="${col}" stroke="${C.ink}" stroke-width="3"/><path d="M20 8 Q34 -6 28 -18" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const fish = (col = '#7bb4d9') => `<ellipse cx="-4" cy="0" rx="26" ry="14" fill="${col}" ${SW}/><path d="M20 0 L36 -12 L32 0 L36 12Z" fill="${col}" ${SW}/><circle cx="-18" cy="-4" r="2.5" fill="${C.ink}"/>`;
+const tree = `<rect x="-6" y="4" width="12" height="28" rx="4" fill="#8c6244" ${SW}/><circle cy="-12" r="22" fill="#6bb36a" ${SW}/>`;
+const mushroom = `<rect x="-8" y="0" width="16" height="26" rx="6" fill="#f5efe2" ${SW}/><path d="M-28 4 C-28 -26 28 -26 28 4Z" fill="#d97b59" ${SW}/>`;
+const elephant = `<ellipse cx="-4" cy="4" rx="34" ry="22" fill="#9a9a9a" ${SW}/><circle cx="24" cy="-6" r="16" fill="#9a9a9a" ${SW}/><path d="M36 -2 Q46 14 38 26" fill="none" stroke="#9a9a9a" stroke-width="8" stroke-linecap="round"/><path d="M-22 22 v14 M16 22 v14" stroke="#7a7a7a" stroke-width="7" stroke-linecap="round"/>`;
+const bacteria = `<rect x="-24" y="-12" width="48" height="24" rx="12" fill="#9ccf96" ${SW}/><path d="M24 0 q12 -8 22 0" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`;
+const algae = `<path d="M-12 24 Q-20 0 -8 -24 Q0 0 -12 24 M8 24 Q18 0 6 -24 Q-2 0 8 24" fill="#4f9a4a" stroke="${C.ink}" stroke-width="2.5"/>`;
+const virusIcon = `<polygon points="0,-48 42,-24 42,24 0,48 -42,24 -42,-24" fill="#ffd9d6" stroke="${C.exc}" stroke-width="5"/><path d="M-18 -14 Q0 -26 16 -8 Q-12 6 18 16 Q0 28 -16 14" fill="none" stroke="#8a5cc7" stroke-width="5" stroke-linecap="round"/>`;
+const beetle = (spot, horn) => `<ellipse cx="0" cy="4" rx="18" ry="22" fill="#6b5344" ${SW}/>${horn ? `<path d="M-5 -16 L-12 -32 M5 -16 L12 -32" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` : ''}${spot ? `<circle cx="-6" cy="2" r="4" fill="#ffd34d"/><circle cx="7" cy="10" r="4" fill="#ffd34d"/>` : ''}`;
+const seaAnimal = (kind) => kind === 'seahorse'
+  ? `<path d="M0 -24 C16 -24 18 -6 4 0 C-8 6 10 20 0 32" fill="none" stroke="${C.ok}" stroke-width="9" stroke-linecap="round"/>`
+  : `<ellipse cx="0" cy="0" rx="22" ry="12" fill="#b9ab9c" ${SW}/>`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, `生物怎麼${ts('取名字', F.gen.txt)}`, 72)}${T(0, 92, `又怎麼${ts('分家', F.near.txt)}？`, 72)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜3-2 生物的命名與分類', 36, PUR, 'middle', 800)}</g>`;
+    s += popIn(lt, .7, G(0, 0, .82, nameTag('?', '?', '學名＝屬名＋種小名')), 540, 1110);
+    s += fadeIn(lt, 1.1, G(180, 1110, 1.1, cat()) + G(265, 1110, 1.1, fish()) + G(815, 1110, 1.1, tree) + G(900, 1110, 1.1, mushroom));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['生物怎麼'], seg('gen', '取名字')] }, { at: 2.0, segs: [['又怎麼'], seg('near', '分家'), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '學名', f: lt => {   // 2 俗名和學名
+    let s = fadeIn(lt, .3, card(110, 640, 410, 340, F.far.light, FAR, 4) + T(315, 688, '俗名（各地不同）', 28, F.far.txt) +
+      G(315, 855, 1.5, person()) + popIn(lt, .7, bubble(0, 0, '人', FAR, 26), 195, 760) + popIn(lt, 1.0, bubble(0, 0, 'Human', FAR, 24), 425, 760) + popIn(lt, 1.3, bubble(0, 0, 'ヒト', FAR, 26), 210, 910));
+    s += fadeIn(lt, 1.2, card(560, 640, 410, 340, F.gen.light, GEN, 4) + T(765, 688, '林奈（瑞典）', 28, F.gen.txt) +
+      G(765, 815, 1.5, linnaeus) + pill(765, 932, '提出二名法', 'gen', 28));
+    s += popIn(lt, 2.2, G(0, 0, .86, nameTag('Homo', 'sapiens', '人類（國際通用學名）')), 540, 1100);
+    s += fadeIn(lt, 4.0, T(540, 1225, '學名還能看出分類地位和親緣關係', 26, C.mute, 'middle', 700));
+    s += caption(lt, '俗名和學名', GEN, [{ at: 1.0, segs: [['各地叫法不同＝'], seg('far', '俗名')] }, { at: 2.2, segs: [['國際通用＝'], seg('gen', '學名')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '學名', f: lt => {   // 3 學名怎麼寫
+    let s = popIn(lt, .2, G(0, 0, 1.05, nameTag('Homo', 'sapiens', '人')), 540, 735);
+    s += fadeIn(lt, 1.2, card(110, 860, 410, 190, F.gen.light, GEN, 4) + pill(315, 904, '屬名（名詞）', 'gen', 26) +
+      T(315, 962, '表分類地位', 28) + T(315, 1008, `第一個字母${ts('大寫', F.gen.txt)}`, 28));
+    s += fadeIn(lt, 2.2, card(560, 860, 410, 190, F.sp.light, SP, 4) + pill(765, 904, '種小名（形容詞）', 'sp', 26) +
+      T(765, 962, '描述特徵、產地等', 26) + T(765, 1008, 'sapiens＝有智慧的', 24, F.sp.txt, 'middle', 800));
+    s += fadeIn(lt, 3.6, T(540, 1104, `印刷用${ts('斜體', F.gen.txt)}，手寫${ts('加底線', F.sp.txt)}`, 32) +
+      `<text x="540" y="1144" text-anchor="middle" font-size="26" font-weight="800" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Homo</tspan> <tspan fill="${F.sp.txt}">sapiens</tspan></text><line x1="446" y1="1150" x2="528" y2="1150" stroke="${F.gen.txt}" stroke-width="3"/><line x1="538" y1="1150" x2="636" y2="1150" stroke="${F.sp.txt}" stroke-width="3"/>`);
+    s += fadeIn(lt, 4.6, G(290, 1205, .9, elephant) + T(360, 1212, '亞洲象', 26, C.ink, 'start') +
+      `<text x="455" y="1212" text-anchor="start" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Elephas</tspan> <tspan fill="${F.sp.txt}">maximus</tspan></text>` + T(700, 1212, '（最大的）', 22, C.mute, 'start', 700));
+    s += caption(lt, '學名怎麼寫', GEN, [{ at: 1.2, segs: [seg('gen', '屬名'), ['＋'], seg('sp', '種小名')] }, { at: 3.6, segs: [['斜體或加底線']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '學名', f: lt => {   // 4 看屬名找親戚
+    const sci = (x, y, g1, g2, x2) => `<text x="${x}" y="${y}" text-anchor="start" font-size="28" font-weight="900" font-family="${FONT}" font-style="italic" fill="${F.gen.txt}">${g1}</text><text x="${x2}" y="${y}" text-anchor="start" font-size="28" font-weight="900" font-family="${FONT}" font-style="italic" fill="${F.sp.txt}">${g2}</text>`;
+    // 上排：黃喉貂、美洲貂
+    let s = fadeIn(lt, .3, card(110, 640, 860, 260, F.near.light, NEAR, 4) + T(160, 712, '黃喉貂', 30, C.ink, 'start') + sci(300, 712, 'Martes', 'flavigula', 440) + T(610, 712, '（黃色的）', 22, C.mute, 'start', 700) +
+      T(160, 780, '美洲貂', 30, C.ink, 'start') + sci(300, 780, 'Martes', 'americana', 440) + T(610, 780, '（美洲）', 22, C.mute, 'start', 700) +
+      `<rect x="288" y="680" width="124" height="114" rx="14" fill="none" stroke="${NEAR}" stroke-width="5"/>` +
+      pill(540, 856, '同屬 Martes → 屬名相同，親緣近', 'near', 26));
+    // 下排：山羊、天牛
+    s += fadeIn(lt, 2.6, card(110, 940, 860, 260, F.far.light, FAR, 4) + T(150, 1012, '臺灣長鬃山羊', 28, C.ink, 'start') + sci(330, 1012, 'Capricornis', 'swinhoei', 560) +
+      T(150, 1080, '斯文豪氏天牛', 28, C.ink, 'start') + sci(330, 1080, 'Paraglenea', 'swinhoei', 560) +
+      `<rect x="548" y="980" width="150" height="114" rx="14" fill="none" stroke="${FAR}" stroke-width="5"/>` +
+      pill(540, 1156, '種小名都是 swinhoei，但屬名不同 → 親緣遠', 'far', 24));
+    s += caption(lt, '看屬名', NEAR, [{ at: 1.4, segs: [seg('near', '屬名相同'), ['親緣近']] }, { at: 3.6, segs: [['種小名相同不算數']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '階層', f: lt => {   // 5 七個階層
+    let s = tower(lt, { cx: 540, y0: 640, stepAt: .4, stepDur: .5, arrowsAt: 4.2 });
+    s += caption(lt, '七個階層', PUR, [{ at: .8, segs: [['界門綱目科屬種']] }, { at: 4.2, segs: [['越下面親緣'], seg('near', '越近')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '階層', f: lt => {   // 6 郊狼的親戚
+    let s = tower(lt, { cx: 340, y0: 640, wTop: 430, wBot: 150 });
+    s += popIn(lt, .4, pill(340, 1158, '郊狼（種）', 'near', 24), 0, 0);
+    const REL = [
+      ['灰狼', '同屬', 5, 'near', 1.2], ['狐狸', '同科', 4, 'neutral', 2.0], ['熊', '同目', 3, 'neutral', 2.8],
+      ['猩猩', '同綱', 2, 'neutral', 3.6], ['蛙', '同門', 1, 'neutral', 4.4], ['鳳蝶', '只有同界', 0, 'far', 5.2],
+    ];
+    REL.forEach(([nm, rk, layerIdx, kind, at]) => {
+      const ly = 640 + layerIdx * 70 + 35, rx = 340 + (430 + (150 - 430) * ((layerIdx + .5) / 7)) / 2;
+      const col = kind === 'near' ? NEAR : kind === 'far' ? FAR : C.ink;
+      s += fadeIn(lt, at, `<path d="M${rx} ${ly} H640" stroke="${col}" stroke-width="4" stroke-dasharray="${kind === 'far' ? '6 5' : 'none'}"/><circle cx="${rx}" cy="${ly}" r="6" fill="${col}"/>` +
+        card(640, ly - 26, 320, 52, kind === 'near' ? F.near.light : kind === 'far' ? F.far.light : '#fff', col, 3.5, 14) +
+        T(720, ly + 10, nm, 26, col) + T(860, ly + 10, rk, 22, C.mute, 'middle', 800));
+    });
+    s += fadeIn(lt, 6.2, T(540, 1210, '越晚分開（越下面），親緣越近', 28, F.near.txt));
+    s += caption(lt, '誰和郊狼最親？', NEAR, [{ at: 1.4, segs: [seg('near', '灰狼'), ['最近（同屬）']] }, { at: 5.2, segs: [seg('far', '鳳蝶'), ['最遠（不同門）']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '階層', f: lt => {   // 7 什麼是同一種？
+    let s = tower(lt, { cx: 200, y0: 620, s: .32, hi: 6, noText: true });
+    s += fadeIn(lt, .3, card(310, 620, 660, 180, '#ebdff8', PUR, 4) +
+      T(640, 680, '自然情況下能交配，生出', 30) + T(640, 730, `${ts('有生殖能力', F.near.txt)}的後代＝同一種`, 32));
+    // 左：暹羅貓 × 波斯貓
+    s += fadeIn(lt, 1.4, card(110, 840, 410, 380, F.near.light, NEAR, 4) +
+      G(195, 920, 1.1, cat('#f0d9b5')) + T(265, 930, '×', 34) + G(335, 920, 1.1, cat('#fff')) +
+      T(195, 975, '暹羅貓', 22) + T(335, 975, '波斯貓', 22) +
+      arrowD(315, 995, 34, NEAR) + T(315, 1068, '小貓 → 還能再繁殖', 26, F.near.txt) +
+      check(215, 1150, .9) + T(265, 1160, '同一種！', 34, F.near.txt, 'start'));
+    // 右：母馬 × 公驢 → 騾
+    s += fadeIn(lt, 3.2, card(560, 840, 410, 380, F.far.light, FAR, 4) +
+      T(645, 926, '母馬', 30) + T(715, 926, '×', 34) + T(785, 926, '公驢', 30) +
+      arrowD(765, 955, 34, FAR) + T(765, 1028, '生出「騾」', 30) + T(765, 1072, '騾沒有生殖能力', 26, C.exc) +
+      cross(665, 1150, .9) + T(715, 1160, '馬和驢不同種', 30, C.exc, 'start'));
+    s += caption(lt, '什麼是同一種？', NEAR, [{ at: 2.0, segs: [['後代'], seg('near', '能再生')] }, { at: 3.8, segs: [['才算同一種']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五界', f: lt => {   // 8 生物五大界
+    let s = tower(lt, { cx: 200, y0: 615, s: .32, hi: 0, noText: true });
+    s += fadeIn(lt, .2, T(610, 675, '依細胞構造、營養方式、生活史分類', 28, C.ink, 'middle', 800));
+    const K5 = [
+      ['原核生物界', '細菌、藍綠菌', bacteria, 140, 740, .8],
+      ['原生生物界', '藻類、原生動物', algae, 410, 740, 1.4],
+      ['真菌界', '酵母菌、黴菌、蕈類', mushroom, 680, 740, 2.0],
+      ['植物界', '苔蘚、蕨類、種子植物', tree, 275, 965, 2.6],
+      ['動物界', '無脊椎、脊椎動物', fish(), 545, 965, 3.2],
+    ];
+    K5.forEach(([nm, sub, ic, x, y, at]) => {
+      s += popIn(lt, at, `<rect x="0" y="0" width="250" height="200" rx="22" fill="#fff" stroke="#2a9d8f" stroke-width="4"/>` +
+        G(125, 64, 1.15, ic) + T(125, 134, nm, 28, '#1f7a6f') + T(125, 172, sub, 20, C.mute, 'middle', 800), x, y);
+    });
+    s += fadeIn(lt, 4.4, T(540, 1215, '每一界的細節在下一份介紹', 26, C.mute, 'middle', 700));
+    s += caption(lt, '生物五大界', '#2a9d8f', [{ at: 1.0, segs: [['地球上的生物']] }, { at: 3.2, segs: [['分成'], ['五界', '#1f7a6f', '#d3efeb']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五界', f: lt => {   // 9 病毒
+    let s = tower(lt, { cx: 185, y0: 615, s: .3, noText: true });
+    s += fadeIn(lt, .4, card(290, 620, 680, 310, '#fff', C.exc, 4) +
+      G(440, 775, 1.8, virusIcon) + T(440, 686, '蛋白質外殼', 24, C.exc) + T(440, 882, '遺傳物質', 24, PUR) +
+      T(600, 730, '1. 沒有細胞構造', 30, C.ink, 'start') + T(600, 785, `2. 只能在${ts('活細胞', C.exc)}裡繁殖`, 30, C.ink, 'start') +
+      pillL(600, 845, '不屬於任何一界', 'exc', 28));
+    // 五界縮小一排＋病毒在外面打叉
+    const K5 = ['原核', '原生', '真菌', '植物', '動物'];
+    s += fadeIn(lt, 2.4, K5.map((nm, i) => card(110 + i * 136, 970, 122, 80, '#e2f3f0', '#2a9d8f', 3, 14) + T(171 + i * 136, 1020, nm, 26, '#1f7a6f')).join('') +
+      G(880, 1010, .65, virusIcon) + cross(880, 1010, .9));
+    // 疾病小牌
+    const DIS = ['流行性感冒', '登革熱', '愛滋病', '新冠肺炎'];
+    s += fadeIn(lt, 3.8, T(540, 1110, '病毒引起的疾病：', 26, C.mute, 'middle', 800) +
+      DIS.map((d, i) => pill(210 + i * 220, 1170, d, 'exc', 24)).join(''));
+    s += caption(lt, '病毒', C.exc, [{ at: 1.2, segs: [['病毒沒有'], ['細胞構造', C.exc, C.excL]] }, { at: 2.6, segs: [['不屬於五界']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '檢索', f: lt => {   // 10 檢索表
+    let s = tower(lt, { cx: 185, y0: 615, s: .3, noText: true });
+    // 最上四隻甲蟲
+    s += fadeIn(lt, .3, G(480, 670, .9, beetle(true, true)) + G(560, 670, .9, beetle(true, false)) + G(640, 670, .9, beetle(false, true)) + G(720, 670, .9, beetle(false, false)));
+    // 第一層分叉
+    s += fadeIn(lt, 1.2, `<path d="M600 715 V745 H330 V780 M600 745 H750 V780" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
+      pill(330, 780, '有斑紋', 'gen', 26) + pill(750, 780, '無斑紋', 'sp', 26));
+    // 第二層分叉
+    s += fadeIn(lt, 2.4, `<path d="M330 812 V850 H220 V890 M330 850 H440 V890 M750 812 V850 H640 V890 M750 850 H860 V890" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
+      pill(220, 890, '有角', 'neutral', 24) + pill(440, 890, '無角', 'neutral', 24) + pill(640, 890, '有角', 'neutral', 24) + pill(860, 890, '無角', 'neutral', 24));
+    // 第三層：四隻分開
+    s += fadeIn(lt, 3.6, G(220, 975, 1.1, beetle(true, true)) + G(440, 975, 1.1, beetle(true, false)) + G(640, 975, 1.1, beetle(false, true)) + G(860, 975, 1.1, beetle(false, false)) +
+      T(220, 1040, '甲蟲 A', 22) + T(440, 1040, '甲蟲 B', 22) + T(640, 1040, '甲蟲 C', 22) + T(860, 1040, '甲蟲 D', 22));
+    s += fadeIn(lt, 5.0, T(540, 1150, `標準要客觀：有沒有斑紋 ✓　可不可愛 ✗`, 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.6, T(540, 1205, '每個人做的檢索表可以不一樣', 26, C.mute, 'middle', 700));
+    s += caption(lt, '檢索表', '#d9a13b', [{ at: 1.2, segs: [['每次用'], ['一個特徵', '#b07a10', '#faeccf']] }, { at: 2.4, segs: [['分成兩類']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const Y = [620, 830, 1040];
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    // 陷阱一
+    s += fadeIn(lt, .5, `<text x="150" y="${Y[0] + 104}" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Pinus</tspan> <tspan fill="${F.sp.txt}">taiwanensis</tspan></text>` +
+      `<text x="150" y="${Y[0] + 150}" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Isoetes</tspan> <tspan fill="${F.sp.txt}">taiwanensis</tspan></text>` +
+      arrowR(460, Y[0] + 120, 44) + T(520, Y[0] + 104, '種小名一樣，屬名不同', 26, C.ink, 'start', 800) + T(520, Y[0] + 150, `→ ${ts('不同屬、不同種', C.exc)}`, 28, C.ink, 'start'));
+    // 陷阱二
+    s += fadeIn(lt, 2.7, tower(lt, { cx: 220, y0: Y[1] + 55, s: .24, hi: 4, noText: true }) +
+      T(340, Y[1] + 92, `「同科」往上 → ${ts('一定同目', C.ok)}`, 28, C.ink, 'start') + check(745, Y[1] + 82, .75) +
+      T(340, Y[1] + 148, `「同目」往下 → ${ts('不一定同科', C.exc)}`, 28, C.ink, 'start') + cross(775, Y[1] + 138, .75));
+    // 陷阱三
+    const NOT_FISH = ['章魚', '鮑魚', '鯨魚', '鱷魚', '娃娃魚'];
+    s += fadeIn(lt, 4.9, NOT_FISH.map((nm, i) => pill(210 + i * 135, Y[2] + 82, nm, 'grey', 22) + cross(210 + i * 135, Y[2] + 122, .55)).join('') +
+      pill(885, Y[2] + 82, '海馬', 'ok', 24) + check(885, Y[2] + 122, .65) + T(540, Y[2] + 168, `叫「魚」的${ts('不一定', C.exc)}是魚`, 24, C.ink));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.2, segs: [['種小名相同'], ['不一定', C.exc, C.excL], ['同種']] }, { at: 3.4, segs: [['同科'], ['必', C.exc, C.excL], ['同目']] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    let s = tower(lt, { cx: 290, y0: 650, s: .72, hi: 6 });
+    s += popIn(lt, .5, G(0, 0, .74, nameTag('Homo', 'sapiens', '學名＝屬名＋種小名')), 740, 730);
+    s += fadeIn(lt, 1.0, card(530, 850, 440, 280, '#fff', PUR, 4) +
+      T(560, 916, `• 種＝後代${ts('有生殖能力', F.near.txt)}`, 28, C.ink, 'start') +
+      T(560, 982, `• 五界（${ts('病毒不屬於五界', C.exc)}）`, 28, C.ink, 'start') +
+      T(560, 1048, '• 檢索表＝一次用一個特徵', 28, C.ink, 'start'));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['學名', F.gen.col], ['階層', '#8a5cc7'], ['五界', '#2a9d8f'], ['檢索', '#d9a13b'], ['陷阱', C.exc]];
+
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `生物怎麼${ts('取名字', F.gen.txt)}、${ts('分家', F.near.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜3-2 生物的命名與分類';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>36 反應後，質量會變嗎？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 36 反應後，質量會變嗎？（1-1 質量守恆，12 頁）— 分鏡見 台詞/36_質量守恆_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  reac: { name: '反應物', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  prod: { name: '生成物', col: '#4f9a4a', txt: '#357a32', light: '#e0f0dd', body: '#a8d4a2', dark: '#357a32' },
+  gas:  { name: '氣體',   col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+  ppt:  { name: '沉澱',   col: '#8a8a8a', txt: '#5e5e5e', light: '#ececec', body: '#c4c4c4', dark: '#5e5e5e' },
+};
+const KEYS = ['reac', 'prod', 'gas', 'ppt'];
+const ROUTE = ['現象', '密閉', '開放', '原子'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const weightMini = `<polygon points="-14,14 14,14 10,-6 -10,-6" fill="#7a7a7a" ${SW}/><circle cx="0" cy="-11" r="5" fill="#7a7a7a" ${SW}/>${T(0, 10, 'g', 14, '#fff')}`;
+
+/* ====== 路線列 routeStrip(act) ====== */
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.prod.light : '#f5f1ea'}" stroke="${on ? F.prod.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 26, on ? F.prod.txt : '#a89c8e');
+  });
+  return s;
+}
+
+/* ====== 反應天平 balance(lt, o) ====== */
+function balance(lt, o = {}) {
+  if (o.mini) {
+    return `<g transform="translate(860,680) scale(.35) translate(-540,-840)">${balance(lt, { ...o, mini: false, hideTags: true })}</g>`;
+  }
+  const tilt = typeof o.tilt === 'function' ? o.tilt(lt) : (o.tilt ?? 0);
+  const rad = tilt * Math.PI / 180;
+  const cx = o.cx ?? 540, beamY = o.beamY ?? 760, baseY = o.baseY ?? 1020, sc = o.s ?? 1;
+  const dx = 230 * sc, lx = cx - dx * Math.cos(rad), ly = beamY - dx * Math.sin(rad);
+  const rx = cx + dx * Math.cos(rad), ry = beamY + dx * Math.sin(rad);
+  let s = `<rect x="${cx - 10 * sc}" y="${beamY}" width="${20 * sc}" height="${baseY - beamY}" fill="#8e7f71" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<rect x="${cx - 95 * sc}" y="${baseY - 12 * sc}" width="${190 * sc}" height="${22 * sc}" rx="8" fill="#8e7f71" stroke="${C.ink}" stroke-width="4"/>`;
+  // 指針與刻度
+  s += `<g transform="translate(${cx},${beamY}) rotate(${tilt})"><rect x="${-290 * sc}" y="-7" width="${580 * sc}" height="14" rx="7" fill="#c7b299" stroke="${C.ink}" stroke-width="4"/>` +
+    `<line x1="0" y1="0" x2="0" y2="${-44 * sc}" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/></g>`;
+  s += `<circle cx="${cx}" cy="${beamY}" r="${12 * sc}" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  // 左右秤盤
+  const drawSide = (px, py, fn, num, tag, kind) => {
+    let p = `<g transform="translate(${px},${py})">`;
+    p += `<path d="M${-110 * sc} 0 H${110 * sc} L${88 * sc} ${16 * sc} H${-88 * sc} Z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+    if (fn) p += fn(lt);
+    if (num) p += `<rect x="${-84 * sc}" y="${40 * sc}" width="${168 * sc}" height="${48 * sc}" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
+      T(0, 72 * sc, num, Math.round(25 * sc), C.ink);
+    if (tag && !o.hideTags) p += pill(0, -148 * sc, tag, kind, Math.round(22 * sc));
+    return p + '</g>';
+  };
+  s += drawSide(lx, ly, o.left, o.leftNum, o.leftTag ?? '反應前', 'reac');
+  s += drawSide(rx, ry, o.right, o.rightNum, o.rightTag ?? '反應後', 'prod');
+  return s;
+}
+
+const bottle = (lt, cap = true, mix = false, ppt = false) => () => {
+  let s = `<rect x="-34" y="-110" width="68" height="106" rx="14" fill="#e6f3fb" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="-20" y="-128" width="40" height="18" rx="4" fill="${cap ? F.reac.col : '#ccc'}" stroke="${C.ink}" stroke-width="3"/>`;
+  if (mix) s += `<rect x="-30" y="-44" width="60" height="36" rx="6" fill="#dce7f2"/>`;
+  else s += `<rect x="-30" y="-38" width="60" height="30" rx="6" fill="#cfe8f8"/><rect x="-8" y="-88" width="16" height="58" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="2" transform="rotate(-18)"/>`;
+  if (ppt) s += `<rect x="-26" y="-16" width="52" height="10" rx="4" fill="#fff" stroke="${F.ppt.col}" stroke-width="2"/>`;
+  return s;
+};
+
+const flaskBalloon = (lt, drop = false, puff = 0, escape = false) => () => {
+  let s = `<polygon points="-20,-40 20,-40 50,0 -50,0" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<polygon points="-32,-20 32,-20 44,-4 -44,-4" fill="#cfe8f8"/>`;
+  if (drop) {
+    for (let i = 0; i < 3; i++) s += `<circle cx="${(i - 1) * 14}" cy="${-18 - ((lt * 40 + i * 12) % 24)}" r="4.5" fill="${F.gas.col}"/>`;
+  }
+  const br = 18 + puff * 28;
+  if (!escape) s += `<circle cx="0" cy="${-48 - br * .7}" r="${br}" fill="${F.gas.light}" stroke="${F.gas.col}" stroke-width="4"/>`;
+  else {
+    for (let i = 0; i < 4; i++) s += `<circle cx="${(i - 1.5) * 18}" cy="${-75 - ((lt * 60 + i * 16) % 70)}" r="6" fill="${F.gas.col}"/>`;
+  }
+  return s;
+};
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '反應後，', 76)}${T(0, 92, '質量會變嗎？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜1-1 質量守恆', 36, F.prod.txt, 'middle', 800)}</g>`;
+    const tilt = lt < 1.8 ? Math.sin(lt * 5) * 4 : 0;
+    s += fadeIn(lt, .5, balance(lt, { cx: 460, beamY: 1080, baseY: 1200, s: .48, tilt, left: bottle(lt, true), right: bottle(lt, true, true), hideTags: true }));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 860, y: 1175, s: .4 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, weightMini, 795, 1170);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['反應後']] }, { at: 2.0, segs: [seg('prod', '質量', 2.2), ['會變嗎？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '變化', f: lt => {   // 2 物理或化學
+    let s = balance(lt, { mini: true, tilt: 0, left: bottle(lt), right: bottle(lt) });
+    s += fadeIn(lt, .2, card(110, 625, 415, 455, F.ppt.light, F.ppt.col, 4) +
+      pill(318, 672, '物理變化', 'ppt', 26) +
+      pill(318, 745, '冰融化  ｜  玻璃碎掉  ｜  糖溶於水', 'neutral', 19) +
+      T(318, 845, '只是狀態或形狀改變', 25, C.ink) +
+      T(318, 895, '沒有新物質、原子排列不變', 24, F.ppt.txt) +
+      pill(318, 995, '比喻：素顏 vs 化妝', 'grey', 22));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 455, F.prod.light, F.prod.col, 4) +
+      pill(762, 672, '化學變化', 'prod', 26) +
+      T(762, 745, '鐵生鏽・木頭燃燒・煙火', 22, C.ink) +
+      T(762, 790, '暖暖包（鐵粉生鏽放熱）', 21, C.ink) +
+      T(762, 835, '麵包（小蘇打受熱放 CO₂）', 21, C.ink) +
+      T(762, 895, '產生新物質・原子重組', 24, F.prod.txt) +
+      pill(762, 995, '比喻：整型手術', 'prod', 22));
+    s += fadeIn(lt, 3.2, card(110, 1105, 860, 112, '#fff', C.ink, 3.5) +
+      T(540, 1152, `糖溶於水 ＝ ${ts('物理變化', F.ppt.txt)}   ｜   糖燒成焦黑 ＝ ${ts('化學變化', F.prod.txt)}`, 26));
+    s += caption(lt, '物理還是化學', F.prod.txt, [{ at: 1.5, segs: [['有沒有']] }, { at: 2.8, segs: [['產生'], seg('prod', '新物質', 3.0)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '證據', f: lt => {   // 3 反應的證據（沉澱、氣體）
+    let s = routeStrip(0) + balance(lt, { mini: true, tilt: 0 });
+    s += fadeIn(lt, .3, card(110, 625, 415, 395, F.ppt.light, F.ppt.col, 4) +
+      pill(318, 675, '① 產生沉澱', 'ppt', 26) +
+      `<rect x="285" y="730" width="66" height="140" rx="33" fill="#e8f3fb" ${SW}/>` +
+      `<circle cx="305" cy="840" r="8" fill="#fff" stroke="${F.ppt.col}" stroke-width="2"/><circle cx="328" cy="846" r="8" fill="#fff" stroke="${F.ppt.col}" stroke-width="2"/>` +
+      T(318, 922, '對澄清石灰水吹氣（遇 CO₂）', 22, C.ink) + T(318, 968, '白色碳酸鈣沉澱落下', 24, F.ppt.txt));
+    s += fadeIn(lt, 1.5, card(555, 625, 415, 395, F.gas.light, F.gas.col, 4) +
+      pill(762, 675, '② 產生氣體', 'gas', 26) +
+      `<rect x="729" y="730" width="66" height="140" rx="33" fill="#fdecd9" ${SW}/>` +
+      `<circle cx="752" cy="795" r="7" fill="${F.gas.col}"/><circle cx="772" cy="768" r="7" fill="${F.gas.col}"/>` +
+      T(762, 922, '鹽酸＋碳酸鈣 → CO₂', 24, F.gas.txt) + T(762, 968, '雙氧水＋二氧化錳 → 氧氣', 22, C.ink));
+    s += fadeIn(lt, 3.2, card(110, 1045, 860, 165, '#fff', C.ink, 4) +
+      T(540, 1098, `化學反應 ＝ ${ts('產生新物質', F.prod.txt)} ＋ ${ts('能量轉換', F.gas.txt)}`, 28) +
+      pill(315, 1165, '鐵生鏽（新物質）', 'prod', 24) + pill(745, 1165, '紙張燃燒（能量轉換）', 'gas', 24));
+    s += caption(lt, '反應的證據', F.prod.txt, [{ at: 1.5, segs: [['沉澱、氣體']] }, { at: 3.0, segs: [['都是'], seg('prod', '新物質', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '證據', f: lt => {   // 4 反應的證據（變色、光熱）
+    let s = routeStrip(0) + balance(lt, { mini: true, tilt: 0 });
+    s += fadeIn(lt, .3, card(110, 625, 415, 405, '#fff', F.reac.col, 4) +
+      pill(318, 672, '③ 顏色變化', 'reac', 26) +
+      T(318, 748, '無水硫酸銅 白 → 藍（放熱）', 22, F.reac.txt) +
+      T(318, 810, '氯化亞鈷試紙 藍 → 粉紅', 22, C.ink) +
+      T(318, 868, '蝶豆花茶＋檸檬 → 紫紅', 22, C.ink) +
+      T(318, 926, '石蕊試紙變色・酒測變色', 22, C.ink));
+    s += fadeIn(lt, 1.6, card(555, 625, 415, 405, '#fff', F.gas.col, 4) +
+      pill(762, 672, '④ 光與熱', 'gas', 26) +
+      T(762, 760, '蠟燭燃燒（發光發熱）', 24, C.ink) +
+      pill(762, 855, '暖暖包 → 放熱', 'gas', 24) +
+      pill(762, 945, '小蘇打加熱 → 吸熱（持續加熱）', 'neutral', 20));
+    s += fadeIn(lt, 3.2, card(110, 1055, 860, 145, F.gas.light, F.gas.col, 4) +
+      T(540, 1118, '看到「氣泡、沉澱、變色、發光發熱」', 28, F.gas.txt) +
+      T(540, 1168, '→ 多半是化學變化！', 28, C.ink));
+    s += caption(lt, '反應的證據', F.gas.txt, [{ at: 1.5, segs: [['變色、光和熱']] }, { at: 3.0, segs: [['也是線索']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '實驗', f: lt => {   // 5 實驗甲
+    const mix = lt >= 1.5, open = lt >= 3.0;
+    let s = routeStrip(1) + balance(lt, {
+      beamY: 790, baseY: 1020, s: .92, tilt: 0,
+      left: bottle(lt, true, false, false), leftNum: '110.5 g',
+      right: bottle(lt, !open, mix, mix), rightNum: '110.5 g',
+    });
+    if (mix) s += fadeIn(lt, 1.5, pill(760, 880, '白色沉澱・軟硬不變（無氣體）', 'ppt', 20));
+    if (open) s += fadeIn(lt, 3.0, pill(890, 680, '開蓋也不變', 'prod', 22));
+    s += fadeIn(lt, 4.2, card(110, 1100, 860, 105, '#fff', C.ink, 4) +
+      T(540, 1162, `${ts('Na₂CO₃ ＋ CaCl₂', F.reac.txt)} → ${ts('2NaCl ＋ CaCO₃↓', F.prod.txt)}`, 30));
+    s += caption(lt, '實驗甲', F.prod.txt, [{ at: 1.5, segs: [['沒產生氣體']] }, { at: 3.0, segs: [['開蓋也'], seg('prod', '不變', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '實驗', f: lt => {   // 6 乙密閉
+    const p = k(lt, 1.5, 1.8);
+    let s = routeStrip(1) + balance(lt, {
+      beamY: 790, baseY: 1010, s: .92, tilt: 0,
+      left: flaskBalloon(lt, false, 0, false), leftNum: '52.5 g',
+      right: flaskBalloon(lt, lt >= 1.5, p, false), rightNum: '52.5 g',
+    });
+    s += fadeIn(lt, 3.0, card(110, 1075, 860, 72, '#fff', C.ink, 3.5) +
+      T(540, 1121, `${ts('CaCO₃ ＋ 2HCl', F.reac.txt)} → ${ts('CaCl₂ ＋ H₂O ＋ ', F.prod.txt)}${ts('CO₂↑', F.gas.txt)}`, 28));
+    s += fadeIn(lt, 4.2, card(110, 1158, 860, 64, C.excL, C.exc, 3.5) +
+      T(540, 1199, '安全注意：密閉容器不可加過量反應物，以免氣體過多造成危險', 23, C.exc));
+    s += caption(lt, '實驗乙・密閉', F.prod.txt, [{ at: 1.5, segs: [['氣球脹起來']] }, { at: 3.0, segs: [['質量'], seg('prod', '一樣', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '實驗', f: lt => {   // 7 乙開放
+    const esc = lt >= 1.0;
+    let s = routeStrip(2) + balance(lt, {
+      beamY: 775, baseY: 965, s: .86, tilt: esc ? -5 * k(lt, 1.0, .8) : 0,
+      left: flaskBalloon(lt, false, 0, false), leftNum: '52.5 g',
+      right: flaskBalloon(lt, true, 0, esc), rightNum: esc ? '52.1 g' : '52.5 g',
+    });
+    if (esc) s += fadeIn(lt, 1.4, pill(875, 765, '少了 0.4 g', 'exc', 22));
+    s += fadeIn(lt, 2.6, card(110, 1025, 415, 110, F.prod.light, F.prod.col, 3.5) + T(318, 1070, '密閉系統', 24, F.prod.txt) + T(318, 1112, '東西跑不出去 → 質量不變', 22, C.ink) +
+      card(555, 1025, 415, 110, F.gas.light, F.gas.col, 3.5) + T(762, 1070, '開放系統', 24, F.gas.txt) + T(762, 1112, '氣體逸散 → 看起來變輕', 22, C.ink));
+    s += fadeIn(lt, 4.2, card(110, 1150, 860, 72, '#fff', C.ink, 3.5) +
+      T(540, 1196, '麵團發酵產生 CO₂，沒加蓋就逸散 → 發酵後麵團變輕', 25, C.ink));
+    s += caption(lt, '實驗乙・開放', F.gas.txt, [{ at: 1.5, segs: [seg('gas', '氣體跑掉', 1.8)] }, { at: 3.0, segs: [['才會變輕']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '定律', f: lt => {   // 8 質量守恆
+    let s = routeStrip([1, 2]) + fadeIn(lt, .2, pill(540, 635, '反應前總質量 ＝ 反應後總質量', 'prod', 28));
+    s += balance(lt, { cx: 540, beamY: 790, baseY: 945, s: .78, tilt: 0, left: bottle(lt), right: bottle(lt, true, true, true) });
+    s += fadeIn(lt, 1.6, card(110, 980, 320, 235, '#fff', C.ink, 4) +
+      T(270, 1025, '拉瓦節（法國）', 26, F.prod.txt) + T(270, 1062, '1743～1794（1789 提出）', 20, C.mute) +
+      T(270, 1108, '推翻「燃素說」', 22, C.ink) + T(270, 1146, '替氧氣命名', 22, C.ink) + T(270, 1184, '近代化學之父', 22, F.prod.txt));
+    s += fadeIn(lt, 2.8, card(450, 980, 520, 235, F.prod.light, F.prod.col, 4) +
+      T(710, 1075, '只要把氣體也算進去（密閉系統）', 26, C.ink) +
+      T(710, 1135, '天平永遠是平的！', 32, F.prod.txt));
+    s += caption(lt, '質量守恆定律', F.prod.txt, [{ at: 1.5, segs: [['反應前＝反應後']] }, { at: 3.0, segs: [['總質量'], seg('prod', '不變', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '定律', f: lt => {   // 9 原子重排
+    const tower = () => {
+      let t = '';
+      for (let i = 0; i < 4; i++) t += `<rect x="-32" y="${-22 - i * 20}" width="30" height="18" rx="3" fill="${F.reac.col}" stroke="${C.ink}" stroke-width="2"/><rect x="2" y="${-22 - i * 20}" width="30" height="18" rx="3" fill="${C.exc}" stroke="${C.ink}" stroke-width="2"/>`;
+      return t;
+    };
+    const houses = () => `<rect x="-66" y="-36" width="36" height="32" rx="4" fill="${F.reac.col}" stroke="${C.ink}" stroke-width="2"/><polygon points="-70,-36 -48,-56 -26,-36" fill="${C.exc}" stroke="${C.ink}" stroke-width="2"/>` +
+      `<rect x="-18" y="-36" width="36" height="32" rx="4" fill="${F.reac.col}" stroke="${C.ink}" stroke-width="2"/><polygon points="-22,-36 0,-56 22,-36" fill="${C.exc}" stroke="${C.ink}" stroke-width="2"/>` +
+      `<rect x="30" y="-36" width="36" height="32" rx="4" fill="${F.reac.col}" stroke="${C.ink}" stroke-width="2"/><polygon points="26,-36 48,-56 70,-36" fill="${C.exc}" stroke="${C.ink}" stroke-width="2"/>`;
+    let s = routeStrip(3) + balance(lt, { cx: 540, beamY: 775, baseY: 945, s: .78, tilt: 0, left: tower, right: houses });
+    s += fadeIn(lt, 1.6, card(110, 985, 320, 225, '#fff', C.ink, 4) +
+      T(270, 1038, '道耳頓（1804）', 26, F.prod.txt) + T(270, 1078, '1766～1844 年', 20, C.mute) +
+      T(270, 1134, '化學反應是原子間', 23, C.ink) + T(270, 1172, '重新排列組合', 25, F.prod.txt));
+    s += fadeIn(lt, 2.8, card(450, 985, 520, 104, F.prod.light, F.prod.col, 3.5) +
+      T(710, 1028, '不變：原子的種類、數目、總質量', 24, F.prod.txt) +
+      T(710, 1068, '（紅藍積木一樣 8 塊）', 20, C.mute));
+    s += fadeIn(lt, 3.8, card(450, 1106, 520, 104, F.gas.light, F.gas.col, 3.5) +
+      T(710, 1148, '會變：分子種類（排列）、物質性質', 24, F.gas.txt) +
+      T(710, 1188, '（高塔變成小房子）', 20, C.mute));
+    s += caption(lt, '原子重新排列', F.prod.txt, [{ at: 1.5, segs: [['原子'], seg('prod', '種類、數目', 1.8)] }, { at: 3.0, segs: [['都不變']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '定律', f: lt => {   // 10 變重了？
+    const burn = lt >= 1.0;
+    const steel = (col) => () => `<ellipse cx="0" cy="-24" rx="48" ry="22" fill="${col}" ${SW}/>`;
+    let s = routeStrip('all') + balance(lt, {
+      beamY: 810, baseY: 985, s: .8, tilt: burn ? 5 * k(lt, 1.0, .8) : 0, hideTags: burn,
+      left: steel('#9a9a9a'), leftNum: '24.86 g',
+      right: steel(burn ? '#3b2f2a' : '#9a9a9a'), rightNum: burn ? '25.10 g' : '24.86 g',
+    });
+    if (burn) s += fadeIn(lt, 1.2, pill(540, 638, '鐵 ＋ 氧氣 → 氧化鐵（抓住空氣中氧氣）', 'exc', 24));
+    s += fadeIn(lt, 2.4, card(110, 1030, 860, 88, F.gas.light, F.gas.col, 3.5) +
+      T(540, 1084, `鐵 22.4 g 燃燒 → 氧化鐵 32.0 g，氧氣 ＝ 32.0 － 22.4 ＝ ${ts('9.6 g', C.exc)}`, 26));
+    s += fadeIn(lt, 3.8, card(110, 1134, 860, 88, '#fff', C.ink, 3.5) +
+      T(540, 1188, '氫氣 0.2 g ＋ 氧氣 1.6 g → 水 1.8 g（沒用完的反應物也要算）', 25, C.ink));
+    s += caption(lt, '變重了？', C.exc, [{ at: 1.5, segs: [['抓住空氣中的']] }, { at: 2.8, segs: [['氧氣', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `水煮沸冒泡是${ts('物理變化', F.ppt.txt)}，小蘇打加熱冒泡才是化學變化`],
+      ['陷阱二', `開放系統變輕，是${ts('氣體跑掉', F.gas.txt)}，不是質量消失`],
+      ['陷阱三', `鋼絲絨燃燒變重，是${ts('多了氧氣', C.exc)}，沒有違反定律`],
+      ['陷阱四', `${ts('催化劑', F.prod.txt)}（如二氧化錳）反應前後質量不變`],
+      ['陷阱五', `乾燥的氯化亞鈷試紙遇水變色，${ts('是', C.exc)}化學反應`],
+    ];
+    let s = routeStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 112, '#fff', C.exc, 3.5) +
+        pillL(132, y + 56, hd, 'exc', 22) + T(265, y + 64, body, 22, C.ink, 'start', 800));
+    });
+    s += carbChar({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['變輕、變重']] }, { at: 2.2, segs: [['都'], ['沒違反', C.exc, C.excL], ['定律']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = routeStrip('all') + balance(lt, { cx: 540, beamY: 730, baseY: 870, s: .6, tilt: 0, left: bottle(lt), right: bottle(lt, true, true, true), hideTags: true });
+    const items = [
+      ['澄清石灰水變混濁', '產生 CO₂（化學）', 0],
+      ['氯化亞鈷藍 → 粉紅', '有水（化學）', 1],
+      ['燃燒、爆炸', '化學變化', 2],
+      ['暖暖包', '鐵粉氧化放熱', 3],
+      ['冰融化、水沸騰', '物理變化', 4],
+      ['密閉容器＋氣球', '質量守恆', 5],
+    ];
+    items.forEach(([a, b, i]) => {
+      const x = 110 + (i % 2) * 440, y = 935 + Math.floor(i / 2) * 95;
+      s += fadeIn(lt, .3 + i * .35, card(x, y, 420, 82, '#fff', F.prod.col, 3, 14) +
+        T(x + 18, y + 48, `${a} → ${ts(b, F.prod.txt)}`, 20, C.ink, 'start'));
+    });
+    s += carbChar({ x: 925, y: 760, s: .3, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['變化', '#7a6bb8'], ['證據', F.gas.col], ['實驗', F.reac.col], ['定律', F.prod.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `反應後，${ts('質量', F.prod.txt)}會變嗎？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.prod.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-1 質量守恆';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

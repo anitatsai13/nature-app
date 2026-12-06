@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>25 凍原、森林、草原、沙漠差在哪？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 25 凍原、森林、草原、沙漠差在哪？（4-4 多采多姿的生態系，12 頁）— 分鏡見 台詞/25_陸域生態系_分鏡腳本.md
+   主圖為「溫度×雨量地圖」：climateMap() 畫凍原、森林、草原、沙漠四區，各頁右上角縮成定位圖。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  tun: { name: '凍原', col: '#6fa8d6', txt: '#3f7aa8', light: '#e0eef8', body: '#b0d2ec', dark: '#3f7aa8' },
+  for: { name: '森林', col: '#2e8b57', txt: '#226b42', light: '#d2efdf', body: '#86c9a2', dark: '#226b42' },
+  gra: { name: '草原', col: '#a3b83a', txt: '#74861f', light: '#eef3d3', body: '#cddb8c', dark: '#74861f' },
+  des: { name: '沙漠', col: '#d99a4e', txt: '#a86c25', light: '#f8e9d6', body: '#ecc493', dark: '#a86c25' },
+};
+const KEYS = ['tun', 'for', 'gra', 'des'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：溫度×雨量地圖 ====== */
+const PUR = '#8a5cc7', TUN = F.tun.col, FOR = F.for.col, GRA = F.gra.col, DES = F.des.col;
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+/* 生物與環境剪影（以 0,0 為中心） */
+const snow = [0,60,120].map(a => `<line x1="0" y1="-16" x2="0" y2="16" stroke="${TUN}" stroke-width="3.5" stroke-linecap="round" transform="rotate(${a})"/>`).join('');
+const polarBear = `<ellipse cx="0" cy="4" rx="28" ry="18" fill="#fff" ${SW}/><circle cx="24" cy="-6" r="12" fill="#fff" ${SW}/><circle cx="18" cy="-16" r="4" fill="#fff" ${SW}/><circle cx="28" cy="-8" r="2.5" fill="${C.ink}"/><path d="M-16 18 v12 M12 18 v12" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`;
+const tree = (col = '#5da658') => `<rect x="-8" y="4" width="16" height="32" rx="4" fill="#8c6244" ${SW}/><circle cy="-16" r="28" fill="${col}" ${SW}/>`;
+const pine = `<rect x="-6" y="10" width="12" height="24" fill="#8c6244" ${SW}/><polygon points="0,-34 -24,14 24,14" fill="#2e8b57" ${SW}/>`;
+const grass = `<path d="M-20 18 L-28 -12 M-6 18 L-10 -20 M8 18 L12 -18 M20 18 L28 -10" stroke="${GRA}" stroke-width="5" stroke-linecap="round"/>`;
+const cactus = `<rect x="-12" y="-26" width="24" height="58" rx="12" fill="#6bb36a" ${SW}/><path d="M-12 2 H-24 V-12 M12 8 H24 V-6" fill="none" stroke="#6bb36a" stroke-width="9" stroke-linecap="round"/><path d="M-14 -14 l-6 -4 M14 -8 l6 -4 M-14 6 l-6 -2" stroke="${C.ink}" stroke-width="2"/>`;
+const bird = `<ellipse cx="0" cy="4" rx="18" ry="12" fill="#4f9a4a" ${SW}/><circle cx="12" cy="-8" r="10" fill="#d9534f" ${SW}/><path d="M22 -10 L32 -7 L22 -4Z" fill="#ffd34d"/>`;
+const pangolin = `<ellipse cx="0" cy="4" rx="26" ry="14" fill="#b08960" ${SW}/><path d="M-14 -6 L-6 4 M-2 -8 L6 2 M10 -6 L16 2" stroke="${C.ink}" stroke-width="2.5"/><path d="M26 6 q10 6 16 12" fill="none" stroke="#e07a9a" stroke-width="3" stroke-linecap="round"/>`;
+const deer = `<ellipse cx="-4" cy="4" rx="22" ry="13" fill="#9c6b3f" ${SW}/><circle cx="16" cy="-10" r="9" fill="#9c6b3f" ${SW}/><path d="M16 -18 l-6 -14 M20 -18 l6 -14" stroke="${C.ink}" stroke-width="3"/><path d="M-14 16 v14 M10 16 v14" stroke="${C.ink}" stroke-width="3.5"/>`;
+const zebra = `<ellipse cx="-2" cy="4" rx="24" ry="14" fill="#fff" ${SW}/><circle cx="20" cy="-10" r="10" fill="#fff" ${SW}/><path d="M-10 -8 v22 M0 -10 v24 M10 -8 v22" stroke="${C.ink}" stroke-width="3.5"/><path d="M-14 18 v14 M12 18 v14" stroke="${C.ink}" stroke-width="4"/>`;
+const jerboa = `<ellipse cx="-2" cy="4" rx="16" ry="12" fill="#ecc493" ${SW}/><circle cx="10" cy="-4" r="9" fill="#ecc493" ${SW}/><ellipse cx="8" cy="-16" rx="4" ry="8" fill="#ecc493" ${SW}/><path d="M-18 8 q-18 4 -24 -8" fill="none" stroke="${C.ink}" stroke-width="3"/>`;
+const camel = `<ellipse cx="0" cy="4" rx="26" ry="14" fill="#d99a4e" ${SW}/><circle cx="-4" cy="-12" r="10" fill="#d99a4e" ${SW}/><path d="M20 0 Q30 -18 36 -14" fill="none" stroke="#d99a4e" stroke-width="8" stroke-linecap="round"/><path d="M-14 18 v16 M12 18 v16" stroke="${C.ink}" stroke-width="4"/>`;
+const thermo = `<rect x="-7" y="-24" width="14" height="44" rx="7" fill="#fff" ${SW}/><circle cy="22" r="11" fill="${C.exc}" ${SW}/>`;
+const rainGauge = `<rect x="-12" y="-22" width="24" height="44" rx="4" fill="#e0eef8" ${SW}/><path d="M-12 4 H12" stroke="${TUN}" stroke-width="3"/>`;
+
+function climateMap(lt, o = {}) {
+  const { x0 = 150, y0 = 650, w = 780, h = 450, act = 'all', fill = false, icons = false } = o;
+  const th = h * .26, bh = h - th, cw = w / 3;
+  const on = kk => act === 'all' || act === kk;
+  let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="18" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  // 凍原（上方橫帶）
+  const aTun = fill ? fadeIn(lt, 4.8, '') || (lt >= 4.8 ? 1 : 0) : 1;
+  if (!fill || lt >= 4.8) {
+    s += `<rect x="${x0}" y="${y0}" width="${w}" height="${th}" rx="18" fill="${F.tun.light}" stroke="${C.ink}" stroke-width="3"/>` +
+      T(x0 + w / 2, y0 + th * .62, '凍原（低溫）', 28, F.tun.txt) +
+      (icons ? G(x0 + 130, y0 + th * .5, .9, snow) + G(x0 + w - 130, y0 + th * .5, .9, polarBear) : '');
+    if (!on('tun')) s += `<rect x="${x0}" y="${y0}" width="${w}" height="${th}" rx="18" fill="#fff" opacity=".6"/>`;
+  }
+  // 下三區：森林、草原、沙漠
+  [['for', '森林', tree(), 2.4], ['gra', '草原', grass, 3.2], ['des', '沙漠', cactus, 4.0]].forEach(([kk, nm, ic, at], j) => {
+    const cx = x0 + j * cw;
+    if (!fill || lt >= at) {
+      s += `<rect x="${cx}" y="${y0 + th}" width="${cw}" height="${bh}" fill="${F[kk].light}" stroke="${C.ink}" stroke-width="2.5"/>`;
+      s += G(cx + cw / 2, y0 + th + bh * .42, 1.3, ic) + T(cx + cw / 2, y0 + th + bh * .82, nm, 30, F[kk].txt);
+      if (!on(kk)) s += `<rect x="${cx}" y="${y0 + th}" width="${cw}" height="${bh}" fill="#fff" opacity=".6"/>`;
+    }
+  });
+  // 750、250 刻度虛線
+  if (!fill || lt >= 1.8) {
+    s += `<line x1="${x0 + cw}" y1="${y0 + th}" x2="${x0 + cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + cw, y0 + h + 30, '750 毫米', 22, C.ink);
+    s += `<line x1="${x0 + 2 * cw}" y1="${y0 + th}" x2="${x0 + 2 * cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + 2 * cw, y0 + h + 30, '250 毫米', 22, C.ink);
+  }
+  if (!fill || lt >= 1.0) {
+    s += arrowR(x0 + 40, y0 + h + 56, w - 80) + T(x0 + 20, y0 + h + 64, '多', 24) + T(x0 + w - 20, y0 + h + 64, '少', 24) + T(x0 + w / 2, y0 + h + 86, '年雨量', 24, C.mute);
+  }
+  s += T(x0 - 26, y0 + 40, '低', 22, F.tun.txt) + T(x0 - 26, y0 + 70, '↑', 24, F.tun.txt) + T(x0 - 26, y0 + 100, '溫', 22, F.tun.txt) + T(x0 - 26, y0 + 126, '度', 22, F.tun.txt);
+  s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="18" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
+  return s;
+}
+function miniMap(act) {
+  return `<g transform="translate(690,610) scale(.32) translate(-150,-650)">${climateMap(10, { act })}</g>`;
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '凍原、森林、草原、沙漠', 64)}${T(0, 92, '差在哪？', 74)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜4-4 多采多姿的生態系', 38, PUR, 'middle', 800)}</g>`;
+    [['tun', '凍原', polarBear, 150, .7], ['for', '森林', tree(), 350, .9], ['gra', '草原', grass, 550, 1.1], ['des', '沙漠', cactus, 750, 1.3]].forEach(([kk, nm, ic, x, at]) => {
+      s += popIn(lt, at, card(0, 0, 180, 200, F[kk].light, F[kk].col, 4, 20) + G(90, 86, 1.3, ic) + T(90, 174, nm, 28, F[kk].txt), x, 1005);
+    });
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, thermo, 92, 855) + popIn(lt, 1.1, rainGauge, 212, 855);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['凍原、森林、草原、沙漠']] }, { at: 2.0, segs: [['差在哪？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: null, f: lt => {   // 2 陸域地圖
+    let s = fadeIn(lt, .2, T(270, 634, '地球表面分成', 26) + pill(460, 625, '水域生態系', 'tun', 24) + T(565, 634, '和', 26) + pill(675, 625, '陸域生態系', 'des', 24));
+    s += climateMap(lt, { y0: 685, h: 420, act: 'all', fill: true, icons: true });
+    s += caption(lt, '陸域生態系', TUN, [{ at: 1.5, segs: [['看'], seg('tun', '溫度'), ['和'], seg('for', '雨量')] }, { at: 3.0, segs: [['分成四種']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '凍原', f: lt => {   // 3 凍原
+    let s = miniMap('tun');
+    s += fadeIn(lt, .3, card(110, 630, 560, 360, F.tun.light, TUN, 4) + G(240, 740, 1.4, snow) + G(420, 840, 2.2, polarBear) + T(390, 955, '地表常被白雪覆蓋', 28, F.tun.txt));
+    s += fadeIn(lt, 1.4, T(700, 840, '高緯度或高海拔', 26, F.tun.txt, 'start') + T(700, 895, '低溫影響大於雨量', 26, C.ink, 'start') + T(700, 950, '生物種類少', 28, C.exc, 'start'));
+    s += fadeIn(lt, 2.8, card(110, 1025, 410, 180) + T(315, 1082, '生產者少', 28, F.tun.txt) + T(315, 1140, '地衣、草、矮小灌木', 24, C.ink, 'middle', 800));
+    s += fadeIn(lt, 3.8, card(560, 1025, 410, 180) + T(765, 1082, '動物也少：北極熊', 28, F.tun.txt) + T(765, 1140, '厚毛皮、厚脂肪層保暖', 24, C.ink, 'middle', 800));
+    s += caption(lt, '凍原', TUN, [{ at: 1.4, segs: [['太冷了']] }, { at: 2.8, segs: [seg('tun', '生物種類少')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '森林', f: lt => {   // 4 森林
+    let s = miniMap('for');
+    s += fadeIn(lt, .2, pillL(110, 645, '年雨量約 750 毫米以上', 'for', 28));
+    s += ['水土保持', '調節氣候', '淨化空氣'].map((fn, i) => fadeIn(lt, .8 + i * .4, pill(210 + i * 200, 725, fn, 'neutral', 24))).join('');
+    s += fadeIn(lt, 2.0, T(110, 795, `生產者：${ts('大型樹木', F.for.txt)}為主（食物充足、空間多層次）`, 26, C.ink, 'start'));
+    const F3 = [
+      ['五色鳥', '特有種・啄樹洞築巢', bird, 110, 3.0],
+      ['穿山甲', '角質鱗片・長舌舔螞蟻', pangolin, 405, 4.0],
+      ['臺灣水鹿', '特有亞種・適應山地', deer, 700, 5.0],
+    ];
+    s += F3.map(([nm, sub, ic, x, at]) => fadeIn(lt, at, card(x, 845, 270, 340, F.for.light, FOR, 4) + G(x + 135, 970, 1.8, ic) + T(x + 135, 1080, nm, 30, F.for.txt) + T(x + 135, 1134, sub, 20, C.ink, 'middle', 800))).join('');
+    s += caption(lt, '森林', FOR, [{ at: .8, segs: [['雨量'], seg('for', '最多')] }, { at: 2.0, segs: [['以大型樹木為主']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '森林', f: lt => {   // 5 森林類型
+    let s = miniMap('for');
+    const T3 = [
+      ['常綠闊葉林', '溫暖、降雨豐富', '熱帶雨林生物最豐富', tree('#2e8b57'), 110, .4],
+      ['落葉闊葉林', '四季分明', '秋冬會落葉', tree('#e8743b'), 405, 1.8],
+      ['針葉林', '低溫、雨量較少', '裸子植物・熊與鹿', pine, 700, 3.2],
+    ];
+    s += T3.map(([nm, a, b, ic, x, at]) => fadeIn(lt, at, card(x, 800, 270, 400, F.for.light, FOR, 4) + G(x + 135, 920, 1.8, ic) + pill(x + 135, 1020, nm, 'for', 24) + T(x + 135, 1090, a, 22) + T(x + 135, 1140, b, 20, C.ink, 'middle', 800))).join('');
+    s += caption(lt, '森林的類型', FOR, [{ at: 1.8, segs: [['常綠、落葉、針葉']] }, { at: 3.2, segs: [['看'], seg('for', '氣候'), ['決定']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '森林', f: lt => {   // 6 臺灣的森林
+    let s = miniMap('for');
+    s += fadeIn(lt, .4, `<polygon points="360,640 130,1130 590,1130" fill="${F.for.light}" stroke="${C.ink}" stroke-width="4"/>`);
+    s += fadeIn(lt, 1.0, `<polygon points="212,950 508,950 590,1130 130,1130" fill="#a3cf9f" stroke="${C.ink}" stroke-width="3"/>` + T(360, 1060, '常綠闊葉林', 28, F.for.txt) + T(620, 1080, '低海拔（溫暖）', 26, C.ink, 'start'));
+    s += fadeIn(lt, 2.2, `<polygon points="278,810 442,810 508,950 212,950" fill="#d9c48c" stroke="${C.ink}" stroke-width="3"/>` + T(360, 895, '混合林', 28, '#7a4f2a') + T(620, 930, '中海拔（落葉＋針葉）', 26, C.ink, 'start'));
+    s += fadeIn(lt, 3.4, `<polygon points="360,640 442,810 278,810" fill="#b0d2ec" stroke="${C.ink}" stroke-width="3"/>` + T(360, 770, '針葉林', 24, F.tun.txt) + T(620, 830, '高海拔（寒冷）', 26, F.tun.txt, 'start'));
+    s += fadeIn(lt, 4.8, T(540, 1200, '臺灣位於熱帶與亞熱帶交界，高山多、海拔變化大', 26, C.mute, 'middle', 700));
+    s += caption(lt, '臺灣的森林', FOR, [{ at: 2.2, segs: [['海拔越高']] }, { at: 3.4, segs: [['越像'], seg('for', '針葉林')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '草原', f: lt => {   // 7 草原
+    let s = miniMap('gra');
+    s += fadeIn(lt, .2, T(110, 650, '雨量介於森林和沙漠之間', 28, F.gra.txt, 'start') + T(110, 695, '不足以發展成森林', 28, C.ink, 'start'));
+    s += fadeIn(lt, 1.0, card(110, 735, 270, 150, F.gra.light, GRA, 4) + T(245, 792, '草食動物長期啃食', 24) + T(245, 844, '→ 維持草原', 24, F.gra.txt));
+    s += fadeIn(lt, 2.0, card(400, 735, 270, 150, C.excL, C.exc, 4) + T(535, 792, '閃電火災破壞土壤', 24) + T(535, 844, '→ 慢慢變草原', 24, C.exc));
+    s += fadeIn(lt, 3.2, card(110, 910, 410, 140) + T(315, 965, '溫帶草原：常開墾為農地、牧場', 24) + T(315, 1015, '高海拔（八通關草原）：生物稀少', 22, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(560, 910, 410, 140) + T(765, 965, '生產者：草本植物（牛筋草）', 24, F.gra.txt) + T(765, 1015, '金合歡（有尖刺，減少被啃食）', 22, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.2, G(540, 1140, 1.4, grass) + T(540, 1200, '草原以耐乾旱的草本植物為主', 24, C.mute));
+    s += caption(lt, '草原', GRA, [{ at: 1.0, segs: [['雨不夠多']] }, { at: 2.0, segs: [['長不成'], seg('for', '森林')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '草原', f: lt => {   // 8 草原動物
+    let s = miniMap('gra');
+    s += fadeIn(lt, .3, card(110, 640, 560, 340, F.gra.light, GRA, 4) + G(230, 820, 1.5, zebra) + G(420, 820, 1.5, deer) + G(560, 820, 1.4, pangolin) +
+      T(390, 690, '草食：羚羊、斑馬、長頸鹿', 26, F.gra.txt) + T(390, 926, '肉食：獅子（母獅狩獵）｜清除者：鬣狗', 24, C.ink));
+    s += fadeIn(lt, 2.2, card(110, 1010, 410, 190) + pill(315, 1066, '遮蔽物少 → 擅長奔跑', 'gra', 26) + T(315, 1140, '獵豹、羚羊、斑馬', 26));
+    s += fadeIn(lt, 3.6, card(560, 1010, 410, 190) + pill(765, 1066, '有些擅長躲藏', 'neutral', 26) + T(765, 1140, '疣豬躲進地洞', 26));
+    s += caption(lt, '草原的動物', GRA, [{ at: 1.4, segs: [['遮蔽少']] }, { at: 2.6, segs: [['擅長'], seg('gra', '奔跑'), ['或躲藏']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '沙漠', f: lt => {   // 9 沙漠植物
+    let s = miniMap('des');
+    s += fadeIn(lt, .2, pillL(110, 645, '年雨量＜ 250 毫米（或蒸發遠大於降雨）', 'des', 24) + T(110, 710, '植被稀少、日夜溫差大', 28, F.des.txt, 'start'));
+    s += fadeIn(lt, .8, card(110, 750, 520, 390, F.des.light, DES, 4) + G(200, 930, 2.2, cactus) +
+      T(295, 825, '• 葉變成針狀：減少散失', 20, F.des.txt, 'start') +
+      T(295, 905, '• 肥厚肉質莖：儲存水分', 20, C.ink, 'start') +
+      T(295, 985, '• 根廣而淺：快速吸水', 20, F.des.txt, 'start') +
+      T(295, 1065, '• 莖和果實供動物食用', 19, C.mute, 'start'));
+    s += fadeIn(lt, 2.6, card(660, 780, 310, 360) + T(815, 845, '沙漠玫瑰', 30, F.des.txt) +
+      `<ellipse cx="815" cy="960" rx="44" ry="56" fill="#b08960" ${SW}/><circle cx="815" cy="895" r="14" fill="#e07a9a" ${SW}/>` +
+      T(815, 1065, '肉質莖膨大儲水', 24));
+    s += fadeIn(lt, 4.2, T(540, 1195, '有些植物一年落葉多次，下雨後很快長葉、開花', 24, C.mute, 'middle', 700));
+    s += caption(lt, '沙漠', DES, [{ at: 1.0, segs: [['雨量'], seg('des', '最少')] }, { at: 2.0, segs: [['植物要會'], seg('des', '存水')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '沙漠', f: lt => {   // 10 沙漠動物
+    let s = miniMap('des');
+    const D4 = [
+      ['跳鼠', '幾乎不喝水・腎臟濃縮尿液・鼻腔曲折', jerboa, 110, 780, .4],
+      ['駱駝', '呼吸道省水・厚嘴吃仙人掌', camel, 560, 780, 1.6],
+      ['沐霧甲蟲', '用翅膀在清晨霧中收集水分', pangolin, 110, 970, 2.8],
+      ['角響尾蛇', '尾部響環警告敵人', cactus, 560, 970, 4.0],
+    ];
+    s += D4.map(([nm, sub, ic, x, y, at]) => fadeIn(lt, at, card(x, y, 410, 165, F.des.light, DES, 4) + G(x + 75, y + 82, 1.2, ic) + T(x + 145, y + 66, nm, 28, F.des.txt, 'start') + T(x + 145, y + 114, sub.slice(0, 11), 20, C.ink, 'start', 800) + (sub.length > 11 ? T(x + 145, y + 142, sub.slice(11), 20, C.ink, 'start', 800) : ''))).join('');
+    s += fadeIn(lt, 5.2, pill(540, 1190, '生物種類比其他生態系少', 'des', 28));
+    s += caption(lt, '沙漠的動物', DES, [{ at: 1.6, segs: [['想辦法'], seg('des', '省水')] }, { at: 4.0, segs: [['才能活下來']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const Y = [630, 835, 1040];
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.0, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    s += fadeIn(lt, .5, T(150, Y[0] + 100, `凍原是${ts('低溫', F.tun.txt)}造成的`, 30, C.ink, 'start') + T(150, Y[0] + 150, `不是因為雨少（低溫的影響大於雨量）`, 26, C.mute, 'start'));
+    s += fadeIn(lt, 2.5, T(150, Y[1] + 100, `年雨量由多到少：${ts('森林 ＞ 草原 ＞ 沙漠', C.exc)}`, 30, C.ink, 'start') + T(150, Y[1] + 150, '草原介於中間（250～750 毫米）', 26, C.mute, 'start'));
+    s += fadeIn(lt, 4.5, T(150, Y[2] + 100, `仙人掌的刺是${ts('葉', C.exc)}變成的針狀葉`, 30, C.ink, 'start') + T(150, Y[2] + 150, '用來減少水分散失；膨大的部分才是莖', 26, C.mute, 'start'));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['凍原看'], ['溫度', C.exc, C.excL]] }, { at: 2.5, segs: [['雨量：森林＞草原＞沙漠']] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    let s = climateMap(lt, { y0: 615, h: 325, act: 'all', icons: true });
+    s += fadeIn(lt, .8, card(110, 1055, 390, 145, F.for.light, FOR, 4) + T(305, 1110, '臺灣森林隨海拔變化', 26, F.for.txt) + T(305, 1156, '常綠闊葉→混合→針葉', 24, C.ink));
+    s += fadeIn(lt, 1.2, card(580, 1055, 390, 145, F.des.light, DES, 4) + T(775, 1110, '生物適應環境', 26, F.des.txt) + T(775, 1156, '凍原保暖・草原奔跑・沙漠省水', 22, C.ink));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['凍原', F.tun.col], ['森林', F.for.col], ['草原', F.gra.col], ['沙漠', F.des.col], ['陷阱', C.exc]];
+
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `${ts('凍原', F.tun.txt)}、${ts('森林', F.for.txt)}、${ts('草原', F.gra.txt)}、${ts('沙漠', F.des.txt)}差在哪？`, 46) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-4 多采多姿的生態系';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

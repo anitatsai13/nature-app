@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>24 生物之間是敵人還是朋友？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 24 生物之間是敵人還是朋友？（4-3 生物的交互關係，12 頁）— 分鏡見 台詞/24_交互關係_分鏡腳本.md
+   主圖為「五種關係路線列＋關係卡」：relStrip() 標出＋/－/0/爭，relCard() 左右配對生物與影響。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  plus:  { name: '有利（＋）',     col: '#4f9a4a', txt: '#3a7636', light: '#dcefda', body: '#a3cf9f', dark: '#3a7636' },
+  minus: { name: '有害（－）',     col: '#d0504a', txt: '#a8352f', light: '#f8dcda', body: '#eba29d', dark: '#a8352f' },
+  zero:  { name: '無利也無害（0）', col: '#9a9a9a', txt: '#6e6e6e', light: '#ececec', body: '#c8c8c8', dark: '#6e6e6e' },
+  res:   { name: '資源',           col: '#d9a13b', txt: '#a8741a', light: '#f7ecd3', body: '#ecc985', dark: '#a8741a' },
+};
+const KEYS = ['plus', 'minus', 'zero', 'res'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：五種關係路線列＋關係卡 ====== */
+const PUR = '#8a5cc7', PLUS = F.plus.col, MINUS = F.minus.col, ZERO = F.zero.col, RES = F.res.col;
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+const RELS = [
+  ['pred', '掠食', '＋／－', '#e08a3c', '#fbe7d3'],
+  ['comp', '競爭', '爭', RES, F.res.light],
+  ['mutu', '互利共生', '＋／＋', PLUS, F.plus.light],
+  ['comm', '片利共生', '＋／0', ZERO, F.zero.light],
+  ['para', '寄生', '＋／－', PUR, '#ebdff8'],
+];
+function relStrip(act) {
+  let s = ''; const w = 154, gap = 14, x0 = 540 - (5 * w + 4 * gap) / 2;
+  RELS.forEach(([kk, nm, sg, col, light], j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === kk || (Array.isArray(act) && act.includes(kk));
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? light : '#f5f1ea'}" stroke="${on ? col : '#d9cdbd'}" stroke-width="4"/>`;
+    s += T(x + w / 2, 558, nm, 21, on ? C.ink : '#a89c8e') + T(x + w / 2, 584, sg, 20, on ? col : '#b9ab9c');
+  });
+  return s;
+}
+function signBadge(x, y, sg) {
+  const col = sg === '＋' ? PLUS : sg === '－' ? MINUS : ZERO;
+  return `<circle cx="${x}" cy="${y}" r="20" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + T(x, y + 8, sg, 24, '#fff');
+}
+function relCard(x, y, w, h, icA, nmA, sgA, icB, nmB, sgB, mid, col = C.ink, bg = '#fff') {
+  let s = card(x, y, w, h, bg, col, 4);
+  s += G(x + 120, y + h * .44, 1.1, icA) + signBadge(x + 170, y + 34, sgA) + T(x + 120, y + h - 18, nmA, nmA.length > 8 ? 20 : 23);
+  s += G(x + w - 120, y + h * .44, 1.1, icB) + signBadge(x + w - 50, y + 34, sgB) + T(x + w - 120, y + h - 18, nmB, nmB.length > 8 ? 20 : 23);
+  s += pill(x + w / 2, y + h * .45, mid, sgB === '＋' ? 'plus' : sgB === '0' ? 'zero' : 'minus', 24);
+  return s;
+}
+
+/* 生物剪影（以 0,0 為中心） */
+const heart = `<path d="M0 24 C-28 6 -28 -20 -12 -20 C-4 -20 0 -10 0 -10 C0 -10 4 -20 12 -20 C28 -20 28 6 0 24Z" fill="${PLUS}" ${SW}/>`;
+const bolt = `<polygon points="4,-26 -14,2 0,2 -6,26 14,-2 0,-2" fill="${MINUS}" ${SW}/>`;
+const cheetah = `<ellipse cx="-4" cy="4" rx="28" ry="14" fill="#f5c842" ${SW}/><circle cx="22" cy="-8" r="11" fill="#f5c842" ${SW}/><circle cx="-8" cy="2" r="3" fill="${C.ink}"/><circle cx="4" cy="6" r="3" fill="${C.ink}"/><path d="M-20 16 l-6 14 M12 16 l6 14" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const gazelle = `<ellipse cx="-2" cy="6" rx="22" ry="13" fill="#d9a679" ${SW}/><circle cx="18" cy="-8" r="9" fill="#d9a679" ${SW}/><path d="M18 -16 q-6 -14 0 -20 M22 -16 q6 -14 2 -20" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M-14 18 v12 M10 18 v12" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+const bird = (col = '#6bb36a') => `<ellipse cx="0" cy="4" rx="18" ry="12" fill="${col}" ${SW}/><circle cx="12" cy="-8" r="10" fill="${col}" ${SW}/><path d="M22 -10 L32 -7 L22 -4Z" fill="#ffd34d"/>`;
+const ant = `<circle cx="-12" cy="0" r="6" fill="#5a3b22"/><circle cx="0" cy="0" r="7" fill="#5a3b22"/><ellipse cx="14" cy="0" rx="10" ry="7" fill="#5a3b22"/>`;
+const aphid = `<ellipse cx="0" cy="2" rx="16" ry="11" fill="#a3cf9f" ${SW}/><circle cx="18" cy="-8" r="5" fill="#9fd8ff" stroke="${C.ink}" stroke-width="2"/>`;
+const crab = `<ellipse cx="0" cy="4" rx="22" ry="14" fill="#e8743b" ${SW}/><path d="M-12 -10 Q0 -26 12 -10Z" fill="#d9b382" ${SW}/>`;
+const anemone = `<rect x="-12" y="0" width="24" height="22" rx="6" fill="#e07a9a" ${SW}/><path d="M-12 0 L-18 -18 M-4 0 L-6 -20 M4 0 L6 -20 M12 0 L18 -18" stroke="#e07a9a" stroke-width="5" stroke-linecap="round"/>`;
+const cow = `<ellipse cx="0" cy="4" rx="26" ry="16" fill="#fff" ${SW}/><circle cx="-8" cy="2" r="6" fill="#3b2f2a"/><circle cx="24" cy="-6" r="10" fill="#fff" ${SW}/>`;
+const shark = `<path d="M-30 4 Q0 -20 28 4 Q0 14 -30 4Z" fill="#8fa3b0" ${SW}/><path d="M-4 -8 L4 -22 L12 -6Z" fill="#8fa3b0" ${SW}/>`;
+const remora = `<ellipse cx="0" cy="0" rx="22" ry="8" fill="#6f8aa0" ${SW}/><rect x="-10" y="-10" width="14" height="4" rx="2" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>`;
+const tree = `<rect x="-8" y="4" width="16" height="26" fill="#8c6244" ${SW}/><circle cy="-12" r="24" fill="#6bb36a" ${SW}/>`;
+const fern = `<path d="M0 16 Q-14 -12 -4 -22 M0 16 Q0 -16 6 -22 M0 16 Q14 -12 18 -16" fill="none" stroke="${PLUS}" stroke-width="6" stroke-linecap="round"/>`;
+const plant = `<rect x="-4" y="-16" width="8" height="40" fill="#4f9a4a"/><ellipse cx="-14" cy="-4" rx="12" ry="6" fill="#6bb36a" ${SW}/><ellipse cx="14" cy="4" rx="12" ry="6" fill="#6bb36a" ${SW}/>`;
+const dodder = `<path d="M-14 -14 Q14 -4 -12 8 T14 20" fill="none" stroke="#f0c83c" stroke-width="5" stroke-linecap="round"/>`;
+const duck = `<ellipse cx="-4" cy="6" rx="20" ry="12" fill="#fff" ${SW}/><circle cx="14" cy="-8" r="10" fill="#6bb36a" ${SW}/><path d="M22 -10 L34 -7 L22 -4Z" fill="#e8743b"/>`;
+const ladybug = `<circle r="16" fill="#d9534f" ${SW}/><circle cx="-6" cy="-4" r="3" fill="${C.ink}"/><circle cx="6" cy="4" r="3" fill="${C.ink}"/><circle cx="0" cy="-14" r="7" fill="${C.ink}"/>`;
+const wasp = `<ellipse cx="0" cy="0" rx="18" ry="8" fill="#ffd34d" ${SW}/><ellipse cx="-4" cy="-12" rx="8" ry="5" fill="#d8e8f8" stroke="${C.ink}" stroke-width="2"/>`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '生物之間', 74)}${T(0, 92, `是${ts('敵人', F.minus.txt)}還是${ts('朋友', F.plus.txt)}？`, 72)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜4-3 生物的交互關係', 38, PUR, 'middle', 800)}</g>`;
+    const showH = Math.floor(lt) % 2 === 0;
+    s += fadeIn(lt, .6, G(290, 1120, 2.0, cheetah) + G(790, 1120, 2.0, gazelle) + G(540, 1040, 1.3, showH ? heart : bolt));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1140, s: .4 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['生物之間']] }, { at: 2.0, segs: [['是'], seg('minus', '敵人'), ['還是'], seg('plus', '朋友'), ['？']] }]);
+    return s;
+  } },
+  { dur: 10, ch: null, f: lt => {   // 2 五種關係
+    const step = lt < 1.7 ? 'pred' : lt < 2.9 ? 'comp' : lt < 4.1 ? 'mutu' : lt < 5.3 ? 'comm' : lt < 6.5 ? 'para' : 'all';
+    let s = relStrip(step);
+    const R5 = [
+      ['掠食', '＋／－', `一方${ts('有利', F.plus.txt)}、另一方${ts('有害', F.minus.txt)}`, .5],
+      ['競爭', '爭', `雙方爭取${ts('相同資源', F.res.txt)}`, 1.7],
+      ['互利共生', '＋／＋', `雙方都${ts('有利', F.plus.txt)}`, 2.9],
+      ['片利共生', '＋／0', `一方${ts('有利', F.plus.txt)}、另一方${ts('無利也無害', F.zero.txt)}`, 4.1],
+      ['寄生', '＋／－', `一方${ts('有利', F.plus.txt)}、另一方${ts('有害', F.minus.txt)}`, 5.3],
+    ];
+    s += fadeIn(lt, .2, `<rect x="110" y="630" width="860" height="60" rx="14" fill="#efe7da" stroke="${C.ink}" stroke-width="4"/>` +
+      T(230, 670, '關係', 28) + T(400, 670, '符號', 28) + T(720, 670, '對雙方的影響', 28));
+    R5.forEach(([nm, sg, desc, at], i) => {
+      const y = 690 + i * 102;
+      s += fadeIn(lt, at, `<rect x="110" y="${y}" width="860" height="102" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
+        `<path d="M350 ${y} V${y + 102} M460 ${y} V${y + 102}" stroke="${C.ink}" stroke-width="3"/>` +
+        T(230, y + 60, nm, 28) + T(405, y + 60, sg, 28, i === 1 ? F.res.txt : PUR) + T(490, y + 60, desc, 28, C.ink, 'start', 800));
+    });
+    s += caption(lt, '五種關係', PUR, [{ at: 1.0, segs: [['看雙方是'], seg('plus', '有利')] }, { at: 2.0, segs: [['還是'], seg('minus', '有害')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '掠食', f: lt => {   // 3 掠食
+    let s = relStrip('pred');
+    s += fadeIn(lt, .3, relCard(110, 640, 860, 260, cheetah, '獵豹', '＋', gazelle, '瞪羚', '－', '掠食', '#e08a3c', '#fbe7d3'));
+    [['良好視力', 240, 1.4], ['流線體型', 540, 2.2], ['快速奔跑', 840, 3.0]].forEach(([nm, x, at]) => {
+      s += fadeIn(lt, at, pill(x, 955, nm, 'plus', 28));
+    });
+    s += fadeIn(lt, 4.0, T(540, 1080, '捕捉其他動物或攝取植物作為能量來源，都叫掠食', 28, C.ink, 'middle', 800) +
+      T(540, 1140, '吃的一方有利（＋），被吃的一方有害（－）', 26, C.mute, 'middle', 700));
+    s += caption(lt, '掠食', '#e08a3c', [{ at: 1.4, segs: [['捉別的生物來吃']] }, { at: 3.0, segs: [['吃的一方'], seg('plus', '有利')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '掠食', f: lt => {   // 4 數量一起波動
+    let s = relStrip('pred');
+    s += fadeIn(lt, .2, card(110, 640, 860, 460) +
+      `<line x1="180" y1="1030" x2="920" y2="1030" stroke="${C.ink}" stroke-width="4"/><line x1="180" y1="1030" x2="180" y2="680" stroke="${C.ink}" stroke-width="4"/>` +
+      T(150, 760, '數', 24) + T(150, 790, '量', 24) + T(890, 1068, '時間', 24));
+    // 雪鞋兔先升（淺灰藍），山貓落後（橘）
+    s += fadeIn(lt, .6, `<path d="M200 940 C260 710 340 710 400 940 C460 1020 520 710 600 710 C680 710 740 940 860 940" fill="none" stroke="#6f8aa0" stroke-width="7" stroke-linecap="round"/>` +
+      pill(290, 700, '雪鞋兔（被掠食者）先升', 'neutral', 22));
+    s += fadeIn(lt, 1.8, `<path d="M240 980 C320 770 400 770 460 980 C520 1020 600 770 660 770 C740 770 800 980 900 980" fill="none" stroke="#e08a3c" stroke-width="7" stroke-linecap="round"/>` +
+      pill(650, 750, '山貓（掠食者）跟著升', 'res', 22));
+    s += fadeIn(lt, 3.2, T(540, 1175, '兔子多 → 山貓多 → 兔子被吃減少 → 山貓變少（如此反覆循環）', 26, C.ink));
+    s += caption(lt, '數量一起波動', '#e08a3c', [{ at: 1.8, segs: [['兔子多，山貓'], seg('res', '跟著多')] }, { at: 3.2, segs: [['兔子少，山貓跟著少']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '競爭', f: lt => {   // 5 競爭
+    let s = relStrip('comp');
+    s += popIn(lt, .3, `<circle r="66" fill="${F.res.light}" stroke="${RES}" stroke-width="5"/>` + T(0, 10, '資源', 34, F.res.txt), 540, 885);
+    const C4 = [
+      ['綠繡眼 vs 白頭翁', '不同種・食物相近', 110, 640, 1.0, 410, 780],
+      ['白頭翁 vs 白頭翁', '同種之間爭食', 600, 640, 2.0, 670, 780],
+      ['公羚羊 vs 公羚羊', '同種之間爭配偶', 110, 960, 3.0, 410, 990],
+      ['櫟樹 vs 其他植物', '爭陽光、土壤養分', 600, 960, 4.0, 670, 990],
+    ];
+    C4.forEach(([a, b, x, y, at, lx, ly]) => {
+      s += fadeIn(lt, at, card(x, y, 370, 160, F.res.light, RES, 4) + T(x + 185, y + 66, a, 26, F.res.txt) + T(x + 185, y + 118, b, 22, C.ink, 'middle', 800) +
+        `<path d="M${lx} ${ly} L${540 + (lx < 540 ? -66 : 66)} ${885 + (ly < 885 ? -36 : 36)}" stroke="${RES}" stroke-width="4" stroke-dasharray="6 4"/>`);
+    });
+    s += fadeIn(lt, 5.2, T(540, 1190, '補充：人體腸道的細菌也會競爭養分和空間', 24, C.mute, 'middle', 700));
+    s += caption(lt, '競爭', RES, [{ at: 1.0, segs: [['爭取'], seg('res', '相同資源')] }, { at: 2.4, segs: [['同種、不同種都會']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '共生', f: lt => {   // 6 互利共生
+    let s = relStrip('mutu');
+    s += fadeIn(lt, .4, relCard(110, 630, 860, 175, anemone, '海葵（毒觸手保護）', '＋', crab, '寄居蟹（載著移動）', '＋', '互利共生', PLUS, F.plus.light));
+    s += fadeIn(lt, 2.0, relCard(110, 825, 860, 175, aphid, '蚜蟲（分泌蜜液）', '＋', ant, '螞蟻（抵禦天敵）', '＋', '互利共生', PLUS, F.plus.light));
+    s += fadeIn(lt, 3.6, relCard(110, 1020, 860, 175, cow, '牛（提供環境養分）', '＋', ant, '腸胃細菌（分解纖維素）', '＋', '互利共生', PLUS, F.plus.light));
+    s += caption(lt, '互利共生', PLUS, [{ at: 1.2, segs: [['住在一起']] }, { at: 2.4, segs: [seg('plus', '彼此都有利')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '共生', f: lt => {   // 7 片利共生
+    let s = relStrip('comm');
+    s += fadeIn(lt, .4, relCard(110, 660, 860, 230, fern, '鳥巢蕨（附生高處）', '＋', tree, '大樹（無利無害）', '0', '片利共生', ZERO, '#fff'));
+    s += fadeIn(lt, 2.4, relCard(110, 930, 860, 230, remora, '鮣魚（吸盤省力攝食）', '＋', shark, '鯊魚（沒影響）', '0', '片利共生', ZERO, '#fff'));
+    s += caption(lt, '片利共生', ZERO, [{ at: 1.2, segs: [['一方有利']] }, { at: 2.6, segs: [['另一方'], seg('zero', '沒影響')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '寄生', f: lt => {   // 8 寄生
+    let s = relStrip('para');
+    const P4 = [
+      ['菟絲子（＋）纏植物（－）', '吸取水分、養分', dodder, 110, 635, .4],
+      ['蛔蟲（＋）在腸道（－）', '吸取動物營養', ant, 560, 635, 1.4],
+      ['壁蝨（＋）吸動物血（－）', '寄生在陸生動物體表', ant, 110, 890, 2.4],
+      ['菰黑穗菌（＋）寄生菰草', '莖膨大＝茭白筍（孢子堆）', plant, 560, 890, 3.4],
+    ];
+    s += P4.map(([a, b, ic, x, y, at]) => fadeIn(lt, at, card(x, y, 410, 230, '#ebdff8', PUR, 4) + G(x + 62, y + 120, 1.15, ic) +
+      signBadge(x + 368, y + 38, '＋') + T(x + 114, y + 106, a, 21, PUR, 'start') + T(x + 114, y + 154, b, 20, C.ink, 'start', 800))).join('');
+    s += fadeIn(lt, 4.6, pill(540, 1180, '寄生者通常不會讓寄主立刻死亡', 'minus', 28));
+    s += caption(lt, '寄生', PUR, [{ at: 1.4, segs: [['寄生者'], seg('plus', '有利')] }, { at: 2.4, segs: [['寄主'], seg('minus', '有害')] }]);
+    return s;
+  } },
+  { dur: 9, ch: 'all', f: lt => {   // 9 生物防治
+    let s = relStrip('all');
+    const B3 = [
+      ['鴨稻農法', '鴨吃雜草和害蟲', duck, 110, .4],
+      ['瓢蟲治蚜蟲', '瓢蟲捕食高麗菜蚜蟲', ladybug, 405, 1.8],
+      ['寄生蜂', '產卵在荔枝椿象卵裡', wasp, 700, 3.2],
+    ];
+    s += B3.map(([nm, sub, ic, x, at]) => fadeIn(lt, at, card(x, 660, 270, 340, F.plus.light, PLUS, 4) + G(x + 135, 780, 1.8, ic) +
+      pill(x + 135, 880, nm, 'plus', 26) + T(x + 135, 946, sub, 20, C.ink, 'middle', 800))).join('');
+    s += fadeIn(lt, 4.6, card(110, 1050, 860, 130, '#fff', PLUS, 4) + T(540, 1126, `利用生物間的交互關係，${ts('減少農藥', F.plus.txt)}造成的汙染`, 30));
+    s += caption(lt, '生物防治', PLUS, [{ at: 1.8, segs: [['用'], seg('plus', '天敵'), ['治害蟲']] }, { at: 4.6, segs: [['少用農藥']] }]);
+    return s;
+  } },
+  { dur: 9, ch: 'all', f: lt => {   // 10 練習：白尾八哥與麻雀
+    const act = lt >= 4.0 ? 'pred' : lt >= 2.0 ? 'comp' : 'all';
+    let s = relStrip(act);
+    s += fadeIn(lt, .2, card(110, 640, 860, 160) + G(260, 720, 1.3, bird('#4a4a4a')) + T(340, 730, '白尾八哥', 30, C.ink, 'start') +
+      T(540, 730, 'vs', 32, C.mute) + G(670, 720, 1.2, bird('#b08960')) + T(735, 730, '麻雀', 30, C.ink, 'start'));
+    s += fadeIn(lt, 1.2, card(110, 840, 270, 180, F.res.light, RES, 4) + T(245, 905, '築巢位置相近', 24) + pill(245, 970, '競爭', 'res', 26));
+    s += fadeIn(lt, 2.2, card(405, 840, 270, 180, F.res.light, RES, 4) + T(540, 905, '食物種類相似', 24) + pill(540, 970, '競爭', 'res', 26));
+    s += fadeIn(lt, 3.6, card(700, 840, 270, 180, F.minus.light, MINUS, 4) + T(835, 905, '會吃麻雀幼鳥', 24) + pill(835, 970, '掠食', 'minus', 26));
+    s += fadeIn(lt, 5.0, pill(540, 1110, '同一對生物，可以同時有兩種關係！', 'neutral', 28));
+    s += caption(lt, '是哪一種？', RES, [{ at: 2.2, segs: [['搶食物＝'], seg('res', '競爭')] }, { at: 3.6, segs: [['吃幼鳥＝'], seg('minus', '掠食')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const Y = [625, 835, 1045];
+    let s = relStrip('all');
+    s += Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.0, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    s += fadeIn(lt, .5, T(150, Y[0] + 100, `牛背鷺站在牛背上吃寄生蟲：`, 28, C.ink, 'start') +
+      T(150, Y[0] + 150, `牛背鷺和牛＝${ts('共生', F.plus.txt)}；牛背鷺和寄生蟲＝${ts('掠食', C.exc)}（不是共生）`, 26, C.ink, 'start'));
+    s += fadeIn(lt, 2.5, T(150, Y[1] + 100, '鳥巢蕨附生在樹上，大樹沒有受害：', 28, C.ink, 'start') +
+      T(150, Y[1] + 150, `→ 是${ts('片利共生', F.zero.txt)}，不是寄生！`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 4.5, T(150, Y[2] + 100, '掠食數量波動曲線裡：', 28, C.ink, 'start') +
+      T(150, Y[2] + 150, `${ts('先', C.exc)}增加的是被掠食者（兔子），山貓跟在後面`, 28, C.ink, 'start'));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['牛背鷺吃寄生蟲']] }, { at: 1.8, segs: [['是'], ['掠食', C.exc, C.excL], ['，不是共生']] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    let s = relStrip('all');
+    const C5 = [
+      ['掠食', '獵豹 × 瞪羚', cheetah, '#fbe7d3', '#e08a3c'],
+      ['競爭', '綠繡眼 × 白頭翁', bird(), F.res.light, RES],
+      ['互利', '海葵 × 寄居蟹', crab, F.plus.light, PLUS],
+      ['片利', '鮣魚 × 鯊魚', shark, F.zero.light, ZERO],
+      ['寄生', '菟絲子 × 植物', dodder, '#ebdff8', PUR],
+    ];
+    C5.forEach(([nm, sub, ic, bg, col], i) => {
+      const x = 110 + i * 176;
+      s += fadeIn(lt, .2 + i * .25, card(x, 635, 156, 360, bg, col, 4, 18) + T(x + 78, 686, nm, 28, col) + G(x + 78, 790, 1.3, ic) + T(x + 78, 910, sub.split(' × ')[0], 22) + T(x + 78, 945, '× ' + sub.split(' × ')[1], 20, C.mute, 'middle', 800));
+    });
+    s += fadeIn(lt, 1.5, pill(540, 1060, '生物防治：鴨稻農法・瓢蟲・寄生蜂', 'plus', 28));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['掠食', '#e08a3c'], ['競爭', F.res.col], ['共生', F.plus.col], ['寄生', '#8a5cc7'], ['陷阱', C.exc]];
+
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `生物之間是${ts('敵人', F.minus.txt)}還是${ts('朋友', F.plus.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 42), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 10}" cy="1279" r="10" fill="${col}" stroke="${C.ink}" stroke-width="2.5"/>${text(x + 26, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-3 生物的交互關係';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

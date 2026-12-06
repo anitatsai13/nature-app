@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>35 鹽只有食鹽嗎？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 35 鹽只有食鹽嗎？（3-4 常見的鹽類，12 頁）— 分鏡見 台詞/35_常見的鹽類_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  neu:   { name: '中性',       col: '#4f9a4a', txt: '#357a32', light: '#e0f0dd', body: '#a8d4a2', dark: '#357a32' },
+  base:  { name: '鹼性',       col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  insol: { name: '難溶／微溶', col: '#8a8a8a', txt: '#5e5e5e', light: '#ececec', body: '#c4c4c4', dark: '#5e5e5e' },
+  gas:   { name: '二氧化碳',   col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+};
+const SALTS = [
+  { f: 'NaCl',   name: '氯化鈉',   sol: '易溶', ph: '中性',   use: '調味',       key: 'neu' },
+  { f: 'CaSO₄',  name: '硫酸鈣',   sol: '微溶', ph: '—',     use: '石膏、豆腐', key: 'insol' },
+  { f: 'CaCO₃',  name: '碳酸鈣',   sol: '不易溶', ph: '—',   use: '大理岩、貝殼', key: 'insol' },
+  { f: 'Na₂CO₃', name: '碳酸鈉',   sol: '易溶', ph: '鹼性',   use: '洗滌鹼',     key: 'base' },
+  { f: 'NaHCO₃', name: '碳酸氫鈉', sol: '易溶', ph: '弱鹼性', use: '膨鬆劑',     key: 'base' },
+];
+const KEYS = ['neu', 'base', 'insol', 'gas'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const magGlass = `<circle r="18" fill="#dff0fa" stroke="${C.ink}" stroke-width="4"/><line x1="12" y1="12" x2="26" y2="26" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`;
+
+/* ====== 路線列 saltStrip(act) ====== */
+const SALT_ICONS = [
+  `<rect x="-8" y="-10" width="16" height="20" rx="4" fill="#fff" ${SW}/>`,
+  `<rect x="-7" y="-10" width="14" height="20" rx="4" fill="#ececec" ${SW}/>`,
+  `<path d="M-12 6 Q0 -14 12 6 Z" fill="#f7ebd9" ${SW}/>`,
+  `<rect x="-8" y="-8" width="16" height="18" rx="4" fill="${F.base.light}" ${SW}/>`,
+  `<rect x="-9" y="-10" width="18" height="20" rx="5" fill="#fff" ${SW}/>`,
+];
+function saltStrip(act) {
+  let s = ''; const w = 160, gap = 15, x0 = 540 - (5 * w + 4 * gap) / 2;
+  SALTS.forEach((st, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
+    const Fk = F[st.key];
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += G(x + 24, 564, .82, SALT_ICONS[j]) + T(x + 98, 574, st.name, st.name.length >= 4 ? 20 : 22, on ? Fk.txt : '#a89c8e');
+  });
+  return s;
+}
+
+/* ====== 鹽類展示櫃 cabinet(lt, idx, sub) ====== */
+function cabinet(lt, idx, sub) {
+  const st = SALTS[idx], Fk = F[st.key];
+  let s = fadeIn(lt, .2, card(140, 625, 800, 240, '#eef7fc', '#8e6244', 6, 20) +
+    `<line x1="170" y1="655" x2="245" y2="730" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>` +
+    `<rect x="190" y="670" width="170" height="150" rx="16" fill="#fff" stroke="${Fk.col}" stroke-width="4"/>` +
+    G(275, 745, 3.2, SALT_ICONS[idx]) +
+    T(630, 738, st.f, 56, Fk.txt) + T(630, 795, st.name, 30, C.ink) +
+    (sub ? T(630, 838, sub, 22, C.mute) : ''));
+  s += fadeIn(lt, .8, pillL(140, 912, `溶解度：${st.sol}`, st.key, 24));
+  s += fadeIn(lt, 1.4, pillL(410, 912, `酸鹼性：${st.ph}`, st.key, 24));
+  s += fadeIn(lt, 2.0, pillL(675, 912, `用途：${st.use}`, 'neutral', 24));
+  return s;
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, 32, '鹽只有食鹽嗎？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜3-4 酸鹼中和', 36, F.gas.txt, 'middle', 800)}</g>`;
+    SALTS.forEach((st, i) => {
+      const x = 190 + i * 175;
+      s += fadeIn(lt, .5 + i * .15, card(x - 65, 960, 130, 110, F[st.key].light, F[st.key].col, 3.5, 16) +
+        G(x, 1002, 1.5, SALT_ICONS[i]) + T(x, 1052, st.name, 20, F[st.key].txt));
+    });
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 540, y: 1175, s: .4 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, magGlass, 608, 1170);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [seg('gas', '鹽', 1.4), ['只有食鹽嗎？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '鹽從哪來', f: lt => {   // 2 鹽從哪來
+    let s = saltStrip(null);
+    s += fadeIn(lt, .2, card(110, 625, 415, 115, F.neu.light, F.neu.col, 3.5) + T(318, 672, '① 酸 ＋ 鹼 → 鹽 ＋ 水', 25, F.neu.txt) + T(318, 715, '酸鹼中和反應', 22, C.mute));
+    s += fadeIn(lt, .8, card(555, 625, 415, 115, F.gas.light, F.gas.col, 3.5) + T(762, 672, '② 金屬 ＋ 酸 → 鹽 ＋ 氫氣', 24, F.gas.txt) + T(762, 715, 'Mg ＋ 2HCl → MgCl₂ ＋ H₂', 21, C.ink));
+    s += fadeIn(lt, 1.6, card(110, 770, 415, 310, F.base.light, F.base.col, 4) +
+      pill(318, 822, '可溶的鹽（海裡）', 'base', 24) +
+      T(318, 900, '氯化鈉、氯化鎂', 26, F.base.txt) +
+      T(318, 955, '被雨水河水帶進海洋', 22, C.ink) +
+      T(318, 1020, '水溶液能導電 ＝ 電解質', 23, F.base.txt));
+    s += fadeIn(lt, 2.4, card(555, 770, 415, 310, F.insol.light, F.insol.col, 4) +
+      pill(762, 822, '難溶的鹽（陸地岩石）', 'insol', 24) +
+      T(762, 900, '碳酸鈣、硫酸鋇', 26, F.insol.txt) +
+      T(762, 955, '留在岩石或沉積岩裡', 22, C.ink) +
+      T(762, 1020, '如：棉花堡碳酸鹽沉積梯田', 21, C.mute));
+    s += fadeIn(lt, 3.6, card(110, 1110, 860, 100, '#fff', C.exc, 4) +
+      T(540, 1170, `化學上的「鹽」是一大類化合物，${ts('不等於', C.exc)}食鹽！`, 28));
+    s += caption(lt, '鹽從哪來', C.exc, [{ at: 1.5, segs: [['鹽是一大類']] }, { at: 3.0, segs: [['不等於', C.exc, C.excL], ['食鹽']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五種鹽', f: lt => {   // 3 氯化鈉
+    let s = saltStrip(0) + cabinet(lt, 0, '透明無色晶體，肉眼顆粒呈白色');
+    const uses = [
+      ['調味・保存食物', '食鹽主要成分，精製鹽含 97～99%', 110, 2.4],
+      ['生理食鹽水', '0.9% 氯化鈉水溶液', 405, 3.2],
+      ['工業原料', '製造金屬鈉、氯氣、氫氧化鈉', 700, 4.0],
+    ];
+    uses.forEach(([hd, body, x, at]) => {
+      s += fadeIn(lt, at, card(x, 965, 270, 225, F.neu.light, F.neu.col, 3.5) +
+        pill(x + 135, 1018, hd, 'neu', 24) + T(x + 135, 1100, body.slice(0, 10), 21, C.ink) + T(x + 135, 1142, body.slice(10), 21, F.neu.txt));
+    });
+    s += caption(lt, '氯化鈉', F.neu.txt, [{ at: 1.5, segs: [['食鹽主要成分']] }, { at: 3.0, segs: [['水溶液'], seg('neu', '中性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五種鹽', f: lt => {   // 4 硫酸鈣
+    let s = saltStrip(1) + cabinet(lt, 1, '白色固體');
+    const uses = [
+      ['石膏像・石膏模', '模型、骨折固定用石膏', 110, 2.4],
+      ['粉筆', '吸水後會硬化', 405, 3.2],
+      ['豆腐', '食品級硫酸鈣是凝固劑', 700, 4.0],
+    ];
+    uses.forEach(([hd, body, x, at]) => {
+      s += fadeIn(lt, at, card(x, 965, 270, 225, F.insol.light, F.insol.col, 3.5) +
+        pill(x + 135, 1018, hd, 'insol', 24) + T(x + 135, 1110, body, 22, C.ink));
+    });
+    s += caption(lt, '硫酸鈣', F.insol.txt, [{ at: 1.5, segs: [seg('insol', '石膏', 1.8), ['的主要成分']] }, { at: 3.0, segs: [['也能做豆腐']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五種鹽', f: lt => {   // 5 碳酸鈣
+    let s = saltStrip(2) + cabinet(lt, 2, '白色固體');
+    s += fadeIn(lt, 2.4, card(110, 965, 535, 225, '#fff', C.ink, 3.5) +
+      pillL(135, 1015, '自然界與生活', 'insol', 24) +
+      T(135, 1078, '• 大理岩（建築、雕塑）、貝殼', 24, C.ink, 'start') +
+      T(135, 1126, '• 鐘乳石與石筍、咕咾石房屋、珍珠', 24, C.ink, 'start'));
+    s += fadeIn(lt, 3.4, card(670, 965, 300, 225, F.gas.light, F.gas.col, 4) +
+      pill(820, 1020, '遇酸反應', 'gas', 24) +
+      T(820, 1105, '冒出二氧化碳！', 28, F.gas.txt));
+    s += caption(lt, '碳酸鈣', F.gas.txt, [{ at: 1.5, segs: [['大理岩、貝殼']] }, { at: 3.0, segs: [['遇酸冒 '], seg('gas', 'CO₂', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '五種鹽', f: lt => {   // 6 碳酸鈉
+    let s = saltStrip(3) + cabinet(lt, 3, '白色固體，俗稱「蘇打」');
+    s += fadeIn(lt, 2.4, card(110, 965, 270, 225, F.base.light, F.base.col, 3.5) +
+      pill(245, 1018, '洗滌鹼', 'base', 26) + T(245, 1098, '清潔劑，讓溶液 [OH⁻] 增加', 21, C.ink));
+    s += fadeIn(lt, 3.2, card(405, 965, 270, 225, F.gas.light, F.gas.col, 3.5) +
+      check(540, 1025, .85) + T(540, 1105, '遇酸會冒 CO₂', 24, F.gas.txt));
+    s += fadeIn(lt, 4.0, card(700, 965, 270, 225, '#fff', C.exc, 3.5) +
+      cross(835, 1025, .85) + T(835, 1105, '加熱不會產生 CO₂', 24, C.exc));
+    s += caption(lt, '碳酸鈉', F.base.txt, [{ at: 1.5, segs: [['俗稱'], seg('base', '蘇打', 1.8)] }, { at: 3.0, segs: [['又叫洗滌鹼']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '五種鹽', f: lt => {   // 7 碳酸氫鈉
+    let s = saltStrip(4) + cabinet(lt, 4, '白色固體，俗稱「小蘇打」');
+    const uses = [
+      ['烘焙膨鬆劑', 110, 2.4],
+      ['椪糖（加熱冒 CO₂）', 330, 3.0],
+      ['胃藥（中和胃酸）', 550, 3.6],
+      ['乾粉滅火器', 770, 4.2],
+    ];
+    uses.forEach(([nm, x, at]) => {
+      s += fadeIn(lt, at, card(x, 965, 200, 225, F.base.light, F.base.col, 3.5) +
+        pill(x + 100, 1030, '用途', 'base', 22) + T(x + 100, 1118, nm, 21, F.base.txt));
+    });
+    s += caption(lt, '碳酸氫鈉', F.base.txt, [{ at: 1.5, segs: [['俗稱'], seg('base', '小蘇打', 1.8)] }, { at: 3.0, segs: [['加熱會膨起來']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '實驗', f: lt => {   // 8 小蘇打加熱
+    let s = saltStrip(4);
+    s += fadeIn(lt, .2, card(110, 625, 860, 285, '#fff', C.ink, 4) +
+      `<g transform="translate(260,765) rotate(12)"><rect x="-75" y="-22" width="150" height="44" rx="22" fill="#fbf0cf" ${SW}/></g>` +
+      T(260, 845, '小蘇打加熱（管口略朝下）', 22, C.exc) +
+      `<path d="M335 782 Q450 782 520 715 T660 760" fill="none" stroke="${C.ink}" stroke-width="4.5"/>` +
+      `<rect x="640" y="725" width="48" height="125" rx="24" fill="${lt >= 2.0 ? '#ecebe6' : '#e8f3fb'}" stroke="${C.ink}" stroke-width="4"/>` +
+      T(664, 882, lt >= 2.0 ? '石灰水變白色混濁！' : '澄清石灰水 5 mL', 24, F.gas.txt));
+    s += fadeIn(lt, 2.2, card(110, 930, 860, 145, F.gas.light, F.gas.col, 4) +
+      T(540, 986, '2NaHCO₃  —△→  CO₂↑ ＋ H₂O ＋ Na₂CO₃', 26, C.ink) +
+      T(540, 1042, 'Ca(OH)₂ ＋ CO₂ → CaCO₃↓ ＋ H₂O', 26, F.gas.txt));
+    s += fadeIn(lt, 4.2, card(110, 1095, 860, 115, '#fff', C.ink, 3.5) +
+      T(540, 1142, `通入${ts('過多', C.exc)} CO₂ → 混濁又變回${ts('澄清', F.base.txt)}！`, 25) +
+      T(540, 1188, 'CaCO₃ ＋ H₂O ＋ CO₂ → Ca(HCO₃)₂', 23, C.mute));
+    s += caption(lt, '小蘇打加熱', F.gas.txt, [{ at: 1.5, segs: [['加熱產生 '], seg('gas', 'CO₂', 1.8)] }, { at: 3.0, segs: [['石灰水變混濁']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '比較', f: lt => {   // 9 碳酸家族
+    let s = saltStrip([2, 3, 4]);
+    const cols = [
+      ['碳酸鈣', '難溶・遇酸冒 CO₂', 'insol', 110, .3],
+      ['碳酸氫鈉', '弱鹼性・加熱冒 CO₂', 'gas', 405, 1.2],
+      ['碳酸鈉', '鹼性・加熱不冒 CO₂', 'base', 700, 2.1],
+    ];
+    cols.forEach(([nm, desc, kk, x, at]) => {
+      s += fadeIn(lt, at, card(x, 630, 270, 190, F[kk].light, F[kk].col, 4) + pill(x + 135, 688, nm, kk, 26) + T(x + 135, 768, desc, 22, C.ink));
+    });
+    s += fadeIn(lt, 3.0, card(110, 845, 860, 125, F.gas.light, F.gas.col, 4) +
+      T(540, 895, `名字有「${ts('碳酸', F.gas.txt)}」→ 遇酸一定冒 CO₂`, 27) +
+      T(540, 942, `名字有「${ts('氫', C.exc)}」的碳酸氫鈉 → 加熱才會冒氣體！`, 26));
+    s += fadeIn(lt, 4.4, card(110, 995, 860, 205, '#fff', C.ink, 3.5) +
+      T(540, 1042, '辨別四瓶白色粉末（加醋）：', 25, C.ink) +
+      ['檸檬酸', '氫氧化鈣', '硫酸鈣', '碳酸氫鈉 ✔冒氣泡'].map((nm, j) => pill(215 + j * 215, 1125, nm, j === 3 ? 'gas' : 'grey', j === 3 ? 20 : 22)).join(''));
+    s += caption(lt, '碳酸家族', F.gas.txt, [{ at: 1.5, segs: [['名字有「碳酸」']] }, { at: 3.0, segs: [['遇酸冒 '], seg('gas', 'CO₂', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '比較', f: lt => {   // 10 五種鹽比較
+    let s = saltStrip('all');
+    const hdr = [['名稱', 160], ['俗名／用途', 220], ['溶解度', 130], ['遇酸', 150], ['加熱', 176]];
+    let hx = 110;
+    hdr.forEach(([t, w]) => { s += card(hx, 625, w, 54, '#efe7da', C.ink, 3, 10) + T(hx + w / 2, 661, t, 21); hx += w + 6; });
+    const rows = [
+      ['氯化鈉', '食鹽・調味', '易溶', '無變化', '無變化', false],
+      ['硫酸鈣', '石膏・豆腐', '微溶', '無變化', '無變化', false],
+      ['碳酸鈣', '大理岩・貝殼', '不易溶', '冒 CO₂', '高溫分解*', true],
+      ['碳酸鈉', '蘇打・洗滌鹼', '易溶', '冒 CO₂', '無變化', true],
+      ['碳酸氫鈉', '小蘇打・膨鬆劑', '易溶', '冒 CO₂', '分解冒 CO₂', true],
+    ];
+    rows.forEach((r, i) => {
+      const y = 690 + i * 80;
+      let cx = 110;
+      const ws = [160, 220, 130, 150, 176];
+      let rowS = '';
+      for (let c = 0; c < 5; c++) {
+        const isGas = (c === 3 && r[3] === '冒 CO₂') || (c === 4 && r[4].includes('分解'));
+        rowS += `<rect x="${cx}" y="${y}" width="${ws[c]}" height="68" rx="8" fill="${isGas ? F.gas.light : '#fff'}" stroke="${C.ink}" stroke-width="2.5"/>` +
+          T(cx + ws[c] / 2, y + 43, r[c], c === 1 ? 19 : 21, isGas ? F.gas.txt : C.ink);
+        cx += ws[c] + 6;
+      }
+      s += fadeIn(lt, .3 + i * .7, rowS);
+    });
+    s += fadeIn(lt, 4.0, T(540, 1118, '* 碳酸鈣要很高的溫度才會分解出 CO₂', 21, C.mute) +
+      card(110, 1142, 860, 74, '#fff', F.insol.col, 3.5, 16) +
+      T(540, 1188, '提示：題目寫「白色粉末難溶於水」→ 通常是碳酸鈣或硫酸鈣', 24, F.insol.txt));
+    s += caption(lt, '五種鹽比一比', F.insol.txt, [{ at: 1.5, segs: [['看'], seg('insol', '溶解度', 1.8)] }, { at: 3.0, segs: [['和遇酸冒不冒泡']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `鹽${ts('不等於', C.exc)}食鹽，硫酸鈣、碳酸鈣也是鹽`],
+      ['陷阱二', `碳酸鈉、碳酸氫鈉水溶液呈${ts('鹼性', F.base.txt)}，鹽不一定中性`],
+      ['陷阱三', `加熱會產生 CO₂ 的是${ts('碳酸氫鈉', C.exc)}，碳酸鈉不會`],
+      ['陷阱四', `石灰水通入${ts('過多', C.exc)} CO₂，混濁會再變回澄清`],
+    ];
+    let s = saltStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 625 + i * 126;
+      s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 114, '#fff', C.exc, 3.5) +
+        pillL(132, y + 57, hd, 'exc', 22) + T(265, y + 65, body, 23, C.ink, 'start', 800));
+    });
+    s += fadeIn(lt, 4.8, card(110, 1135, 860, 88, F.gas.light, F.gas.col, 3.5, 16) +
+      T(540, 1188, `王水（濃硝酸：濃鹽酸＝1：3）可溶解金、鉑，產生紅棕色二氧化氮`, 22, F.gas.txt));
+    s += carbChar({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['加熱冒 CO₂ 的是']] }, { at: 2.2, segs: [['碳酸氫鈉', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = saltStrip('all');
+    SALTS.forEach((st, i) => {
+      const x = 110 + i * 175, Fk = F[st.key];
+      s += fadeIn(lt, .2 + i * .35, card(x, 645, 160, 390, Fk.light, Fk.col, 3.5, 18) +
+        G(x + 80, 715, 2.0, SALT_ICONS[i]) +
+        T(x + 80, 795, st.name, 22, Fk.txt) +
+        T(x + 80, 855, st.sol, 22, C.ink) +
+        T(x + 80, 910, st.ph, 22, C.ink) +
+        T(x + 80, 975, st.use, 19, Fk.txt));
+    });
+    s += carbChar({ x: 885, y: 1140, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['鹽從哪來', '#7a6bb8'], ['五種鹽', '#e08a3c'], ['實驗', F.gas.col], ['比較', F.neu.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `${ts('鹽', F.gas.txt)}只有食鹽嗎？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.gas.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-4 酸鹼中和';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

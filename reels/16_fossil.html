@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>16 化石會說什麼故事？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 16 化石會說什麼故事？（3-1 持續改變的生命，12 頁）— 分鏡見 台詞/16_化石_分鏡腳本.md
+   主圖為「岩層剖面」：strata() 畫五層岩層（越下面越古老），各頁挖出化石、對照演化與環境。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  an:  { name: '動物', col: '#e8743b', txt: '#c4561f', light: '#fde3d3', body: '#f5a77c', dark: '#c4561f' },
+  pl:  { name: '植物', col: '#4f9a4a', txt: '#3a7a36', light: '#d7efd3', body: '#9ccf96', dark: '#3a7a36' },
+  evo: { name: '演化', col: '#8a5cc7', txt: '#6b3fa8', light: '#ebdff8', body: '#c2a6e6', dark: '#6b3fa8' },
+  env: { name: '環境', col: '#3a8fb7', txt: '#2a6f91', light: '#d6ecf6', body: '#93c6de', dark: '#2a6f91' },
+};
+const KEYS = ['an', 'pl', 'evo', 'env'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：岩層剖面與化石小圖 ====== */
+const PUR = F.evo.col, AN = F.an.col, PL = F.pl.col, ENV = F.env.col;
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+const STRATA_COLS = ['#efe3c8', '#e2cc9f', '#cfb07c', '#ba9363', '#a2784f'];
+let _clipId = 0;
+function strata(lt, o = {}) {
+  const { x0 = 110, w = 860, y0 = 620, h = 76, layers = 5, hi = null, items = [], scale = true } = o;
+  const totH = layers * h, cid = 'st' + (++_clipId);
+  let s = `<defs><clipPath id="${cid}"><rect x="${x0}" y="${y0}" width="${w}" height="${totH}" rx="20"/></clipPath></defs><g clip-path="url(#${cid})">`;
+  for (let i = 0; i < layers; i++) {
+    const col = STRATA_COLS[Math.min(i, STRATA_COLS.length - 1)], yy = y0 + i * h;
+    s += `<rect x="${x0}" y="${yy}" width="${w}" height="${h}" fill="${col}"/>`;
+    if (i > 0) s += `<line x1="${x0}" y1="${yy}" x2="${x0 + w}" y2="${yy}" stroke="#7a5b3e" stroke-width="2.5"/>`;
+    if (hi != null && hi !== i && !(Array.isArray(hi) && hi.includes(i))) {
+      s += `<rect x="${x0}" y="${yy}" width="${w}" height="${h}" fill="#fff" opacity=".4"/>`;
+    }
+    if (items[i]) s += items[i](yy + h / 2);
+  }
+  s += `</g><rect x="${x0}" y="${y0}" width="${w}" height="${totH}" rx="20" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
+  if (scale) {
+    const sx = x0 + 36;
+    s += `<rect x="${x0 + 12}" y="${y0 + 14}" width="110" height="${totH - 28}" rx="14" fill="#fffdf8" opacity=".88" stroke="#b9ab9c" stroke-width="2"/>`;
+    s += T(sx, y0 + 42, '新', 24, C.ink) + `<path d="M${sx} ${y0 + 54} V${y0 + totH - 54}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M${sx - 8} ${y0 + totH - 64} l8 10 l8 -10" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + T(sx, y0 + totH - 24, '古', 24, C.ink);
+    ['越', '下', '面', '越', '古', '老'].forEach((ch, idx) => s += T(sx + 48, y0 + 54 + idx * ((totH - 96) / 5), ch, 20, '#6e5239', 'middle', 800));
+  }
+  return s;
+}
+
+/* 化石與古生物小圖（以 0,0 為中心） */
+const dinoSkel = `<path d="M-64 8 Q-36 -8 0 -10 Q32 -12 52 -24" fill="none" stroke="#f5efe2" stroke-width="10" stroke-linecap="round"/><path d="M-64 8 Q-36 -8 0 -10 Q32 -12 52 -24" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>
+  ${[-22,-10,2,14].map(rx => `<path d="M${rx} -10 Q${rx - 4} 12 ${rx + 6} 18" fill="none" stroke="#f5efe2" stroke-width="6" stroke-linecap="round"/><path d="M${rx} -10 Q${rx - 4} 12 ${rx + 6} 18" fill="none" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/>`).join('')}
+  <path d="M44 -34 Q68 -36 74 -20 L52 -16Z" fill="#f5efe2" ${SW}/><circle cx="60" cy="-26" r="3.5" fill="${C.ink}"/><path d="M-14 6 L-22 28 M18 4 L24 28" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const trilobite = `<ellipse rx="36" ry="26" fill="#c9b8a3" ${SW}/><path d="M-18 -22 Q-24 0 -18 22 M18 -22 Q24 0 18 22" fill="none" stroke="${C.ink}" stroke-width="2.5"/><path d="M-12 -25 V25 M12 -25 V25" stroke="${C.ink}" stroke-width="2.5"/><path d="M-34 -6 H34 M-36 4 H36 M-30 14 H30" stroke="${C.ink}" stroke-width="2.5"/>`;
+const fishTetrapod = `<ellipse cx="0" cy="0" rx="44" ry="18" fill="#d9a679" ${SW}/><path d="M42 0 L64 -14 L58 0 L64 14Z" fill="#d9a679" ${SW}/><circle cx="-26" cy="-4" r="3.5" fill="${C.ink}"/><path d="M-18 16 L-24 30 M14 16 L10 30 M-18 -16 L-22 -26" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const treeFern = `<path d="M0 34 Q-4 0 8 -34" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>${[-22,-10,2,14].map((y,i) => `<ellipse cx="${-16 + i * 2}" cy="${y}" rx="16" ry="6" transform="rotate(-18 ${-16 + i * 2} ${y})" fill="#6bb36a" stroke="${C.ink}" stroke-width="2.5"/><ellipse cx="${18 - i * 2}" cy="${y}" rx="16" ry="6" transform="rotate(18 ${18 - i * 2} ${y})" fill="#6bb36a" stroke="${C.ink}" stroke-width="2.5"/>`).join('')}`;
+const conifer = `<path d="M-30 24 L28 -26" stroke="#6b4f35" stroke-width="5" stroke-linecap="round"/>${[-16,0,16].map(d => `<path d="M${d} ${-d * .8} l-16 -14 M${d} ${-d * .8} l-6 -20 M${d} ${-d * .8} l14 -12 M${d} ${-d * .8} l18 4" stroke="#3a7a36" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`;
+const mammoth = `<ellipse cx="0" cy="4" rx="44" ry="30" fill="#8c6244" ${SW}/><circle cx="34" cy="-8" r="22" fill="#8c6244" ${SW}/><path d="M50 -4 Q62 18 52 34" fill="none" stroke="#8c6244" stroke-width="10" stroke-linecap="round"/><path d="M42 4 Q74 14 68 -12" fill="none" stroke="#fff3d6" stroke-width="7" stroke-linecap="round"/><path d="M42 4 Q74 14 68 -12" fill="none" stroke="${C.ink}" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="-12" r="3.5" fill="${C.ink}"/><path d="M-24 28 v16 M-6 30 v14 M18 30 v14" stroke="#6b482f" stroke-width="9" stroke-linecap="round"/>`;
+const amber = `<path d="M0 -36 C26 -10 34 10 24 28 C14 42 -14 42 -24 28 C-34 10 -26 -10 0 -36Z" fill="#ffb84d" ${SW}/><path d="M-8 14 C-14 0 12 -4 6 -16 C2 -22 -6 -14 0 -4" fill="none" stroke="#5a3b22" stroke-width="4" stroke-linecap="round"/>`;
+const coprolite = `<ellipse cx="0" cy="14" rx="28" ry="12" fill="#9c856b" ${SW}/><ellipse cx="0" cy="2" rx="21" ry="10" fill="#ab947a" ${SW}/><ellipse cx="0" cy="-10" rx="13" ry="8" fill="#baa389" ${SW}/>`;
+const crawlTrack = `<rect x="-38" y="-22" width="76" height="44" rx="10" fill="#d9cbb8" ${SW}/>${[-24,-10,4,18].map(x => `<circle cx="${x}" cy="-7" r="3" fill="#6e5a46"/><circle cx="${x + 4}" cy="7" r="3" fill="#6e5a46"/>`).join('')}`;
+const footprint = `<path d="M0 24 L-20 -14 M0 24 L0 -22 M0 24 L20 -14" stroke="#7a5b3e" stroke-width="10" stroke-linecap="round"/><ellipse cx="0" cy="20" rx="12" ry="10" fill="#7a5b3e"/>`;
+const archSkel = `<ellipse cx="-8" cy="4" rx="28" ry="16" fill="#f5efe2" ${SW}/><path d="M-34 8 L-64 26 M16 -6 L34 -24" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="-26" r="10" fill="#f5efe2" ${SW}/><path d="M-24 -6 Q-56 -32 -16 -36 Q10 -22 -4 -8Z" fill="#e6dccd" stroke="${C.ink}" stroke-width="2.5"/><path d="M-4 18 L-10 42 L-22 46 M-10 42 L0 48 M6 18 L12 42 L2 46 M12 42 L22 48" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+const birdSkel = `<ellipse cx="-4" cy="4" rx="24" ry="15" fill="#f5efe2" ${SW}/><path d="M-28 6 L-44 10 M16 -6 L30 -24" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="-26" r="10" fill="#f5efe2" ${SW}/><path d="M42 -28 L56 -22 L42 -18Z" fill="#f5efe2" stroke="${C.ink}" stroke-width="2.5"/><path d="M-4 18 L-10 42 L-22 46 M-10 42 L0 48 M6 18 L12 42 L2 46 M12 42 L22 48" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+const horse = (col = '#b57c4c') => `<ellipse cx="-4" cy="4" rx="34" ry="18" fill="${col}" ${SW}/><path d="M22 -4 L38 -28 L52 -24 L46 -12 L28 8Z" fill="${col}" ${SW}/><path d="M-36 0 Q-50 6 -46 22" fill="none" stroke="#5a3b22" stroke-width="5" stroke-linecap="round"/><path d="M-24 18 v26 M-12 20 v24 M14 20 v24 M24 18 v26" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>`;
+const forelimb = toes => toes === 4
+  ? `<rect x="-8" y="-56" width="16" height="58" rx="7" fill="#f5efe2" ${SW}/><path d="M-6 2 L-20 34 M-2 2 L-7 38 M2 2 L7 38 M6 2 L20 34" stroke="#f5efe2" stroke-width="7" stroke-linecap="round"/><path d="M-6 2 L-20 34 M-2 2 L-7 38 M2 2 L7 38 M6 2 L20 34" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`
+  : `<rect x="-9" y="-56" width="18" height="72" rx="8" fill="#f5efe2" ${SW}/><path d="M-10 16 L10 16 L12 36 L-12 36Z" fill="#5a4632" ${SW}/>`;
+const tooth = big => big
+  ? `<rect x="-26" y="-26" width="52" height="52" rx="10" fill="#f5efe2" ${SW}/><path d="M-16 -12 H16 M-16 0 H16 M-16 12 H16" stroke="#b9ab9c" stroke-width="4" stroke-linecap="round"/>`
+  : `<rect x="-16" y="-16" width="32" height="32" rx="8" fill="#f5efe2" ${SW}/><path d="M-8 -4 H8 M-8 6 H8" stroke="#b9ab9c" stroke-width="3" stroke-linecap="round"/>`;
+const coral = fsl => {
+  const col = fsl ? '#c4b8a6' : '#ff8c7a';
+  return `<path d="M0 36 V-10 M0 10 L-22 -18 M0 4 L22 -22 M-12 -6 L-26 -2 M12 -10 L28 -4" fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/><path d="M0 36 V-10 M0 10 L-22 -18 M0 4 L22 -22 M-12 -6 L-26 -2 M12 -10 L28 -4" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+};
+const horseshoeCrab = col => `<path d="M-34 8 A34 32 0 0 1 34 8 Q0 16 -34 8Z" fill="${col}" ${SW}/><path d="M-16 12 L0 26 L16 12Z" fill="${col}" ${SW}/><path d="M0 26 V50" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const ginkgo = col => `<path d="M0 16 V42" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M0 18 L-34 -14 Q-18 -36 -4 -14 L0 -6 L4 -14 Q18 -36 34 -14 Z" fill="${col}" ${SW}/>`;
+const magGlass = `<g transform="rotate(-25)"><circle r="22" fill="#d6ecf6" fill-opacity=".65" stroke="${C.ink}" stroke-width="4"/><path d="M0 22 V48" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/></g>`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '化石會說', 74)}${T(0, 92, `什麼${ts('故事', F.evo.txt)}？`, 74)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜3-1 持續改變的生命', 38, PUR, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .7, strata(lt, { x0: 210, w: 660, y0: 1000, h: 72, layers: 3, scale: false, items: [null, null, cy => G(540, cy, 1.1, dinoSkel)] }));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.1, magGlass, 226, 864);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['石頭裡的骨頭']] }, { at: 2.0, segs: [['會說什麼'], seg('evo', '故事'), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '化石', f: lt => {   // 2 什麼是化石
+    const show = lt >= .6;
+    let s = strata(lt, { hi: show ? 4 : null, items: [null, null, null, null, cy => show ? popIn(lt, .6, dinoSkel, 580, cy) : ''] });
+    s += fadeIn(lt, 2.0, card(110, 1030, 860, 200, '#fff', C.ink, 4) +
+      T(540, 1094, `化石＝生物的${ts('遺體', F.an.txt)}或${ts('活動痕跡', F.an.txt)}`, 34) +
+      T(540, 1152, '經過漫長時間的地質作用，保存在沉積物或岩層中', 28, C.ink, 'middle', 800) +
+      T(540, 1202, '化石大多保存在沉積岩裡', 24, C.mute, 'middle', 700));
+    s += caption(lt, '什麼是化石', '#9c7048', [{ at: 2.0, segs: [['遺體或'], seg('an', '活動痕跡')] }, { at: 3.4, segs: [['保存在岩層裡']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '化石', f: lt => {   // 3 堅硬部位
+    let s = fadeIn(lt, .2, card(110, 610, 860, 68, C.excL, C.exc, 3, 18) + T(510, 654, '柔軟的肌肉、表皮容易被分解', 28, C.exc) + cross(780, 644, .75));
+    s += fadeIn(lt, 1.0, card(110, 700, 410, 450, F.an.light, AN, 4) + pill(315, 750, '動物', 'an', 30) +
+      T(315, 816, '留下骨骼、牙齒', 30, F.an.txt) +
+      G(215, 950, 1.25, trilobite) + T(215, 1020, '三葉蟲', 26, C.ink, 'middle', 800) +
+      G(405, 950, 1.15, fishTetrapod) + T(405, 1020, '魚石螈', 26, C.ink, 'middle', 800) +
+      T(315, 1106, '堅硬部位較不易腐爛', 24, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.8, card(560, 700, 410, 450, F.pl.light, PL, 4) + pill(765, 750, '植物', 'pl', 30) +
+      T(765, 816, '留下細胞壁', 30, F.pl.txt) +
+      G(665, 950, 1.25, treeFern) + T(665, 1020, '樹蕨', 26, C.ink, 'middle', 800) +
+      G(855, 950, 1.25, conifer) + T(855, 1020, '長葉杉', 26, C.ink, 'middle', 800) +
+      T(765, 1106, '纖維素構造較耐分解', 24, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.8, T(540, 1200, '補充：現在的煤炭很多是樹蕨深埋地底形成的', 26, C.mute, 'middle', 700));
+    s += caption(lt, '堅硬部位', '#9c7048', [{ at: 1.0, segs: [['動物留'], seg('an', '骨骼、牙齒')] }, { at: 2.8, segs: [['植物留'], seg('pl', '細胞壁')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '化石', f: lt => {   // 4 還有哪些化石？
+    const snow = `<g transform="translate(175,745)">${[0,60,120].map(a => `<line x1="0" y1="-16" x2="0" y2="16" stroke="#3a8fb7" stroke-width="3.5" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
+    let s = fadeIn(lt, .4, card(110, 640, 410, 560, '#f4f9fc', ENV, 4) + pill(315, 692, '保有柔軟組織', 'env', 28) + snow +
+      G(315, 825, 1.15, mammoth) + T(315, 905, '猛獁象（西伯利亞永凍層）', 24) + T(315, 942, '還有肌肉和表皮', 24, F.env.txt, 'middle', 800) +
+      `<path d="M140 976 H490" stroke="#d6ecf6" stroke-width="3"/>` +
+      G(215, 1086, 1.15, amber) + T(360, 1076, '琥珀裡的幼蛇', 26) + T(360, 1116, '樹脂包覆隔絕空氣', 22, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.0, card(560, 640, 410, 560, F.an.light, AN, 4) + pill(765, 692, '活動痕跡', 'an', 28));
+    [[coprolite, '糞便化石', 800, 2.8], [crawlTrack, '三葉蟲爬痕', 950, 3.6], [footprint, '恐龍腳印', 1100, 4.4]].forEach(([ic, nm, yy, at]) => {
+      s += popIn(lt, at, G(0, 0, 1.1, ic), 675, yy) + fadeIn(lt, at + .2, T(760, yy + 10, nm, 28, C.ink, 'start'));
+    });
+    s += caption(lt, '還有哪些化石？', '#9c7048', [{ at: 1.0, segs: [['寒冷地區留下'], ['柔軟組織', F.env.txt, F.env.light]] }, { at: 4.4, segs: [seg('an', '腳印'), ['也是化石']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '推測', f: lt => {   // 5 化石告訴我們
+    let s = fadeIn(lt, .3, card(110, 640, 860, 180) + pill(180, 692, '①', 'env', 28) + T(240, 702, '恐龍真的存在過嗎？', 32, C.ink, 'start') +
+      G(210, 772, .8, dinoSkel) + arrowR(310, 772, 60) + T(400, 782, '化石可以證明', 32, C.ok, 'start') + check(660, 772, .9));
+    s += fadeIn(lt, 2.0, card(110, 840, 860, 180) + pill(180, 892, '②', 'an', 28) + T(240, 902, '古生物長什麼樣子？', 32, C.ink, 'start') +
+      G(220, 970, .8, dinoSkel) + arrowR(320, 970, 60) + `<ellipse cx="450" cy="968" rx="44" ry="22" fill="${F.an.light}" stroke="${AN}" stroke-width="3" stroke-dasharray="6 4"/>` + T(520, 980, '由化石推測外貌特徵', 30, F.an.txt, 'start'));
+    s += fadeIn(lt, 3.8, card(110, 1040, 860, 180, F.env.light, ENV, 4) + pill(180, 1092, '③', 'env', 28) + T(240, 1102, '當時環境和現在不同？', 32, C.ink, 'start') +
+      G(200, 1170, .65, dinoSkel) + G(310, 1170, .8, treeFern) + arrowR(380, 1170, 50) + T(460, 1180, `以前可能是${ts('森林', F.env.txt)}`, 32, C.ink, 'start'));
+    s += caption(lt, '化石告訴我們', ENV, [{ at: 2.0, segs: [['古生物的'], seg('an', '模樣')] }, { at: 3.8, segs: [['和當時的'], seg('env', '環境')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '演化', f: lt => {   // 6 演化（始祖鳥與鳥類）
+    let s = fadeIn(lt, .4, card(110, 640, 410, 360) + T(315, 690, '始祖鳥化石', 32) + T(315, 730, '約 1 億 5 千萬年前', 22, C.mute, 'middle', 800) + G(315, 865, 1.9, archSkel));
+    s += fadeIn(lt, 1.4, card(560, 640, 410, 360) + T(765, 690, '鳥類化石', 32) + T(765, 730, '約 50 多萬年前', 22, C.mute, 'middle', 800) + G(765, 865, 1.9, birdSkel));
+    s += fadeIn(lt, 2.8, `<ellipse cx="325" cy="942" rx="44" ry="26" fill="none" stroke="${PUR}" stroke-width="5" stroke-dasharray="8 6"/>
+      <ellipse cx="775" cy="942" rx="44" ry="26" fill="none" stroke="${PUR}" stroke-width="5" stroke-dasharray="8 6"/>
+      <path d="M369 942 H731" stroke="${PUR}" stroke-width="4" stroke-dasharray="8 6"/>` + pill(540, 942, '腳部構造相似', 'evo', 24));
+    s += fadeIn(lt, 4.0, card(110, 1040, 860, 190, F.evo.light, PUR, 4) +
+      T(540, 1108, `生物的形態和構造持續改變＝${ts('演化', F.evo.txt)}`, 34) +
+      T(540, 1174, `化石是研究演化${ts('最直接的證據', F.evo.txt)}`, 32));
+    s += caption(lt, '演化', PUR, [{ at: 2.8, segs: [['形態構造慢慢改變']] }, { at: 4.0, segs: [['化石是'], seg('evo', '最直接證據')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '演化', f: lt => {   // 7 馬的體型演化（四層岩層）
+    const TIMES = ['現代', '約 300 萬年前', '約 3500 萬年前', '約 5500 萬年前'];
+    const SCALES = [1.0, .82, .64, .45], ATS = [4.4, 3.2, 2.0, .8];
+    const ITEMS = [0, 1, 2, 3].map(idx => cy => {
+      const col = lerpC('#a8876d', '#b57c4c', (3 - idx) / 3);
+      return fadeIn(lt, ATS[idx], T(250, cy + 10, TIMES[idx], 26, idx === 0 ? F.evo.txt : C.ink, 'start') + G(580, cy - 6, SCALES[idx], horse(col)));
+    });
+    let s = strata(lt, { y0: 620, h: 155, layers: 4, scale: false, items: ITEMS });
+    s += fadeIn(lt, 5.0, `<path d="M800 1160 V700" stroke="${PUR}" stroke-width="7" stroke-linecap="round"/><path d="M784 720 l16 -20 l16 20" fill="none" stroke="${PUR}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+      T(875, 890, '體型', 30, F.evo.txt) + T(875, 934, '由小', 30, F.evo.txt) + T(875, 978, '變大', 30, F.evo.txt));
+    s += caption(lt, '馬的演化', PUR, [{ at: 1.6, segs: [['越新的岩層']] }, { at: 4.4, segs: [['馬的'], seg('evo', '體型越大')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '演化', f: lt => {   // 8 腳和牙齒
+    let s = fadeIn(lt, .4, card(110, 640, 410, 420) + T(315, 692, '前肢', 34, F.evo.txt) +
+      G(220, 845, 1.4, forelimb(4)) + arrowR(285, 840, 50) + G(405, 845, 1.4, forelimb(1)) +
+      T(220, 960, '四趾', 28) + T(405, 960, '單趾', 28, F.evo.txt) + pill(315, 1020, '趾數變少・跑得快', 'evo', 24));
+    s += fadeIn(lt, 2.4, card(560, 640, 410, 420) + T(765, 692, '牙齒', 34, F.evo.txt) +
+      G(670, 845, 1.4, tooth(false)) + arrowR(735, 840, 50) + G(855, 845, 1.4, tooth(true)) +
+      T(670, 960, '咀嚼面小', 26) + T(855, 960, '咀嚼面大', 26, F.evo.txt) + pill(765, 1020, '磨碎堅硬草類', 'evo', 24));
+    s += fadeIn(lt, 4.6, T(540, 1126, `越來越適應${ts('草原', F.evo.txt)}生活`, 40));
+    s += fadeIn(lt, 5.4, T(540, 1200, '補充：鯨的前肢變成槳狀、後肢退化', 24, C.mute, 'middle', 700));
+    s += caption(lt, '腳和牙齒', PUR, [{ at: 1.6, segs: [['趾數變少、牙齒變大']] }, { at: 4.6, segs: [['適應'], seg('evo', '草原'), ['生活']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '環境', f: lt => {   // 9 珊瑚化石
+    let s = fadeIn(lt, .4, card(110, 640, 410, 460, F.env.light, ENV, 4) + T(315, 694, '現生珊瑚的環境', 30, F.env.txt) +
+      `<path d="M135 800 Q225 786 315 800 T495 800 V970 H135Z" fill="#9fd8ff" opacity=".45"/>` +
+      G(315, 885, 1.7, coral(false)) +
+      pill(200, 1030, '清澈', 'neutral', 26) + pill(315, 1030, '溫暖', 'neutral', 26) + pill(430, 1030, '淺海', 'env', 26));
+    s += fadeIn(lt, 2.2, card(560, 640, 410, 460) + T(765, 694, '陸地岩層挖出珊瑚化石', 28) +
+      strata(lt, { x0: 610, w: 310, y0: 740, h: 66, layers: 3, scale: false, hi: 1, items: [null, cy => G(765, cy, 1.1, coral(true))] }) +
+      arrowD(765, 956, 36, ENV) + pill(765, 1036, '以前可能是淺海！', 'env', 28));
+    s += fadeIn(lt, 4.4, T(540, 1170, '用已知生物的生活環境，推測過去的地理環境', 28, C.ink, 'middle', 800));
+    s += caption(lt, '珊瑚化石', ENV, [{ at: 2.2, segs: [['陸地上有珊瑚化石']] }, { at: 3.4, segs: [['以前可能是'], seg('env', '淺海')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '環境', f: lt => {   // 10 活化石
+    const rows = [[horseshoeCrab('#c4b8a6'), horseshoeCrab('#8c6d53'), '鱟', 770, .4], [ginkgo('#c4b8a6'), ginkgo('#7cb855'), '銀杏', 970, 2.0]];
+    let s = fadeIn(lt, .2, T(280, 660, '古代化石', 28, C.mute) + T(760, 660, '現在的樣子', 28, F.env.txt));
+    rows.forEach(([ic1, ic2, nm, yy, at]) => {
+      s += fadeIn(lt, at, card(110, yy - 80, 860, 160) + G(280, yy, 1.45, ic1) + T(520, yy + 14, '≈', 54, PUR) + G(760, yy, 1.45, ic2) + pill(520, yy - 46, nm, 'evo', 26));
+    });
+    s += fadeIn(lt, 3.8, T(540, 1136, `生活環境從古到今${ts('變化不大', F.env.txt)}`, 34));
+    s += fadeIn(lt, 4.6, T(540, 1196, '補充：腔棘魚也是活化石', 26, C.mute, 'middle', 700));
+    s += caption(lt, '活化石', ENV, [{ at: 3.8, segs: [['環境變化不大']] }, { at: 4.4, segs: [['保留'], seg('evo', '原始形態')] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const Y = [630, 835, 1040];
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    // 陷阱一
+    s += fadeIn(lt, .5, G(220, Y[0] + 120, 1.2, footprint) + T(340, Y[0] + 74, '恐龍腳印不是化石？', 30, C.ink, 'start') + cross(720, Y[0] + 64, .75) +
+      T(340, Y[0] + 136, `活動痕跡${ts('也是', C.exc)}化石！`, 30, C.ink, 'start') + check(660, Y[0] + 126, .75));
+    // 陷阱二
+    s += fadeIn(lt, 2.7, G(220, Y[1] + 120, 1.15, coral(true)) + T(340, Y[1] + 74, '陸地上的珊瑚化石 → 以前是深海？', 28, C.ink, 'start') + cross(850, Y[1] + 64, .75) +
+      T(340, Y[1] + 136, `珊瑚需要陽光，是${ts('淺海', C.exc)}！`, 30, C.ink, 'start') + check(740, Y[1] + 126, .75));
+    // 陷阱三
+    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, .95, forelimb(1)) + T(340, Y[2] + 74, '馬的趾數越來越多、往森林演化？', 28, C.ink, 'start') + cross(850, Y[2] + 64, .75) +
+      T(340, Y[2] + 136, `趾數${ts('變少', C.exc)}（4→1）、往${ts('草原', C.exc)}演化！`, 30, C.ink, 'start') + check(800, Y[2] + 126, .75));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.2, segs: [['腳印'], ['也是', C.exc, C.excL], ['化石']] }, { at: 3.4, segs: [['珊瑚是'], ['淺海', C.exc, C.excL], ['不是深海']] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    const REP = [footprint, amber, trilobite, dinoSkel, treeFern];
+    const ITEMS = REP.map((ic, idx) => cy => fadeIn(lt, .2 + idx * .15, G(540 + (idx % 2 ? 120 : -80), cy, .78, ic)));
+    let s = strata(lt, { y0: 620, h: 56, layers: 5, scale: true, items: ITEMS });
+    s += fadeIn(lt, 1.0, card(110, 930, 415, 190, F.evo.light, PUR, 4) + pill(317, 976, '馬的演化', 'evo', 28) + T(317, 1038, '體型：小 → 大', 28) + T(317, 1084, '四趾 → 單趾、適應草原', 26, F.evo.txt, 'middle', 800));
+    s += fadeIn(lt, 1.4, card(555, 930, 415, 190, F.env.light, ENV, 4) + pill(762, 976, '環境與活化石', 'env', 28) + T(762, 1038, '珊瑚化石＝以前是淺海', 28) + T(762, 1084, '活化石＝鱟、銀杏', 26, F.env.txt, 'middle', 800));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['化石', '#9c7048'], ['推測', F.env.col], ['演化', F.evo.col], ['環境', F.env.col], ['陷阱', C.exc]];
+
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `化石會說什麼${ts('故事', F.evo.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜3-1 持續改變的生命';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

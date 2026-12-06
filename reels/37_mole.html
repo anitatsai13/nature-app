@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>37 原子那麼小，怎麼秤？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 37 原子那麼小，怎麼秤？（1-2 化學反應的微觀世界，12 頁）— 分鏡見 台詞/37_原子量與莫耳_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  c:   { name: '碳（標準）', col: '#333333', txt: '#333333', light: '#e6e6e6', body: '#6a6a6a', dark: '#1a1a1a' },
+  h:   { name: '氫',         col: '#8a8a8a', txt: '#5e5e5e', light: '#f7f7f7', body: '#ffffff', dark: '#5e5e5e' },
+  o:   { name: '氧',         col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9a97', dark: '#b03a36' },
+  mol: { name: '莫耳',       col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['c', 'h', 'o', 'mol'];
+const ROUTE = ['原子量', '分子量', '莫耳', '換算'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 路線列 routeStrip(act) ====== */
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.mol.light : '#f5f1ea'}" stroke="${on ? F.mol.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 26, on ? F.mol.txt : '#a89c8e');
+  });
+  return s;
+}
+
+/* ====== 原子體重計 scale(lt, o) ====== */
+function scale(lt, o = {}) {
+  if (o.mini) return `<g transform="translate(860,680) scale(.35) translate(-540,-840)">${scale(lt, { ...o, mini: false })}</g>`;
+  const tilt = typeof o.tilt === 'function' ? o.tilt(lt) : (o.tilt ?? 0);
+  const rad = tilt * Math.PI / 180;
+  const cx = o.cx ?? 540, beamY = o.beamY ?? 780, baseY = o.baseY ?? 990, sc = o.s ?? 1;
+  const dx = 220 * sc, lx = cx - dx * Math.cos(rad), ly = beamY - dx * Math.sin(rad);
+  const rx = cx + dx * Math.cos(rad), ry = beamY + dx * Math.sin(rad);
+  let s = `<rect x="${cx - 10 * sc}" y="${beamY}" width="${20 * sc}" height="${baseY - beamY}" fill="#8e7f71" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<rect x="${cx - 90 * sc}" y="${baseY - 12 * sc}" width="${180 * sc}" height="${22 * sc}" rx="8" fill="#8e7f71" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<g transform="translate(${cx},${beamY}) rotate(${tilt})"><rect x="${-270 * sc}" y="-7" width="${540 * sc}" height="14" rx="7" fill="#c7b299" stroke="${C.ink}" stroke-width="4"/>` +
+    `<line x1="0" y1="0" x2="0" y2="${-40 * sc}" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/></g>`;
+  s += `<circle cx="${cx}" cy="${beamY}" r="${12 * sc}" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  // 左盤 C-12
+  s += `<g transform="translate(${lx},${ly})"><path d="M${-100 * sc} 0 H${100 * sc} L${80 * sc} ${16 * sc} H${-80 * sc} Z" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` +
+    `<circle cx="0" cy="${-48 * sc}" r="${44 * sc}" fill="${F.c.body}" stroke="${F.c.dark}" stroke-width="4"/>` +
+    T(0, -40 * sc, 'C-12', Math.round(24 * sc), '#fff') + `</g>`;
+  // 右盤
+  s += `<g transform="translate(${rx},${ry})"><path d="M${-100 * sc} 0 H${100 * sc} L${80 * sc} ${16 * sc} H${-80 * sc} Z" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  if (o.right) s += o.right(lt);
+  if (o.ratio) s += `<rect x="${-100 * sc}" y="${26 * sc}" width="${200 * sc}" height="${44 * sc}" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
+    T(0, 56 * sc, o.ratio, Math.round(22 * sc), F.mol.txt);
+  return s + '</g>';
+}
+
+/* ====== 1 莫耳麻布袋 molBag(lt, o) ====== */
+function molBag(lt, o = {}) {
+  const x = o.cx ?? 840, y = o.cy ?? 950, sc = o.s ?? 1;
+  let s = `<g transform="translate(${x},${y}) scale(${sc})">`;
+  s += `<path d="M-48 -70 Q0 -95 48 -70 L64 60 Q0 84 -64 60 Z" fill="#d9c09c" stroke="${C.ink}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  s += `<rect x="-32" y="-76" width="64" height="14" rx="6" fill="#a87a4c" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<rect x="-46" y="-22" width="92" height="44" rx="10" fill="${F.mol.light}" stroke="${F.mol.col}" stroke-width="3"/>`;
+  s += T(0, 8, o.label || '1 莫耳', 22, F.mol.txt);
+  if (o.open) {
+    for (let i = 0; i < 4; i++) {
+      s += `<circle cx="${-30 + i * 20}" cy="${-105 - (i % 2) * 14}" r="10" fill="${o.kind === 'c' ? F.c.body : F.o.body}" stroke="${C.ink}" stroke-width="2"/>`;
+    }
+  }
+  return s + '</g>';
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '原子那麼小，', 76)}${T(0, 92, '怎麼秤？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜1-2 化學反應的微觀世界', 36, F.mol.txt, 'middle', 800)}</g>`;
+    const tilt = lt < 1.8 ? Math.sin(lt * 5) * 4 : 0;
+    s += fadeIn(lt, .5, scale(lt, { cx: 530, beamY: 1080, baseY: 1195, s: .48, tilt }) + molBag(lt, { cx: 830, cy: 1140, s: .7 }));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 250, y: 1175, s: .4 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['原子那麼小']] }, { at: 2.0, segs: [['怎麼'], seg('mol', '秤', 2.2), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '秤原子', f: lt => {   // 2 秤原子
+    let s = fadeIn(lt, .2, card(110, 625, 415, 375, '#fff', C.ink, 4) +
+      pill(318, 675, '生活中的硬幣', 'neutral', 26) +
+      T(318, 755, '① 1 個約 7.5 g 當基準', 24, C.ink) +
+      T(318, 825, '② 用電子秤量一堆的總質量', 23, C.ink) +
+      T(318, 895, '③ 總質量 ÷ 7.5 g ＝ 個數', 24, F.mol.txt));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 375, F.mol.light, F.mol.col, 4) +
+      pill(762, 675, '微觀世界的原子', 'mol', 26) +
+      T(762, 755, '① 取 6×10²³ 個當一組', 24, F.mol.txt) +
+      T(762, 825, '② 秤總質量', 24, C.ink) +
+      T(762, 895, '③ 總質量 ÷ 總個數 ＝ 1 個質量', 22, C.ink));
+    s += fadeIn(lt, 3.0, card(110, 1025, 415, 92, '#fff', C.ink, 3.5) + T(318, 1080, '1 個鎂原子 ≈ 4.05×10⁻²³ g', 23, C.mute) +
+      card(555, 1025, 415, 92, F.mol.light, F.mol.col, 3.5) + T(762, 1080, '6×10²³ 個鎂原子 ≈ 24.3 g', 23, F.mol.txt));
+    s += fadeIn(lt, 4.4, card(110, 1135, 860, 82, '#fff', F.mol.col, 3.5) +
+      T(540, 1186, `原子太小沒辦法直接秤 → 改用「${ts('相對重量', F.mol.txt)}」！`, 27));
+    s += caption(lt, '秤原子', F.mol.txt, [{ at: 1.5, segs: [['太小秤不到']] }, { at: 3.0, segs: [['就用'], seg('mol', '比的', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '原子量', f: lt => {   // 3 碳是標準
+    const isO = lt >= 3.0;
+    const rightH = () => `<circle cx="-22" cy="-26" r="14" fill="${F.h.body}" stroke="${F.h.dark}" stroke-width="3"/><circle cx="22" cy="-26" r="14" fill="${F.h.body}" stroke="${F.h.dark}" stroke-width="3"/>` + T(0, -18, 'H', 20, F.h.txt);
+    const rightO = () => `<circle cx="-22" cy="-30" r="18" fill="${F.o.body}" stroke="${F.o.dark}" stroke-width="3"/><circle cx="22" cy="-30" r="18" fill="${F.o.body}" stroke="${F.o.dark}" stroke-width="3"/>` + T(0, -22, 'O', 22, '#fff');
+    let s = routeStrip(0) + fadeIn(lt, .2, pill(330, 650, '碳-12 的原子量訂為 12', 'c', 24));
+    s += scale(lt, { beamY: 790, baseY: 985, s: .88, tilt: 0, right: isO ? rightO : rightH, ratio: isO ? '氧：碳＝16：12' : '氫：碳＝1：12' });
+    s += fadeIn(lt, 1.0, pill(760, 650, isO ? 'O ＝ 16' : 'H ＝ 1', isO ? 'o' : 'h', 30));
+    s += carbChar({ x: 185, y: 1090, s: .28, t: lt, mood: 'happy' }) + pill(295, 1075, '我是 12！', 'c', 22);
+    s += fadeIn(lt, 4.2, T(640, 1145, '以質量數 12 的碳原子當標準，其他原子跟它比！', 25, C.ink));
+    s += caption(lt, '碳是標準', F.c.txt, [{ at: 1.5, segs: [['碳-12 的原子量']] }, { at: 3.0, segs: [['訂為 '], seg('c', '12', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '原子量', f: lt => {   // 4 原子量表
+    let s = routeStrip(0) + scale(lt, { mini: true, tilt: 0 });
+    const atoms = [['氫 H', '1', 'h'], ['碳 C', '12', 'c'], ['氮 N', '14', 'mol'], ['氧 O', '16', 'o'], ['鈉 Na', '23', 'h'], ['鎂 Mg', '24.3', 'h'], ['鋁 Al', '27', 'h'], ['氯 Cl', '35.5', 'h']];
+    atoms.forEach(([nm, v, kk], i) => {
+      const x = 110 + (i % 2) * 340, y = 635 + Math.floor(i / 2) * 92;
+      s += fadeIn(lt, .3 + i * .35, card(x, y, 320, 76, F[kk].light, F[kk].col, 3.5, 16) +
+        T(x + 95, y + 48, nm, 28, F[kk].txt) + T(x + 245, y + 48, v, 30, C.ink));
+    });
+    s += fadeIn(lt, 3.2, card(110, 1005, 660, 72, '#fff', C.ink, 3, 14) + T(360, 1050, '鈣 Ca ＝ 40', 28, C.ink) + T(600, 1048, '（筆記）', 20, C.mute));
+    s += fadeIn(lt, 4.2, card(110, 1098, 860, 112, F.mol.light, F.mol.col, 4) +
+      T(540, 1144, '練習：碳：X ＝ 4：9 → 12：X', 26, C.ink) + T(540, 1190, `X ＝ ${ts('27', F.mol.txt)}（鋁）`, 28));
+    s += caption(lt, '原子量表', F.c.txt, [{ at: 1.5, segs: [['H 1、C 12']] }, { at: 3.0, segs: [['N 14、O 16']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '分子量', f: lt => {   // 5 分子量
+    const co2 = () => `<circle cx="0" cy="-34" r="18" fill="${F.c.body}" stroke="${F.c.dark}" stroke-width="3"/>` +
+      `<circle cx="-38" cy="-34" r="16" fill="${F.o.body}" stroke="${F.o.dark}" stroke-width="3"/>` +
+      `<circle cx="38" cy="-34" r="16" fill="${F.o.body}" stroke="${F.o.dark}" stroke-width="3"/>` +
+      T(0, -28, 'C', 16, '#fff') + T(-38, -28, 'O', 14, '#fff') + T(38, -28, 'O', 14, '#fff');
+    let s = routeStrip(1) + scale(lt, { beamY: 750, baseY: 925, s: .78, tilt: 0, right: co2 });
+    s += fadeIn(lt, 1.2, card(110, 950, 860, 84, F.o.light, F.o.col, 4) +
+      T(540, 1002, `CO₂ 分子量 ＝ ${ts('12 × 1', F.c.txt)} ＋ ${ts('16 × 2', F.o.txt)} ＝ ${ts('44', F.o.txt)}`, 30));
+    [['H₂O ＝ 1×2＋16×1 ＝ 18', 110, 2.4], ['H₂O₂ ＝ 34', 405, 3.0], ['C₆H₁₂O₆ ＝ 180', 700, 3.6]].forEach(([txt, x, at]) => {
+      s += fadeIn(lt, at, card(x, 1052, 270, 78, '#fff', C.ink, 3, 14) + T(x + 135, 1100, txt, 21, C.ink));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1146, 860, 72, '#fff', C.ink, 3, 14) +
+      T(540, 1192, 'SO₂ ＝ 32＋16×2 ＝ 64   ｜   C₃H₇Br ＝ 3×12＋1×7＋80 ＝ 123', 24, C.mute));
+    s += caption(lt, '分子量', F.o.txt, [{ at: 1.5, segs: [['原子量'], seg('o', '總和', 1.8)] }, { at: 3.0, segs: [['CO₂＝44']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '莫耳', f: lt => {   // 6 莫耳
+    let s = routeStrip(2);
+    [['2 隻鞋 ＝ 1 雙', 640, .3], ['12 枝鉛筆 ＝ 1 打', 765, 1.2], ['原子・分子 ＝ 莫耳（mol）', 890, 2.2]].forEach(([txt, y, at], i) => {
+      s += fadeIn(lt, at, card(110, y, 420, 102, i === 2 ? F.mol.light : '#fff', i === 2 ? F.mol.col : C.ink, 3.5) +
+        T(320, y + 60, txt, 25, i === 2 ? F.mol.txt : C.ink));
+    });
+    s += fadeIn(lt, 1.5, card(560, 640, 410, 355, F.mol.light, F.mol.col, 4) +
+      molBag(lt, { cx: 675, cy: 800, s: .95, open: true, kind: 'c' }) +
+      T(845, 760, '12 g 碳', 28, F.c.txt) + T(845, 800, '＝ 1 莫耳碳原子', 21, C.ink) +
+      T(765, 935, '18 g 水 ＝ 1 莫耳水分子', 24, F.mol.txt));
+    s += fadeIn(lt, 3.8, card(110, 1040, 860, 145, '#fff', C.ink, 4) +
+      T(540, 1102, '莫耳就是一堆原子的「團購批發包」！', 30, F.mol.txt) +
+      T(540, 1152, '把看不見的原子，湊成可以直接秤重的數量', 24, C.mute));
+    s += caption(lt, '莫耳', F.mol.txt, [{ at: 1.5, segs: [['化學世界的']] }, { at: 2.8, segs: [['「一打」＝'], seg('mol', '莫耳', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '莫耳', f: lt => {   // 7 亞佛加厥數
+    let s = routeStrip(2) + fadeIn(lt, .2, card(110, 625, 860, 290, F.mol.light, F.mol.col, 4) +
+      molBag(lt, { cx: 290, cy: 785, s: 1.25 }) +
+      T(650, 745, '1 莫耳 ≈ 6×10²³ 個', 40, F.mol.txt) +
+      T(650, 815, '＝ 亞佛加厥數', 30, C.ink));
+    s += fadeIn(lt, 1.6, card(110, 940, 350, 275, '#fff', C.ink, 4) +
+      T(285, 986, '亞佛加厥（義大利）', 24, F.mol.txt) + T(285, 1020, '1776～1856 年', 19, C.mute) +
+      T(285, 1068, '放棄法官研究科學', 20, C.ink) +
+      T(285, 1108, '1811：同溫壓同體積', 20, C.ink) +
+      T(285, 1144, '氣體含相同數目分子', 20, C.ink) +
+      T(285, 1188, '1860 才受重視→定律', 20, F.mol.txt));
+    s += fadeIn(lt, 3.0, card(480, 940, 490, 145, '#fff', C.ink, 3.5) +
+      T(725, 988, '定義演變時間軸', 23, F.mol.txt) +
+      T(725, 1028, '1967：12 g 碳的原子數', 20, C.ink) +
+      T(725, 1062, '2018：精確 6.02214076×10²³ 個', 20, C.ink));
+    s += fadeIn(lt, 4.4, card(480, 1102, 490, 113, F.mol.light, F.mol.col, 3.5) +
+      pill(610, 1158, '10 月 23 日', 'mol', 24) + T(795, 1168, '莫耳日！', 28, F.mol.txt));
+    s += caption(lt, '亞佛加厥數', F.mol.txt, [{ at: 1.5, segs: [['1 莫耳 ≈']] }, { at: 2.8, segs: [seg('mol', '6×10²³', 3.0), [' 個']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '莫耳', f: lt => {   // 8 換算公式
+    let s = routeStrip(3);
+    s += fadeIn(lt, .2, pill(250, 685, '質量（g）', 'c', 28) + arrowR(380, 685, 290) + T(525, 662, '÷ 原子量（分子量）', 22, F.mol.txt) +
+      pill(810, 685, '莫耳數（mol）', 'mol', 28) + T(525, 755, '← × 原子量（分子量）', 22, C.ink));
+    s += fadeIn(lt, 1.4, card(110, 795, 860, 88, F.mol.light, F.mol.col, 4) +
+      T(540, 850, '莫耳數 ＝ 質量（g） ÷ 原子量（或分子量）', 30, F.mol.txt));
+    const list = [['C', '12 g'], ['H₂O', '18 g'], ['N₂', '28 g'], ['O₂', '32 g'], ['CO₂', '44 g'], ['C₂H₅OH', '46 g'], ['C₆H₁₂O₆', '180 g']];
+    s += fadeIn(lt, 2.6, card(110, 910, 860, 295, '#fff', C.ink, 3.5) + T(540, 954, '常見物質「1 莫耳的質量」', 25, F.mol.txt));
+    list.forEach(([f, m], i) => {
+      const x = 135 + (i % 4) * 208, y = 990 + Math.floor(i / 4) * 95;
+      s += fadeIn(lt, 2.8 + i * .3, card(x, y, 190, 76, F.mol.light, F.mol.col, 2.5, 14) + T(x + 95, y + 32, f, 22, C.ink) + T(x + 95, y + 62, m, 22, F.mol.txt));
+    });
+    s += caption(lt, '換算公式', F.mol.txt, [{ at: 1.5, segs: [['質量 ÷ 分子量']] }, { at: 2.8, segs: [['＝'], seg('mol', '莫耳數', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '莫耳', f: lt => {   // 9 算算看
+    let s = routeStrip(3);
+    const bags = [
+      ['12 g 碳', '12 g ÷ 12 ＝ 1 mol', 240, .4],
+      ['64 g O₂', '64 g ÷ 32 ＝ 2 mol', 540, 1.4],
+      ['22 g CO₂', '22 g ÷ 44 ＝ 0.5 mol', 840, 2.4],
+    ];
+    bags.forEach(([lbl, res, x, at]) => {
+      s += fadeIn(lt, at, molBag(lt, { cx: x, cy: 760, s: 1.0, open: true, kind: 'c', label: lbl }) +
+        pill(x, 895, res, 'mol', 22));
+    });
+    s += fadeIn(lt, 3.6, card(110, 955, 860, 115, '#fff', C.ink, 3.5) +
+      T(540, 1002, '碳原子量 12 → 1 莫耳碳原子質量是 12 g（不是 1 個）', 25, C.ink) +
+      T(540, 1046, '（1 個碳原子只有 1.99×10⁻²³ g）', 21, C.mute));
+    s += fadeIn(lt, 4.8, card(110, 1090, 860, 115, F.mol.light, F.mol.col, 3.5) +
+      T(540, 1138, '1 莫耳 Cl₂ 和 1 莫耳 Br₂ 分子一樣多', 25, C.ink) +
+      T(540, 1182, '溴原子量比較大 → 1 莫耳溴比較重！', 25, F.mol.txt));
+    s += caption(lt, '算算看', F.mol.txt, [{ at: 1.5, segs: [['64 g 氧氣']] }, { at: 2.8, segs: [['＝'], seg('mol', '2 mol', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '莫耳', f: lt => {   // 10 比一比
+    let s = routeStrip('all');
+    s += card(110, 625, 220, 60, '#efe7da', C.ink, 3.5, 12) + T(220, 665, '比較項目', 24) +
+      card(338, 625, 310, 60, F.c.light, F.c.col, 3.5, 12) + T(493, 665, '原子量', 26, F.c.txt) +
+      card(656, 625, 314, 60, F.mol.light, F.mol.col, 3.5, 12) + T(813, 665, '莫耳（mol）', 26, F.mol.txt);
+    const rows = [
+      ['定義', '相對比較值', '一堆原子的集合'],
+      ['單位', '沒有單位！', 'mol'],
+      ['意義', '一顆原子有多重', '可以秤重的數量'],
+    ];
+    rows.forEach(([hd, a, b], i) => {
+      const y = 696 + i * 102;
+      s += fadeIn(lt, .4 + i * .9, `<rect x="110" y="${y}" width="220" height="88" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + T(220, y + 54, hd, 24, C.mute) +
+        `<rect x="338" y="${y}" width="310" height="88" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + T(493, y + 54, a, 24, i === 1 ? C.exc : F.c.txt) +
+        `<rect x="656" y="${y}" width="314" height="88" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + T(813, y + 54, b, 24, F.mol.txt));
+    });
+    s += fadeIn(lt, 3.2, scale(lt, { cx: 340, beamY: 1110, baseY: 1185, s: .32, tilt: 0 }) + molBag(lt, { cx: 740, cy: 1140, s: .85 }));
+    s += caption(lt, '比一比', C.exc, [{ at: 1.5, segs: [['原子量'], ['沒單位', C.exc, C.excL]] }, { at: 3.0, segs: [['莫耳是 mol']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `原子量以${ts('碳-12', C.exc)}為標準，不是氫！`],
+      ['陷阱二', `碳原子量 12 ＝ ${ts('1 莫耳', F.mol.txt)}碳原子 12 g（不是 1 個）`],
+      ['陷阱三', `1 莫耳是一樣的${ts('個數', C.exc)}，不是一樣的質量（碳 12 g vs 水 18 g）`],
+      ['陷阱四', `分子量要乘上${ts('原子數目', C.exc)}，CO₂ 的氧要算兩次`],
+    ];
+    let s = routeStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 630 + i * 148;
+      s += fadeIn(lt, .3 + i * 1.4, card(110, y, 860, 132, '#fff', C.exc, 4) +
+        pillL(135, y + 40, hd, 'exc', 24) + T(135, y + 100, body, 24, C.ink, 'start', 800));
+    });
+    s += carbChar({ x: 905, y: 690, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['標準是'], ['碳', C.exc, C.excL]] }, { at: 2.2, segs: [['不是氫']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = routeStrip('all') + scale(lt, { cx: 330, beamY: 745, baseY: 880, s: .58, tilt: 0 }) + molBag(lt, { cx: 745, cy: 785, s: 1.05, open: true, kind: 'c' });
+    const cards = [
+      ['原子量', '碳-12＝12，其他跟碳比', 110, 955],
+      ['分子量', '組成原子的原子量總和', 555, 955],
+      ['莫耳數', '1 莫耳 ≈ 6×10²³ 個', 110, 1085],
+      ['換算公式', '莫耳數＝質量 ÷ 原子量（分子量）', 555, 1085],
+    ];
+    cards.forEach(([hd, body, x, y], i) => {
+      s += fadeIn(lt, .2 + i * .45, card(x, y, 415, 112, F.mol.light, F.mol.col, 3.5, 16) +
+        T(x + 207, y + 42, hd, 25, F.mol.txt) + T(x + 207, y + 84, body, 22, C.ink));
+    });
+    s += carbChar({ x: 925, y: 760, s: .28, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['秤原子', '#7a6bb8'], ['原子量', F.c.col], ['分子量', F.o.col], ['莫耳', F.mol.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `原子那麼小，怎麼${ts('秤', F.mol.txt)}？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.mol.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-2 化學反應的微觀世界';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

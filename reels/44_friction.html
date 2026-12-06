@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>44 推不動的東西，是誰在擋？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 44 推不動的東西，是誰在擋？（6-2 摩擦力，12 頁）— 分鏡見 台詞/44_摩擦力_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  push: { name: '外力',     col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  sf:   { name: '靜摩擦力', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  kf:   { name: '動摩擦力', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  nrm:  { name: '正向力',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#a3d3ac', dark: '#357a44' },
+};
+const KEYS = ['push', 'sf', 'kf', 'nrm'];
+const ROUTE = ['靜摩擦', '最大靜摩擦', '動摩擦', '生活'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+function carbGlove(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  return chara({ ...CAST.carbon, ...o }) +
+    `<g transform="translate(${x},${y + 34 * s}) scale(${s})">
+      <circle cx="-64" cy="0" r="18" fill="#f2b483" stroke="${C.ink}" stroke-width="4"/>
+      <circle cx="64" cy="0" r="18" fill="#f2b483" stroke="${C.ink}" stroke-width="4"/>
+    </g>`;
+}
+
+function force(x, y, len, ang, col, label, lblOff = {}) {
+  const rad = ang * Math.PI / 180;
+  const ex = x + Math.cos(rad) * len, ey = y + Math.sin(rad) * len;
+  const bx = x + Math.cos(rad) * (len - 14), by = y + Math.sin(rad) * (len - 14);
+  const nx = -Math.sin(rad) * 10, ny = Math.cos(rad) * 10;
+  let s = `<line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<polygon points="${ex},${ey} ${bx + nx},${by + ny} ${bx - nx},${by - ny}" fill="${col}"/>`;
+  s += `<circle cx="${x}" cy="${y}" r="6" fill="${C.ink}"/>`;
+  if (label) {
+    const lx = (x + ex) / 2 + (lblOff.dx ?? 0);
+    const ly = (y + ey) / 2 + (lblOff.dy ?? -18);
+    s += T(lx, ly, label, lblOff.size ?? 22, col, lblOff.anchor ?? 'middle');
+  }
+  return s;
+}
+
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j;
+    const Fk = j < 2 ? F.sf : j === 2 ? F.kf : F.push;
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 24, on ? Fk.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function pull(lt, o = {}) {
+  const y = o.y ?? 845, bx = o.bx ?? 440, bw = o.bw ?? 180, bh = o.bh ?? 100;
+  const F_len = o.F ?? 100, f_len = o.f ?? 100, rev = !!o.rev;
+  const fk = o.kind === 'k' ? F.kf : F.sf;
+  let s = `<rect x="140" y="${y}" width="800" height="16" rx="4" fill="${o.sand ? '#c9b393' : '#d9c09c'}" ${SW}/>`;
+  s += `<rect x="${bx - bw / 2}" y="${y - bh}" width="${bw}" height="${bh}" rx="10" fill="#e6cfa8" ${SW}/>`;
+  if (o.weight) {
+    s += `<rect x="${bx - 36}" y="${y - bh - 44}" width="72" height="44" rx="8" fill="#8a8a8a" ${SW}/>` + T(bx, y - bh - 14, '500g', 20, '#fff');
+    s += force(bx, y - bh - 75, 45, 90, F.nrm.col, '正向力', { dx: 18, dy: 0, anchor: 'start' });
+  }
+  s += force(bx + (rev ? -bw / 2 : bw / 2), y - bh / 2, F_len, rev ? 180 : 0, F.push.col, o.FLbl || `外力 ${o.read}`, { dy: -20 });
+  s += force(bx, y - 4, f_len, rev ? 0 : 180, fk.col, o.fLbl || `摩擦力 ${o.read}`, { dy: 54 });
+  if (o.read) {
+    s += `<rect x="740" y="${y - bh + 20}" width="150" height="48" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>` +
+      T(815, y - bh + 52, o.read, 24, fk.txt);
+  }
+  return s;
+}
+
+function graph(lt, o = {}) {
+  const x0 = 210, x1 = 890, y0 = 980, y1 = 660;
+  let s = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${C.ink}" stroke-width="4.5"/>` +
+    `<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="${C.ink}" stroke-width="4.5"/>` +
+    T(x1 - 20, y0 + 36, '外力 F', 24, F.push.txt) + T(x0 + 14, y1 - 10, '摩擦力 f', 24, F.sf.txt, 'start');
+  const bx = 540, by = 710, cy = 795;
+  s += `<line x1="${x0}" y1="${y0}" x2="${bx}" y2="${by}" stroke="${F.sf.col}" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<circle cx="${bx}" cy="${by}" r="10" fill="${F.sf.col}" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<line x1="${bx}" y1="${by}" x2="${bx}" y2="${cy}" stroke="${C.mute}" stroke-width="3" stroke-dasharray="6 4"/>`;
+  s += `<line x1="${bx}" y1="${cy}" x2="${x1 - 40}" y2="${cy}" stroke="${F.kf.col}" stroke-width="7" stroke-linecap="round"/>`;
+  s += T(350, 815, '靜摩擦力＝外力', 24, F.sf.txt) +
+    T(bx, by - 22, o.nums ? '最大靜摩擦力 400 gw' : '最大靜摩擦力', 24, F.sf.txt) +
+    T(720, cy - 20, o.nums ? '動摩擦力 300 gw' : '動摩擦力（定值）', 24, F.kf.txt);
+  return s;
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '推不動的東西', 76)}${T(0, 92, '是誰在擋？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜6-2 摩擦力', 36, F.sf.txt, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .5, `<rect x="590" y="1020" width="140" height="175" rx="14" fill="#c7a07a" ${SW}/>` +
+      force(485, 1110, 95, 0, F.push.col, '推力') +
+      (lt >= .8 ? force(660, 1185, 95, 180, F.sf.col, '摩擦力', { dy: 34 }) : ''));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbGlove({ x: 420, y: 1130, s: .38 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['推不動的東西']] }, { at: 2.0, segs: [['是誰在'], seg('sf', '擋', 2.2), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '摩擦力', f: lt => {   // 2 摩擦力
+    let s = fadeIn(lt, .2, card(110, 625, 415, 340, '#fff', F.sf.col, 4) +
+      pill(318, 672, '斜坡上的碗＋止滑墊', 'sf', 24) +
+      `<line x1="170" y1="880" x2="460" y2="780" stroke="#8e7f71" stroke-width="10" stroke-linecap="round"/>` +
+      force(315, 815, 70, 160, F.push.col, '下滑力') + force(315, 815, 70, -20, F.sf.col, '摩擦力', { dy: 32 }));
+    s += fadeIn(lt, 1.2, card(555, 625, 415, 340, '#fff', F.push.col, 4) +
+      pill(762, 672, '小人推大櫃子', 'push', 24) +
+      `<rect x="740" y="750" width="110" height="135" rx="10" fill="#c7a07a" ${SW}/>` +
+      force(645, 820, 85, 0, F.push.col, '推力') + force(795, 880, 85, 180, F.sf.col, '摩擦力', { dy: 32 }));
+    s += fadeIn(lt, 2.6, card(110, 990, 860, 125, F.sf.light, F.sf.col, 4) +
+      T(540, 1044, `接觸面之間${ts('平行接觸面', F.sf.txt)}、${ts('阻礙物體滑動', F.sf.txt)}的力 ＝ 摩擦力`, 28) +
+      T(540, 1090, '推東西時覺得有阻力，就是摩擦力在擋！', 24, C.ink));
+    s += fadeIn(lt, 4.0, T(540, 1185, '（方向總是與物體欲運動或運動方向相反）', 23, C.mute));
+    s += caption(lt, '摩擦力', F.sf.txt, [{ at: 1.5, segs: [['平行接觸面']] }, { at: 3.0, segs: [seg('sf', '阻礙滑動', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '實驗', f: lt => {   // 3 靜摩擦力
+    const st = lt < 1.5 ? 0 : lt < 3.0 ? 1 : 2;
+    const reads = ['25.0 gw', '49.9 gw', '25.0 gw'];
+    const lens = [85, 145, 85];
+    let s = routeStrip(0) + pull(lt, { y: 845, F: lens[st], f: lens[st], rev: st === 2, read: reads[st] });
+    s += pill(540, 650, st === 0 ? '① 靜摩擦力 25.0 gw（木塊不動）' : st === 1 ? '② 隨外力變大（49.9 gw）' : '③ 拉力反向，摩擦力也反向！', 'sf', 24);
+    s += fadeIn(lt, 2.2, card(110, 940, 860, 84, F.sf.light, F.sf.col, 3.5) +
+      T(540, 992, '靜摩擦力性質：大小相等、方向相反、和接觸面平行', 26, F.sf.txt));
+    s += fadeIn(lt, 3.6, card(110, 1048, 860, 155, '#fff', C.ink, 4) +
+      T(540, 1102, '練習：500 gw 物體，左推 30 gw、右推 18 gw 仍靜止', 25, C.ink) +
+      T(540, 1158, `靜摩擦力 ＝ 30 － 18 ＝ ${ts('12 gw', F.sf.txt)}（方向和 18 gw 同向）`, 26));
+    s += caption(lt, '靜摩擦力', F.sf.txt, [{ at: 1.5, segs: [['推多大就擋多大']] }, { at: 3.0, segs: [seg('sf', '靜摩擦力', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '實驗', f: lt => {   // 4 最大靜摩擦力
+    const moved = lt >= 1.6;
+    let s = routeStrip(1) + pull(lt, { y: 855, bx: moved ? 490 : 440, F: 155, f: 155, read: '50.0 gw' });
+    s += pill(540, 645, moved ? '超過 50.0 gw → 木塊開始移動了！' : '即將移動的前一瞬間：最大靜摩擦力 50.0 gw', 'sf', 24);
+    s += carbGlove({ x: 820, y: 745, s: .2, t: lt, mood: 'happy' });
+    s += fadeIn(lt, 2.2, card(110, 955, 860, 110, F.sf.light, F.sf.col, 4) +
+      T(540, 1004, '木塊開始移動前瞬間的彈簧秤讀數 ＝ 最大靜摩擦力', 26, F.sf.txt) +
+      T(540, 1046, '（要克服這道關卡才能推動！）', 22, C.mute));
+    s += fadeIn(lt, 3.8, card(110, 1088, 860, 110, '#fff', C.ink, 3.5) +
+      T(540, 1152, `例題：一本書的最大靜摩擦力 45 gw → 至少要超過 ${ts('45 gw', C.exc)} 才推得動`, 25));
+    s += caption(lt, '最大靜摩擦力', F.sf.txt, [{ at: 1.5, segs: [['快要動的那一刻']] }, { at: 3.0, segs: [['摩擦力'], seg('sf', '最大', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '因素', f: lt => {   // 5 面積與材質
+    let s = routeStrip(1);
+    s += fadeIn(lt, .2, pill(540, 640, '比較木塊「移動前瞬間」的最大靜摩擦力', 'neutral', 24));
+    s += fadeIn(lt, .6, card(110, 685, 415, 515, '#fff', C.exc, 4) +
+      pill(318, 735, '① 接觸面積', 'exc', 26) + cross(470, 735, .75) +
+      T(318, 830, '最大面：50.0 gw', 26, C.ink) +
+      T(318, 900, '第二大面：50.0 gw', 26, C.ink) +
+      T(318, 970, '最小面：50.0 gw', 26, C.ink) +
+      pill(318, 1065, '讀數相同 → 無關！', 'exc', 24));
+    s += fadeIn(lt, 1.8, card(555, 685, 415, 515, F.nrm.light, F.nrm.col, 4) +
+      pill(762, 735, '② 接觸面性質', 'nrm', 26) + check(915, 735, .75) +
+      T(762, 840, '光滑桌面：50.0 gw', 26, C.ink) +
+      T(762, 920, '粗糙砂紙：125.0 gw', 26, F.nrm.txt) +
+      T(762, 1005, '材質・粗糙度・乾燥程度', 22, C.mute) +
+      pill(762, 1085, '越粗糙 → 摩擦力越大！', 'nrm', 22));
+    s += caption(lt, '面積與材質', C.exc, [{ at: 1.5, segs: [['面積'], ['沒關係', C.exc, C.excL]] }, { at: 3.0, segs: [['越粗糙越大']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '因素', f: lt => {   // 6 正向力
+    let s = routeStrip(1);
+    s += fadeIn(lt, .2, card(110, 625, 415, 225, '#fff', C.ink, 4) +
+      T(318, 675, '單純木塊（m）', 26, C.ink) + T(318, 745, '最大靜摩擦 ＝ 50.0 gw', 24, F.sf.txt) +
+      force(318, 775, 40, 90, F.nrm.col, '正向力 m'));
+    s += fadeIn(lt, 1.0, card(555, 625, 415, 225, F.nrm.light, F.nrm.col, 4) +
+      T(762, 675, '木塊＋砝碼（4m）', 26, F.nrm.txt) + T(762, 745, '最大靜摩擦 ＝ 200.0 gw', 24, F.nrm.txt) +
+      force(762, 765, 55, 90, F.nrm.col, '正向力 4m'));
+    s += fadeIn(lt, 2.2, card(110, 875, 860, 125, F.nrm.light, F.nrm.col, 4) +
+      T(540, 926, `垂直於接觸面的作用力 ＝ ${ts('正向力', F.nrm.txt)}`, 28) +
+      T(540, 974, '正向力越大，最大靜摩擦力越大（兩者成正比！）', 25, C.ink));
+    s += fadeIn(lt, 3.6, card(110, 1025, 860, 175, '#fff', C.ink, 3.5) +
+      T(540, 1072, '影響最大靜摩擦力的三大因素總結', 24, C.mute) +
+      pill(240, 1140, 'A 接觸面積 ✘', 'exc', 24) + pill(540, 1140, 'B 接觸面性質 ✔', 'nrm', 24) + pill(830, 1140, 'C 正向力 ✔', 'nrm', 24));
+    s += caption(lt, '正向力', F.nrm.txt, [{ at: 1.5, segs: [['壓得越重']] }, { at: 3.0, segs: [['摩擦力越'], seg('nrm', '大', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '摩擦力', f: lt => {   // 7 關係圖
+    let s = routeStrip(2) + graph(lt, { nums: lt >= 3.3 });
+    s += fadeIn(lt, 3.5, card(110, 1045, 860, 155, F.kf.light, F.kf.col, 4) +
+      T(540, 1098, `2 kg 木塊：外力要超過 ${ts('400 gw', F.sf.txt)} 才推得動`, 26) +
+      T(540, 1152, `動了以後動摩擦力固定 ${ts('300 gw', F.kf.txt)}（用較小的力就能繼續推）`, 24, C.ink));
+    s += caption(lt, '關係圖', F.kf.txt, [{ at: 1.5, segs: [['動了以後']] }, { at: 3.0, segs: [['摩擦力'], seg('kf', '變小', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '摩擦力', f: lt => {   // 8 練習
+    let s = routeStrip(2) + fadeIn(lt, .2, pill(540, 642, '100 gw 木塊，推力向右', 'neutral', 24));
+    const hdr = [['推力', 140], ['運動狀態', 200], ['摩擦力種類', 220], ['大小', 150], ['方向', 126]];
+    let hx = 110;
+    hdr.forEach(([t, w]) => { s += card(hx, 678, w, 50, '#efe7da', C.ink, 3, 10) + T(hx + w / 2, 712, t, 21); hx += w + 6; });
+    const rows = [
+      ['10 gw', '靜止', '靜摩擦力', '10 gw', '向左', 'sf'],
+      ['20 gw', '即將開始移動', '最大靜摩擦力', '20 gw', '向左', 'sf'],
+      ['30 gw', '移動中', '動摩擦力', '＜20 gw', '向左', 'kf'],
+    ];
+    rows.forEach((r, i) => {
+      const y = 738 + i * 70, ws = [140, 200, 220, 150, 126];
+      let cx = 110, rowS = '';
+      for (let c = 0; c < 5; c++) {
+        rowS += `<rect x="${cx}" y="${y}" width="${ws[c]}" height="60" rx="8" fill="${c === 2 ? F[r[5]].light : '#fff'}" stroke="${C.ink}" stroke-width="2.5"/>` +
+          T(cx + ws[c] / 2, y + 38, r[c], 21, c >= 2 && c <= 3 ? F[r[5]].txt : C.ink);
+        cx += ws[c] + 6;
+      }
+      s += fadeIn(lt, .4 + i * .7, rowS);
+    });
+    s += fadeIn(lt, 2.8, card(110, 965, 860, 110, F.kf.light, F.kf.col, 3.5) +
+      T(540, 1028, `練習：推力 16 gw「即將開始運動」、20 gw 已在動 → 動摩擦力 ${ts('小於 16 gw', F.kf.txt)}`, 24));
+    s += fadeIn(lt, 4.0, card(110, 1095, 860, 105, '#fff', C.ink, 3.5) +
+      T(540, 1156, '補充：動摩擦力也和接觸面性質有關、和正向力成正比、和接觸面積無關', 23, C.ink));
+    s += caption(lt, '練習', F.kf.txt, [{ at: 1.5, segs: [['動摩擦力']] }, { at: 3.0, segs: [seg('kf', '小於', 3.2), ['最大靜摩擦']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '應用', f: lt => {   // 9 增加或減少
+    let s = routeStrip(3);
+    s += fadeIn(lt, .2, card(110, 625, 415, 420, F.push.light, F.push.col, 4) +
+      pill(318, 675, '增加摩擦力', 'push', 26) +
+      T(318, 735, '（沒摩擦力會滑倒、握不住）', 20, C.mute) +
+      T(318, 800, '• 鞋底紋路（不易滑倒）', 24, C.ink) +
+      T(318, 865, '• 止滑粉袋（吸汗防滑）', 24, C.ink) +
+      T(318, 930, '• 止滑墊・浴室防滑墊', 24, F.push.txt));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 420, F.sf.light, F.sf.col, 4) +
+      pill(762, 675, '減少摩擦力', 'sf', 26) +
+      T(762, 735, '（減少機械消耗能量）', 20, C.mute) +
+      T(762, 800, '• 腳踏車鏈條加潤滑油', 24, C.ink) +
+      T(762, 865, '• 溜滑水道（水當潤滑）', 24, C.ink) +
+      T(762, 930, '• 齒輪加潤滑劑', 24, F.sf.txt));
+    s += fadeIn(lt, 3.0, card(110, 1070, 860, 130, '#fff', C.ink, 3.5) +
+      T(540, 1122, '注意：光滑磁磚地板、下雨天溼滑路面 → 都是「減少」摩擦力', 24, C.exc) +
+      T(540, 1170, '需要抓地力就「增加」；想滑順省力就「減少」', 24, C.ink));
+    s += caption(lt, '增加或減少', F.push.txt, [{ at: 1.5, segs: [['想不滑就'], seg('push', '增加', 1.8)] }, { at: 3.0, segs: [['想省力就減少']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '應用', f: lt => {   // 10 考題怎麼問
+    let s = routeStrip('all');
+    s += fadeIn(lt, .2, card(110, 625, 415, 575, '#fff', F.sf.col, 4) +
+      pill(318, 675, '題一：看表格找最大靜摩擦', 'sf', 23) +
+      T(318, 745, '外力：100 | 200 | 300 | 400', 21, C.ink) +
+      T(318, 795, '摩擦：100 | 200 | 250 | 250', 21, F.sf.txt) +
+      T(318, 845, '狀態：靜止 | 靜止 | 在動 | 在動', 20, C.mute) +
+      T(318, 945, '動摩擦力 ＝ 250 gw', 24, F.kf.txt) +
+      T(318, 1005, '最大靜摩擦比 250 大、比 300 小', 22, C.ink) +
+      pill(318, 1085, '介於 250～300 gw！', 'sf', 24));
+    s += fadeIn(lt, 2.0, card(555, 625, 415, 575, F.push.light, F.push.col, 4) +
+      pill(762, 675, '題二：彈簧＋摩擦力', 'push', 23) +
+      T(762, 755, '① 原長 10 cm，掛 600 gw → 15 cm', 21, C.ink) +
+      T(762, 800, '→ 每伸長 1 cm ＝ 120 gw', 22, F.push.txt) +
+      T(762, 885, '② 平放桌上左拉 600 gw', 21, C.ink) +
+      T(762, 930, '彈簧 14 cm（伸長 4 cm＝480 gw）', 20, C.ink) +
+      T(762, 1005, '摩擦力 ＝ 600 － 480', 24, C.ink) +
+      pill(762, 1085, '120 gw，向右！', 'sf', 24));
+    s += caption(lt, '考題怎麼問', F.sf.txt, [{ at: 1.5, segs: [['看表格找']] }, { at: 3.0, segs: [seg('sf', '最大靜摩擦', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `推不動時，推力${ts('等於', C.exc)}靜摩擦力（不是小於！）`],
+      ['陷阱二', `最大靜摩擦力和${ts('接觸面積無關', C.exc)}，換一面放結果一樣`],
+      ['陷阱三', `動摩擦力大致是${ts('定值', F.kf.txt)}，外力越大也不會跟著變大`],
+      ['陷阱四', `摩擦力與運動方向${ts('相反', C.exc)}；拉力反向，摩擦力也反向`],
+      ['陷阱五', `50 kgw 的人爬杆往下滑，總摩擦力${ts('不會超過 50 kgw', C.exc)}`],
+    ];
+    let s = routeStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 112, '#fff', C.exc, 3.5) +
+        pillL(132, y + 56, hd, 'exc', 22) + T(265, y + 64, body, 22, C.ink, 'start', 800));
+    });
+    s += carbGlove({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['推不動時']] }, { at: 2.2, segs: [['推力'], ['等於', C.exc, C.excL], ['摩擦力']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = routeStrip('all') + graph(lt, {});
+    s += fadeIn(lt, 1.4, card(110, 1055, 650, 145, C.okL, C.ok, 4) +
+      T(435, 1110, '最大靜摩擦力因素：接觸面積 ✘  |  接觸面性質 ✔  |  正向力 ✔', 21, C.ok) +
+      T(435, 1162, '靜摩擦＝外力 ｜ 最大靜摩擦（臨界） ｜ 動摩擦（定值較小）', 21, F.sf.txt));
+    s += carbGlove({ x: 875, y: 1125, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['摩擦力', F.sf.col], ['實驗', '#e0a820'], ['因素', F.nrm.col], ['應用', F.push.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `推不動的東西，是誰在${ts('擋', F.sf.txt)}？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.sf.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-2 摩擦力';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

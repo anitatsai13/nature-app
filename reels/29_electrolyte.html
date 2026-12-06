@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>29 為什麼食鹽水會導電？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 29 為什麼食鹽水會導電？（3-1 認識電解質，12 頁）— 分鏡見 台詞/29_電解質_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  cat: { name: '陽離子', col: '#d0504a', txt: '#a83a35', light: '#f8dedc', body: '#eca29e', dark: '#a83a35' },
+  an:  { name: '陰離子', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  e:   { name: '電子',   col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+  mol: { name: '分子',   col: '#8a8a8a', txt: '#5e5e5e', light: '#ececec', body: '#c4c4c4', dark: '#5e5e5e' },
+};
+const KEYS = ['cat', 'an', 'e', 'mol'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 導電測試台 rig(lt, o) ====== */
+function rig(lt, o = {}) {
+  const cx = o.cx ?? 340, cy = o.cy ?? 890, sc = o.s ?? 1;
+  const on = !!o.on, solid = !!o.solid, liq = o.liquid ?? '#dff0fa';
+  let s = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  // 燒杯
+  s += `<rect x="-120" y="-60" width="240" height="210" rx="16" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
+  if (solid) {
+    for (let i = -80; i <= 80; i += 28) s += `<rect x="${i - 10}" y="${116 + (i % 2) * 8}" width="20" height="18" rx="4" fill="#f2f2ee" stroke="#9a9a9a" stroke-width="2.5"/>`;
+  } else {
+    s += `<rect x="-114" y="6" width="228" height="138" rx="10" fill="${liq}"/>`;
+  }
+  // 兩支石墨棒 + 保麗龍
+  s += `<rect x="-53" y="-82" width="16" height="180" rx="4" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<rect x="37" y="-82" width="16" height="180" rx="4" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<rect x="-78" y="-88" width="156" height="20" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  if (o.bubble && !solid) {
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -45 : 45, ph = (i % 3) * .33;
+      const by = 88 - ((lt * .9 + ph) % 1) * 74;
+      s += `<circle cx="${side + ((i % 2) ? 12 : -12)}" cy="${by}" r="5" fill="#fff" stroke="${F.an.col}" stroke-width="2"/>`;
+    }
+  }
+  // 導線、電池、LED
+  s += `<path d="M-45 -88 V-175 H-22 M45 -88 V-175 H16 M-22 -175" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>`;
+  s += `<rect x="-26" y="-200" width="52" height="46" rx="8" fill="#ffe7a3" stroke="${C.ink}" stroke-width="3.5"/>` +
+    T(-12, -170, '＋', 20, C.exc) + T(12, -170, '－', 20, F.an.txt);
+  // LED 燈
+  s += `<path d="M-45 -132 H-85 V-175 H-26" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<circle cx="-85" cy="-196" r="22" fill="${on ? F.e.col : '#d6d2cc'}" stroke="${C.ink}" stroke-width="4"/>`;
+  if (on) {
+    [-55, -25, 0, 25, 55].forEach(a => {
+      const r = (a - 90) * Math.PI / 180;
+      s += `<line x1="${-85 + Math.cos(r) * 28}" y1="${-196 + Math.sin(r) * 28}" x2="${-85 + Math.cos(r) * 40}" y2="${-196 + Math.sin(r) * 40}" stroke="${F.e.col}" stroke-width="4" stroke-linecap="round"/>`;
+    });
+  }
+  if (o.label) s += T(0, 184, o.label, 26, C.ink);
+  return s + '</g>';
+}
+
+/* ====== 放大鏡 lens(lt, o) ====== */
+function lens(lt, o = {}) {
+  const cx = o.cx ?? 790, cy = o.cy ?? 860, r = o.r ?? 165;
+  const ions = o.ions ?? [], move = o.move ?? 'free';
+  let s = `<g transform="translate(${cx},${cy})">`;
+  s += `<circle r="${r}" fill="#eef7fc" stroke="${C.ink}" stroke-width="6"/>`;
+  if (o.poles) {
+    s += `<rect x="${-r + 16}" y="-72" width="28" height="144" rx="6" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="${r - 44}" y="-72" width="28" height="144" rx="6" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(-r + 30, 96, '負極', 20, F.cat.txt) + T(r - 30, 96, '正極', 20, F.an.txt);
+  }
+  ions.forEach((p, i) => {
+    const a = i * 2.1, rad = r * .46;
+    let px = Math.cos(a + lt * 1.1) * rad * .75, py = Math.sin(a * 1.3 + lt * 1.3) * rad * .75;
+    if (move === 'toPole') {
+      const prog = ((lt * .45 + (i % 3) * .33) % 1);
+      py = ((i % 3) - 1) * 44;
+      px = p.type === 'cat' ? (50 - prog * (r - 55)) : (-50 + prog * (r - 55));
+    }
+    if (p.type === 'mol') {
+      s += `<g transform="translate(${px},${py})"><ellipse rx="24" ry="15" fill="${F.mol.body}" stroke="${F.mol.col}" stroke-width="3"/>${T(0, 6, p.label || '', 16, C.ink)}</g>`;
+    } else {
+      const st = F[p.type];
+      s += `<g transform="translate(${px},${py})"><circle r="20" fill="${st.col}" stroke="${C.ink}" stroke-width="3"/>${T(0, 7, p.label || (p.type === 'cat' ? '＋' : '－'), 17, '#fff')}</g>`;
+    }
+  });
+  if (!o.noHandle) s += `<line x1="${r * .71}" y1="${r * .71}" x2="${r * 1.05}" y2="${r * 1.05}" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>`;
+  return s + '</g>';
+}
+
+const batteryMini = `<rect x="-14" y="-22" width="28" height="44" rx="6" fill="#ffe7a3" ${SW}/><rect x="-6" y="-27" width="12" height="6" rx="2" fill="#9a9a9a" ${SW}/>${T(0, -2, '＋', 16, C.exc)}${T(0, 15, '－', 16, F.an.txt)}`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '為什麼食鹽水', 74)}${T(0, 92, '會導電？', 74)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜3-1 認識電解質', 36, F.an.txt, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .6, rig(lt, { cx: 280, cy: 1120, s: .58, on: true, bubble: true, label: '食鹽水' }) +
+      rig(lt, { cx: 800, cy: 1120, s: .58, on: false, label: '糖水' }));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 540, y: 1120, s: .45 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, batteryMini, 608, 1110);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['為什麼食鹽水']] }, { at: 2.0, segs: [['會'], seg('e', '導電', 2.2), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '導電', f: lt => {   // 2 測試固體和水
+    let s = fadeIn(lt, .2, rig(lt, { cx: 310, cy: 870, s: .92, on: false, solid: true, label: '固體／蒸餾水' }) +
+      pill(310, 635, 'LED 長腳接正極', 'e', 22) + pill(310, 1105, '兩支石墨棒不能碰在一起', 'neutral', 22));
+    [['葡萄糖固體', 690, 1.2], ['氯化鈉固體', 860, 2.2], ['蒸餾水', 1030, 3.2]].forEach(([nm, yy, at]) => {
+      s += fadeIn(lt, at, card(570, yy - 58, 400, 128, '#fff', C.ink, 3.5) +
+        `<circle cx="626" cy="${yy + 6}" r="22" fill="#d6d2cc" stroke="${C.ink}" stroke-width="3.5"/>` +
+        T(670, yy + 14, nm, 28, C.ink, 'start') + cross(925, yy + 6, .8));
+    });
+    s += fadeIn(lt, 4.4, T(540, 1195, '每次測試前，用蒸餾水沖洗石墨棒，避免雜質影響結果', 24, C.mute, 'middle', 700));
+    s += caption(lt, '測試固體和水', C.exc, [{ at: 1.4, segs: [['固體、蒸餾水']] }, { at: 3.2, segs: [['都'], ['不導電', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '導電', f: lt => {   // 3 電解質
+    const idx = Math.min(3, Math.floor(lt / 1.5));
+    const cups = [
+      ['氯化鈉水溶液', true, true],
+      ['氫氧化鈉水溶液', true, true],
+      ['醋酸水溶液', true, true],
+      ['葡萄糖水溶液', false, false],
+    ];
+    const [curNm, curOn, curBub] = cups[idx];
+    let s = rig(lt, { cx: 300, cy: 870, s: .88, on: curOn, bubble: curBub, label: curNm });
+    cups.forEach(([nm, ok], i) => {
+      const yy = 660 + i * 108;
+      s += fadeIn(lt, i * 1.5 + .2, card(540, yy - 38, 430, 86, ok ? F.e.light : '#fff', ok ? F.e.col : C.ink, 3.5, 16) +
+        T(570, yy + 14, nm, 26, C.ink, 'start') + (ok ? check(925, yy + 5, .72) : cross(925, yy + 5, .72)));
+    });
+    s += fadeIn(lt, 4.8, card(110, 1100, 860, 128, F.e.light, F.e.col, 4) +
+      T(540, 1152, `溶於水後，水溶液可導電的化合物＝${ts('電解質', F.e.txt)}`, 28) +
+      T(540, 1200, `不能導電＝${ts('非電解質', C.exc)}（葡萄糖、酒精）`, 26, C.ink, 'middle', 800));
+    s += caption(lt, '電解質', F.e.txt, [{ at: 1.5, segs: [['溶於水能導電']] }, { at: 4.8, segs: [['就是'], seg('e', '電解質', 5.0)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '導電', f: lt => {   // 4 酸鹼性
+    const rows = [
+      ['氫氧化鈉', '紅變藍', '鹼性', F.an.light, F.an.txt],
+      ['醋酸', '藍變紅', '酸性', F.cat.light, F.cat.txt],
+      ['氯化鈉', '不變', '中性', C.okL, C.ok],
+      ['葡萄糖', '不變', '中性', '#ececec', C.mute],
+    ];
+    let s = fadeIn(lt, .2, card(110, 635, 650, 315, 'none', F.e.col, 5, 22) + pill(865, 790, '電解質', 'e', 28));
+    rows.forEach(([nm, chg, ph, bg, col], i) => {
+      const y = 655 + i * 96;
+      s += fadeIn(lt, .4 + i * .7, card(128, y, 614, 78, bg, C.ink, 3, 14) +
+        T(155, y + 48, nm, 26, C.ink, 'start') +
+        T(420, y + 48, `石蕊：${chg}`, 24, C.ink) +
+        T(650, y + 48, ph, 26, col));
+    });
+    s += fadeIn(lt, 3.6, card(110, 1068, 860, 152, '#fff', C.ink, 3.5) +
+      T(540, 1110, '生活中的電解質', 26, F.e.txt) +
+      pill(260, 1172, '檸檬汁', 'cat', 26) + pill(510, 1172, '運動飲料', 'e', 26) + pill(790, 1172, '0.9% 氯化鈉注射液', 'an', 24));
+    s += caption(lt, '電解質的酸鹼性', C.ok, [{ at: 1.6, segs: [['酸性、鹼性、'], ['中性', C.ok, C.okL]] }, { at: 3.2, segs: [['都可能是電解質']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '離子', f: lt => {   // 5 電離說
+    let s = fadeIn(lt, .2, card(110, 640, 290, 380, '#fff', C.ink, 4) +
+      `<circle cx="255" cy="755" r="46" fill="#d9cdbd" ${SW}/><path d="M225 775 Q255 815 285 775" fill="#7a6855" ${SW}/><path d="M200 885 Q255 820 310 885 Z" fill="#4a4a4a" ${SW}/>` +
+      T(255, 938, '阿瑞尼斯', 28, C.ink) + pill(255, 986, '1884 電離說', 'cat', 22));
+    s += fadeIn(lt, .8, lens(lt, {
+      cx: 690, cy: 830, r: 175,
+      ions: [{ type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }, { type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }],
+    }));
+    s += fadeIn(lt, 2.2, card(110, 1048, 860, 96, F.cat.light, F.cat.col, 3.5) +
+      T(540, 1106, `離子是帶電粒子：帶正電＝${ts('陽離子', F.cat.txt)}、帶負電＝${ts('陰離子', F.an.txt)}`, 27));
+    s += fadeIn(lt, 4.0, T(540, 1194, '當時認為原子不可分割而被懷疑；發現電子後才被接受，1903 年獲諾貝爾化學獎', 22, C.mute, 'middle', 700));
+    s += caption(lt, '電離說', F.cat.txt, [{ at: 1.5, segs: [['電解質在水中']] }, { at: 2.8, segs: [seg('cat', '解離', 3.0), ['成離子']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '離子', f: lt => {   // 6 離子的形成
+    const p = k(lt, 1.2, 1.4);
+    let s = fadeIn(lt, .2, card(110, 635, 415, 435, F.cat.light, F.cat.col, 4) +
+      pill(318, 680, '陽離子（帶正電）', 'cat', 24) +
+      `<circle cx="230" cy="810" r="36" fill="${F.mol.body}" ${SW}/>` + T(230, 818, 'Na', 24, C.ink) +
+      T(230, 875, '電中性', 20, C.mute) + arrowR(280, 810, 56) +
+      `<circle cx="395" cy="810" r="36" fill="${F.cat.col}" ${SW}/>` + T(395, 818, 'Na⁺', 24, '#fff') +
+      `<circle cx="${260 + p * 120}" cy="${760 - Math.sin(p * Math.PI) * 35}" r="14" fill="${F.e.col}" stroke="${C.ink}" stroke-width="3"/>` +
+      T(318, 955, '失去 1 個電子', 26, F.cat.txt) + T(318, 1005, '→ 帶 1 個正電荷', 24, C.ink));
+    s += fadeIn(lt, 1.6, card(555, 635, 415, 435, F.an.light, F.an.col, 4) +
+      pill(762, 680, '陰離子（帶負電）', 'an', 24) +
+      `<circle cx="675" cy="810" r="36" fill="${F.mol.body}" ${SW}/>` + T(675, 818, 'Cl', 24, C.ink) +
+      T(675, 875, '電中性', 20, C.mute) + arrowR(725, 810, 56) +
+      `<circle cx="840" cy="810" r="36" fill="${F.an.col}" ${SW}/>` + T(840, 818, 'Cl⁻', 24, '#fff') +
+      `<circle cx="${910 - p * 85}" cy="${755}" r="14" fill="${F.e.col}" stroke="${C.ink}" stroke-width="3"/>` +
+      T(762, 955, '得到 1 個電子', 26, F.an.txt) + T(762, 1005, '→ 帶 1 個負電荷', 24, C.ink));
+    s += fadeIn(lt, 3.6, card(110, 1098, 860, 118, '#fff', C.ink, 4) +
+      T(540, 1146, '練習：X 原子質子數 13 → X³⁺ 失去 3 個電子', 26, C.ink) +
+      T(540, 1192, `電子數 ＝ 13 － 3 ＝ ${ts('10', F.cat.txt)}`, 28));
+    s += caption(lt, '離子的形成', F.cat.txt, [{ at: 1.5, segs: [['失去電子變'], seg('cat', '陽離子', 1.8)] }, { at: 3.0, segs: [['得到電子變'], seg('an', '陰離子', 3.3)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '離子', f: lt => {   // 7 原子和離子
+    let s = fadeIn(lt, .2, card(110, 640, 415, 455, C.excL, C.exc, 4) +
+      pill(318, 688, '鈉金屬（鈉原子組成）', 'exc', 24) +
+      `<rect x="170" y="760" width="295" height="220" rx="14" fill="#dff0fa" stroke="${C.ink}" stroke-width="3.5"/>` +
+      `<rect x="292" y="885" width="52" height="40" rx="6" fill="#c4c4c4" ${SW}/>` +
+      `<path d="M270 865 q-20 -35 -45 -25 M366 865 q20 -35 45 -25" fill="none" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/>` +
+      T(318, 1038, '丟進水裡 → 劇烈反應！', 28, C.exc));
+    s += fadeIn(lt, 1.6, card(555, 640, 415, 455, F.an.light, F.an.col, 4) +
+      pill(762, 688, '食鹽（Na⁺ 和 Cl⁻）', 'an', 24) +
+      `<rect x="615" y="760" width="295" height="220" rx="14" fill="#dff0fa" stroke="${C.ink}" stroke-width="3.5"/>` +
+      `<circle cx="720" cy="870" r="18" fill="${F.cat.col}" ${SW}/>` + T(720, 877, 'Na⁺', 15, '#fff') +
+      `<circle cx="800" cy="885" r="18" fill="${F.an.col}" ${SW}/>` + T(800, 892, 'Cl⁻', 15, '#fff') +
+      T(762, 1038, '鈉離子不會和水反應', 28, F.an.txt));
+    s += fadeIn(lt, 3.2, card(110, 1118, 860, 96, '#fff', C.ink, 4) +
+      T(540, 1178, `同一種元素的原子和離子，化學性質${ts('差異很大', C.exc)}！`, 30));
+    s += caption(lt, '原子和離子', C.exc, [{ at: 1.5, segs: [['同一種元素']] }, { at: 3.0, segs: [['原子、離子'], ['不一樣', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 10, ch: '離子', f: lt => {   // 8 根
+    let s = fadeIn(lt, .2, card(110, 625, 860, 165, '#fff', C.ink, 4) +
+      T(150, 675, 'NaCl → Na⁺ ＋ Cl⁻', 28, C.ink, 'start') +
+      T(150, 745, 'NaOH → Na⁺ ＋ ', 28, C.ink, 'start') +
+      `<rect x="372" y="708" width="96" height="48" rx="12" fill="${F.e.light}" stroke="${F.e.col}" stroke-width="4"/>` +
+      T(420, 743, 'OH⁻', 28, F.e.txt) +
+      T(490, 743, '氫氧根：氫和氧組成的原子團', 24, F.e.txt, 'start'));
+    s += fadeIn(lt, 1.6, card(110, 815, 415, 405, F.cat.light, F.cat.col, 4) +
+      pill(318, 858, '常見陽離子', 'cat', 26) +
+      T(318, 922, 'K⁺、Na⁺', 28, F.cat.txt) +
+      T(318, 982, 'Mg²⁺、Ca²⁺', 28, F.cat.txt) +
+      T(318, 1042, 'Al³⁺', 28, F.cat.txt) +
+      T(318, 1112, 'NH₄⁺（銨根）', 28, F.cat.txt));
+    s += fadeIn(lt, 2.6, card(555, 815, 415, 405, F.an.light, F.an.col, 4) +
+      pill(762, 858, '常見陰離子', 'an', 26) +
+      T(762, 916, 'Cl⁻、OH⁻', 26, F.an.txt) +
+      T(762, 968, 'NO₃⁻（硝酸根）', 24, F.an.txt) +
+      T(762, 1020, 'HCO₃⁻（碳酸氫根）', 24, F.an.txt) +
+      T(762, 1072, 'CO₃²⁻（碳酸根）', 24, F.an.txt) +
+      T(762, 1124, 'CH₃COO⁻（醋酸根）', 24, F.an.txt) +
+      T(762, 1176, 'SO₄²⁻（硫酸根）', 24, F.an.txt));
+    s += caption(lt, '根', F.e.txt, [{ at: 1.5, segs: [['幾個原子一起帶電']] }, { at: 2.8, segs: [['叫做'], seg('e', '根', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '電中性', f: lt => {   // 9 電中性
+    let s = fadeIn(lt, .2, pill(540, 650, 'CaCl₂ → Ca²⁺ ＋ 2Cl⁻', 'neutral', 28));
+    // 天平（水平）
+    s += fadeIn(lt, .6, `<polygon points="540,860 516,905 564,905" fill="#8e7f71" ${SW}/><rect x="290" y="848" width="500" height="12" rx="6" fill="#c7b299" ${SW}/>` +
+      `<path d="M265 836 H425 L410 850 H280 Z" fill="#fff" ${SW}/>` +
+      `<circle cx="345" cy="792" r="26" fill="${F.cat.col}" ${SW}/>` + T(345, 800, 'Ca²⁺', 18, '#fff') + T(345, 750, '總正電：＋2', 22, F.cat.txt) +
+      `<path d="M655 836 H815 L800 850 H670 Z" fill="#fff" ${SW}/>` +
+      `<circle cx="705" cy="796" r="22" fill="${F.an.col}" ${SW}/>` + T(705, 803, 'Cl⁻', 16, '#fff') +
+      `<circle cx="765" cy="796" r="22" fill="${F.an.col}" ${SW}/>` + T(765, 803, 'Cl⁻', 16, '#fff') + T(735, 750, '總負電：－2', 22, F.an.txt));
+    s += fadeIn(lt, 1.8, card(110, 930, 860, 74, C.okL, C.ok, 3.5) +
+      T(540, 977, `所有陽離子總電量 ＝ 陰離子總電量 → ${ts('電中性', C.ok)}`, 27));
+    [['氯化鉀', 'KCl', 0], ['硫酸鎂', 'MgSO₄', 1], ['碳酸鈣', 'CaCO₃', 2], ['硝酸銨', 'NH₄NO₃', 3]].forEach(([nm, fm, i]) => {
+      const x = 110 + i * 220;
+      s += fadeIn(lt, 2.8 + i * .5, card(x, 1025, 200, 106, '#fff', C.ink, 3, 16) + T(x + 100, 1068, nm, 24, C.mute) + T(x + 100, 1110, fm, 28, C.ink));
+    });
+    s += fadeIn(lt, 5.2, card(110, 1148, 860, 72, F.e.light, F.e.col, 3, 16) +
+      T(540, 1194, `Na₂SO₄ → 2 個 Na⁺ ＋ 1 個 SO₄²⁻，陽離子：陰離子 ＝ ${ts('2：1', F.cat.txt)}`, 25));
+    s += caption(lt, '電中性', C.ok, [{ at: 1.5, segs: [['正電總量']] }, { at: 2.5, segs: [['＝負電總量', C.ok, C.okL]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '電中性', f: lt => {   // 10 導電的原因
+    const on = lt >= 2.5;
+    let s = lens(lt, {
+      cx: 540, cy: 855, r: 215, poles: on, move: on ? 'toPole' : 'free', noHandle: true,
+      ions: [{ type: 'cat', label: 'H⁺' }, { type: 'an', label: 'Cl⁻' }, { type: 'cat', label: 'H⁺' }, { type: 'an', label: 'Cl⁻' }, { type: 'cat', label: 'H⁺' }, { type: 'an', label: 'Cl⁻' }],
+    });
+    if (on) {
+      s += fadeIn(lt, 2.5, `<circle cx="540" cy="625" r="24" fill="${F.e.col}" stroke="${C.ink}" stroke-width="4"/>` +
+        pill(210, 720, '陽離子往負極', 'cat', 24) + pill(870, 720, '陰離子往正極', 'an', 24));
+    } else {
+      s += pill(540, 625, '未通電：離子自由移動', 'neutral', 24);
+    }
+    s += fadeIn(lt, 3.6, card(110, 1110, 860, 105, F.e.light, F.e.col, 4) +
+      T(540, 1172, `水溶液裡${ts('移動的離子', F.e.txt)}，讓溶液能導電！`, 30));
+    s += caption(lt, '導電的原因', F.e.txt, [{ at: 2.5, segs: [['陽離子往'], seg('cat', '負極', 2.8)] }, { at: 3.6, segs: [['陰離子往'], seg('an', '正極', 3.9)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `鐵會導電，但鐵是${ts('元素', C.exc)}、不溶於水 → ${ts('不是電解質', C.exc)}`],
+      ['陷阱二', `氯化鈉固體不導電，溶於水能導電 → ${ts('是電解質', C.ok)}`],
+      ['陷阱三', `Ca²⁺ 是失去電子，${ts('質子數不變（20）', C.exc)}，電子數變成 18`],
+      ['陷阱四', `電中性是${ts('總電量相等', C.exc)}，不是離子個數相等（CaCl₂ 是 1：2）`],
+    ];
+    let s = '';
+    traps.forEach(([hd, body], i) => {
+      const y = 630 + i * 150;
+      s += fadeIn(lt, .3 + i * 1.4, card(110, y, 860, 134, '#fff', C.exc, 4) +
+        pillL(135, y + 40, hd, 'exc', 24) + T(135, y + 102, body, 25, C.ink, 'start', 800));
+    });
+    s += carbChar({ x: 905, y: 690, s: .2, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['會導電'], ['不一定', C.exc, C.excL]] }, { at: 2.5, segs: [['是電解質']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = fadeIn(lt, .2, rig(lt, { cx: 260, cy: 865, s: .78, on: true, bubble: true, label: '食鹽水（亮）' }) +
+      rig(lt, { cx: 470, cy: 915, s: .52, on: false, label: '糖水（不亮）' }));
+    s += fadeIn(lt, .6, lens(lt, {
+      cx: 775, cy: 845, r: 165, poles: true, move: 'toPole',
+      ions: [{ type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }, { type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }],
+    }));
+    s += fadeIn(lt, 1.5, card(110, 1105, 670, 96, C.okL, C.ok, 4) +
+      T(445, 1162, '電解質 → 解離出陰陽離子 → 電中性 → 移動導電', 25, C.ok));
+    s += carbChar({ x: 880, y: 1150, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['導電', F.e.col], ['離子', F.cat.col], ['電中性', '#4f9a4a'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `為什麼${ts('食鹽水', F.cat.txt)}會導電？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 160, gap = 26, x0 = 540 - (4 * w + 3 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.e.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-1 認識電解質';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

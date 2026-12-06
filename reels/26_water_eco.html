@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>26 淡水、河口、海洋差在哪？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 26 淡水、河口、海洋差在哪？（4-4 多采多姿的生態系，12 頁）— 分鏡見 台詞/26_水域生態系_分鏡腳本.md
+   主圖為「鹽度路線列＋河流到大海剖面」：saltStrip() 依鹽度分淡水、河口、海洋，section() 畫陸海剖面。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  fresh: { name: '淡水', col: '#7cc0e0', txt: '#3d8bb0', light: '#e2f2fa', body: '#b6dff0', dark: '#3d8bb0' },
+  est:   { name: '河口', col: '#8a9a5a', txt: '#63713a', light: '#e9eddc', body: '#bfca9a', dark: '#63713a' },
+  sea:   { name: '海洋', col: '#2f6fb0', txt: '#22538a', light: '#d6e4f4', body: '#8fb3dd', dark: '#22538a' },
+  sun:   { name: '陽光', col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+};
+const KEYS = ['fresh', 'est', 'sea', 'sun'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：鹽度路線列＋陸海剖面 ====== */
+const PUR = '#8a5cc7', FRESH = F.fresh.col, EST = F.est.col, SEA = F.sea.col, SUN = F.sun.col;
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+function saltStrip(act) {
+  const S3 = [['fresh', '淡水', 286], ['est', '河口', 287], ['sea', '海洋', 287]];
+  let x = 110, s = `<rect x="110" y="535" width="860" height="58" rx="16" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  S3.forEach(([kk, nm, w], j) => {
+    const on = act === 'all' || act === kk;
+    s += `<rect x="${x + 2}" y="537" width="${w - 4}" height="36" rx="10" fill="${on ? F[kk].light : '#f5f1ea'}" stroke="${on ? F[kk].col : 'none'}" stroke-width="2.5"/>`;
+    s += T(x + w / 2, 563, nm, 24, on ? F[kk].txt : '#a89c8e');
+    x += w;
+  });
+  s += `<line x1="210" y1="583" x2="870" y2="583" stroke="${C.ink}" stroke-width="2.5"/><path d="M862 578 l10 5 l-10 5" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`;
+  s += T(155, 588, '鹽度低', 16, F.fresh.txt) + T(925, 588, '鹽度高', 16, F.sea.txt);
+  return s;
+}
+
+function section(lt, o = {}) {
+  const { act = 'all', labels = false, oceanOnly = false, y0 = 640, h = 500 } = o;
+  const bot = y0 + h, seaY = y0 + 120, d200 = y0 + 270;
+  let s = `<rect x="110" y="${y0}" width="860" height="${h}" rx="20" fill="#f9f7f2" stroke="${C.ink}" stroke-width="4"/>`;
+  // 透光與無光區（右側海洋）
+  s += `<rect x="460" y="${seaY}" width="510" height="${d200 - seaY}" fill="#d6e4f4"/>`;
+  s += `<rect x="460" y="${d200}" width="510" height="${bot - d200}" fill="#22538a"/>`;
+  // 淡水河與河口
+  s += `<rect x="110" y="${y0 + 70}" width="210" height="70" fill="${F.fresh.light}"/><rect x="320" y="${seaY - 10}" width="140" height="80" fill="${F.est.light}"/>`;
+  // 山坡與海底剖面
+  s += `<path d="M110 ${y0 + 70} L220 ${y0 + 140} L450 ${y0 + 175} L540 ${y0 + 205} L700 ${d200} L770 ${bot - 45} H970 V${bot} H110Z" fill="#b08960" stroke="${C.ink}" stroke-width="3.5"/>`;
+  // 200 公尺線
+  s += `<line x1="460" y1="${d200}" x2="970" y2="${d200}" stroke="#fff" stroke-width="3" stroke-dasharray="10 6"/>` + T(750, d200 + 26, '水深 200 公尺', 20, '#fff');
+  if (oceanOnly) {
+    s += `<rect x="110" y="${y0}" width="350" height="${h}" fill="#fff" opacity=".65"/>`;
+    if (lt >= 4.0) s += T(870, y0 + 190, '透光區', 26, F.sun.txt) + T(870, d200 + 80, '無光區', 26, '#fff');
+  }
+  if (labels) {
+    [['淡水', 210, y0 + 48, 'fresh'], ['河口', 390, y0 + 48, 'est'], ['潮間帶', 510, y0 + 48, 'sea'], ['淺海區', 640, y0 + 48, 'sea'], ['大洋區', 860, y0 + 48, 'sea']].forEach(([nm, x, y, kk]) => {
+      s += pill(x, y, nm, kk, 22);
+    });
+  }
+  return s;
+}
+
+/* 生物剪影（以 0,0 為中心） */
+const sun = `<circle r="22" fill="#ffd34d" stroke="${SUN}" stroke-width="4"/>`;
+const fish = (col = '#7bb4d9') => `<ellipse cx="-4" cy="0" rx="22" ry="12" fill="${col}" ${SW}/><path d="M16 0 L30 -10 L26 0 L30 10Z" fill="${col}" ${SW}/><circle cx="-14" cy="-3" r="2.5" fill="${C.ink}"/>`;
+const mangrove = `<rect x="-6" y="-20" width="12" height="36" fill="#8c6244" ${SW}/><circle cx="0" cy="-30" r="24" fill="${EST}" ${SW}/><path d="M-4 12 L-22 36 M0 12 V38 M4 12 L22 36" stroke="#8c6244" stroke-width="4" stroke-linecap="round"/><line x1="-10" y1="-16" x2="-10" y2="-2" stroke="#4f9a4a" stroke-width="4"/><line x1="10" y1="-14" x2="10" y2="0" stroke="#4f9a4a" stroke-width="4"/>`;
+const clam = `<path d="M-20 6 Q0 -22 20 6 Q0 18 -20 6Z" fill="#d9c4a3" ${SW}/>`;
+const crab = `<ellipse cx="0" cy="4" rx="18" ry="12" fill="#e8743b" ${SW}/><path d="M-16 -4 Q-26 -14 -20 -20 M16 -4 Q26 -14 20 -20" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
+const egret = `<ellipse cx="-2" cy="6" rx="16" ry="10" fill="#fff" ${SW}/><path d="M8 -2 Q14 -16 12 -22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="13" cy="-22" r="6" fill="#fff" ${SW}/><path d="M18 -24 L28 -22 L18 -20Z" fill="#f5b82e"/>`;
+const turtle = `<ellipse cx="0" cy="4" rx="22" ry="14" fill="#4f9a4a" ${SW}/><circle cx="24" cy="-2" r="8" fill="#86c9a2" ${SW}/><path d="M-10 14 L-18 26 M10 14 L18 26" stroke="#86c9a2" stroke-width="5" stroke-linecap="round"/>`;
+const whale = `<ellipse cx="0" cy="4" rx="34" ry="16" fill="#3a7fc4" ${SW}/><path d="M32 4 L46 -10 L42 4 L46 18Z" fill="#3a7fc4" ${SW}/>`;
+const goggles = `<rect x="-26" y="-12" width="22" height="16" rx="6" fill="#9fd8ff" ${SW}/><rect x="4" y="-12" width="22" height="16" rx="6" fill="#9fd8ff" ${SW}/><line x1="-4" y1="-4" x2="4" y2="-4" stroke="${C.ink}" stroke-width="4"/>`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '淡水、河口、海洋', 72)}${T(0, 92, '差在哪？', 74)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜4-4 多采多姿的生態系', 38, PUR, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .6, card(160, 1000, 760, 220, '#e2f2fa', C.ink, 4, 24) +
+      `<rect x="400" y="1000" width="160" height="220" fill="#e9eddc"/><rect x="560" y="1000" width="360" height="220" fill="#d6e4f4"/>` +
+      G(480, 1130, 1.3, mangrove) + G(760, 1120, 1.3, whale) + G(270, 1120, 1.2, fish()));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, goggles, 150, 845);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['淡水、河口、海洋']] }, { at: 2.0, segs: [['差在哪？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: null, f: lt => {   // 2 水域分類
+    const act = lt < 1.7 ? 'fresh' : lt < 2.9 ? 'est' : lt < 4.1 ? 'sea' : 'all';
+    let s = saltStrip(act) + section(lt, { act: 'all', labels: true });
+    s += fadeIn(lt, 4.4, T(540, 1200, '依鹽度由低到高：淡水 → 河口 → 海洋', 30));
+    s += caption(lt, '水域生態系', SEA, [{ at: 1.5, segs: [['依'], seg('sea', '鹽度'), ['由低到高']] }, { at: 3.0, segs: [['分成三種']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '淡水', f: lt => {   // 3 湖泊與池塘
+    let s = saltStrip('fresh');
+    s += fadeIn(lt, .2, pill(340, 645, '靜止水域（湖泊、池塘）', 'fresh', 26) + pill(740, 645, '流動水域（河川、溪流）', 'grey', 26));
+    s += fadeIn(lt, .6, card(110, 695, 860, 440, F.fresh.light, FRESH, 4) +
+      `<ellipse cx="260" cy="860" rx="40" ry="20" fill="#4f9a4a" ${SW}/><circle cx="260" cy="835" r="14" fill="#ffd34d" ${SW}/>` +
+      T(260, 920, '臺灣萍蓬草', 26, F.fresh.txt) + T(260, 956, '（特有種・花金黃）', 20, C.ink) +
+      T(540, 745, '上層透光區：藻類（小綠點）＋ 淺處水生植物', 26, F.sun.txt) +
+      [['豆娘', 480], ['螺・蝦・蟹', 620], ['吳郭魚', 760], ['草魚', 880]].map(([nm, x], i) => fadeIn(lt, 1.4 + i * .5, G(x, 900, 1.2, fish()) + T(x, 956, nm, 24))).join('') +
+      T(740, 1020, '草魚吃水草', 24, C.mute));
+    s += caption(lt, '湖泊與池塘', FRESH, [{ at: 1.0, segs: [seg('fresh', '靜止'), ['的淡水']] }, { at: 2.4, segs: [['淺處長水生植物']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '淡水', f: lt => {   // 4 溪流
+    let s = saltStrip('fresh');
+    s += fadeIn(lt, .3, card(110, 625, 380, 340, F.fresh.light, FRESH, 4) +
+      `<path d="M150 675 Q260 720 280 790 T450 925" fill="none" stroke="${FRESH}" stroke-width="22" stroke-linecap="round"/>` +
+      pill(200, 680, '上游', 'fresh', 24) + pill(410, 910, '下游', 'sea', 24));
+    // 四列對照表
+    const T4 = [['氧氣', '高', '低'], ['水量', '小', '大'], ['流速', '快', '慢'], ['汙染', '低', '高']];
+    s += fadeIn(lt, .8, `<rect x="520" y="625" width="450" height="54" rx="12" fill="#efe7da" stroke="${C.ink}" stroke-width="3"/>` + T(735, 662, '上游', 26, F.fresh.txt) + T(890, 662, '下游', 26, F.sea.txt));
+    T4.forEach(([hd, u, d], i) => {
+      const y = 679 + i * 71;
+      s += fadeIn(lt, 1.0 + i * .6, `<rect x="520" y="${y}" width="450" height="71" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` +
+        T(590, y + 45, hd, 24, C.mute) + T(735, y + 45, u, 28, F.fresh.txt) + T(890, y + 45, d, 26, C.ink));
+    });
+    s += fadeIn(lt, 3.8, card(110, 995, 860, 210) +
+      T(140, 1056, '生產者：藻類、水生植物、岸邊蘚苔蕨類、兩岸植物', 26, C.ink, 'start') +
+      T(140, 1116, '消費者：翠鳥（魚狗，俯衝抓魚）、粗首鱲（溪哥，特有種）', 26, F.fresh.txt, 'start') +
+      T(140, 1168, '溪流食物鏈由岸邊植物與水中藻類共同支撐', 22, C.mute, 'start', 700));
+    s += caption(lt, '溪流', FRESH, [{ at: 1.0, segs: [['上游'], seg('fresh', '氧氣多')] }, { at: 2.2, segs: [['流速快、汙染低']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '河口', f: lt => {   // 5 河口環境
+    const tideY = 795 + Math.sin(lt * 2.5) * 24;
+    let s = saltStrip('est');
+    s += fadeIn(lt, .3, card(110, 630, 860, 320, F.est.light, EST, 4) +
+      `<rect x="110" y="${tideY}" width="430" height="${950 - tideY}" fill="${F.fresh.light}" opacity=".85"/><rect x="540" y="${tideY}" width="430" height="${950 - tideY}" fill="${F.sea.light}" opacity=".85"/>` +
+      G(540, 775, 1.6, mangrove) + T(300, 710, '河海交界・淡鹹水混合', 28, F.est.txt) +
+      T(760, 710, '養分多（易沉積汙染物）', 24, C.ink) + pill(540, 910, '水位和鹽度變化很大！', 'est', 26));
+    s += fadeIn(lt, 2.4, card(110, 985, 410, 210) + G(205, 1090, 1.5, clam) + T(265, 1070, '文蛤', 30, F.est.txt, 'start') + T(265, 1120, '鹽分太多時緊閉外殼', 22, C.ink, 'start', 800));
+    s += fadeIn(lt, 3.6, card(560, 985, 410, 210) + G(655, 1090, 1.4, fish(EST)) + T(715, 1070, '彈塗魚', 30, F.est.txt, 'start') + T(715, 1120, '皮膚＋鰓室的水呼吸', 22, C.ink, 'start', 800));
+    s += caption(lt, '河口', EST, [{ at: 1.4, segs: [['鹽度'], seg('est', '變化大')] }, { at: 2.6, segs: [['養分多']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '河口', f: lt => {   // 6 水筆仔
+    let s = saltStrip('est');
+    s += fadeIn(lt, .3, card(110, 635, 580, 490, F.est.light, EST, 4) + G(340, 880, 3.2, mangrove));
+    s += fadeIn(lt, 1.2, pill(545, 760, '胎生苗', 'est', 28) + T(545, 810, '像筆掛在樹上', 22) + T(545, 842, '幫幼苗適應高鹽分', 20, C.mute));
+    s += fadeIn(lt, 2.4, pill(545, 960, '支持根', 'est', 28) + T(545, 1010, '固著在鬆軟泥土', 22) + T(545, 1042, '防風定沙・保護海岸', 20, C.mute));
+    s += fadeIn(lt, 3.6, card(720, 635, 250, 490) + T(845, 710, '蘆葦', 30, F.est.txt) +
+      `<path d="M845 960 V770 M820 960 L805 790 M870 960 L885 790" stroke="${EST}" stroke-width="6" stroke-linecap="round"/>` +
+      T(845, 1030, '河口常見的', 22) + T(845, 1066, '耐鹽草本植物', 22));
+    s += fadeIn(lt, 4.6, pill(540, 1180, '生產者＝蘆葦、紅樹林', 'est', 26));
+    s += caption(lt, '水筆仔', EST, [{ at: 1.2, segs: [seg('est', '胎生苗'), ['＋'], seg('est', '支持根')] }, { at: 2.8, segs: [['適應河口']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '河口', f: lt => {   // 7 河口消費者
+    let s = saltStrip('est');
+    s += fadeIn(lt, .3, card(110, 635, 860, 120, '#e2f2fa', FRESH, 3.5) + G(260, 695, 1.3, egret) + G(360, 695, 1.2, egret) + T(440, 704, '小白鷺、赤足鷸飛來吃蝦蟹貝類', 28, C.ink, 'start'));
+    s += fadeIn(lt, 1.6, card(110, 780, 860, 240, F.est.light, EST, 4) +
+      G(210, 870, 1.5, crab) + G(350, 870, 1.4, clam) + G(490, 870, 1.3, fish(EST)) +
+      T(580, 855, '沙蠶、蝦、招潮蟹、貝類、魚', 26, F.est.txt, 'start') +
+      T(580, 910, `不直接啃食生產者，吃遺體和${ts('碎屑', F.est.txt)}`, 24, C.ink, 'start'));
+    s += fadeIn(lt, 3.8, card(110, 1055, 860, 140, C.excL, C.exc, 4) +
+      T(540, 1114, '水筆仔是唯一的生產者，被砍光', 28, C.exc) +
+      T(540, 1162, `→ ${ts('所有生物', C.exc)}都有危機`, 26, C.ink));
+    s += caption(lt, '河口的消費者', EST, [{ at: 1.6, segs: [['蝦蟹吃'], seg('est', '碎屑')] }, { at: 3.0, segs: [['水鳥來吃蝦蟹']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '海洋', f: lt => {   // 8 海洋分三區
+    let s = saltStrip('sea') + section(lt, { oceanOnly: true, labels: false });
+    s += fadeIn(lt, 1.0, pill(510, 680, '潮間帶', 'sea', 22) + T(510, 722, '滿潮乾潮間', 18, C.ink));
+    s += fadeIn(lt, 2.0, pill(655, 680, '淺海區', 'sea', 22) + T(655, 722, '＜ 200 公尺', 18, C.ink));
+    s += fadeIn(lt, 3.0, pill(860, 680, '大洋區', 'sea', 22) + T(860, 722, '＞ 200 公尺', 18, C.ink));
+    s += fadeIn(lt, 4.2, T(540, 1195, '以水深 200 公尺（大陸棚邊緣）為界，分淺海和大洋', 28));
+    s += caption(lt, '海洋分三區', SEA, [{ at: 2.0, segs: [['以水深'], seg('sea', '200公尺')] }, { at: 3.0, segs: [['分淺海和大洋']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '海洋', f: lt => {   // 9 潮間帶、淺海區
+    let s = saltStrip('sea');
+    s += fadeIn(lt, .3, card(110, 635, 410, 540, F.sea.light, SEA, 4) + G(175, 695, .9, sun) + pill(330, 695, '潮間帶（礁岩）', 'sea', 26) +
+      T(315, 775, '陽光充足・受潮汐海浪影響', 24, C.ink) +
+      G(215, 890, 1.4, crab) + T(215, 955, '方蟹・藤壺', 24) +
+      G(405, 890, 1.4, clam) + T(405, 955, '紫菜・螺貝', 24));
+    s += fadeIn(lt, 2.2, card(560, 635, 410, 540, '#e2f2fa', SEA, 4) + G(625, 695, .9, sun) + pill(780, 695, '淺海區（＜200m）', 'sea', 26) +
+      T(765, 775, '陽光照到海底・生物最豐富！', 24, F.sun.txt) +
+      G(665, 890, 1.5, turtle) + T(665, 955, '海龜・海豚', 24) +
+      G(855, 890, 1.5, fish(SEA)) + T(855, 955, '昆布・龍王鯛', 24) +
+      T(765, 1080, '昆布（大型藻類）可長 10 公尺以上', 20, C.ink, 'middle', 800));
+    s += caption(lt, '潮間帶、淺海區', SEA, [{ at: 1.2, segs: [['陽光照到底']] }, { at: 2.6, segs: [seg('sea', '淺海區'), ['生物多']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '海洋', f: lt => {   // 10 大洋區
+    let s = saltStrip('sea');
+    s += fadeIn(lt, .3, card(110, 630, 860, 230, F.sun.light, SUN, 4) + pillL(135, 672, '透光區（上層）', 'sun', 24) +
+      G(230, 775, 1.4, whale) + T(330, 755, '矽藻、單胞藻＝水域最基層的生產者', 26, '#226b42', 'start') +
+      T(330, 805, '→ 浮游動物、魚類、大翅鯨（吃磷蝦魚群）', 24, C.ink, 'start', 800));
+    s += fadeIn(lt, 2.4, card(110, 880, 860, 250, '#22538a', SEA, 4) + pillL(135, 922, '無光區（深海）', 'sea', 24) +
+      T(355, 932, '光越來越弱 → 藻類變少、物種變少', 25, '#fff', 'start') +
+      G(230, 1045, 1.4, crab) + T(320, 1045, '大王具足蟲＝深海清除者（吃沉落遺體）', 26, '#d6e4f4', 'start'));
+    s += fadeIn(lt, 4.4, pill(540, 1185, '海洋主要生產者是「藻類」', 'sun', 28));
+    s += caption(lt, '大洋區', SEA, [{ at: 2.4, segs: [['越深越暗']] }, { at: 3.4, segs: [['物種'], seg('sea', '越少')] }]);
+    return s;
+  } },
+  { dur: 10, ch: ['練習', '陷阱'], f: lt => {   // 11 練習與陷阱
+    let s = saltStrip('all');
+    s += fadeIn(lt, .2, card(110, 625, 860, 270, '#fff', PUR, 4) + pillL(136, 662, '練習', 'neutral', 24) +
+      T(250, 672, '人工魚礁要放在哪裡？', 30, C.ink, 'start'));
+    [['溪流', false], ['河口', false], ['淺海區', true], ['大洋區', false]].forEach(([nm, ok], i) => {
+      const x = 220 + i * 213, at = .8 + i * .35;
+      s += fadeIn(lt, at, pill(x, 760, nm, ok && lt >= 2.6 ? 'sea' : 'grey', 26)) + (lt >= 2.6 ? (ok ? check(x, 825, .85) : cross(x, 825, .7)) : '');
+    });
+    s += fadeIn(lt, 2.8, T(540, 875, '藻類、珊瑚需要陽光 → 放在淺海區！', 26, F.sea.txt));
+    s += fadeIn(lt, 4.0, card(110, 920, 860, 140, '#fff', C.exc, 4) + pillL(136, 956, '陷阱一', 'exc', 22) +
+      T(270, 998, `河口的蝦蟹${ts('不直接吃植物', C.exc)}，而是吃遺體和碎屑`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 5.4, card(110, 1080, 860, 140, '#fff', C.exc, 4) + pillL(136, 1116, '陷阱二', 'exc', 22) +
+      T(270, 1158, `水域是看${ts('鹽度', C.exc)}分類，不是看水深（水深分海洋三區）`, 26, C.ink, 'start'));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 925, y: 690, s: .2 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '練習與陷阱', C.exc, [{ at: 2.6, segs: [['人工魚礁放'], seg('sea', '淺海')] }, { at: 5.4, segs: [['水域看'], ['鹽度', C.exc, C.excL], ['分類']] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    let s = saltStrip('all') + section(lt, { act: 'all', labels: true });
+    const R6 = [
+      ['草魚', 200, 770, fish()],
+      ['翠鳥', 295, 795, egret],
+      ['水筆仔', 390, 785, mangrove],
+      ['藤壺', 510, 860, clam],
+      ['海龜', 650, 835, turtle],
+      ['大翅鯨', 850, 835, whale],
+    ];
+    R6.forEach(([nm, x, y, ic], i) => {
+      s += fadeIn(lt, .4 + i * .2, G(x, y, .85, ic) + T(x, y + 48, nm, 20, i >= 2 ? '#fff' : C.ink));
+    });
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['淡水', F.fresh.col], ['河口', F.est.col], ['海洋', F.sea.col], ['練習', '#8a5cc7'], ['陷阱', C.exc]];
+
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `${ts('淡水', F.fresh.txt)}、${ts('河口', F.est.txt)}、${ts('海洋', F.sea.txt)}差在哪？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm || (Array.isArray(ch) && ch.includes(nm)), x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-4 多采多姿的生態系';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

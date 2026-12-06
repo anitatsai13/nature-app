@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>47 船那麼重，為什麼不會沉？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 47 船那麼重，為什麼不會沉？（6-4 浮力，12 頁）— 分鏡見 台詞/47_浮力_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  buoy: { name: '浮力',       col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  grav: { name: '重力',       col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  disp: { name: '排開的液體', col: '#2aa5a0', txt: '#1d7874', light: '#d6f2f0', body: '#8cd6d3', dark: '#1d7874' },
+  dens: { name: '密度',       col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+};
+const KEYS = ['buoy', 'grav', 'disp', 'dens'];
+const ROUTE = ['浮力', '阿基米德', '沉與浮', '應用'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+function carbCap(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  const ring = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="24" rx="68" ry="22" fill="#e07a2a" stroke="${C.ink}" stroke-width="7"/>
+    <ellipse cx="0" cy="22" rx="44" ry="12" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="18 14"/>
+  </g>`;
+  const cap = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-56" y="-88" width="112" height="18" rx="8" fill="#1e3a5f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -88 l10 -34 h76 l10 34 z" fill="#fff" stroke="${C.ink}" stroke-width="6"/>
+    <circle cx="0" cy="-104" r="9" fill="#d9a538" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  return chara({ ...CAST.carbon, ...o }) + ring + cap;
+}
+
+function force(x, y, len, ang, col, label) {
+  const rad = ang * Math.PI / 180;
+  const ex = x + Math.cos(rad) * len, ey = y + Math.sin(rad) * len;
+  const bx = x + Math.cos(rad) * (len - 12), by = y + Math.sin(rad) * (len - 12);
+  const nx = -Math.sin(rad) * 9, ny = Math.cos(rad) * 9;
+  let s = `<line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` +
+          `<polygon points="${ex},${ey} ${bx + nx},${by + ny} ${bx - nx},${by - ny}" fill="${col}"/>`;
+  if (label) {
+    const lx = ex + Math.cos(rad) * 20, ly = ey + Math.sin(rad) * 20 + 8;
+    s += T(lx, ly, label, 22, col);
+  }
+  return s;
+}
+
+function routeStrip(active, lt) {
+  const GREEN = { col: '#4a9a5a', txt: '#357a44', light: '#dff0e2' };
+  const RK = [F.buoy, F.disp, F.dens, GREEN];
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = active === -1 || active === 'all' || active === j, Fk = RK[j];
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 25, on ? Fk.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function springRig(x, y, reading, depth, waterLevel, volLabel = '') {
+  // 彈簧秤吊金屬圓柱 + 量筒
+  let s = `<g transform="translate(${x},${y})">`;
+  // 彈簧秤
+  s += `<rect x="-28" y="0" width="56" height="86" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<rect x="-22" y="10" width="44" height="30" rx="6" fill="${F.buoy.light}"/>`;
+  s += T(0, 32, reading, 17, F.buoy.txt);
+  // 細線與圓柱
+  const cy = 96 + depth;
+  s += `<line x1="0" y1="86" x2="0" y2="${cy}" stroke="${C.ink}" stroke-width="3"/>`;
+  // 量筒
+  s += `<rect x="-54" y="140" width="108" height="174" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  const wy = 314 - waterLevel;
+  s += `<rect x="-51" y="${wy}" width="102" height="${waterLevel - 2}" rx="4" fill="${F.disp.light}"/>`;
+  // 原水位虛線
+  s += `<line x1="-54" y1="224" x2="54" y2="224" stroke="${F.disp.col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  if (volLabel) s += T(0, wy - 8, volLabel, 17, F.disp.txt);
+  // 金屬圓柱
+  s += `<rect x="-22" y="${cy}" width="44" height="62" rx="6" fill="#9a9a9a" stroke="${C.ink}" stroke-width="3.5"/>`;
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    const tp = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - tp) * 120}) scale(${.6 + .4 * tp})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '船那麼重', 76)}${T(0, 92, '為什麼不會沉？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜6-4 浮力', 36, F.buoy.txt, 'middle', 800)}</g>`;
+    // 封面：質量相同的鐵塊沉到底、鐵船浮在水面；小碳戴船長帽套游泳圈站在船上
+    s += fadeIn(lt, .3, `<rect x="150" y="895" width="780" height="335" rx="20" fill="#eef6fb" ${SW}/>` +
+      `<rect x="156" y="1060" width="768" height="164" rx="14" fill="#b7dcf2"/>` +
+      `<line x1="156" y1="1060" x2="924" y2="1060" stroke="${F.buoy.col}" stroke-width="4" stroke-dasharray="14 10"/>` +
+      pill(300, 928, '質量相同', 'neutral', 22) + pill(700, 928, '質量相同', 'neutral', 22));
+    // 左：鐵塊沉到底
+    const sink = k(lt, .6, 1.4) * 142;
+    s += fadeIn(lt, .5, `<rect x="255" y="${1004 + sink}" width="90" height="70" rx="10" fill="#7c8791" stroke="${C.ink}" stroke-width="4"/>` +
+      T(300, 1048 + sink, '鐵塊', 24, '#fff'));
+    // 右：鐵船浮在水面 + 小碳
+    const bob = Math.sin(lt * 3) * 4;
+    s += fadeIn(lt, .5, `<g transform="translate(0,${bob})">` +
+      carbCap({ x: 700, y: 994, s: .3, mood: 'surprise' }) +
+      `<polygon points="560,1030 840,1030 800,1096 600,1096" fill="#7c8791" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>` +
+      T(700, 1073, '鐵船', 24, '#fff') + '</g>');
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['船那麼重']] }, { at: 2.0, segs: [['為什麼'], seg('buoy', '不會沉', 2.2), ['？']] }]);
+    return s;
+  }},
+
+  // P2 浮力的產生 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(0, lt);
+    // 左：水中正方體四面液壓箭頭
+    s += card(100, 616, 440, 604, '#fff', C.ink, 4, 26);
+    s += T(320, 660, '水中正方體的四面液壓', 27, C.ink);
+    s += `<rect x="135" y="720" width="370" height="450" rx="18" fill="#d9eefb" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<rect x="250" y="880" width="140" height="140" rx="12" fill="#f3c68f" stroke="${C.ink}" stroke-width="4"/>`;
+    s += T(320, 958, '正方體', 26, C.ink);
+    // 上壓小、下壓大、左右抵消
+    s += fadeIn(lt, .8, force(320, 810, 54, 90, F.buoy.col, '') + T(320, 796, '上：淺→壓小', 22, F.buoy.txt));
+    s += fadeIn(lt, 1.5, force(320, 1126, 90, -90, F.buoy.col, '') + T(320, 1154, '下：深→壓大', 22, F.buoy.txt));
+    s += fadeIn(lt, 2.2, force(175, 950, 60, 0, F.disp.col, '') + force(465, 950, 60, 180, F.disp.col, '') + T(320, 1002, '左右抵消', 20, F.disp.txt));
+
+    // 右：公式牌與小字
+    s += fadeIn(lt, 1.2, card(564, 616, 416, 604, F.buoy.light, F.buoy.col, 4, 26) +
+      pillL(588, 664, '浮力公式', 'buoy', 24) +
+      card(588, 706, 368, 224, '#fff', F.buoy.col, 3.5, 20) +
+      T(772, 764, '向上壓的總力', 26, F.buoy.txt) +
+      T(772, 808, '－ 向下壓的總力', 26, C.ink) +
+      T(772, 862, `＝ ${ts('浮力（往上）', F.buoy.txt)}`, 32, C.ink) +
+      force(916, 896, 54, -90, F.buoy.col, ''));
+
+    s += fadeIn(lt, 2.8, card(588, 958, 368, 234, '#fff', F.grav.col, 3.5, 20) +
+      T(772, 1012, `浮力（${ts('↑', F.buoy.txt)}）與重力（${ts('↓', F.grav.txt)}）`, 24, C.ink) +
+      T(772, 1056, '方向相反', 26, F.grav.txt) +
+      T(772, 1106, '能抵消一部分或全部的重量', 23, C.ink) +
+      T(772, 1152, '在水中搬石頭感覺變輕！', 21, C.mute, 'middle', 700));
+
+    s += caption(lt, '浮力', F.buoy.col, [
+      { at: .6, segs: [['下面壓得比上面']] },
+      { at: 2.0, segs: [seg('buoy', '大', 2.0), ['就是浮力']] }
+    ]);
+    return s;
+  }},
+
+  // P3 秤出浮力 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(0, lt);
+    // 左：空氣中 vs 水中
+    s += card(100, 616, 440, 604, '#fff', C.ink, 4, 26);
+    s += T(320, 658, '用彈簧秤秤出浮力', 27, C.ink);
+    s += springRig(220, 690, '105.0 gw', 30, 86, '');
+    s += T(220, 1044, '空氣中', 24, C.ink);
+    s += fadeIn(lt, 1.4, springRig(420, 690, '95.0 gw', 130, 118, '') + T(420, 1044, '浸入水中', 24, F.buoy.txt));
+    s += fadeIn(lt, 2.4, T(320, 1110, '讀數減少：105.0 − 95.0 ＝ 10.0 gw', 22, F.buoy.txt) +
+      T(320, 1154, '減少的重量就是浮力！', 22, C.ink, 'middle', 700));
+
+    // 右：公式牌
+    s += fadeIn(lt, 1.0, card(564, 616, 416, 604, F.buoy.light, F.buoy.col, 4, 26) +
+      pillL(588, 666, '浮力計算', 'buoy', 24) +
+      card(588, 712, 368, 474, '#fff', F.buoy.col, 3.5, 22) +
+      T(772, 774, '浮力 ＝', 30, C.ink) +
+      T(772, 822, ts('物體在液體中減輕的重量', F.buoy.txt), 25, C.ink) +
+      `<line x1="620" y1="856" x2="924" y2="856" stroke="${C.ink}" stroke-width="3" stroke-dasharray="6 5"/>` +
+      T(772, 908, '＝ 空氣中秤得的重量', 24, C.ink) +
+      T(772, 952, '－ 液體中秤得的重量', 24, C.ink) +
+      T(772, 1016, '＝ 105.0 － 95.0', 26, C.ink) +
+      pill(772, 1094, '＝ 10.0 gw', 'buoy', 32));
+
+    s += caption(lt, '秤出浮力', F.buoy.col, [
+      { at: .6, segs: [['浮力＝']] },
+      { at: 2.0, segs: [seg('buoy', '減輕的重量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 阿基米德的故事 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(1, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 國王王冠
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 616, bw, 356, '#fff', C.ink, 4, 22) +
+      pill(xs[0], 658, '① 純金王冠？', 'neutral', 22) +
+      `<polygon points="${xs[0] - 46},800 ${xs[0] - 32},730 ${xs[0]},766 ${xs[0] + 32},730 ${xs[0] + 46},800" fill="#f2c44d" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>` +
+      T(xs[0], 864, '國王懷疑王冠不純', 22, C.ink) +
+      T(xs[0], 904, '請阿基米德想辦法', 22, C.ink));
+
+    // ② 洗澡溢水
+    s += fadeIn(lt, 1.4, card(xs[1] - bw / 2, 616, bw, 356, '#fff', F.disp.col, 4, 22) +
+      pill(xs[1], 658, '② 洗澡發現', 'disp', 22) +
+      `<rect x="${xs[1] - 66}" y="750" width="132" height="58" rx="14" fill="#d9eefb" stroke="${C.ink}" stroke-width="3.5"/>
+       <path d="M${xs[1] + 66} 760 q18 10 18 32" fill="none" stroke="${F.disp.col}" stroke-width="5"/>` +
+      T(xs[1], 864, '身體入水越深', 22, C.ink) +
+      T(xs[1], 904, `${ts('溢出的水越多', F.disp.txt)}`, 23, C.ink));
+
+    // ③ 比較王冠與金塊
+    s += fadeIn(lt, 2.5, card(xs[2] - bw / 2, 616, bw, 356, '#fff', F.dens.col, 4, 22) +
+      pill(xs[2], 658, '③ 等重金塊比較', 'dens', 22) +
+      `<rect x="${xs[2] - 72}" y="738" width="56" height="68" rx="6" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] + 16}" y="738" width="56" height="68" rx="6" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>` +
+      T(xs[2] - 44, 780, '冠', 22, F.dens.txt) + T(xs[2] + 44, 780, '金', 22, '#c28b1a') +
+      T(xs[2], 864, '王冠排出的水比較多', 22, F.dens.txt) +
+      T(xs[2], 904, '→ 摻了密度較小金屬', 21, C.exc));
+
+    // 原理牌
+    s += fadeIn(lt, 3.6, card(100, 994, 880, 226, F.disp.light, F.disp.col, 4, 24) +
+      pillL(126, 1040, '阿基米德原理', 'disp', 24) +
+      T(540, 1102, `物體在液體中所受的浮力 ＝ ${ts('排開的液體重量', F.disp.txt)}`, 28, C.ink) +
+      T(540, 1156, '（古希臘科學家、數學家，最早計算出圓周率）', 21, C.mute, 'middle', 700));
+
+    s += caption(lt, '阿基米德', F.disp.col, [
+      { at: .6, segs: [['浮力＝排開的']] },
+      { at: 2.0, segs: [seg('disp', '液體重量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 阿基米德實驗 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    // 左：三格圓柱與量筒
+    s += card(100, 616, 460, 604, '#fff', C.ink, 4, 26);
+    s += T(330, 658, '量筒原水位 30.0 mL', 24, F.disp.txt);
+    s += springRig(190, 686, '100.0', 96, 104, '35.0');
+    s += T(190, 1038, '一半沒入', 22, C.ink);
+    s += springRig(330, 686, '95.0', 124, 118, '40.0');
+    s += T(330, 1038, '全部沒入', 22, F.buoy.txt);
+    s += springRig(470, 686, '95.0', 152, 118, '40.0');
+    s += T(470, 1038, '更深處', 22, F.buoy.txt);
+    s += T(330, 1110, '沒入越多，浮力越大', 23, C.ink);
+    s += T(330, 1152, `完全沒入後，浮力${ts('與深度無關', F.buoy.txt)}`, 23, C.ink);
+
+    // 右：數據表
+    s += card(584, 616, 396, 604, '#fff', C.ink, 4, 24);
+    s += pillL(608, 662, '實驗結果表', 'disp', 22);
+    const rows = [
+      ['一半沒入', '100.0 gw', '5.0 cm³', '5.0＝5.0 gw'],
+      ['全部沒入', '95.0 gw',  '10.0 cm³', '10.0＝10.0 gw'],
+      ['更深處',   '95.0 gw',  '10.0 cm³', '10.0＝10.0 gw'],
+    ];
+    rows.forEach(([a, b, c, d], i) => {
+      const y = 716 + i * 144;
+      s += fadeIn(lt, 1.0 + i * 1.1,
+        card(608, y, 348, 126, i === 0 ? '#fff' : F.buoy.light, i === 0 ? C.ink : F.buoy.col, 3.5, 18) +
+        T(628, y + 40, a, 23, C.ink, 'start') + T(936, y + 40, `讀數 ${b}`, 22, F.buoy.txt, 'end') +
+        T(628, y + 84, `排開 ${c}`, 21, F.disp.txt, 'start') + T(936, y + 84, `浮力 ${d}`, 21, C.ink, 'end')
+      );
+    });
+    s += fadeIn(lt, 4.2, T(782, 1178, '浮力永遠 ＝ 排開的水重！', 24, F.disp.txt));
+
+    s += caption(lt, '實驗', F.disp.col, [
+      { at: .6, segs: [['沉得更深']] },
+      { at: 2.2, segs: [['浮力'], seg('buoy', '不變', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P6 浮力公式與計算 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    // 上方公式牌
+    s += card(100, 614, 880, 120, F.buoy.light, F.buoy.col, 4, 24);
+    s += T(540, 666, `浮力 B ＝ 排開液體的重量 ＝ ${ts('V排 × d液', F.buoy.txt)}`, 32, C.ink);
+    s += T(540, 712, '（d液 ＝ 液體單位體積的重量，數值上就是液體密度）', 22, C.mute, 'middle', 700);
+
+    // 左卡：邊長 4 cm 正立方體
+    s += fadeIn(lt, 1.2, card(100, 756, 426, 464, '#fff', C.ink, 4, 24) +
+      pillL(124, 800, '例題一：鐵塊沒入水中', 'buoy', 22) +
+      T(124, 856, '邊長 4 cm、重 500 gw 正立方體', 22, C.ink, 'start') +
+      T(124, 904, '完全沒入水中：', 22, C.ink, 'start') +
+      T(124, 950, `• 排開水＝4×4×4＝${ts('64 cm³', F.disp.txt)}`, 23, C.ink, 'start') +
+      T(124, 996, `• 浮力 B＝${ts('64 gw', F.buoy.txt)}`, 24, C.ink, 'start') +
+      T(124, 1044, `• 彈簧秤讀數＝500−64＝${ts('436 gw', F.buoy.txt)}`, 22, C.ink, 'start') +
+      card(124, 1082, 378, 110, F.dens.light, F.dens.col, 3, 18) +
+      T(313, 1126, '密度 ≈ 7.8 g/cm³（比水大）', 22, C.ink) +
+      T(313, 1168, `→ ${ts('沉體', F.dens.txt)}`, 25, F.dens.txt));
+
+    // 右卡：圓柱求食鹽水密度
+    s += fadeIn(lt, 2.8, card(554, 756, 426, 464, '#fff', F.disp.col, 4, 24) +
+      pillL(578, 800, '例題二：求食鹽水密度', 'disp', 22) +
+      T(578, 856, '圓柱空氣中 400 gw、水中 320 gw', 22, C.ink, 'start') +
+      T(578, 904, `→ 浮力 ${ts('80 gw', F.buoy.txt)} → 體積 ${ts('80 cm³', F.disp.txt)}`, 22, C.ink, 'start') +
+      T(578, 956, '放進食鹽水讀數 300 gw：', 22, C.ink, 'start') +
+      T(578, 1002, `→ 浮力＝400−300＝${ts('100 gw', F.buoy.txt)}`, 23, C.ink, 'start') +
+      card(578, 1082, 378, 110, F.disp.light, F.disp.col, 3, 18) +
+      T(767, 1126, '食鹽水密度＝100 ÷ 80', 22, C.ink) +
+      T(767, 1168, `＝ ${ts('1.25 g/cm³', F.disp.txt)}`, 26, F.disp.txt));
+
+    s += caption(lt, '浮力計算', F.buoy.col, [
+      { at: .6, segs: [['B＝']] },
+      { at: 2.0, segs: [seg('buoy', 'V排×d液', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 沉體與浮體 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(2, lt);
+    // 左：沉體
+    s += card(100, 616, 426, 360, '#fff', F.dens.col, 4, 24);
+    s += pillL(124, 660, '沉體', 'dens', 24);
+    s += T(240, 668, 'd物 ＞ d液', 26, F.dens.txt, 'start');
+    s += `<rect x="124" y="706" width="378" height="150" rx="16" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="278" y="794" width="70" height="58" rx="8" fill="#8a8a8a" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += force(313, 794, 42, -90, F.buoy.col, '') + force(313, 818, 66, 90, F.grav.col, '');
+    s += T(124, 898, `完全沒入時：浮力 ${ts('＜', C.exc)} 物重 → 下沉`, 22, C.ink, 'start');
+    s += T(124, 944, `V排 ＝ V物`, 24, F.disp.txt, 'start');
+
+    // 右：浮體
+    s += fadeIn(lt, 1.4, card(554, 616, 426, 360, '#fff', F.buoy.col, 4, 24) +
+      pillL(578, 660, '浮體', 'buoy', 24) +
+      T(694, 668, 'd物 ＜ d液', 26, F.buoy.txt, 'start') +
+      `<rect x="578" y="706" width="378" height="150" rx="16" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="578" y="706" width="378" height="44" rx="12" fill="#fff"/>
+       <rect x="732" y="726" width="70" height="58" rx="8" fill="#e5b378" stroke="${C.ink}" stroke-width="3.5"/>` +
+      force(767, 726, 44, -90, F.buoy.col, '') + force(767, 784, 44, 90, F.grav.col, '') +
+      T(578, 898, `上浮直到 浮力 ${ts('＝', F.buoy.txt)} 物重（兩力平衡）`, 22, C.ink, 'start') +
+      T(578, 944, '在液體中秤得的重量 ＝ 0', 22, F.buoy.txt, 'start'));
+
+    // 下：雞蛋加鹽＋乒乓球
+    s += fadeIn(lt, 2.8, card(100, 998, 880, 222, F.disp.light, F.disp.col, 4, 24) +
+      pillL(124, 1044, '雞蛋與鹽水', 'disp', 22) +
+      T(290, 1052, '沉水底（B＜W）→ 加鹽上浮（B＞W）→ 浮水面（B＝W）', 22, C.ink, 'start') +
+      card(124, 1088, 832, 110, '#fff', C.ink, 3, 18) +
+      T(540, 1134, '乒乓球壓進水裡放手：浮力大於重力 → 浮出水面', 23, C.ink) +
+      T(540, 1174, '浸沒體積變小，直到浮力等於物重', 22, F.buoy.txt));
+
+    s += caption(lt, '沉體與浮體', F.dens.col, [
+      { at: .6, segs: [['密度比液體小']] },
+      { at: 2.0, segs: [['就會'], seg('buoy', '浮', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 浮沉題 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(2, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 四個正立方體
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 616, bw, 604, '#fff', C.ink, 4, 24) +
+      pill(xs[0], 660, '① 比液面下體積', 'disp', 22) +
+      T(xs[0], 722, '放入水中比誰在液面下最大：', 20, C.ink) +
+      T(xs[0] - 110, 774, '甲(40cm³, d=0.5) 浮', 20, C.ink, 'start') +
+      T(xs[0] - 110, 808, `→ 液面下 ${ts('20 cm³', F.disp.txt)}`, 21, C.ink, 'start') +
+      T(xs[0] - 110, 862, '乙(30cm³, d=1.0) 懸浮', 20, F.buoy.txt, 'start') +
+      T(xs[0] - 110, 896, `→ 液面下 ${ts('30 cm³', F.buoy.txt)}`, 22, F.buoy.txt, 'start') +
+      T(xs[0] - 110, 950, '丙(20)、丁(10) 沉底', 20, C.ink, 'start') +
+      T(xs[0] - 110, 984, '→ 液面下 20、10 cm³', 20, C.ink, 'start') +
+      card(xs[0] - 114, 1044, 228, 126, F.buoy.light, F.buoy.col, 3, 18) +
+      T(xs[0], 1094, '液面下體積最大', 21, C.ink) +
+      T(xs[0], 1138, '答案：乙', 28, F.buoy.txt));
+
+    // ② 量筒原 200 mL
+    s += fadeIn(lt, 1.8, card(xs[1] - bw / 2, 616, bw, 604, '#fff', F.buoy.col, 4, 24) +
+      pill(xs[1], 660, '② 量筒原 200 mL', 'buoy', 22) +
+      T(xs[1], 724, '甲沉底、水位升到 250 mL', 20, C.ink) +
+      card(xs[1] - 114, 756, 228, 130, F.dens.light, F.dens.col, 3, 16) +
+      T(xs[1], 804, '沉體排開＝自己體積', 20, C.ink) +
+      T(xs[1], 848, `甲的${ts('體積', F.dens.txt)}＝50 cm³`, 23, C.ink) +
+      T(xs[1], 932, '乙浮著、水位升到 280 mL', 20, C.ink) +
+      card(xs[1] - 114, 964, 228, 150, F.buoy.light, F.buoy.col, 3, 16) +
+      T(xs[1], 1012, '浮體排開水重＝物重', 20, C.ink) +
+      T(xs[1], 1058, `乙的${ts('質量', F.buoy.txt)}＝80 g`, 23, C.ink) +
+      T(xs[1], 1170, '（水的密度＝1 g/cm³）', 19, C.mute, 'middle', 700));
+
+    // ③ A、B、C 三種液體
+    s += fadeIn(lt, 3.2, card(xs[2] - bw / 2, 616, bw, 604, '#fff', F.grav.col, 4, 24) +
+      pill(xs[2], 660, '③ 三液體都靜止', 'grav', 22) +
+      `<rect x="${xs[2] - 102}" y="720" width="56" height="90" rx="6" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] - 28}" y="720" width="56" height="90" rx="6" fill="#e6f5ea" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] + 46}" y="720" width="56" height="90" rx="6" fill="#fbe6d4" stroke="${C.ink}" stroke-width="3"/>` +
+      T(xs[2] - 74, 838, 'A', 20, C.ink) + T(xs[2], 838, 'B', 20, C.ink) + T(xs[2] + 74, 838, 'C', 20, C.ink) +
+      T(xs[2], 898, '同一物體在三液體中', 21, C.ink) +
+      T(xs[2], 936, '全都靜止浮著：', 21, C.ink) +
+      T(xs[2], 990, '只受重力和浮力且平衡', 20, C.ink) +
+      card(xs[2] - 114, 1044, 228, 126, F.buoy.light, F.buoy.col, 3, 18) +
+      T(xs[2], 1094, '三者浮力', 22, C.ink) +
+      T(xs[2], 1138, '全都相等！', 28, F.buoy.txt));
+
+    s += caption(lt, '浮沉題', F.dens.col, [
+      { at: .6, segs: [['沉體看'], seg('dens', '體積', .6)] },
+      { at: 2.0, segs: [['浮體看質量']] }
+    ]);
+    return s;
+  }},
+
+  // P9 船與潛水艇 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(3, lt);
+    // 左：船與黏土船
+    s += card(100, 616, 426, 360, '#fff', '#4f9a4a', 4, 24);
+    s += pillL(124, 660, '① 船為什麼能浮？', 'ok', 22);
+    s += `<polygon points="160,740 320,740 296,796 184,796" fill="#7c8791" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += T(240, 776, '鐵船', 20, '#fff');
+    s += `<rect x="380" y="746" width="52" height="46" rx="8" fill="#7c8791" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += T(406, 776, '鐵塊', 18, '#fff');
+    s += T(124, 842, '同質量鐵船體積大得多', 22, C.ink, 'start');
+    s += T(124, 884, `→ 平均密度 ${ts('＜ 水', F.buoy.txt)} → 浮在海上`, 22, C.ink, 'start');
+    s += T(124, 938, '黏土捏成船形也能浮起來！', 22, '#357a44', 'start');
+
+    // 右：潛水艇
+    s += fadeIn(lt, 1.4, card(554, 616, 426, 360, '#fff', F.buoy.col, 4, 24) +
+      pillL(578, 660, '② 潛水艇控制沉浮', 'buoy', 22) +
+      `<ellipse cx="767" cy="760" rx="116" ry="36" fill="${F.buoy.body}" stroke="${C.ink}" stroke-width="4"/>
+       <rect x="742" y="704" width="38" height="26" rx="6" fill="${F.buoy.col}" stroke="${C.ink}" stroke-width="3.5"/>` +
+      T(578, 842, `海水${ts('流入', F.dens.txt)}（總質量增加）→ 下沉`, 22, C.ink, 'start') +
+      T(578, 886, `海水${ts('流出', F.buoy.txt)}（總質量減少）→ 上浮`, 22, C.ink, 'start') +
+      T(578, 938, `靠改變${ts('平均密度', F.dens.txt)}控制沉浮`, 23, C.ink, 'start'));
+
+    // 下方兩張小卡
+    s += fadeIn(lt, 2.8, card(100, 998, 426, 222, F.dens.light, F.dens.col, 4, 22) +
+      pillL(122, 1042, '空心容器裝水', 'dens', 22) +
+      T(122, 1096, '密度 2.5 的容器空著能浮；', 22, C.ink, 'start') +
+      T(122, 1140, '裝滿水後平均密度介於 1～2.5', 21, C.ink, 'start') +
+      T(122, 1184, `大於水 → ${ts('沉下去', C.exc)}`, 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.6, card(554, 998, 426, 222, F.buoy.light, F.buoy.col, 4, 22) +
+      pillL(576, 1042, '空船 vs 載客船', 'buoy', 22) +
+      T(576, 1096, '空船吃水淺、載客船吃水深', 22, C.ink, 'start') +
+      T(576, 1140, '兩艘都是浮體（浮力＝總重）', 22, C.ink, 'start') +
+      T(576, 1184, `載客的船浮力${ts('比較大', F.buoy.txt)}`, 24, C.ink, 'start'));
+
+    s += caption(lt, '船與潛水艇', '#4f9a4a', [
+      { at: .6, segs: [['改變'], seg('dens', '平均密度', .6)] },
+      { at: 2.0, segs: [['就能控制沉浮']] }
+    ]);
+    return s;
+  }},
+
+  // P10 熱氣球與曹沖秤象 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(3, lt);
+    // 左：熱氣球
+    s += card(100, 616, 360, 604, '#fff', C.ink, 4, 24);
+    s += pillL(124, 662, '熱氣球', 'buoy', 24);
+    s += `<ellipse cx="280" cy="790" rx="74" ry="86" fill="${F.dens.light}" stroke="${C.ink}" stroke-width="4"/>
+          <rect x="256" y="894" width="48" height="32" rx="6" fill="#c98b55" stroke="${C.ink}" stroke-width="3.5"/>
+          <line x1="252" y1="866" x2="262" y2="894" stroke="${C.ink}" stroke-width="3"/>
+          <line x1="308" y1="866" x2="298" y2="894" stroke="${C.ink}" stroke-width="3"/>`;
+    s += force(184, 800, 74, -90, F.buoy.col, '');
+    s += T(280, 976, `在空氣中也受${ts('空氣浮力', F.buoy.txt)}`, 23, C.ink);
+    s += T(280, 1024, '平均密度 ＜ 空氣密度時', 21, C.ink);
+    s += T(280, 1068, '排開空氣重 ＞ 自己重量', 21, C.ink);
+    s += T(280, 1122, `浮力 ＞ 重量 → ${ts('上升', F.buoy.txt)}`, 25, C.ink);
+
+    // 右：曹沖秤象
+    s += fadeIn(lt, 1.4, card(484, 616, 496, 604, '#fff', F.disp.col, 4, 24) +
+      pillL(508, 662, '曹沖秤象', 'disp', 24) +
+      T(508, 720, '① 大象上船，在船身畫吃水線', 23, C.ink, 'start') +
+      T(508, 772, '② 換搬石頭上船，沉到同一條線', 23, C.ink, 'start') +
+      T(508, 824, `③ 吃水線一樣 → ${ts('浮力相等', F.buoy.txt)}`, 23, C.ink, 'start') +
+      T(508, 876, `→ 石頭總重 ＝ ${ts('大象重量', F.disp.txt)}`, 24, C.ink, 'start') +
+      card(508, 926, 448, 266, F.buoy.light, F.buoy.col, 3.5, 20) +
+      T(732, 976, '數值算一算：', 24, F.buoy.txt) +
+      T(732, 1024, '船重 2000 kgw、石頭 6000 kgw', 22, C.ink) +
+      T(732, 1072, `→ 大象重 ＝ ${ts('6000 kgw', F.disp.txt)}`, 24, C.ink) +
+      T(732, 1122, '→ 載象的船受浮力＝2000＋6000', 22, C.ink) +
+      T(732, 1166, `＝ ${ts('8000 kgw', F.buoy.txt)}`, 28, C.ink));
+
+    s += caption(lt, '熱氣球與曹沖', '#4f9a4a', [
+      { at: .6, segs: [['吃水線一樣']] },
+      { at: 2.0, segs: [seg('buoy', '浮力', 2.0), ['就一樣']] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '沉到水底的物體' + ts('也有', F.buoy.txt) + '浮力，只是浮力小於重量'],
+      ['陷阱二', '完全沒入以後，浮力和' + ts('深度無關', F.buoy.txt)],
+      ['陷阱三', '浮體 B＝W；沉體 B＝V物×d液，' + ts('小於', C.exc) + '物重'],
+      ['陷阱四', '吃水越深的船，浮力' + ts('越大', F.buoy.txt) + '（浮力＝總重）'],
+      ['陷阱五', '滿水槽放入浮木溢水，磅秤讀數' + ts('不變', '#357a44') + '（溢水重＝木重）'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * .6,
+        card(100, y, 730, 108, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 54, tag, 'exc', 24) +
+        T(250, y + 63, txt, 21, C.ink, 'start')
+      );
+    });
+    s += carbCap({ x: 912, y: 980, s: .55, mood: 'warn' });
+    s += `<rect x="854" y="792" width="116" height="72" rx="16" fill="${C.excL}" stroke="${C.exc}" stroke-width="4"/>${T(912, 838, '小心！', 28, C.exc)}`;
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['沉下去的']] },
+      { at: 2.0, segs: [seg('buoy', '也有', 2.0), ['浮力']] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (8s)
+  { dur: 8, f(lt) {
+    let s = routeStrip(-1, lt);
+    // 左：彈簧秤圓柱量筒預覽 + 小碳揮手
+    s += card(100, 618, 300, 602, '#fff', C.ink, 4, 24);
+    s += springRig(250, 646, '95.0', 110, 110, '40.0');
+    s += carbCap({ x: 250, y: 1126, s: .48, mood: 'happy', wave: Math.sin(lt * 7) * 14 });
+
+    // 右：四格總結
+    const items = [
+      ['浮力成因', '下面壓得比上面大；與重力相反', 'buoy'],
+      ['阿基米德', 'B ＝ 排開液體重 ＝ V排 × d液', 'disp'],
+      ['沉與浮',   '比密度；浮體 B ＝ 物重 W', 'dens'],
+      ['生活應用', '船、潛水艇、熱氣球、曹沖秤象', 'ok'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 618 + i * 154;
+      s += fadeIn(lt, .3 + i * .5, card(424, y, 556, 136, '#fff', C.ink, 4, 22) +
+        pillL(448, y + 68, k1, kind, 24) +
+        T(628, y + 76, v1, 22, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['浮力', F.buoy.col], ['實驗', F.disp.col], ['沉浮', F.dens.col], ['應用', '#4f9a4a'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, null][i];
+  if (i === 0) return dots(0);
+  let s = text(540, 336, `船那麼重，為什麼${ts('不會沉', F.buoy.txt)}？`, 64) + dots(i);
+  const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  chips.forEach(([nm, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.buoy.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-4 浮力';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

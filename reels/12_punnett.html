@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>12 怎麼算出寶寶會長怎樣？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Claude] 於 2026-12-06 審閱修改
+/* 12 怎麼算出寶寶會長怎樣？（2-1 解開遺傳的奧祕・後半，12 頁）— 分鏡見 台詞/12_棋盤方格_分鏡腳本.md
+   主圖「2×2 棋盤方格」：grid() 畫上列（精細胞）、左欄（卵細胞）、四格組合；miniSq() 是小方格；route() 是上方的三步路線列。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  dom: { name: '顯性・大寫', col: '#e8743b', txt: '#c4561f', light: '#fde3d3', body: '#f5a77c', dark: '#c4561f' },
+  rec: { name: '隱性・小寫', col: '#2a9d8f', txt: '#1f7a6f', light: '#d3efeb', body: '#86cfc4', dark: '#1f7a6f' },
+  sp: { name: '精細胞', col: '#3a7fc4', txt: '#2d68a6', light: '#d8e8f8', body: '#93c1ec', dark: '#3a7fc4' },
+  egg: { name: '卵細胞', col: '#e0565b', txt: '#c0393f', light: '#fbdcdd', body: '#f2a0a3', dark: '#c0393f' },
+};
+const KEYS = ['dom', 'rec', 'sp', 'egg'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* ====== 主圖：2×2 棋盤方格（上列＝精細胞、左欄＝卵細胞、中間四格＝組合） ====== */
+const DOM = F.dom.col, REC = F.rec.col, SP = F.sp.col, EGG = F.egg.col, PUR = '#8a5cc7';
+const lab = (x, y, str, size = 26, col = C.ink, anchor = 'middle') => text(x, y, str, size, col, anchor, 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const ring = (x, y, rx, ry, col, a = 1) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="14 8" opacity="${a}"/>`;
+const isDom = c => c !== c.toLowerCase();
+const geno = g => [...g].map(c => /[A-Za-z]/.test(c) ? ts(c, isDom(c) ? F.dom.txt : F.rec.txt) : c).join('');
+const letter = (g, size) => text(0, size * .36, geno(g), size, C.ink, 'middle', 900);
+function tag(x, y, g, size = 28) { const w = W(g) * size + 28; return `<rect x="${x - w / 2}" y="${y - 18}" width="${w}" height="36" rx="18" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + text(x, y + 10, geno(g), size, C.ink, 'middle', 900); }
+const gam = (x, y, g, r = 20) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${isDom(g) ? F.dom.light : F.rec.light}" stroke="${isDom(g) ? DOM : REC}" stroke-width="3"/>` + text(x, y + r * .5, g, r * 1.4, isDom(g) ? F.dom.txt : F.rec.txt);
+const fly = (lt, at, d, g, x0, y0, x1, y1) => { const p = k(lt, at, d); return p > 0 && p < 1 ? gam(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p, g) : ''; };
+const arrowD = (x, y, len = 40, col = C.ink) => `<path d="M${x} ${y} v${len}" stroke="${col}" stroke-width="5" stroke-linecap="round"/><path d="M${x - 10} ${y + len - 10} l10 12 l10 -12" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* 豌豆苗（沿用 11） */
+function pea(x, y, tall, s = 1) {
+  const h = tall ? 140 : 62, st = `M0 0 Q-8 ${-h * .33} 0 ${-h * .5} Q8 ${-h * .75} 0 ${-h}`;
+  let g = `<ellipse cx="0" cy="2" rx="40" ry="10" fill="#c9a77c" stroke="${C.ink}" stroke-width="3"/>`;
+  g += `<path d="${st}" fill="none" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/><path d="${st}" fill="none" stroke="#6bb36a" stroke-width="5" stroke-linecap="round"/>`;
+  (tall ? [.28, .55, .8] : [.4, .78]).forEach((f, i) => {
+    const yy = -h * f, sd = i % 2 ? 1 : -1;
+    g += `<ellipse cx="${sd * 16}" cy="${yy}" rx="15" ry="8" transform="rotate(${sd * -24} ${sd * 16} ${yy})" fill="#8fcf7a" stroke="${C.ink}" stroke-width="2.5"/><ellipse cx="${-sd * 14}" cy="${yy + 6}" rx="13" ry="7" transform="rotate(${sd * 24} ${-sd * 14} ${yy + 6})" fill="#8fcf7a" stroke="${C.ink}" stroke-width="2.5"/>`;
+  });
+  g += `<ellipse cx="-7" cy="${-h - 6}" rx="10" ry="12" fill="#c9a0e0" stroke="${C.ink}" stroke-width="2.5"/><ellipse cx="7" cy="${-h - 6}" rx="10" ry="12" fill="#b07cc6" stroke="${C.ink}" stroke-width="2.5"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">${g}</g>`;
+}
+/* 昆蟲（深色／淺色） */
+function beetle(x, y, dark, s = 1) {
+  const b = dark ? '#5a4632' : '#ead7a8'; let g = '';
+  [-1, 1].forEach(sd => [-16, 2, 20].forEach(dy => g += `<path d="M${sd * 20} ${dy} l${sd * 22} ${dy * .4 - 4}" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`));
+  g += `<path d="M-6 -42 q-8 -16 -18 -18 M6 -42 q8 -16 18 -18" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`;
+  g += `<circle cy="-36" r="12" fill="${b}" stroke="${C.ink}" stroke-width="3"/><ellipse rx="26" ry="34" fill="${b}" stroke="${C.ink}" stroke-width="3.5"/><path d="M0 -32 V32" stroke="${C.ink}" stroke-width="2.5"/>`;
+  return `<g transform="translate(${x},${y}) scale(${s})">${g}</g>`;
+}
+/* 染色體、DNA */
+function chromo(x, y1, y2, w, fill) {
+  const my = (y1 + y2) / 2;
+  return `<rect x="${x - w / 2}" y="${y1}" width="${w}" height="${y2 - y1}" rx="${w / 2}" fill="${fill}" stroke="${C.ink}" stroke-width="4"/>` +
+    `<path d="M${x - w / 2 - 4} ${my - 12} L${x - w / 2 + 10} ${my} L${x - w / 2 - 4} ${my + 12}Z M${x + w / 2 + 4} ${my - 12} L${x + w / 2 - 10} ${my} L${x + w / 2 + 4} ${my + 12}Z" fill="${C.bg}"/>`;
+}
+const band = (x, y, w, col) => `<rect x="${x - w / 2 - 3}" y="${y - 16}" width="${w + 6}" height="32" fill="${col}" stroke="${C.ink}" stroke-width="3"/>`;
+const xChromo = (x, y, s, col) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-14" y="-78" width="28" height="156" rx="14" fill="${col}" stroke="${C.ink}" stroke-width="4" transform="rotate(20)"/><rect x="-14" y="-78" width="28" height="156" rx="14" fill="${col}" stroke="${C.ink}" stroke-width="4" transform="rotate(-20)"/><circle r="9" fill="${col}" stroke="${C.ink}" stroke-width="3"/></g>`;
+function helix(x, y, w, h, hi = null) {
+  const n = 48; let a = '', b = '', r = '';
+  for (let i = 0; i <= n; i++) {
+    const yy = y - h / 2 + h * i / n, ph = i / n * Math.PI * 4, xa = x + w / 2 * Math.sin(ph), xb = x - w / 2 * Math.sin(ph);
+    a += (i ? 'L' : 'M') + xa.toFixed(1) + ' ' + yy.toFixed(1); b += (i ? 'L' : 'M') + xb.toFixed(1) + ' ' + yy.toFixed(1);
+    if (i % 3 === 1) r += `<path d="M${xa.toFixed(1)} ${yy.toFixed(1)} L${xb.toFixed(1)} ${yy.toFixed(1)}" stroke="#c9b8a6" stroke-width="3"/>`;
+  }
+  let s = hi ? `<rect x="${x - w / 2 - 14}" y="${hi[0]}" width="${w + 28}" height="${hi[1] - hi[0]}" rx="10" fill="${F.dom.light}" stroke="${DOM}" stroke-width="4"/>` : '';
+  return s + r + `<path d="${a}" fill="none" stroke="${PUR}" stroke-width="6" stroke-linecap="round"/><path d="${b}" fill="none" stroke="#6f8aa0" stroke-width="6" stroke-linecap="round"/>`;
+}
+/* 主方格 */
+const SQ = { x: 350, y: 700, h: 100, c: 150 }, SQW = SQ.h + 2 * SQ.c;
+const colX = j => SQ.x + SQ.h + j * SQ.c + SQ.c / 2, rowY = i => SQ.y + SQ.h + i * SQ.c + SQ.c / 2;
+const HT = SQ.y + SQ.h / 2, HL = SQ.x + SQ.h / 2;
+function gridFrame() {
+  let s = `<rect x="${SQ.x}" y="${SQ.y}" width="${SQW}" height="${SQW}" rx="18" fill="#fff"/>`;
+  [0, 1].forEach(j => s += `<rect x="${SQ.x + SQ.h + j * SQ.c}" y="${SQ.y}" width="${SQ.c}" height="${SQ.h}" fill="${F.sp.light}"/>`);
+  [0, 1].forEach(i => s += `<rect x="${SQ.x}" y="${SQ.y + SQ.h + i * SQ.c}" width="${SQ.h}" height="${SQ.c}" fill="${F.egg.light}"/>`);
+  s += `<path d="M${SQ.x + 8} ${SQ.y + 8} L${SQ.x + SQ.h} ${SQ.y + SQ.h}" stroke="${C.mute}" stroke-width="3"/>` + text(SQ.x + SQ.h * .68, SQ.y + SQ.h * .4, '精', 24, F.sp.txt) + text(SQ.x + SQ.h * .32, SQ.y + SQ.h * .86, '卵', 24, F.egg.txt);
+  const X1 = SQ.x + SQ.h, X2 = X1 + SQ.c, Y1 = SQ.y + SQ.h, Y2 = Y1 + SQ.c, E = SQ.x + SQW, EY = SQ.y + SQW;
+  s += `<path d="M${X1} ${SQ.y} V${EY} M${X2} ${SQ.y} V${EY} M${SQ.x} ${Y1} H${E} M${SQ.x} ${Y2} H${E}" stroke="${C.ink}" stroke-width="4"/>`;
+  return s + `<rect x="${SQ.x}" y="${SQ.y}" width="${SQW}" height="${SQW}" rx="18" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
+}
+function grid(lt, o = {}) {
+  const { top = ['T', 't'], left = ['T', 't'], cells = ['TT', 'Tt', 'Tt', 'tt'], frameAt = -1, topAt = -1, leftAt = -1, cellAt = -1, tintAt = null, phen = null, phenAt = -1 } = o;
+  let s = fadeIn(lt, frameAt, gridFrame());
+  if (tintAt != null) cells.forEach((g, n) => { const i = n >> 1, j = n & 1; s += fadeIn(lt, tintAt + n * .15, `<rect x="${colX(j) - SQ.c / 2 + 7}" y="${rowY(i) - SQ.c / 2 + 7}" width="${SQ.c - 14}" height="${SQ.c - 14}" rx="12" fill="${/[A-Z]/.test(g) ? F.dom.light : F.rec.light}"/>`); });
+  if (topAt != null) top.forEach((g, j) => s += popIn(lt, topAt + j * .2, letter(g, 56), colX(j), HT));
+  if (leftAt != null) left.forEach((g, i) => s += popIn(lt, leftAt + i * .2, letter(g, 56), HL, rowY(i)));
+  if (cellAt != null) cells.forEach((g, n) => {
+    const i = n >> 1, j = n & 1, at = Array.isArray(cellAt) ? cellAt[n] : cellAt;
+    s += popIn(lt, at, letter(g, 50), colX(j), rowY(i) - (phen ? 14 : 0));
+    if (phen) s += fadeIn(lt, phenAt + n * .15, text(colX(j), rowY(i) + 46, phen[n], 28, /[A-Z]/.test(g) ? F.dom.txt : F.rec.txt, 'middle', 900));
+  });
+  return s;
+}
+/* 小方格（靜態） */
+function miniSq(x, y, o) {
+  const { top, left, cells, c = 78, h = 54, size = 30, tint = true } = o, w = h + 2 * c;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="12" fill="#fff"/>`;
+  [0, 1].forEach(j => s += `<rect x="${x + h + j * c}" y="${y}" width="${c}" height="${h}" fill="${F.sp.light}"/>`);
+  [0, 1].forEach(i => s += `<rect x="${x}" y="${y + h + i * c}" width="${h}" height="${c}" fill="${F.egg.light}"/>`);
+  cells.forEach((g, n) => {
+    const i = n >> 1, j = n & 1, cx = x + h + j * c + c / 2, cy = y + h + i * c + c / 2;
+    if (tint && g !== '?') s += `<rect x="${cx - c / 2 + 5}" y="${cy - c / 2 + 5}" width="${c - 10}" height="${c - 10}" rx="8" fill="${/[A-Z]/.test(g) ? F.dom.light : F.rec.light}"/>`;
+    s += g === '?' ? text(cx, cy + size * .36, '?', size, C.mute) : text(cx, cy + size * .36, geno(g), size, C.ink);
+  });
+  top.forEach((g, j) => s += text(x + h + j * c + c / 2, y + h / 2 + size * .36, g === '?' ? '?' : geno(g), size, g === '?' ? C.mute : C.ink));
+  left.forEach((g, i) => s += text(x + h / 2, y + h + i * c + c / 2 + size * .36, g === '?' ? '?' : geno(g), size, g === '?' ? C.mute : C.ink));
+  s += `<path d="M${x + h} ${y} V${y + w} M${x + h + c} ${y} V${y + w} M${x} ${y + h} H${x + w} M${x} ${y + h + c} H${x + w}" stroke="${C.ink}" stroke-width="3"/>`;
+  return s + `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="12" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
+}
+/* 比例卡（第 7、12 頁） */
+function ratioCard(lt, a0, a1, a2, a3) {
+  let s = fadeIn(lt, a0, card(780, 700, 210, 410));
+  s += fadeIn(lt, a0, text(885, 760, `${geno('TT')} ×1`, 30) + text(885, 806, `${geno('Tt')} ×2`, 30) + text(885, 852, `${geno('tt')} ×1`, 30));
+  s += popIn(lt, a1, text(0, 14, '1：2：1', 40, PUR), 885, 900) + fadeIn(lt, a1, `<path d="M800 940 H970" stroke="#e6dccd" stroke-width="3"/>`);
+  s += fadeIn(lt, a2, text(885, 990, '高 ×3', 30, F.dom.txt) + text(885, 1036, '矮 ×1', 30, F.rec.txt));
+  s += popIn(lt, a3, text(0, 14, '3：1', 44, C.exc), 885, 1076);
+  return s;
+}
+const STEPS = ['拆配子', '配對', '算比例'];
+function route(on) {
+  let s = '';
+  const w = 220, g = 40, x0 = 540 - (3 * w + 2 * g) / 2;
+  STEPS.forEach((nm, i) => {
+    const x = x0 + i * (w + g), lit = on.includes(i);
+    s += `<rect x="${x}" y="532" width="${w}" height="60" rx="30" fill="${lit ? PUR : '#fff'}" stroke="${lit ? C.ink : '#ddd2c3'}" stroke-width="${lit ? 4 : 3}"/>` + text(x + w / 2, 572, nm, 30, lit ? '#fff' : '#c4b6a5', 'middle', 900);
+    if (i < 2) s += `<path d="M${x + w + 8} 562 h22" stroke="#ddd2c3" stroke-width="4"/><path d="M${x + w + 24} 554 l8 8 l-8 8" fill="none" stroke="#ddd2c3" stroke-width="4"/>`;
+  });
+  return s;
+}
+const numDot = (x, y, n, col) => `<circle cx="${x}" cy="${y}" r="26" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + text(x, y + 10, String(n), 28, '#fff');
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${text(0, -16, '怎麼算出', 76)}${text(0, 92, `${ts('寶寶', PUR)}會長怎樣？`, 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${text(560, 850, '國一自然｜2-1 解開遺傳的奧祕', 40, PUR, 'middle', 800)}</g>`;
+    s += popIn(lt, .7, pea(0, 0, true), 190, 1140) + popIn(lt, .9, pea(0, 0, true), 370, 1140) + fadeIn(lt, 1.0, text(280, 1090, '×', 50));
+    s += fadeIn(lt, 1.0, tag(190, 1180, 'Tt') + tag(370, 1180, 'Tt'));
+    s += fadeIn(lt, 1.4, arrowR(450, 1070, 70));
+    s += popIn(lt, 1.8, miniSq(-108, -108, { top: ['?', '?'], left: ['?', '?'], cells: ['?', '?', '?', '?'], size: 34 }), 680, 1070);
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 170, y: 850, s: .4 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.4, segs: [['爸媽都是 Tt']] }, { at: 2.4, segs: [['寶寶會是'], ['哪一種', '#6e44a8', '#ece2fa'], ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '基因', f: lt => {   // 2 俄羅斯娃娃
+    let s = '';
+    const P = [
+      ['細胞核', '', `<circle r="72" fill="#efe2f7" stroke="${C.ink}" stroke-width="4"/>` + xChromo(-26, -18, .24, '#c9a0e0') + xChromo(24, -24, .22, '#9fc7e0') + xChromo(-6, 30, .24, '#f5a77c') + xChromo(34, 28, .2, '#8fcf7a')],
+      ['染色體', 'DNA＋蛋白質', xChromo(0, 0, .9, '#c9a0e0')],
+      ['DNA', '雙股螺旋', helix(0, 0, 60, 170)],
+      ['基因', 'DNA 上的特定片段', helix(0, 0, 60, 170, [-30, 30])],
+    ];
+    P.forEach(([nm, sub, ic], i) => {
+      const x = 110 + i * 220, at = .4 + i * 1.2;
+      s += fadeIn(lt, at, card(x, 640, 200, 370) + `<g transform="translate(${x + 100},790)">${ic}</g>` + text(x + 100, 932, nm, 32, i === 3 ? F.dom.txt : C.ink) + (sub ? text(x + 100, 972, sub, 20, C.mute, 'middle', 800) : ''));
+      if (i < 3) s += fadeIn(lt, at + .6, `<circle cx="${x + 210}" cy="790" r="18" fill="${PUR}" stroke="${C.ink}" stroke-width="3"/><path d="M${x + 204} 780 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`);
+    });
+    s += fadeIn(lt, 5.4, card(110, 1040, 860, 200, '#fffdf8', '#d9cdbd', 3) +
+      `<rect x="150" y="1112" width="480" height="56" rx="28" fill="#c9a0e0" stroke="${C.ink}" stroke-width="4"/>` +
+      [[200, F.dom.col], [300, '#4a9d5b'], [430, '#e0a020'], [540, '#3a7fc4']].map(([bx, col]) => `<rect x="${bx}" y="1112" width="34" height="56" fill="${col}" stroke="${C.ink}" stroke-width="3"/>`).join('') +
+      text(390, 1210, '每一段色帶＝一個基因（示意）', 22, C.mute, 'middle', 700) +
+      text(660, 1132, '一條染色體上', 30, C.ink, 'start') + text(660, 1176, `有${ts('很多個', F.dom.txt)}基因`, 30, C.ink, 'start'));
+    s += caption(lt, '什麼是基因', '#6f8aa0', [{ at: 4.0, segs: [['基因是染色體上']] }, { at: 4.4, segs: [['一段'], [' DNA ', F.dom.txt, F.dom.light], ['片段']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '基因', f: lt => {   // 3 等位基因
+    let s = fadeIn(lt, .2, lab(420, 664, '來自爸爸', 26, '#3a7fc4') + lab(560, 664, '來自媽媽', 26, '#c0506a'));
+    s += popIn(lt, .3, chromo(0, -170, 170, 64, '#cfe2f5'), 420, 860) + popIn(lt, .6, chromo(0, -170, 170, 64, '#fbd3df'), 560, 860);
+    s += fadeIn(lt, 1.4, band(420, 760, 64, DOM) + band(560, 760, 64, REC) + text(360, 774, 'T', 40, F.dom.txt) + text(620, 774, 't', 40, F.rec.txt));
+    s += fadeIn(lt, 2.2, `<path d="M452 760 H528" stroke="${C.ink}" stroke-width="3" stroke-dasharray="6 6"/>` + pill(790, 760, '等位基因', 'neutral', 28) + `<path d="M650 760 H${790 - pillW('等位基因', 28) / 2}" stroke="${C.mute}" stroke-width="3"/>`);
+    s += fadeIn(lt, 3.0, band(420, 930, 64, REC) + band(560, 930, 64, REC) + text(360, 944, 'g', 40, F.rec.txt) + text(620, 944, 'g', 40, F.rec.txt) + pill(790, 930, '等位基因', 'neutral', 28) + `<path d="M650 930 H${790 - pillW('等位基因', 28) / 2}" stroke="${C.mute}" stroke-width="3"/>`);
+    s += fadeIn(lt, 3.8, text(110, 840, '同源染色體', 28, PUR, 'start') + text(110, 880, '大小、形狀', 24, C.ink, 'start', 800) + text(110, 914, '都相同', 24, C.ink, 'start', 800));
+    s += fadeIn(lt, 2.6, text(790, 820, '同一高度', 24, C.ink, 'middle', 800) + text(790, 852, '＝相對位置', 24, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.0, card(110, 1060, 420, 180) + chromo(190, 1080, 1220, 44, '#cfe2f5') + band(190, 1120, 44, DOM) + band(190, 1180, 44, REC) + text(150, 1132, 'T', 30, F.dom.txt) + text(150, 1192, 't', 30, F.rec.txt) + text(250, 1140, '擠在同一條', 26, C.ink, 'start', 800) + text(250, 1180, '染色體上', 26, C.ink, 'start', 800));
+    s += fadeIn(lt, 5.6, card(550, 1060, 420, 180) + chromo(620, 1080, 1220, 40, '#cfe2f5') + chromo(690, 1080, 1220, 40, '#fbd3df') + band(620, 1110, 40, DOM) + band(690, 1190, 40, REC) + text(740, 1140, '高度不同', 26, C.ink, 'start', 800) + text(740, 1180, '不是一對', 26, C.ink, 'start', 800));
+    s += popIn(lt, 5.3, cross(0, 0, .8), 500, 1090) + popIn(lt, 5.9, cross(0, 0, .8), 940, 1090);
+    s += caption(lt, '等位基因', '#6f8aa0', [{ at: 2.2, segs: [['等位基因在同源染色體']] }, { at: 2.6, segs: [['的'], ['相對位置', PUR, '#ece2fa']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '基因', f: lt => {   // 4 基因型和表現型
+    const X = [160, 420, 680, 920];
+    let s = fadeIn(lt, .2, `<rect x="160" y="640" width="760" height="70" rx="16" fill="#efe7da" stroke="${C.ink}" stroke-width="4"/>` + text(290, 688, '基因型', 32, PUR) + text(550, 688, '表現型', 32, C.ok) + text(800, 688, '樣子', 32, C.ink));
+    [['TT', '高莖', true], ['Tt', '高莖', true], ['tt', '矮莖', false]].forEach(([g, ph, tall], i) => {
+      const y = 710 + i * 140, at = 1.0 + i * 1.2;
+      s += fadeIn(lt, at, `<rect x="160" y="${y}" width="760" height="140" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M420 ${y} V${y + 140} M680 ${y} V${y + 140}" stroke="${C.ink}" stroke-width="3"/>` +
+        text(290, y + 88, geno(g), 52) + text(550, y + 84, ph, 36, tall ? F.dom.txt : F.rec.txt) + pea(800, y + 128, tall, .72));
+    });
+    s += fadeIn(lt, 4.6, text(540, 1180, `有大寫 ${ts('T', F.dom.txt)} 就是高莖，${geno('tt')} 才是矮莖`, 30, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.4, text(540, 1224, '補充：基因型看不到，表現型看得到', 22, C.mute, 'middle', 700));
+    s += caption(lt, '基因型和表現型', '#6f8aa0', [{ at: 1.0, segs: [['基因型', PUR, '#ece2fa'], ['：TT、Tt、tt']] }, { at: 3.4, segs: [['表現型', C.ok, C.okL], ['：高莖、矮莖']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '方格', f: lt => {   // 5 第 1 步：拆配子
+    let s = route([0]) + grid(lt, { frameAt: .2, topAt: 2.0, leftAt: 4.4, cellAt: null });
+    s += popIn(lt, .6, tag(0, 0, 'Tt'), 575, 646) + fadeIn(lt, .6, pill(430, 646, '精細胞', 'sp', 24));
+    s += fly(lt, 1.2, .8, 'T', 560, 646, colX(0), HT) + fly(lt, 1.2, .8, 't', 590, 646, colX(1), HT);
+    s += popIn(lt, 3.0, tag(0, 0, 'Tt'), 210, 900) + fadeIn(lt, 3.0, pill(210, 846, '卵細胞', 'egg', 24));
+    s += fly(lt, 3.6, .8, 'T', 195, 900, HL, rowY(0)) + fly(lt, 3.6, .8, 't', 225, 900, HL, rowY(1));
+    s += fadeIn(lt, 2.0, card(780, 800, 210, 230, '#fffdf8', '#d9cdbd', 3) + text(885, 852, `${geno('Tt')} 拆開`, 30) + text(885, 900, '配子只帶', 26, C.ink, 'middle', 800) + text(885, 940, '一個因子', 26, C.ink, 'middle', 800) + text(885, 990, '（減數分裂）', 22, C.mute, 'middle', 700));
+    s += caption(lt, '第 1 步', PUR, [{ at: 2.0, segs: [['精細胞填'], ['上列', F.sp.txt, F.sp.light]] }, { at: 4.4, segs: [['卵細胞填'], ['左欄', F.egg.txt, F.egg.light]] }]);
+    return s;
+  } },
+  { dur: 8, ch: '方格', f: lt => {   // 6 第 2 步：配對
+    const AT = [.9, 2.1, 3.3, 4.5], top = ['T', 't'], left = ['T', 't'];
+    let s = route([1]) + grid(lt, { cellAt: AT });
+    AT.forEach((at, n) => {
+      const i = n >> 1, j = n & 1;
+      if (lt > at - .75 && lt < at + .4) s += `<rect x="${colX(j) - SQ.c / 2 + 4}" y="${SQ.y + 4}" width="${SQ.c - 8}" height="${SQ.h - 8}" rx="10" fill="none" stroke="${C.exc}" stroke-width="6"/><rect x="${SQ.x + 4}" y="${rowY(i) - SQ.c / 2 + 4}" width="${SQ.h - 8}" height="${SQ.c - 8}" rx="10" fill="none" stroke="${C.exc}" stroke-width="6"/>`;
+      s += fly(lt, at - .7, .6, top[j], colX(j), HT, colX(j) - 22, rowY(i)) + fly(lt, at - .7, .6, left[i], HL, rowY(i), colX(j) + 22, rowY(i));
+    });
+    s += fadeIn(lt, .3, card(780, 800, 210, 260, '#fffdf8', '#d9cdbd', 3) + text(885, 856, '上面一個', 28, F.sp.txt) + text(885, 900, '＋', 28) + text(885, 944, '左邊一個', 28, F.egg.txt) + arrowD(885, 960, 36) + text(885, 1040, '合成一格', 28));
+    s += fadeIn(lt, 5.4, text(540, 1170, '就像受精作用：精細胞＋卵細胞 → 受精卵', 28, C.ink, 'middle', 800));
+    s += caption(lt, '第 2 步', PUR, [{ at: .9, segs: [['行列交叉']] }, { at: 2.1, segs: [['填進'], ['四個格子', PUR, '#ece2fa']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '比例', f: lt => {   // 7 第 3 步：算比例
+    let s = route([2]) + grid(lt, { tintAt: 3.4, phen: ['高', '高', '高', '矮'], phenAt: 3.6 });
+    [0, 1, 2, 3].forEach(n => { const i = n >> 1, j = n & 1; s += fadeIn(lt, 5.2, text(colX(j) + 52, rowY(i) - 50, '1/4', 20, C.mute, 'middle', 800)); });
+    s += ratioCard(lt, 1.0, 2.4, 3.8, 4.6);
+    s += fadeIn(lt, 6.0, text(540, 1170, '和 11 的豌豆實驗 787：277 ≈ 3：1 對得上', 26, C.mute, 'middle', 800));
+    s += caption(lt, '第 3 步', DOM, [{ at: 2.4, segs: [['基因型'], [' 1：2：1', PUR, '#ece2fa']] }, { at: 4.6, segs: [['表現型'], [' 3：1', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '比例', f: lt => {   // 8 想一想 Q1：Bb × bb
+    const cells = ['Bb', 'bb', 'Bb', 'bb'];
+    let s = route([0, 1, 2]) + grid(lt, { top: ['B', 'b'], left: ['b', 'b'], cells, topAt: 1.0, leftAt: 1.4, cellAt: [2.0, 2.3, 2.6, 2.9], tintAt: 3.4, phen: ['深', '淺', '深', '淺'], phenAt: 3.6 });
+    s += popIn(lt, .3, tag(0, 0, 'Bb'), 575, 646) + popIn(lt, .3, beetle(0, 0, true, .55), 680, 650) + fadeIn(lt, .3, lab(470, 656, '深色', 26, '#5a4632'));
+    s += popIn(lt, .6, tag(0, 0, 'bb'), 210, 900) + popIn(lt, .6, beetle(0, 0, false, .7), 210, 990) + fadeIn(lt, .6, lab(210, 846, '淺色', 26, '#a08850'));
+    s += fadeIn(lt, 4.2, card(780, 800, 210, 260) + text(885, 860, '深 ×2', 32, F.dom.txt) + text(885, 910, '淺 ×2', 32, F.rec.txt) + `<path d="M800 940 H970" stroke="#e6dccd" stroke-width="3"/>`) + popIn(lt, 4.8, text(0, 14, '1：1', 46, C.exc), 885, 1000);
+    s += fadeIn(lt, 5.4, text(540, 1170, '課本 P.44 想一想：模擬昆蟲的體色遺傳', 24, C.mute, 'middle', 700));
+    s += caption(lt, '換你算算看', DOM, [{ at: 1.0, segs: [['Bb × bb']] }, { at: 4.8, segs: [['深：淺＝'], ['1：1', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '比例', f: lt => {   // 9 想一想 Q2：兩隻深色
+    const SET = [
+      ['BB', 'BB', ['B', 'B'], ['B', 'B'], ['BB', 'BB', 'BB', 'BB'], '全部深色'],
+      ['BB', 'Bb', ['B', 'b'], ['B', 'B'], ['BB', 'Bb', 'BB', 'Bb'], '全部深色'],
+      ['Bb', 'Bb', ['B', 'b'], ['B', 'b'], ['BB', 'Bb', 'Bb', 'bb'], '深：淺＝3：1'],
+    ];
+    let s = '';
+    SET.forEach(([a, b, top, left, cells, res], n) => {
+      const x = 135 + n * 300, at = .4 + n * 1.2;
+      s += fadeIn(lt, at, text(x + 105, 650, `${geno(a)} × ${geno(b)}`, 34) + miniSq(x, 680, { top, left, cells }));
+      s += fadeIn(lt, at + .8, text(x + 105, 950, res, 28, n === 2 ? C.exc : C.ink, 'middle', 900));
+    });
+    s += fadeIn(lt, 4.4, ring(135 + 600 + 54 + 78 + 39, 680 + 54 + 78 + 39, 44, 44, REC));
+    s += fadeIn(lt, 5.2, card(110, 1000, 860, 230, '#fffdf8', '#d9cdbd', 3) + beetle(220, 1120, true, .8) + text(290, 1130, '×', 44) + beetle(360, 1120, true, .8) + arrowR(420, 1115, 60) + beetle(540, 1120, false, .8) +
+      text(620, 1100, `只有 ${geno('Bb')} × ${geno('Bb')}`, 30, C.ink, 'start') + text(620, 1148, `會生出淺色 ${geno('bb')}`, 30, C.ink, 'start') + text(620, 1192, '兩隻都要帶 b', 24, C.mute, 'start', 800));
+    s += caption(lt, '深色會生淺色嗎？', DOM, [{ at: 3.2, segs: [['兩隻深色也可能']] }, { at: 4.4, segs: [['生出'], ['淺色', F.rec.txt, F.rec.light]] }]);
+    return s;
+  } },
+  { dur: 10, ch: '解題', f: lt => {   // 10 解題 SOP
+    const S4 = [['找線索、定顯隱', '「無中生有」的是隱性'], ['設代號', '顯性大寫、隱性小寫'], ['畫方格', '配子填邊、組合填格'], ['看清楚問什麼', '基因型？表現型？機率？']];
+    let s = '';
+    S4.forEach(([a, b], i) => {
+      const y = 620 + i * 114, at = .4 + i * 1.0;
+      s += fadeIn(lt, at, card(110, y, 490, 100) + numDot(156, y + 50, i + 1, '#4a9d5b') + text(200, y + 44, a, 30, C.ink, 'start') + text(200, y + 80, b, 22, C.mute, 'start', 800));
+    });
+    s += fadeIn(lt, 4.6, card(630, 620, 340, 442) + pillL(650, 654, '113 會考', 'neutral', 24) + text(800, 716, `果蠅 ${geno('Aa')} × ${geno('Aa')}`, 28) +
+      miniSq(705, 736, { top: ['A', 'a'], left: ['A', 'a'], cells: ['AA', 'Aa', 'Aa', 'aa'], c: 66, h: 46, size: 26 }) +
+      text(800, 960, '長翅：短翅 ≈ 3：1', 28, C.exc));
+    s += fadeIn(lt, 5.8, text(680, 1010, '小坪記錄 4：6', 26, C.ink, 'start', 800) + text(680, 1044, '→ 不合理', 26, C.exc, 'start', 900)) + popIn(lt, 6.0, cross(0, 0, .7), 930, 1010);
+    s += fadeIn(lt, 6.8, text(540, 1130, '補充：考試時先在空白處畫個「井」字方格', 26, C.mute, 'middle', 700));
+    s += caption(lt, '解題 SOP', '#4a9d5b', [{ at: 1.4, segs: [['先定'], ['顯隱', C.ok, C.okL], ['、設代號']] }, { at: 3.4, segs: [['畫方格、看清楚'], ['問什麼', C.ok, C.okL]] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    let s = fadeIn(lt, .2, card(110, 600, 860, 310) + pillL(130, 634, '陷阱一', 'exc', 24) + text(140, 700, '看子代比例，倒推親代', 32, C.ink, 'start'));
+    s += fadeIn(lt, 1.0, text(160, 760, '子代 ≈ 1：1', 30, C.ink, 'start') + arrowR(360, 750, 60) + text(450, 760, `親代 ${geno('Tt')} × ${geno('tt')}`, 30, C.ink, 'start'));
+    s += fadeIn(lt, 2.0, text(160, 814, '子代 ≈ 3：1', 30, C.ink, 'start') + arrowR(360, 804, 60) + text(450, 814, `親代 ${geno('Tt')} × ${geno('Tt')}`, 30, C.ink, 'start'));
+    s += fadeIn(lt, 2.8, text(140, 860, '例：長翅 400 隻、短翅 432 隻 ≈ 1：1 → Tt × tt', 22, C.mute, 'start', 800) + text(140, 892, '111 補考：紅花 Rr × 白花 rr → 紅：白 ≈ 1：1', 22, C.mute, 'start', 800));
+    s += fadeIn(lt, 4.0, card(110, 930, 860, 310) + pillL(130, 964, '陷阱二', 'exc', 24) + text(140, 1030, '前三胎都高莖，第四胎一定矮莖？', 30, C.ink, 'start'));
+    s += popIn(lt, 4.6, cross(0, 0, .85), 920, 1020);
+    s += fadeIn(lt, 5.0, pea(190, 1210, true, .6) + pea(280, 1210, true, .6) + pea(370, 1210, true, .6) + `<circle cx="460" cy="1170" r="32" fill="#fff" stroke="${C.mute}" stroke-width="4" stroke-dasharray="8 6"/>` + text(460, 1184, '?', 40, C.mute));
+    s += fadeIn(lt, 5.6, text(540, 1110, '每一胎都重新算', 30, C.ink, 'start') + text(540, 1158, `${geno('tt')} 的機率永遠是 1/4`, 30, C.exc, 'start') + text(540, 1200, '（每一胎都是獨立事件）', 22, C.mute, 'start', 700));
+    s += caption(lt, '陷阱', C.exc, [{ at: 2.0, segs: [['子代 1：1 → '], ['Tt × tt', C.exc, C.excL]] }, { at: 5.6, segs: [['每一胎機率'], ['都一樣', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 12 總整理
+    let s = route([0, 1, 2]) + grid(lt, { tintAt: -1, phen: ['高', '高', '高', '矮'] }) + ratioCard(lt, -1, -1, -1, -1);
+    const SOP = ['定顯隱', '設代號', '畫方格', '看問題'];
+    s += fadeIn(lt, .4, SOP.map((t, i) => pill(240 + i * 200, 1170, t, 'ok', 28) + (i < 3 ? arrowR(240 + i * 200 + 64, 1170, 60) : '')).join(''));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 220, y: 920, s: .4 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 12, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['基因', '#6f8aa0'], ['方格', PUR], ['比例', DOM], ['解題', '#4a9d5b'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `怎麼算出${ts('寶寶', PUR)}會長怎樣？`, 54) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? PUR : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]), note = '＊顏色只用來分類';
+  const ws = items.map(([t]) => W(t) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜2-1 解開遺傳的奧祕';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

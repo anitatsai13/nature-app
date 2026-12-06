@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>39 燃燒和生鏽有什麼共同點？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 39 燃燒和生鏽有什麼共同點？（2-1 氧化反應，12 頁）— 分鏡見 台詞/39_氧化反應_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  ox:    { name: '氧氣', col: '#2aa5a0', txt: '#1d7a76', light: '#d8f0ee', body: '#8fd3cf', dark: '#1d7a76' },
+  metal: { name: '金屬', col: '#8a8a8a', txt: '#5e5e5e', light: '#ececec', body: '#c4c4c4', dark: '#5e5e5e' },
+  base:  { name: '鹼性', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  acid:  { name: '酸性', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9a97', dark: '#b03a36' },
+};
+const KEYS = ['ox', 'metal', 'base', 'acid'];
+const ROUTE = ['鈉', '鎂', '硫', '碳'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const o2 = (x, y, s = 1) => G(x, y, s, `<circle cx="-11" cy="0" r="13" fill="${F.ox.body}" stroke="${F.ox.dark}" stroke-width="3"/><circle cx="11" cy="0" r="13" fill="${F.ox.body}" stroke="${F.ox.dark}" stroke-width="3"/>${T(0, 5, 'O₂', 13, '#fff')}`);
+
+function carbGog(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  return chara({ ...CAST.carbon, ...o }) +
+    `<g transform="translate(${x},${y - 36 * s}) scale(${s})">
+      <rect x="-56" y="-22" width="48" height="30" rx="10" fill="#bde4fc" stroke="#fff" stroke-width="6"/>
+      <rect x="8" y="-22" width="48" height="30" rx="10" fill="#bde4fc" stroke="#fff" stroke-width="6"/>
+      <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#fff" stroke-width="6"/>
+    </g>`;
+}
+
+/* ====== 路線列 routeStrip(act) ====== */
+function routeStrip(act) {
+  let s = ''; const w = 200, gap = 18, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j;
+    const isM = j < 2, bg = isM ? F.metal.light : '#fbe6d4', st = isM ? F.metal.col : '#e08a3c', tx = isM ? F.metal.txt : '#b05a14';
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? bg : '#f5f1ea'}" stroke="${on ? st : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 572, nm, 26, on ? tx : '#a89c8e') + T(x + w - 28, 584, isM ? '金屬' : '非金屬', 14, on ? tx : '#b9ab9c');
+  });
+  s += `<line x1="540" y1="533" x2="540" y2="595" stroke="${C.ink}" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+  return s;
+}
+
+/* ====== 氧化實驗台 bench(lt, o) ====== */
+function bench(lt, o = {}) {
+  let s = '';
+  const p = k(lt, 2.2, 1.0);
+  // ① 燃燒
+  s += card(120, 625, 250, 320, '#fff', C.ink, 3.5) + T(245, 665, '① 燃燒（O₂ 瓶）', 22, F.ox.txt);
+  s += `<rect x="195" y="705" width="100" height="140" rx="14" fill="#eef7fc" ${SW}/>` +
+    `<line x1="245" y1="680" x2="245" y2="785" stroke="#555" stroke-width="5"/>`;
+  if (o.flame) {
+    s += `<circle cx="245" cy="790" r="24" fill="${o.flame}" stroke="${C.ink}" stroke-width="3"/>`;
+    if (o.flame === '#ffffff') {
+      for (let a = 0; a < 360; a += 45) {
+        const r = a * Math.PI / 180;
+        s += `<line x1="${245 + Math.cos(r) * 28}" y1="${790 + Math.sin(r) * 28}" x2="${245 + Math.cos(r) * 42}" y2="${790 + Math.sin(r) * 42}" stroke="${F.ox.col}" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+    }
+  } else if (o.carbonChar) {
+    s += carbGog({ x: 245, y: 800, s: .16, t: lt, mood: 'shy' });
+  }
+  s += T(245, 882, o.s1Note || '', 20, C.ink) + T(245, 926, o.eq1 || '', 22, F.ox.txt);
+
+  s += arrowR(378, 785, 36);
+  // ② 溶於水
+  s += card(420, 625, 240, 320, '#fff', C.ink, 3.5) + T(540, 665, '② 溶於水', 22, C.ink);
+  s += `<rect x="490" y="715" width="100" height="130" rx="12" fill="#dff0fa" ${SW}/>`;
+  if (o.shake) s += T(540, 700, '蓋玻片・搖晃', 18, C.mute);
+  s += `<circle cx="525" cy="805" r="7" fill="${F[o.result].col}"/><circle cx="555" cy="818" r="7" fill="${F[o.result].col}"/>`;
+  s += T(540, 882, o.s2Note || '', 20, C.ink) + T(540, 926, o.eq2 || '', 21, F[o.result].txt);
+
+  s += arrowR(668, 785, 36);
+  // ③ 石蕊試紙
+  s += card(710, 625, 260, 320, F[o.result].light, F[o.result].col, 4) + T(840, 665, '③ 石蕊試紙', 22, F[o.result].txt);
+  const redCol = o.result === 'base' ? lerpC('#e0505a', '#3a8ee0', p) : '#e0505a';
+  const blueCol = o.result === 'acid' ? lerpC('#3a8ee0', '#e0505a', p) : '#3a8ee0';
+  s += `<rect x="785" y="725" width="36" height="100" rx="6" fill="${redCol}" ${SW}/>` +
+    `<rect x="855" y="725" width="36" height="100" rx="6" fill="${blueCol}" ${SW}/>`;
+  s += pill(840, 895, o.result === 'base' ? '紅變藍（鹼性）' : '藍變紅（酸性）', o.result, 22);
+  return s;
+}
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '燃燒和生鏽', 72)}${T(0, 92, '有什麼共同點？', 72)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜2-1 氧化反應', 36, F.ox.txt, 'middle', 800)}</g>`;
+    const ICON = {
+      '蘋果變褐': x => `<path d="M${x - 14} 985 q2 -10 8 -12" stroke="${C.ink}" stroke-width="3" fill="none"/>` +
+        `<circle cx="${x - 14}" cy="1006" r="20" fill="#d9534f" stroke="${C.ink}" stroke-width="3"/>` +
+        `<ellipse cx="${x + 16}" cy="1006" rx="15" ry="20" fill="#f3e3b5" stroke="${C.ink}" stroke-width="3"/>` +
+        `<circle cx="${x + 12}" cy="999" r="4.5" fill="#a0673a"/><circle cx="${x + 20}" cy="1012" r="5.5" fill="#a0673a"/><circle cx="${x + 11}" cy="1016" r="3" fill="#a0673a"/>`,
+      '鏈條生鏽': x => [-28, 0, 28].map((dx, j) => `<ellipse cx="${x + dx}" cy="1006" rx="17" ry="${j === 1 ? 7 : 11}" fill="none" stroke="#8a8a8a" stroke-width="6"/>`).join('') +
+        `<circle cx="${x - 34}" cy="999" r="4" fill="#b5651d"/><circle cx="${x + 6}" cy="1011" r="4" fill="#b5651d"/><circle cx="${x + 36}" cy="1000" r="4.5" fill="#b5651d"/>`,
+      '營火燃燒': x => `<path d="M${x} 978 c14 12 18 22 10 34 c-4 6 -16 6 -20 0 c-8 -12 -2 -22 10 -34 z" fill="#f2a02e" stroke="${C.ink}" stroke-width="2.5"/>` +
+        `<path d="M${x} 994 c6 6 8 12 4 18 c-2 3 -6 3 -8 0 c-4 -6 -2 -12 4 -18 z" fill="#f7d34a"/>` +
+        `<rect x="${x - 30}" y="1014" width="60" height="9" rx="4" fill="#8a5a3a" stroke="${C.ink}" stroke-width="2.5" transform="rotate(-14 ${x} 1018)"/>` +
+        `<rect x="${x - 30}" y="1014" width="60" height="9" rx="4" fill="#8a5a3a" stroke="${C.ink}" stroke-width="2.5" transform="rotate(14 ${x} 1018)"/>`,
+    };
+    [['蘋果變褐', 180], ['鏈條生鏽', 360], ['營火燃燒', 540]].forEach(([nm, x], i) => {
+      s += fadeIn(lt, .5 + i * .2, card(x - 70, 965, 140, 115, '#fff', C.ink, 3.5, 14) + ICON[nm](x) + T(x, 1063, nm, 20, C.ink));
+    });
+    s += fadeIn(lt, 1.1, card(645, 960, 150, 125, F.ox.light, F.ox.col, 4, 16) + T(720, 1004, '通緝令', 22, F.ox.txt) + o2(720, 1046, 1.1));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbGog({ x: 860, y: 1175, s: .4 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['燃燒和生鏽']] }, { at: 2.0, segs: [['有什麼'], seg('ox', '共同點', 2.2), ['？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '氧化', f: lt => {   // 2 氧化反應
+    let s = fadeIn(lt, .2, card(110, 625, 415, 225, '#fff', C.ink, 4) +
+      pill(318, 672, '木炭燃燒', 'acid', 26) +
+      T(318, 745, '碳和空氣中的氧結合', 24, C.ink) + T(318, 795, '產生光和熱！', 26, C.exc));
+    s += fadeIn(lt, 1.2, card(555, 625, 415, 225, '#fff', C.ink, 4) +
+      pill(762, 672, '脫氧劑（暖暖包）', 'ox', 26) +
+      T(762, 745, '鐵粉和包裝裡的氧結合', 24, C.ink) + T(762, 795, '防止食物變質，會放熱', 23, F.ox.txt));
+    s += fadeIn(lt, 2.4, card(110, 880, 860, 195, '#fff', C.ink, 4) +
+      `<rect x="170" y="945" width="76" height="62" rx="10" fill="${F.metal.body}" ${SW}/>` + T(208, 984, '金屬', 20) +
+      T(275, 984, '＋', 28) + o2(345, 976, 1.3) + arrowR(405, 976, 80) + T(445, 954, '給熱量', 20, C.exc) +
+      `<rect x="520" y="945" width="130" height="62" rx="10" fill="${F.ox.light}" stroke="${F.ox.col}" stroke-width="3.5"/>` +
+      T(585, 984, '氧化物', 24, F.ox.txt) + pill(790, 976, '產生新物質！', 'ox', 24));
+    s += fadeIn(lt, 3.8, card(110, 1100, 860, 112, F.ox.light, F.ox.col, 4) +
+      T(540, 1166, `物質${ts('與氧結合', F.ox.txt)}的反應 ＝ ${ts('氧化反應', F.ox.txt)}（簡稱氧化）`, 30));
+    s += caption(lt, '氧化反應', F.ox.txt, [{ at: 1.5, segs: [['物質'], seg('ox', '與氧結合', 1.8)] }, { at: 3.0, segs: [['就是氧化']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '氧化', f: lt => {   // 3 快的慢的
+    let s = fadeIn(lt, .2, card(110, 625, 415, 455, C.excL, C.exc, 4) +
+      pill(318, 678, '劇烈氧化', 'acid', 28) +
+      T(318, 765, '• 碳燃燒', 26, C.ink) + T(318, 825, '• 木材燃燒', 26, C.ink) + T(318, 885, '• 仙女棒', 26, C.ink) +
+      T(318, 970, '發光發熱', 28, C.exc) + T(318, 1020, '反應快！', 28, C.exc));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 455, F.ox.light, F.ox.col, 4) +
+      pill(762, 678, '緩慢氧化', 'ox', 28) +
+      T(762, 765, '• 鐵生鏽', 26, C.ink) + T(762, 825, '• 生物呼吸', 26, C.ink) + T(762, 885, '• 暖暖包', 26, C.ink) +
+      T(762, 970, '溫度微升、沒有火焰', 25, F.ox.txt) + T(762, 1020, '反應慢！', 28, F.ox.txt));
+    s += fadeIn(lt, 3.2, card(110, 1105, 860, 105, '#fff', C.ink, 4) +
+      T(540, 1168, `不管快慢，只要是「${ts('物質 ＋ 氧', F.ox.txt)}」，就是氧化反應！`, 28));
+    s += caption(lt, '快的慢的', C.exc, [{ at: 1.5, segs: [['燃燒是'], ['劇烈', C.exc, C.excL], ['的']] }, { at: 3.0, segs: [['生鏽是'], seg('ox', '緩慢', 3.2), ['的']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '金屬', f: lt => {   // 4 鈉
+    let s = routeStrip(0) + bench(lt, {
+      flame: '#f2c12e', result: 'base', eq1: '4Na＋O₂ → 2Na₂O', eq2: 'Na₂O＋H₂O → 2NaOH',
+      s1Note: '黃色火焰・白色氧化鈉', s2Note: '氫氧化鈉水溶液',
+    });
+    s += fadeIn(lt, 2.8, card(110, 975, 860, 235, F.metal.light, F.metal.col, 4) +
+      `<rect x="145" y="1025" width="90" height="130" rx="14" fill="#f7e2a6" ${SW}/><rect x="168" y="1090" width="44" height="36" rx="6" fill="#d6d6d6" ${SW}/>` +
+      T(190, 1185, '礦物油', 20, C.ink) +
+      T(265, 1035, '• 鋰、鈉、鉀剛切開有銀白色光澤，幾秒就變暗', 23, C.ink, 'start') +
+      T(265, 1092, '• 遇水劇烈反應，產生氫氣', 23, C.exc, 'start') +
+      T(265, 1148, `• 要泡在${ts('石油（礦物油）', F.base.txt)}裡保存！`, 24, C.ink, 'start'));
+    s += caption(lt, '鈉', F.base.txt, [{ at: 1.5, segs: [['黃色火焰']] }, { at: 3.0, segs: [['溶於水呈'], seg('base', '鹼性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '金屬', f: lt => {   // 5 鎂
+    let s = routeStrip(1) + bench(lt, {
+      flame: '#ffffff', result: 'base', eq1: '2Mg＋O₂ → 2MgO', eq2: 'MgO 溶於水',
+      s1Note: '強白光（勿直視）', s2Note: '白色氧化鎂微溶',
+    });
+    s += fadeIn(lt, 2.8, card(110, 985, 860, 215, F.base.light, F.base.col, 4) +
+      pillL(135, 1032, '結論', 'base', 24) +
+      T(540, 1095, `鈉、鉀、鎂等金屬氧化 → 得到${ts('金屬氧化物', F.base.txt)}`, 27) +
+      T(540, 1152, `能溶於水的，水溶液通常呈${ts('鹼性', F.base.txt)}（如 K₂O＋H₂O → 2KOH）`, 24, C.ink));
+    s += caption(lt, '鎂', F.base.txt, [{ at: 1.5, segs: [['金屬氧化物']] }, { at: 3.0, segs: [['溶於水呈'], seg('base', '鹼性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '非金屬', f: lt => {   // 6 硫
+    let s = routeStrip(2) + bench(lt, {
+      flame: '#6a5acd', result: 'acid', shake: true, eq1: 'S＋O₂ → SO₂', eq2: 'SO₂＋H₂O → H₂SO₃',
+      s1Note: '藍紫色火焰・刺鼻有毒', s2Note: '亞硫酸水溶液',
+    });
+    s += fadeIn(lt, 3.0, card(110, 995, 860, 185, F.acid.light, F.acid.col, 4) +
+      T(540, 1068, `硫燃燒產生${ts('藍紫色火焰', '#6a5acd')}，生成刺鼻有毒的二氧化硫（SO₂）`, 26) +
+      T(540, 1126, `溶於水形成亞硫酸，使藍色石蕊試紙變${ts('紅（酸性）', F.acid.txt)}！`, 26));
+    s += caption(lt, '硫', F.acid.txt, [{ at: 1.5, segs: [['藍紫色火焰']] }, { at: 3.0, segs: [['溶於水呈'], seg('acid', '酸性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '非金屬', f: lt => {   // 7 碳
+    let s = routeStrip(3) + bench(lt, {
+      flame: null, carbonChar: true, result: 'acid', eq1: 'C＋O₂ → CO₂', eq2: 'CO₂＋H₂O → H₂CO₃',
+      s1Note: '木炭燃燒（產生 CO₂）', s2Note: '碳酸水溶液',
+    });
+    s += fadeIn(lt, 2.8, card(110, 985, 860, 215, F.acid.light, F.acid.col, 4) +
+      pillL(135, 1032, '結論', 'acid', 24) +
+      T(540, 1095, `碳、硫等非金屬氧化 → 得到${ts('非金屬氧化物', F.acid.txt)}`, 27) +
+      T(540, 1152, `能溶於水的，水溶液通常呈${ts('酸性', F.acid.txt)}！`, 26));
+    s += caption(lt, '碳', F.acid.txt, [{ at: 1.5, segs: [['非金屬氧化物']] }, { at: 3.0, segs: [['溶於水呈'], seg('acid', '酸性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '比較', f: lt => {   // 8 比一比
+    let s = routeStrip('all');
+    s += card(110, 625, 220, 56, '#efe7da', C.ink, 3, 12) + T(220, 662, '比較項目', 22) +
+      card(336, 625, 312, 56, F.base.light, F.base.col, 3, 12) + T(492, 662, '金屬氧化物（MgO）', 22, F.base.txt) +
+      card(654, 625, 316, 56, F.acid.light, F.acid.col, 3, 12) + T(812, 662, '非金屬氧化物（SO₂）', 22, F.acid.txt);
+    const rows = [
+      ['主要成員', '鈉、鎂、鉀', '硫、碳'],
+      ['溶於水產生', '氫氧根離子 OH⁻', '氫離子 H⁺'],
+      ['酸鹼性', '鹼性', '酸性'],
+      ['石蕊試紙', '紅 → 藍', '藍 → 紅'],
+      ['例外（難溶）', 'ZnO 難溶、CuO 不溶', 'CO 難溶於水'],
+    ];
+    rows.forEach(([hd, a, b], i) => {
+      const y = 692 + i * 82;
+      s += fadeIn(lt, .3 + i * .6, `<rect x="110" y="${y}" width="220" height="72" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(220, y + 44, hd, 22, C.mute) +
+        `<rect x="336" y="${y}" width="312" height="72" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(492, y + 44, a, 22, F.base.txt) +
+        `<rect x="654" y="${y}" width="316" height="72" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(812, y + 44, b, 22, F.acid.txt));
+    });
+    s += fadeIn(lt, 3.6, card(110, 1115, 860, 92, F.base.light, F.base.col, 4) +
+      T(540, 1171, `口訣：記住「${ts('金鹼', F.base.txt)}」！金屬氧化物溶於水是鹼性`, 28));
+    s += caption(lt, '比一比', F.base.txt, [{ at: 1.5, segs: [['金屬→'], seg('base', '鹼', 1.8)] }, { at: 3.0, segs: [['非金屬→'], seg('acid', '酸', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '比較', f: lt => {   // 9 酸雨
+    let s = routeStrip('all');
+    s += fadeIn(lt, .2, card(110, 625, 860, 315, '#fff', C.ink, 4) +
+      `<rect x="180" y="745" width="44" height="145" fill="#7a7a7a" ${SW}/><rect x="240" y="785" width="44" height="105" fill="#7a7a7a" ${SW}/>` +
+      T(230, 916, '工廠排放硫、氮氧化物', 21, C.ink) +
+      `<ellipse cx="560" cy="705" rx="140" ry="48" fill="#b9c4cf" ${SW}/>` + T(560, 714, '溶入雨水雲', 22, C.ink) +
+      [480, 540, 600, 660].map((rx, j) => `<path d="M${rx} 770 l-6 22" stroke="${F.acid.col}" stroke-width="5" stroke-linecap="round"/>`).join('') +
+      pill(760, 825, '落下酸雨！', 'acid', 26));
+    [['樹木枯死', 110, 2.0], ['魚類難生存', 405, 2.8], ['雕像建築受損', 700, 3.6]].forEach(([nm, x, at]) => {
+      s += fadeIn(lt, at, card(x, 965, 270, 130, F.acid.light, F.acid.col, 3.5) + T(x + 135, 1040, nm, 26, F.acid.txt));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1118, 860, 92, '#fff', C.exc, 3.5) +
+      T(540, 1174, '硫氧化物是空氣主要汙染物，易引起過敏和呼吸系統症狀', 25, C.exc));
+    s += caption(lt, '酸雨', F.acid.txt, [{ at: 1.5, segs: [['硫、氮氧化物']] }, { at: 3.0, segs: [['溶於水成'], seg('acid', '酸雨', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '比較', f: lt => {   // 10 判斷看看
+    let s = routeStrip('all');
+    s += card(110, 625, 160, 54, '#efe7da', C.ink, 3, 10) + T(190, 661, '元素', 22) +
+      card(278, 625, 230, 54, '#efe7da', C.ink, 3, 10) + T(393, 661, '燃燒焰色', 22) +
+      card(516, 625, 250, 54, '#efe7da', C.ink, 3, 10) + T(641, 661, '氧化物溶於水', 22) +
+      card(774, 625, 196, 54, '#efe7da', C.ink, 3, 10) + T(872, 661, '答案', 22);
+    [['A', '黃色', '鹼性', '鈉', 'base'], ['B', '藍紫色', '酸性', '硫', 'acid'], ['C', '黃色', '酸性', '碳', 'acid']].forEach(([el, fl, ph, ans, kk], i) => {
+      const y = 690 + i * 74;
+      s += fadeIn(lt, .4 + i * .7, `<rect x="110" y="${y}" width="160" height="64" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(190, y + 40, el, 24) +
+        `<rect x="278" y="${y}" width="230" height="64" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(393, y + 40, fl, 24) +
+        `<rect x="516" y="${y}" width="250" height="64" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` + T(641, y + 40, ph, 24, F[kk].txt) +
+        `<rect x="774" y="${y}" width="196" height="64" rx="8" fill="${F[kk].light}" stroke="${F[kk].col}" stroke-width="2.5"/>` + T(872, y + 40, ans, 26, F[kk].txt));
+    });
+    s += fadeIn(lt, 2.8, T(540, 938, '鹼性一定是金屬；藍紫色火焰是硫！', 24, F.ox.txt));
+    s += fadeIn(lt, 3.6, card(110, 965, 860, 110, F.base.light, F.base.col, 3.5) + T(540, 1028, '鎂的氧化物溶於水 → 紅色石蕊試紙變藍（鹼性）', 26, F.base.txt));
+    s += fadeIn(lt, 4.6, card(110, 1095, 860, 110, '#fff', C.ink, 3.5) + T(540, 1158, '銅燒完的氧化物不易溶於水 → 中性，石蕊都不變色', 26, C.ink));
+    s += caption(lt, '判斷看看', F.ox.txt, [{ at: 1.5, segs: [['先看酸鹼性']] }, { at: 3.0, segs: [['再看'], seg('ox', '火焰顏色', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `氧化${ts('不一定有火', C.exc)}，鐵生鏽、生物呼吸也是氧化`],
+      ['陷阱二', `「物質分解產生氧」${ts('不是', C.exc)}氧化，氧化是和氧結合`],
+      ['陷阱三', `金屬氧化物要${ts('能溶於水', F.base.txt)}才呈鹼性；氧化銅不溶呈中性`],
+      ['陷阱四', `非金屬氧化物也有例外：一氧化碳 CO ${ts('難溶於水', C.exc)}`],
+    ];
+    let s = routeStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 630 + i * 148;
+      s += fadeIn(lt, .3 + i * 1.4, card(110, y, 860, 132, '#fff', C.exc, 4) +
+        pillL(135, y + 40, hd, 'exc', 24) + T(135, y + 100, body, 24, C.ink, 'start', 800));
+    });
+    s += carbGog({ x: 905, y: 690, s: .18, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['氧化'], ['不一定', C.exc, C.excL]] }, { at: 2.2, segs: [['會冒火']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = routeStrip('all') + fadeIn(lt, .2, pill(540, 645, '物質 ＋ 氧 → 氧化物', 'ox', 28));
+    const rows = [
+      ['鈉 Na', '黃色火焰', 'Na₂O → NaOH（鹼性）', 'base'],
+      ['鎂 Mg', '強烈白光', 'MgO → 微溶（鹼性）', 'base'],
+      ['硫 S', '藍紫色火焰', 'SO₂ → H₂SO₃（酸性）', 'acid'],
+      ['碳 C', '木炭燃燒', 'CO₂ → H₂CO₃（酸性）', 'acid'],
+    ];
+    rows.forEach(([nm, fl, res, kk], i) => {
+      const y = 695 + i * 112;
+      s += fadeIn(lt, .4 + i * .4, card(110, y, 860, 98, F[kk].light, F[kk].col, 3.5, 16) +
+        pill(210, y + 49, nm, kk, 26) + T(430, y + 57, fl, 26, C.ink) + T(740, y + 57, res, 25, F[kk].txt));
+    });
+    s += carbGog({ x: 900, y: 1205, s: .28, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['氧化', F.ox.col], ['金屬', F.metal.col], ['非金屬', '#e08a3c'], ['比較', '#7a6bb8'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `燃燒和生鏽有什麼${ts('共同點', F.ox.txt)}？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.ox.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-1 氧化反應';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

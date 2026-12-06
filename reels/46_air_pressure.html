@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>46 空氣也會壓人嗎？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 46 空氣也會壓人嗎？（6-3 壓力，12 頁）— 分鏡見 台詞/46_大氣壓力_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  atm: { name: '大氣壓力',   col: '#2aa5a0', txt: '#1d7874', light: '#d6f2f0', body: '#8cd6d3', dark: '#1d7874' },
+  hg:  { name: '水銀柱',     col: '#8a8a8a', txt: '#585858', light: '#ececec', body: '#c4c4c4', dark: '#585858' },
+  in:  { name: '容器內氣壓', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  vac: { name: '真空',       col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['atm', 'hg', 'in', 'vac'];
+const ROUTE = ['大氣壓力', '托里切利', '密閉氣體', '生活'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+
+function carbHike(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  const pack = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-82" y="-30" width="42" height="72" rx="14" fill="#d96b38" stroke="${C.ink}" stroke-width="7"/>
+    <rect x="-76" y="-18" width="30" height="18" rx="6" fill="#f3b67a" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  const beanie = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-54 -84 c6 -34 102 -34 108 0 z" fill="#e07a2a" stroke="${C.ink}" stroke-width="7"/>
+    <rect x="-58" y="-92" width="116" height="20" rx="10" fill="#fbe6d4" stroke="${C.ink}" stroke-width="6"/>
+    <circle cx="0" cy="-114" r="14" fill="#fff" stroke="${C.ink}" stroke-width="6"/>
+  </g>`;
+  return pack + chara({ ...CAST.carbon, ...o }) + beanie;
+}
+
+function force(x, y, len, ang, col, label) {
+  const rad = ang * Math.PI / 180;
+  const ex = x + Math.cos(rad) * len, ey = y + Math.sin(rad) * len;
+  const bx = x + Math.cos(rad) * (len - 12), by = y + Math.sin(rad) * (len - 12);
+  const nx = -Math.sin(rad) * 9, ny = Math.cos(rad) * 9;
+  let s = `<line x1="${x}" y1="${y}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` +
+          `<polygon points="${ex},${ey} ${bx + nx},${by + ny} ${bx - nx},${by - ny}" fill="${col}"/>`;
+  if (label) {
+    const lx = ex + Math.cos(rad) * 20, ly = ey + Math.sin(rad) * 20 + 8;
+    s += T(lx, ly, label, 22, col);
+  }
+  return s;
+}
+
+function routeStrip(active, lt) {
+  const GREEN = { col: '#4a9a5a', txt: '#357a44', light: '#dff0e2' };
+  const RK = [F.atm, F.hg, F.in, GREEN];
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = active === -1 || active === 'all' || active === j, Fk = RK[j];
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 25, on ? Fk.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function hgTube(x, y, w, h, hgH, vac = true, tilt = 0, label = '') {
+  // 水銀槽 + 玻璃管（底座在 x, y）
+  let s = `<g transform="translate(${x},${y})">`;
+  // 水銀槽
+  s += `<rect x="-68" y="-36" width="136" height="44" rx="10" fill="${F.hg.body}" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="-62" y="-30" width="124" height="32" rx="6" fill="${F.hg.col}"/>`;
+  // 管子
+  s += `<g transform="translate(0,-20) rotate(${tilt})">`;
+  s += `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h + 12}" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  if (vac && hgH < h - 10) {
+    s += `<rect x="${-w / 2 + 3}" y="${-h + 3}" width="${w - 6}" height="${h - hgH - 4}" rx="5" fill="${F.vac.light}"/>`;
+  }
+  if (hgH > 0) {
+    s += `<rect x="${-w / 2 + 3}" y="${-hgH}" width="${w - 6}" height="${hgH + 10}" rx="4" fill="${F.hg.col}"/>`;
+  }
+  s += `</g>`;
+  if (label) s += T(0, 36, label, 22, C.ink);
+  return s + `</g>`;
+}
+
+function mountain(x, y, w, h) {
+  return `<g transform="translate(${x},${y})">
+    <polygon points="${-w / 2},${h} 0,0 ${w / 2},${h}" fill="#d6c6b2" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="${-w * .16},${h * .32} 0,0 ${w * .16},${h * .32} 0,${h * .22}" fill="#fffdf8" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+  </g>`;
+}
+
+function airCol(x, topY, botY, w = 44, label = '') {
+  return `<rect x="${x - w / 2}" y="${topY}" width="${w}" height="${botY - topY}" rx="12" fill="${F.atm.light}" stroke="${F.atm.col}" stroke-width="3.5"/>` +
+         force(x, botY - 46, 38, 90, F.atm.txt, '') +
+         (label ? T(x, topY - 10, label, 20, F.atm.txt) : '');
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    const tp = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - tp) * 120}) scale(${.6 + .4 * tp})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '空氣也會', 76)}${T(0, 92, '壓人嗎？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜6-3 壓力', 36, F.atm.txt, 'middle', 800)}</g>`;
+    // 封面：小碳戴毛帽背背包從山腳爬到山頂；頭上的空氣柱從長變短，零食袋鼓起來
+    s += fadeIn(lt, .3, `<rect x="150" y="895" width="780" height="335" rx="20" fill="#eef6f8" ${SW}/>` +
+      `<path d="M156 1224 V1175 H420 L640 1060 H760 L924 1175 V1224 Z" fill="#d9c8b0" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<rect x="156" y="1175" width="264" height="49" fill="#b7d9ee" stroke="${C.ink}" stroke-width="3.5"/>` +
+      T(288, 1208, '山腳（平地）', 22, C.ink) + T(700, 1135, '山頂', 22, C.ink));
+    const p = k(lt, .5, 2.3);
+    const cx = 260 + p * 440, cy = cx < 420 ? 1175 : cx < 640 ? 1175 - (cx - 420) / 220 * 115 : 1060;
+    if (lt > .3) {
+      const top = 905, bot = cy - 78;
+      s += `<g opacity="${k(lt, .3, .35)}"><rect x="${cx - 20}" y="${top}" width="40" height="${bot - top}" rx="10" fill="${F.atm.light}" stroke="${F.atm.col}" stroke-width="3.5"/>` +
+        T(cx - 34, top + 32, p > .9 ? '空氣柱變短' : '空氣柱', 20, F.atm.txt, 'end') + '</g>';
+    }
+    const puff = 1 + p * .5;
+    s += carbHike({ x: cx, y: cy, s: .3, mood: p > .9 ? 'surprise' : 'happy' });
+    s += `<g transform="translate(${cx + 44},${cy - 30}) scale(${puff * .8},${.8 + p * .15})">
+      <rect x="-18" y="-22" width="36" height="44" rx="10" fill="${F.in.light}" stroke="${F.in.col}" stroke-width="4"/>
+      <text x="0" y="6" text-anchor="middle" font-size="14" font-weight="900" fill="${F.in.txt}" font-family="${FONT}">零食</text>
+    </g>`;
+    if (p > .9) s += fadeIn(lt, 2.8, pill(842, 1000, '袋子鼓起來！', 'in', 22));
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['空氣也會']] }, { at: 2.0, segs: [seg('atm', '壓人', 2.2), ['嗎？']] }]);
+    return s;
+  }},
+
+  // P2 大氣壓力的成因 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(0, lt);
+    // 左：地球與大氣層
+    s += card(100, 616, 420, 600, '#fff', C.ink, 4, 26);
+    s += T(310, 662, '地球外圍的大氣層', 28, C.ink);
+    s += fadeIn(lt, .4, `<circle cx="310" cy="870" r="155" fill="${F.atm.light}" stroke="${F.atm.col}" stroke-width="5" stroke-dasharray="10 6"/>
+      <circle cx="310" cy="870" r="110" fill="#7fc39b" stroke="${C.ink}" stroke-width="4"/>
+      <path d="M250 820 q35 -20 65 10 t45 40 q-20 45 -65 35 t-45 -85 z" fill="#4f9a4a" opacity=".75"/>
+      ${T(310, 878, '地球', 28, '#fff')}
+      ${T(310, 742, '大氣層', 22, F.atm.txt)}`);
+    s += fadeIn(lt, 1.4, `${airCol(310, 690, 760, 34, '')}${T(310, 1068, '空氣有重量，會往下壓', 24, F.atm.txt)}`);
+    s += fadeIn(lt, 2.2, T(310, 1118, '泡在空氣裡，四面八方都被壓', 21, C.ink, 'middle', 700));
+    s += fadeIn(lt, 2.6, T(310, 1154, '只是體內壓力抵消，感覺不到', 21, C.mute, 'middle', 700));
+
+    // 右：定義牌
+    s += fadeIn(lt, 1.0, card(546, 616, 434, 600, F.atm.light, F.atm.col, 4, 26));
+    s += fadeIn(lt, 1.2, `${T(763, 678, '什麼是大氣壓力？', 30, F.atm.txt)}
+      ${card(574, 712, 378, 220, '#fff', F.atm.col, 3.5, 20)}
+      ${T(763, 768, '大氣的' + ts('重量', F.atm.txt), 28, C.ink)}
+      ${T(763, 816, '作用在地表或物體表面', 26, C.ink)}
+      ${T(763, 864, '所產生的壓力＝', 26, C.ink)}
+      ${pill(763, 904, '大氣壓力', 'atm', 28)}`);
+    s += fadeIn(lt, 3.0, `${card(574, 960, 378, 224, '#fff', C.ink, 3.5, 20)}
+      ${T(763, 1010, '想像頭頂有一根空氣柱', 25, C.ink)}
+      ${airCol(763, 1028, 1142, 46, '')}
+      ${T(763, 1168, '壓在身上＝大氣壓力', 23, F.atm.txt)}`);
+
+    s += caption(lt, '大氣壓力', F.atm.col, [
+      { at: .6, segs: [['空氣有重量']] },
+      { at: 1.8, segs: [['就會'], seg('atm', '壓下來', 1.8)] }
+    ]);
+    return s;
+  }},
+
+  // P3 驗證大氣壓力：塑膠片實驗 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(0, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 裝滿水蓋塑膠片
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 618, bw, 430, '#fff', C.ink, 4, 22) +
+      pill(xs[0], 660, '① 裝滿水蓋上', 'neutral', 24) +
+      `<polygon points="${xs[0] - 46},740 ${xs[0] + 46},740 ${xs[0] + 38},920 ${xs[0] - 38},920" fill="#bce3f7" stroke="${C.ink}" stroke-width="4"/>
+       <rect x="${xs[0] - 58}" y="726" width="116" height="14" rx="5" fill="${F.in.body}" stroke="${C.ink}" stroke-width="3.5"/>
+       ${T(xs[0], 980, '杯子裝滿水', 23, C.ink)}${T(xs[0], 1016, '蓋住塑膠片', 23, C.ink)}`);
+
+    // ② 倒過來放手
+    s += fadeIn(lt, 1.5, card(xs[1] - bw / 2, 618, bw, 430, '#fff', F.atm.col, 4, 22) +
+      pill(xs[1], 660, '② 倒過來放手', 'atm', 24) +
+      `<polygon points="${xs[1] - 38},720 ${xs[1] + 38},720 ${xs[1] + 46},890 ${xs[1] - 46},890" fill="#bce3f7" stroke="${C.ink}" stroke-width="4"/>
+       <rect x="${xs[1] - 58}" y="890" width="116" height="14" rx="5" fill="${F.in.body}" stroke="${C.ink}" stroke-width="3.5"/>
+       ${force(xs[1], 958, 52, -90, F.atm.col, '')}
+       ${T(xs[1], 986, '塑膠片不掉！', 24, F.atm.txt)}${T(xs[1], 1020, '大氣壓力向上撐住', 21, C.ink)}`);
+
+    // ③ 轉向左邊
+    s += fadeIn(lt, 3.0, card(xs[2] - bw / 2, 618, bw, 430, '#fff', F.atm.col, 4, 22) +
+      pill(xs[2], 660, '③ 杯口轉向左', 'atm', 24) +
+      `<polygon points="${xs[2] - 42},758 ${xs[2] + 74},768 ${xs[2] + 74},858 ${xs[2] - 42},868" fill="#bce3f7" stroke="${C.ink}" stroke-width="4"/>
+       <rect x="${xs[2] - 56}" y="746" width="14" height="134" rx="5" fill="${F.in.body}" stroke="${C.ink}" stroke-width="3.5"/>
+       ${force(xs[2] - 110, 813, 52, 0, F.atm.col, '')}
+       ${T(xs[2], 986, '還是不掉！', 24, F.atm.txt)}${T(xs[2], 1020, '此時大氣壓力向右', 21, C.ink)}`);
+
+    // 結論牌
+    s += fadeIn(lt, 4.4, card(100, 1074, 880, 146, F.atm.light, F.atm.col, 4, 24) +
+      T(540, 1134, `結論：大氣壓力來自${ts('四面八方', F.atm.txt)}`, 32, C.ink) +
+      T(540, 1184, `而且永遠${ts('垂直', F.atm.txt)}於接觸面`, 30, C.ink));
+
+    s += caption(lt, '塑膠片實驗', F.in.col, [
+      { at: .6, segs: [['大氣壓力來自']] },
+      { at: 2.2, segs: [seg('atm', '四面八方', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P4 托里切利實驗 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    // 左：水銀管主圖
+    s += card(100, 618, 410, 602, '#fff', C.ink, 4, 26);
+    s += T(305, 662, '1643 年 托里切利實驗', 26, C.ink);
+    s += hgTube(255, 1120, 44, 380, 290, true, 0, '');
+    // 真空標示
+    s += fadeIn(lt, 1.8, `${T(355, 765, '真空', 24, F.vac.txt)}<line x1="280" y1="758" x2="324" y2="758" stroke="${F.vac.col}" stroke-width="3"/>`);
+    // 甲乙同一水平面
+    s += fadeIn(lt, 2.8, `<line x1="170" y1="1090" x2="410" y2="1090" stroke="${C.exc}" stroke-width="3.5" stroke-dasharray="8 6"/>
+      <circle cx="255" cy="1090" r="9" fill="${F.hg.light}" stroke="${C.ink}" stroke-width="3"/>${T(232, 1078, '甲', 22, C.ink)}
+      <circle cx="305" cy="1090" r="9" fill="${F.atm.light}" stroke="${C.ink}" stroke-width="3"/>${T(330, 1078, '乙', 22, F.atm.txt)}
+      ${force(305, 1020, 56, 90, F.atm.col, '')}`);
+    // 尺標高度
+    s += fadeIn(lt, 3.8, `<line x1="168" y1="830" x2="168" y2="1090" stroke="${F.hg.txt}" stroke-width="4"/>
+      <line x1="158" y1="830" x2="178" y2="830" stroke="${F.hg.txt}" stroke-width="4"/>
+      <line x1="158" y1="1090" x2="178" y2="1090" stroke="${F.hg.txt}" stroke-width="4"/>
+      ${T(136, 966, '高度', 22, F.hg.txt)}`);
+    s += T(305, 1188, '長約 1 公尺玻璃管倒立於水銀槽', 21, C.mute, 'middle', 700);
+
+    // 右：步驟與原理牌
+    s += fadeIn(lt, .8, card(536, 618, 444, 240, '#fff', C.ink, 4, 24) +
+      pillL(560, 664, '實驗步驟', 'hg', 24) +
+      T(560, 722, '① 1 公尺玻璃管裝滿水銀', 24, C.ink, 'start') +
+      T(560, 766, '② 倒立在水銀槽中', 24, C.ink, 'start') +
+      T(560, 810, `③ 下降後停住，頂端變${ts('真空', F.vac.txt)}`, 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.6, card(536, 882, 444, 338, F.atm.light, F.atm.col, 4, 24) +
+      pillL(560, 928, '壓力相等原理', 'atm', 24) +
+      T(560, 984, '甲、乙在同一水平面 → 壓力相等', 23, C.ink, 'start') +
+      T(560, 1034, `槽面乙＝${ts('大氣壓力', F.atm.txt)}`, 25, C.ink, 'start') +
+      T(560, 1082, `管內甲＝${ts('水銀柱壓力', F.hg.txt)}`, 25, C.ink, 'start') +
+      card(560, 1114, 396, 82, '#fff', F.atm.col, 3, 16) +
+      T(758, 1164, `用${ts('垂直高度', F.hg.txt)}代表大氣壓力`, 25, C.ink));
+
+    s += caption(lt, '托里切利實驗', F.in.col, [
+      { at: .6, segs: [['水銀柱高度']] },
+      { at: 2.2, segs: [['代表'], seg('atm', '大氣壓力', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P5 一大氣壓數值 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    // ① 三根管並排：垂直高度相同
+    s += card(100, 616, 430, 360, '#fff', C.ink, 4, 24);
+    s += T(315, 658, '直立、傾斜、粗管：垂直高度相同', 23, C.ink);
+    s += `<rect x="128" y="886" width="374" height="36" rx="8" fill="${F.hg.col}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    // 直立
+    s += `<rect x="170" y="700" width="24" height="196" rx="5" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="173" y="756" width="18" height="140" fill="${F.hg.col}"/>`;
+    // 傾斜
+    s += `<g transform="translate(290,894) rotate(26)"><rect x="-12" y="-220" width="24" height="226" rx="5" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="-9" y="-154" width="18" height="160" fill="${F.hg.col}"/></g>`;
+    // 粗管
+    s += `<rect x="405" y="700" width="44" height="196" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="408" y="756" width="38" height="140" fill="${F.hg.col}"/>`;
+    s += `<line x1="140" y1="756" x2="480" y2="756" stroke="${C.exc}" stroke-width="3" stroke-dasharray="7 5"/>`;
+    s += T(315, 954, '垂直高度都是 76 cm', 24, C.exc);
+
+    // ② 定義牌
+    s += fadeIn(lt, 1.4, card(554, 616, 426, 360, F.hg.light, F.hg.col, 4, 24) +
+      pillL(578, 662, '1 大氣壓定義', 'hg', 24) +
+      T(578, 720, '緯度 45°、0℃ 海平面：', 24, C.ink, 'start') +
+      T(578, 766, `能撐起 ${ts('76 公分', F.hg.txt)}水銀柱`, 26, C.ink, 'start') +
+      card(578, 796, 378, 150, '#fff', F.hg.col, 3.5, 18) +
+      T(767, 854, '1 大氣壓 ＝ 1 atm', 30, C.ink) +
+      T(767, 908, '＝ 76 cmHg', 32, F.hg.txt));
+
+    // ③ 換算卡 + 氣象小卡
+    s += fadeIn(lt, 3.0, card(100, 998, 460, 224, '#fff', C.ink, 4, 24) +
+      pillL(122, 1042, '壓力換算', 'atm', 22) +
+      T(122, 1094, '76 cm × 13.6 gw/cm³', 24, C.ink, 'start') +
+      T(122, 1138, `＝ ${ts('1033.6 gw/cm²', F.atm.txt)}`, 28, C.ink, 'start') +
+      T(122, 1184, '＝ 可撐起 1033.6 cm 高水柱', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 4.4, card(584, 998, 396, 224, F.atm.light, F.atm.col, 4, 24) +
+      pillL(606, 1042, '氣象單位與體驗', 'atm', 22) +
+      T(606, 1096, `氣壓計單位：${ts('百帕（hPa）', F.atm.txt)}`, 24, C.ink, 'start') +
+      T(606, 1140, `1 atm 約 ${ts('1013 hPa', F.atm.txt)}`, 26, C.ink, 'start') +
+      T(606, 1186, '兩個緊吸的吸盤很難拉開', 21, C.ink, 'start'));
+
+    s += caption(lt, '一大氣壓', F.hg.col, [
+      { at: .6, segs: [['1 atm＝']] },
+      { at: 2.0, segs: [seg('hg', '76 cmHg', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 海拔與氣壓 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(0, lt);
+    // 左：高山剖面圖
+    s += card(100, 616, 440, 604, '#fff', C.ink, 4, 26);
+    s += T(320, 660, '海拔越高，空氣柱越短', 26, C.ink);
+    s += mountain(330, 770, 380, 360);
+    s += `<rect x="115" y="1126" width="410" height="40" rx="8" fill="#b7d9ee" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(180, 1154, 'A 海平面', 20, C.ink);
+    s += T(330, 756, 'B 山頂', 20, C.ink);
+    s += airCol(180, 710, 1110, 36, '');
+    s += airCol(330, 710, 765, 36, '');
+    s += T(224, 742, '長', 20, F.atm.txt) + T(370, 742, '短', 20, F.atm.txt);
+    s += carbHike({ x: 405, y: 890, s: .34, mood: 'curious' });
+    s += T(320, 1198, `PA ＞ PB（空氣柱短、比較輕）`, 24, F.atm.txt);
+
+    // 右上：說明牌 + 登山小卡
+    s += fadeIn(lt, 1.0, card(564, 616, 416, 276, F.atm.light, F.atm.col, 4, 24) +
+      pillL(586, 660, '影響因素', 'atm', 22) +
+      T(586, 712, `隨${ts('氣溫', F.atm.txt)}、${ts('海拔高度', F.atm.txt)}改變`, 24, C.ink, 'start') +
+      T(586, 760, '高山：氣溫、氣壓、氧氣濃度', 22, C.ink, 'start') +
+      T(586, 800, `都比平地${ts('低', C.exc)}`, 24, C.ink, 'start') +
+      T(586, 848, '→ 要保暖，爬太快來不及適應', 21, C.ink, 'start', 700));
+
+    // 右下：高山症小卡
+    s += fadeIn(lt, 2.8, card(564, 916, 416, 304, C.excL, C.exc, 4, 24) +
+      pillL(586, 960, '高山症注意', 'exc', 22) +
+      T(586, 1014, '每上升 100 公尺：', 23, C.ink, 'start') +
+      T(586, 1054, `氣壓約降 ${ts('0.8 cmHg', C.exc)}`, 25, C.ink, 'start') +
+      T(586, 1098, '氧氣變少 → 易頭痛、耳鳴、', 21, C.ink, 'start') +
+      T(586, 1134, '嘔吐、呼吸急迫', 21, C.ink, 'start') +
+      T(586, 1184, '爬 1500 公尺以上要特別留意', 22, C.exc, 'start'));
+
+    s += caption(lt, '海拔與氣壓', F.hg.col, [
+      { at: .6, segs: [['越高的地方']] },
+      { at: 2.0, segs: [['氣壓越'], seg('atm', '小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 密閉容器內的氣體壓力 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(2, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 沒推活塞
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 616, bw, 354, '#fff', C.ink, 4, 22) +
+      pill(xs[0], 656, '① 沒推活塞', 'neutral', 22) +
+      `<rect x="${xs[0] - 58}" y="716" width="116" height="90" rx="8" fill="${F.in.light}" stroke="${C.ink}" stroke-width="3.5"/>
+       <rect x="${xs[0] - 66}" y="704" width="132" height="16" rx="4" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[0] - 10}" y="678" width="20" height="28" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[0] - 8}" y="806" width="16" height="24" fill="#fff" stroke="${C.ink}" stroke-width="3"/>
+       ${T(xs[0], 874, 'P筒內 ＝ P大氣', 24, C.ink)}
+       ${T(xs[0], 916, '內外壓力平衡', 21, C.mute, 'middle', 700)}`);
+
+    // ② 堵住往內推
+    s += fadeIn(lt, 1.5, card(xs[1] - bw / 2, 616, bw, 354, '#fff', F.in.col, 4, 22) +
+      pill(xs[1], 656, '② 壓住出口往內推', 'in', 22) +
+      `<rect x="${xs[1] - 58}" y="746" width="116" height="60" rx="8" fill="${F.in.body}" stroke="${C.ink}" stroke-width="3.5"/>
+       <rect x="${xs[1] - 66}" y="734" width="132" height="16" rx="4" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>
+       ${force(xs[1], 688, 36, 90, F.in.col, '')}
+       <rect x="${xs[1] - 8}" y="806" width="16" height="24" fill="#fff" stroke="${C.ink}" stroke-width="3"/>
+       <circle cx="${xs[1]}" cy="842" r="14" fill="#f3c6a5" stroke="${C.ink}" stroke-width="3"/>
+       ${T(xs[1], 884, '體積減小、壓力增大', 22, F.in.txt)}
+       ${T(xs[1], 922, 'P筒內 ＞ P大氣', 24, F.in.txt)}`);
+
+    // ③ 放開活塞
+    s += fadeIn(lt, 2.8, card(xs[2] - bw / 2, 616, bw, 354, '#fff', F.atm.col, 4, 22) +
+      pill(xs[2], 656, '③ 放開活塞', 'atm', 22) +
+      `<rect x="${xs[2] - 58}" y="716" width="116" height="90" rx="8" fill="${F.in.light}" stroke="${C.ink}" stroke-width="3.5"/>
+       <rect x="${xs[2] - 66}" y="704" width="132" height="16" rx="4" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>
+       ${force(xs[2], 714, 36, -90, F.atm.col, '')}
+       ${T(xs[2], 874, '體積變大、壓力變小', 22, F.atm.txt)}
+       ${T(xs[2], 918, '回到 P筒內 ＝ P大氣', 22, C.ink)}`);
+
+    // 下方：高山零食與真空包裝
+    s += fadeIn(lt, 4.0, card(100, 994, 880, 226, F.in.light, F.in.col, 4, 24) +
+      pillL(126, 1038, '高山上的包裝袋', 'in', 24) +
+      T(126, 1086, `• 密封零食帶上高山會${ts('膨脹', F.in.txt)}：外面氣壓小，`, 22, C.ink, 'start') +
+      T(146, 1122, '袋內氣體體積變大、壓力跟著變小，內外才平衡', 22, C.ink, 'start') +
+      T(126, 1172, `• ${ts('真空包裝', F.vac.txt)}裡沒有氣體 → 帶上高山${ts('不會', C.exc)}膨脹`, 23, C.ink, 'start'));
+
+    s += caption(lt, '密閉氣體', F.atm.col, [
+      { at: .6, segs: [['體積變小']] },
+      { at: 2.0, segs: [['壓力'], seg('in', '變大', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 練習：四根水銀管 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    s += card(100, 616, 880, 604, '#fff', C.ink, 4, 26);
+    s += T(540, 658, '四根倒立在水銀槽的玻璃管（丁管頂端是真空）', 26, C.ink);
+    // 水銀槽底
+    s += `<rect x="140" y="968" width="800" height="44" rx="8" fill="${F.hg.body}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="146" y="974" width="788" height="32" rx="4" fill="${F.hg.col}"/>`;
+    const xs = [240, 440, 640, 840];
+    // 甲：管內比管外低 38 cm
+    s += `<rect x="${xs[0] - 20}" y="710" width="40" height="270" rx="6" fill="${F.in.light}" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="${xs[0] - 17}" y="990" width="34" height="16" fill="${F.hg.col}"/>
+          ${T(xs[0], 770, '空氣', 20, F.in.txt)}${T(xs[0], 954, '低 38', 18, C.exc)}${pill(xs[0], 1036, '甲', 'in', 22)}`;
+    // 乙：高 70 cm
+    s += `<rect x="${xs[1] - 20}" y="710" width="40" height="270" rx="6" fill="${F.in.light}" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="${xs[1] - 17}" y="812" width="34" height="168" fill="${F.hg.col}"/>
+          ${T(xs[1], 760, '空氣', 20, F.in.txt)}${T(xs[1], 880, '70', 20, '#fff')}${pill(xs[1], 1036, '乙', 'in', 22)}`;
+    // 丙：高 76 cm 傾斜
+    s += `<g transform="translate(${xs[2]},974) rotate(18)"><rect x="-20" y="-268" width="40" height="274" rx="6" fill="${F.vac.light}" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="-17" y="-190" width="34" height="196" fill="${F.hg.col}"/></g>
+          ${T(xs[2] + 54, 756, '真空', 18, F.vac.txt)}${pill(xs[2], 1036, '丙', 'vac', 22)}`;
+    // 丁：高 76 cm 真空
+    s += `<rect x="${xs[3] - 20}" y="710" width="40" height="270" rx="6" fill="${F.vac.light}" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="${xs[3] - 17}" y="794" width="34" height="186" fill="${F.hg.col}"/>
+          ${T(xs[3], 754, '真空', 18, F.vac.txt)}${T(xs[3], 870, '76', 20, '#fff')}${pill(xs[3], 1036, '丁', 'vac', 22)}`;
+    s += `<line x1="590" y1="794" x2="880" y2="794" stroke="${F.hg.txt}" stroke-width="3" stroke-dasharray="6 5"/>`;
+
+    // 下方解析
+    s += fadeIn(lt, 1.4, card(120, 1064, 840, 142, F.hg.light, F.hg.col, 3.5, 20) +
+      T(540, 1098, `丁管真空＝當時大氣壓力 ${ts('76 cmHg', F.atm.txt)}`, 22, C.ink) +
+      T(540, 1134, `甲：76＋38＝${ts('114', F.in.txt)}　｜　乙：76－70＝${ts('6', F.in.txt)}　｜　丙、丁：${ts('0', F.vac.txt)}`, 22, C.ink) +
+      T(540, 1180, `結論：${ts('P甲 ＞ P乙 ＞ P丙 ＝ P丁', F.atm.txt)}`, 28, C.ink));
+
+    s += caption(lt, '四根水銀管', F.hg.col, [
+      { at: .6, segs: [['管頂是真空']] },
+      { at: 2.0, segs: [['高度就是'], seg('atm', '氣壓', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 托里切利考題 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip(1, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 傾斜與換成水
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 616, bw, 604, '#fff', C.ink, 4, 24) +
+      pill(xs[0], 660, '① 傾斜與換水', 'hg', 24) +
+      hgTube(xs[0] - 28, 880, 26, 160, 120, true, 24, '') +
+      T(xs[0], 950, '管子傾斜：', 23, C.ink) +
+      T(xs[0], 986, `垂直高度仍是 ${ts('76 cm', F.hg.txt)}`, 23, C.ink) +
+      T(xs[0], 1030, '管頂接近真空', 21, F.vac.txt) +
+      card(xs[0] - 118, 1066, 236, 130, F.atm.light, F.atm.col, 3, 16) +
+      T(xs[0], 1112, '若換成水，1 公尺管子', 21, C.ink) +
+      T(xs[0], 1150, `會被水${ts('裝滿', F.atm.txt)}(可撐1033cm)`, 18, C.ink));
+
+    // ② 搬進真空室
+    s += fadeIn(lt, 1.8, card(xs[1] - bw / 2, 616, bw, 604, '#fff', F.in.col, 4, 24) +
+      pill(xs[1], 660, '② 搬進真空室', 'in', 24) +
+      `<rect x="${xs[1] - 90}" y="704" width="180" height="220" rx="16" fill="${F.vac.light}" stroke="${F.vac.col}" stroke-width="3.5" stroke-dasharray="7 5"/>` +
+      T(xs[1], 732, '真空室（外無氣壓）', 18, F.vac.txt) +
+      hgTube(xs[1], 900, 28, 130, 20, false, 0, '') +
+      T(xs[1], 972, '管頂留了少許空氣', 22, C.ink) +
+      T(xs[1], 1012, '搬進真空室後', 22, C.ink) +
+      T(xs[1], 1052, '管內空氣往下壓', 23, F.in.txt) +
+      card(xs[1] - 118, 1084, 236, 112, F.in.light, F.in.col, 3, 16) +
+      T(xs[1], 1132, '管內水銀面比管外', 21, C.ink) +
+      T(xs[1], 1170, ts('低', C.exc), 28, C.exc));
+
+    // ③ 水銀管與水管比一比
+    s += fadeIn(lt, 3.2, card(xs[2] - bw / 2, 616, bw, 604, '#fff', F.atm.col, 4, 24) +
+      pill(xs[2], 660, '③ 水銀管 vs 水管', 'atm', 24) +
+      `<rect x="${xs[2] - 88}" y="870" width="76" height="30" rx="6" fill="${F.hg.col}" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] - 62}" y="726" width="24" height="150" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] - 59}" y="766" width="18" height="110" fill="${F.hg.col}"/>
+       ${T(xs[2] - 50, 718, 'P', 20, F.vac.txt)}${T(xs[2] - 20, 862, 'Q', 20, F.atm.txt)}
+       <rect x="${xs[2] + 12}" y="870" width="76" height="30" rx="6" fill="#7fc3e8" stroke="${C.ink}" stroke-width="3"/>
+       <rect x="${xs[2] + 38}" y="726" width="24" height="150" rx="4" fill="#7fc3e8" stroke="${C.ink}" stroke-width="3"/>
+       ${T(xs[2] + 50, 718, 'R', 20, F.atm.txt)}${T(xs[2] + 80, 862, 'S', 20, F.atm.txt)}` +
+      T(xs[2], 958, '一大氣壓環境下：', 22, C.ink) +
+      T(xs[2], 998, `Q、S 液面＝${ts('1 atm', F.atm.txt)}`, 23, C.ink) +
+      T(xs[2], 1044, `水銀管頂 P＝${ts('0（真空）', F.vac.txt)}`, 22, C.ink) +
+      T(xs[2], 1094, `水管頂 R ${ts('＜ 1 atm', F.atm.txt)}`, 23, C.ink) +
+      T(xs[2], 1134, '但不是零！', 22, C.exc));
+
+    s += caption(lt, '考題怎麼問', F.in.col, [
+      { at: .6, segs: [['傾斜也只看']] },
+      { at: 2.0, segs: [seg('hg', '垂直高度', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 生活應用 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(3, lt);
+    const xs = [245, 540, 835], bw = 276;
+    // ① 吸盤
+    s += fadeIn(lt, .3, card(xs[0] - bw / 2, 618, bw, 598, '#fff', C.ink, 4, 24) +
+      pill(xs[0], 664, '① 吸盤', 'atm', 26) +
+      `<rect x="${xs[0] - 80}" y="720" width="16" height="180" rx="6" fill="#d6c6b2" stroke="${C.ink}" stroke-width="3.5"/>
+       <path d="M${xs[0] - 64} 750 c40 16 40 104 0 120 z" fill="${F.atm.body}" stroke="${C.ink}" stroke-width="4"/>
+       ${force(xs[0] + 44, 810, 48, 180, F.atm.col, '')}` +
+      T(xs[0], 960, '把裡面的空氣擠出去', 23, C.ink) +
+      T(xs[0], 1006, `外面的${ts('大氣壓力', F.atm.txt)}`, 24, C.ink) +
+      T(xs[0], 1048, '把吸盤壓在牆上', 23, C.ink) +
+      T(xs[0], 1106, '就能穩穩掛東西', 22, C.mute, 'middle', 700));
+
+    // ② 吸管
+    s += fadeIn(lt, 1.6, card(xs[1] - bw / 2, 618, bw, 598, '#fff', F.atm.col, 4, 24) +
+      pill(xs[1], 664, '② 吸管', 'atm', 26) +
+      `<polygon points="${xs[1] - 46},770 ${xs[1] + 46},770 ${xs[1] + 36},900 ${xs[1] - 36},900" fill="#fce4b8" stroke="${C.ink}" stroke-width="4"/>
+       <rect x="${xs[1] - 8}" y="716" width="16" height="170" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+       <rect x="${xs[1] - 5}" y="736" width="10" height="146" fill="#e59a3c"/>
+       ${force(xs[1] - 28, 740, 42, 90, F.atm.col, '')}` +
+      T(xs[1], 960, '吸走吸管裡的空氣', 23, C.ink) +
+      T(xs[1], 1006, `${ts('大氣壓力', F.atm.txt)}把飲料`, 24, C.ink) +
+      T(xs[1], 1048, `${ts('推', F.atm.txt)}進吸管裡！`, 26, C.ink) +
+      T(xs[1], 1106, '不是嘴巴直接把水吸上來', 20, C.mute, 'middle', 700));
+
+    // ③ 水壺小孔
+    s += fadeIn(lt, 3.0, card(xs[2] - bw / 2, 618, bw, 598, '#fff', F.in.col, 4, 24) +
+      pill(xs[2], 664, '③ 水壺的小孔', 'in', 26) +
+      `<rect x="${xs[2] - 52}" y="760" width="90" height="130" rx="16" fill="#d9e8f5" stroke="${C.ink}" stroke-width="4"/>
+       <path d="M${xs[2] - 52} 790 l-36 -20 v22 l36 18" fill="#d9e8f5" stroke="${C.ink}" stroke-width="3.5"/>
+       <circle cx="${xs[2] + 18}" cy="760" r="8" fill="#fff" stroke="${C.exc}" stroke-width="3.5"/>
+       ${force(xs[2] + 18, 706, 40, 90, F.atm.col, '')}` +
+      T(xs[2], 960, '密閉容器設計兩個開口', 22, C.ink) +
+      T(xs[2], 1006, '小孔讓空氣進去', 23, C.ink) +
+      T(xs[2], 1048, `內外${ts('氣壓相等', F.in.txt)}`, 24, C.ink) +
+      T(xs[2], 1106, '液體比較容易倒出來', 22, C.mute, 'middle', 700));
+
+    s += caption(lt, '生活應用', '#4f9a4a', [
+      { at: .6, segs: [['吸管喝飲料']] },
+      { at: 2.0, segs: [['靠'], seg('atm', '大氣壓力', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '大氣壓力不只往下，來自' + ts('四面八方', F.atm.txt) + '且垂直接觸面'],
+      ['陷阱二', '托里切利看的是' + ts('垂直高度', F.hg.txt) + '；傾斜、變粗都不會改變'],
+      ['陷阱三', '不是每處都是 1 atm，會隨' + ts('氣溫、海拔', C.exc) + '而改變'],
+      ['陷阱四', '用吸管喝飲料，是' + ts('大氣壓力', F.atm.txt) + '把飲料推上來'],
+      ['陷阱五', '真空包裝袋裡沒有氣體 → 上高山' + ts('不會', C.exc) + '膨脹'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 625 + i * 124;
+      s += fadeIn(lt, .3 + i * .6,
+        card(100, y, 730, 108, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 54, tag, 'exc', 24) +
+        T(250, y + 63, txt, 21, C.ink, 'start')
+      );
+    });
+    s += carbHike({ x: 912, y: 980, s: .55, mood: 'warn' });
+    s += `<rect x="854" y="792" width="116" height="72" rx="16" fill="${C.excL}" stroke="${C.exc}" stroke-width="4"/>${T(912, 838, '小心！', 28, C.exc)}`;
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['不是每個地方']] },
+      { at: 2.0, segs: [['都是 '], seg('atm', '1 atm', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (8s)
+  { dur: 8, f(lt) {
+    let s = routeStrip(-1, lt);
+    // 左：水銀管＋高山預覽
+    s += card(100, 618, 300, 602, '#fff', C.ink, 4, 24);
+    s += hgTube(200, 930, 28, 220, 170, true, 0, '76 cmHg');
+    s += mountain(315, 790, 140, 140);
+    s += carbHike({ x: 250, y: 1120, s: .48, mood: 'happy', wave: Math.sin(lt * 7) * 14 });
+
+    // 右：四格總結
+    const items = [
+      ['大氣壓力', '空氣重量、來自四面八方', 'atm'],
+      ['托里切利', '1 atm＝76 cmHg＝1033.6 gw/cm²', 'hg'],
+      ['密閉氣體', '體積變小壓力大；真空不膨脹', 'in'],
+      ['生活應用', '吸盤、吸管、水壺小孔', 'ok'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 618 + i * 154;
+      s += fadeIn(lt, .3 + i * .5, card(424, y, 556, 136, '#fff', C.ink, 4, 22) +
+        pillL(442, y + 68, k1, kind, 22) +
+        T(602, y + 76, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['氣壓', F.atm.col], ['實驗', F.in.col], ['數值', F.hg.col], ['生活', '#4f9a4a'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 1, 1, 2, 2, 0, 2, 1, 3, 4, null][i];
+  if (i === 0) return dots(0);
+  let s = text(540, 336, `空氣也會${ts('壓人', F.atm.txt)}嗎？`, 64) + dots(i);
+  const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  chips.forEach(([nm, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.atm.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-3 壓力';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

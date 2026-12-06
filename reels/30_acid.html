@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>30 酸有什麼本事？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 30 酸有什麼本事？（3-2 常見的酸、鹼性物質，12 頁）— 分鏡見 台詞/30_酸性物質_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  acid: { name: '酸性（H⁺）',  col: '#d0504a', txt: '#a83a35', light: '#f8dedc', body: '#eca29e', dark: '#a83a35' },
+  base: { name: '鹼性（OH⁻）', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  neu:  { name: '中性',        col: '#8a8a8a', txt: '#5e5e5e', light: '#ececec', body: '#c4c4c4', dark: '#5e5e5e' },
+  gas:  { name: '氣體',        col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+};
+const KEYS = ['acid', 'base', 'neu', 'gas'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.gas.col}" ${SW}/>${T(0, 9, '!', 18, C.ink)}`);
+
+// 戴護目鏡的小碳
+function carbGog(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  return chara({ ...CAST.carbon, ...o }) +
+    `<g transform="translate(${x},${y - 36 * s}) scale(${s})">
+      <rect x="-56" y="-22" width="48" height="30" rx="10" fill="#bde4fc" stroke="#fff" stroke-width="6"/>
+      <rect x="8" y="-22" width="48" height="30" rx="10" fill="#bde4fc" stroke="#fff" stroke-width="6"/>
+      <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#fff" stroke-width="6"/>
+    </g>`;
+}
+
+/* ====== 路線列 acidStrip(act) ====== */
+const ACID_NAMES = ['鹽酸', '醋酸', '硫酸', '硝酸'];
+function acidStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ACID_NAMES.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
+    const bCol = j === 3 ? '#9a5b25' : '#fff';
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.acid.light : '#f5f1ea'}" stroke="${on ? F.acid.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += G(x + 34, 565, .9, `<rect x="-9" y="-6" width="18" height="22" rx="4" fill="${bCol}" ${SW}/><rect x="-5" y="-14" width="10" height="8" rx="2" fill="#8e7f71" ${SW}/>`) +
+      T(x + 118, 574, nm, 26, on ? F.acid.txt : '#a89c8e');
+  });
+  return s;
+}
+
+/* ====== 酸鹼兩隊 teams(lt, o) ====== */
+function teams(lt, o = {}) {
+  const side = o.side ?? 'acid';
+  const opA = side === 'base' ? .35 : 1, opN = side === 'both' ? 1 : .35, opB = side === 'acid' ? .35 : 1;
+  let s = `<g opacity="${opA}">` + card(110, 620, 360, 440, F.acid.light, F.acid.col, 4) +
+    `<path d="M140 690 V635 L200 652 L140 669" fill="${F.acid.col}" ${SW}/>` + T(290, 668, '酸隊（H⁺）', 28, F.acid.txt) + `</g>`;
+  s += `<g opacity="${opN}">` + card(480, 620, 120, 440, F.neu.light, F.neu.col, 3.5) + T(540, 668, '中性', 24, F.neu.txt) + `</g>`;
+  s += `<g opacity="${opB}">` + card(610, 620, 360, 440, F.base.light, F.base.col, 4) +
+    `<path d="M640 690 V635 L700 652 L640 669" fill="${F.base.col}" ${SW}/>` + T(790, 668, '鹼隊（OH⁻）', 28, F.base.txt) + `</g>`;
+  return s;
+}
+
+/* ====== 四支試管 tubes(lt, o) ====== */
+function tubes(lt, o = {}) {
+  const cols = [F.acid.body, F.acid.body, F.base.body, '#e4e4e4'];
+  const nms = ['鹽酸', '醋酸', '氫氧化鈉', '蒸餾水'];
+  let s = '';
+  nms.forEach((nm, i) => {
+    const x = 210 + i * 220, react = o.react[i];
+    s += `<rect x="${x - 28}" y="715" width="56" height="190" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="4.5"/>`;
+    s += `<rect x="${x - 23}" y="785" width="46" height="114" rx="22" fill="${cols[i]}" opacity=".8"/>`;
+    if (o.add === 'marble') s += `<circle cx="${x - 8}" cy="884" r="6" fill="#fff" stroke="#9a9a9a" stroke-width="2"/><circle cx="${x + 8}" cy="886" r="6" fill="#fff" stroke="#9a9a9a" stroke-width="2"/>`;
+    if (o.add === 'mg') s += `<rect x="${x - 14}" y="878" width="28" height="8" rx="3" fill="#b4bac2" stroke="${C.ink}" stroke-width="2"/>`;
+    if (react) {
+      for (let b = 0; b < 4; b++) {
+        const by = 875 - ((lt * 70 + b * 22) % 85);
+        s += `<circle cx="${x + (b % 2 ? 10 : -10)}" cy="${by}" r="5.5" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="1.5"/>`;
+      }
+    } else if (lt >= 1.4) {
+      s += cross(x, 938, .75);
+    }
+    s += T(x, 978, nm, 24, react ? F.acid.txt : C.mute);
+  });
+  return s;
+}
+
+const tubeMini = (col, lbl) => `<rect x="-14" y="-36" width="28" height="72" rx="14" fill="#fff" ${SW}/><rect x="-10" y="-4" width="20" height="36" rx="10" fill="${col}"/>${T(0, 56, lbl, 22, C.ink)}`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, 32, '酸有什麼本事？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜3-2 常見的酸、鹼性物質', 36, F.acid.txt, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .6, `<ellipse cx="620" cy="1070" rx="44" ry="30" fill="#ffd942" ${SW}/>` +
+      `<circle cx="620" cy="1120" r="6" fill="#ffd942"/>` +
+      `<polygon points="560,1180 610,1148 680,1158 690,1190 565,1195" fill="#e6e2dc" ${SW}/>` +
+      `<circle cx="605" cy="1142" r="6" fill="${F.gas.col}"/><circle cx="635" cy="1136" r="7" fill="${F.gas.col}"/>`);
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbGog({ x: 330, y: 1120, s: .5 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [seg('acid', '酸', 1.4), ['有什麼本事？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '生活', f: lt => {   // 2 生活中的酸鹼
+    let s = acidStrip(null) + teams(lt, { side: 'both' });
+    [['酸梅', 725, .4], ['檸檬汁', 805, .9], ['酸辣湯', 885, 1.4], ['汽水（碳酸）', 965, 1.9]].forEach(([nm, y, at]) => {
+      s += fadeIn(lt, at, pill(290, y, nm, 'acid', 24));
+    });
+    [['蒸餾水', 760, 1.2], ['糖水', 850, 1.8]].forEach(([nm, y, at]) => {
+      s += fadeIn(lt, at, pill(540, y, nm, 'neutral', 20));
+    });
+    [['胃藥', 735, 2.2], ['肥皂', 835, 2.7], ['蘇打餅乾', 935, 3.2]].forEach(([nm, y, at]) => {
+      s += fadeIn(lt, at, pill(790, y, nm, 'base', 24));
+    });
+    s += fadeIn(lt, 3.8, card(110, 1075, 415, 110, '#fff', C.exc, 3.5) +
+      T(318, 1118, `浴廁清潔劑含${ts('鹽酸', C.exc)}`, 24) + T(318, 1158, '會腐蝕大理岩，不能洗大理岩', 22, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.4, card(555, 1075, 415, 110, '#fff', F.acid.col, 3.5) +
+      T(762, 1118, '檸檬汁、汽水', 24, F.acid.txt) + T(762, 1158, `能除掉熱水瓶${ts('水垢', F.acid.txt)}（碳酸鈣）`, 22, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.2, T(540, 1222, '酸和鹼都是電解質，水溶液能導電', 24, C.mute, 'middle', 700));
+    s += caption(lt, '生活中的酸鹼', F.acid.txt, [{ at: 1.5, segs: [['有'], seg('acid', '酸', 1.7), ['、有'], seg('base', '鹼', 2.2)] }, { at: 3.0, segs: [['也有'], seg('neu', '中性', 3.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '實驗', f: lt => {   // 3 酸＋大理岩
+    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 一小匙大理岩粉末', 'neutral', 24) + tubes(lt, { add: 'marble', react: [1, 1, 0, 0] }));
+    s += fadeIn(lt, 3.5, card(110, 1015, 860, 130, F.gas.light, F.gas.col, 4) +
+      T(540, 1068, `點燃火柴伸入集氣試管 → ${ts('火焰熄滅', C.exc)}！`, 28) +
+      T(540, 1118, '二氧化碳：不可燃、不助燃', 26, F.gas.txt));
+    s += fadeIn(lt, 4.8, T(540, 1198, '碳酸鈣 ＋ 鹽酸 → 氯化鈣 ＋ 水 ＋ 二氧化碳', 25, C.mute, 'middle', 700));
+    s += caption(lt, '酸＋大理岩', F.gas.txt, [{ at: 1.5, segs: [['酸＋大理岩']] }, { at: 3.5, segs: [['產生'], seg('gas', '二氧化碳', 3.8)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '實驗', f: lt => {   // 4 酸＋鎂帶
+    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 1 公分鎂帶', 'neutral', 24) + tubes(lt, { add: 'mg', react: [1, 1, 0, 0] }));
+    s += fadeIn(lt, 3.0, card(110, 1010, 415, 110, F.gas.light, F.gas.col, 4) +
+      T(318, 1054, `火柴靠近管口 → ${ts('「啵！」爆鳴', C.exc)}`, 24) + T(318, 1096, '氫氣：可燃！', 24, F.gas.txt));
+    s += fadeIn(lt, 4.0, card(555, 1010, 415, 110, '#fff', C.ink, 3.5) +
+      T(762, 1054, '鋅片也會產生氫氣', 24, F.acid.txt) + T(762, 1096, '銅、銀、金不會產生氫氣', 22, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.8, T(540, 1164, '鎂 ＋ 鹽酸 → 氯化鎂 ＋ 氫氣', 24, C.mute, 'middle', 700) +
+      warnTri(370, 1208, .85) + T(540, 1216, '試管口要遠離眼睛', 24, C.exc));
+    s += caption(lt, '酸＋鎂帶', F.gas.txt, [{ at: 1.5, segs: [['酸＋鎂帶']] }, { at: 3.0, segs: [['產生'], seg('gas', '氫氣', 3.3)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '酸的定義', f: lt => {   // 5 酸的定義
+    let s = acidStrip(null) + fadeIn(lt, .2, card(110, 618, 860, 118, F.acid.light, F.acid.col, 4) +
+      T(540, 666, `溶於水後，增加水溶液中${ts('氫離子（H⁺）', F.acid.txt)}濃度＝酸性物質`, 28) +
+      T(540, 712, '酸要溶於水才會表現酸性', 24, C.mute, 'middle', 800));
+    const eqs = [
+      ['氯化氫 → ', 'H⁺', ' ＋ Cl⁻'],
+      ['醋酸 → ', 'H⁺', ' ＋ 醋酸根離子'],
+      ['硫酸 → ', '2H⁺', ' ＋ SO₄²⁻'],
+      ['硝酸 → ', 'H⁺', ' ＋ NO₃⁻'],
+    ];
+    eqs.forEach(([l, h, r], i) => {
+      const y = 762 + i * 112;
+      s += fadeIn(lt, 1.0 + i * 1.1, card(150, y, 780, 88, '#fff', C.ink, 3.5, 18) +
+        T(390, y + 54, l, 28, C.ink, 'end') +
+        `<rect x="404" y="${y + 18}" width="88" height="52" rx="14" fill="${F.acid.light}" stroke="${F.acid.col}" stroke-width="3.5"/>` +
+        T(448, y + 54, h, 28, F.acid.txt) +
+        T(506, y + 54, r, 28, C.ink, 'start'));
+    });
+    s += caption(lt, '酸性物質', F.acid.txt, [{ at: 1.2, segs: [['溶於水']] }, { at: 2.5, segs: [['增加 '], seg('acid', 'H⁺', 2.8)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '酸的定義', f: lt => {   // 6 強酸與弱酸
+    let s = acidStrip(null);
+    s += fadeIn(lt, .2, card(110, 625, 415, 310, F.acid.light, F.acid.col, 4) +
+      pill(318, 668, '強酸（氯化氫）', 'acid', 24) +
+      `<circle cx="450" cy="668" r="20" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="3.5"/>` + T(450, 706, '很亮', 20, F.gas.txt) +
+      T(318, 790, 'H⁺  Cl⁻  H⁺  Cl⁻', 28, F.acid.txt) + T(318, 845, 'H⁺  Cl⁻  H⁺  Cl⁻', 28, F.acid.txt) +
+      T(318, 902, '幾乎全解離成離子', 24, C.ink));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 310, '#f5f5f3', C.ink, 4) +
+      pill(762, 668, '弱酸（醋酸）', 'neu', 24) +
+      `<circle cx="895" cy="668" r="20" fill="#fff4c4" stroke="${C.ink}" stroke-width="3.5"/>` + T(895, 706, '微亮', 20, C.mute) +
+      T(762, 790, '分子  分子  H⁺', 26, F.neu.txt) + T(762, 845, '分子  分子  分子', 26, F.neu.txt) +
+      T(762, 902, '大多維持完整分子', 24, C.ink));
+    s += fadeIn(lt, 2.8, card(110, 955, 860, 82, '#fff', C.ink, 3.5) +
+      T(540, 1006, `強酸＝硫酸、鹽酸、硝酸 ｜ 弱酸＝醋酸、碳酸`, 27));
+    s += fadeIn(lt, 4.0, card(110, 1055, 860, 155, '#fff', C.exc, 4) +
+      pillL(135, 1094, '濃度高不等於強', 'exc', 24) +
+      T(540, 1146, '1 M 醋酸 vs 0.1 M 鹽酸 → 鹽酸解離出的 H⁺ 較多、燈較亮', 24, C.ink, 'middle', 800) +
+      T(540, 1188, `強弱看的是${ts('解離程度', C.exc)}，不是看濃度！`, 26));
+    s += caption(lt, '強酸、弱酸', F.acid.txt, [{ at: 1.5, segs: [['強弱看'], seg('acid', '解離', 1.8)] }, { at: 4.0, segs: [['不是看濃度']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '酸的定義', f: lt => {   // 7 酸的反應
+    let s = acidStrip(null);
+    s += fadeIn(lt, .2, card(110, 625, 415, 220, F.acid.light, F.acid.col, 4) +
+      T(318, 685, 'H⁺ ＋ 鎂帶', 28, F.acid.txt) + T(318, 745, '↓', 26, C.ink) + pill(318, 800, '產生氫氣泡', 'gas', 26));
+    s += fadeIn(lt, 1.2, card(555, 625, 415, 220, F.acid.light, F.acid.col, 4) +
+      T(762, 685, 'H⁺ ＋ 碳酸鈣', 28, F.acid.txt) + T(762, 745, '↓', 26, C.ink) + pill(762, 800, '產生二氧化碳＋鈣離子', 'gas', 24));
+    s += fadeIn(lt, 2.4, card(110, 875, 415, 330, '#fff', C.ink, 4) +
+      pill(318, 922, '酸雨侵蝕', 'exc', 26) +
+      `<rect x="285" y="968" width="66" height="92" rx="10" fill="#d9d2c7" ${SW}/><circle cx="318" cy="958" r="24" fill="#d9d2c7" ${SW}/>` +
+      T(318, 1118, '石灰岩、大理岩雕像', 24, C.ink) + T(318, 1162, '被酸雨侵蝕剝落', 24, C.exc));
+    s += fadeIn(lt, 3.6, card(555, 875, 415, 330, '#fff', C.ink, 4) +
+      pill(762, 922, '蛋殼泡食醋', 'acid', 26) +
+      `<ellipse cx="670" cy="1020" rx="26" ry="34" fill="#f7ebd9" ${SW}/><ellipse cx="762" cy="1020" rx="22" ry="30" fill="#f7ebd9" ${SW} stroke-dasharray="6 4"/><text x="855" y="1030" font-size="28" font-weight="900" fill="${C.exc}" text-anchor="middle">消失</text>` +
+      T(762, 1118, '蛋殼（碳酸鈣）冒泡', 24, C.ink) + T(762, 1162, '幾天後蛋殼不見了', 24, F.acid.txt));
+    s += caption(lt, '酸的反應', F.acid.txt, [{ at: 2.0, segs: [['大理岩雕像']] }, { at: 3.0, segs: [['怕'], seg('acid', '酸雨', 3.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '四種酸', f: lt => {   // 8 鹽酸、醋酸
+    const act = lt >= 5.0 ? [0, 1] : 0;
+    let s = acidStrip(act);
+    s += fadeIn(lt, .3, card(110, 625, 415, 595, F.acid.light, F.acid.col, 4) +
+      pill(318, 672, '鹽酸（HCl 水溶液）', 'acid', 24) +
+      T(134, 735, '• 實驗室 37%，無色、有刺激性', 22, C.ink, 'start') +
+      T(134, 785, '• 開蓋冒酸霧，勿吸入或碰觸', 22, C.exc, 'start') +
+      T(134, 835, '• 工業鹽酸含雜質呈淡黃色', 22, C.ink, 'start') +
+      T(134, 885, '  用來清洗金屬表面', 22, C.ink, 'start') +
+      T(134, 935, '• 胃液含鹽酸：殺菌、助消化', 22, F.acid.txt, 'start') +
+      card(134, 975, 367, 215, '#fff', C.ink, 3, 16) +
+      T(318, 1022, '瓶口遇氨水瓶口', 22, C.ink) +
+      pill(318, 1082, '產生白煙（氯化銨固體）', 'neutral', 22) +
+      T(318, 1148, '反應產生新物質', 20, C.mute));
+    s += fadeIn(lt, 4.8, card(555, 625, 415, 595, '#fff', F.acid.col, 4) +
+      pill(762, 672, '醋酸（乙酸）', 'acid', 24) +
+      T(580, 745, '• 有刺鼻氣味', 24, C.ink, 'start') +
+      T(580, 815, '• 高純度 16.7℃ 凝固成冰狀', 22, C.ink, 'start') +
+      T(580, 860, `  俗稱${ts('冰醋酸', F.acid.txt)}`, 24, C.ink, 'start') +
+      T(580, 930, '• 食用醋含有醋酸', 24, F.acid.txt, 'start') +
+      T(580, 1000, '• 四種酸裡唯一的弱酸', 24, C.exc, 'start') +
+      G(762, 1120, 1.3, tubeMini(F.acid.body, '食用醋')));
+    s += caption(lt, '鹽酸、醋酸', F.acid.txt, [{ at: 1.5, segs: [['胃液有'], seg('acid', '鹽酸', 1.8)] }, { at: 5.0, segs: [['食用醋有'], seg('acid', '醋酸', 5.2)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '四種酸', f: lt => {   // 9 硫酸
+    let s = acidStrip(2);
+    s += fadeIn(lt, .2, pill(540, 648, '腐蝕性極強的無色液體，沸點高、不易揮發', 'acid', 24));
+    s += fadeIn(lt, .6, card(110, 695, 860, 185, '#fff', C.ink, 4) +
+      pillL(132, 735, '① 脫水性', 'acid', 24) +
+      `<rect x="140" y="782" width="44" height="44" rx="6" fill="#2b2b2b" ${SW}/>` +
+      T(205, 795, '濃硫酸滴方糖 → 變黑色的碳；在白紙畫 → 焦黑', 22, C.ink, 'start') +
+      T(205, 835, '把氫和氧以 2：1 拉成水（稀硫酸烘乾才慢慢變黑）', 21, C.mute, 'start'));
+    s += fadeIn(lt, 2.2, card(110, 898, 860, 175, F.acid.light, F.acid.col, 4) +
+      pillL(132, 938, '② 稀釋方法', 'acid', 24) +
+      check(315, 938, .65) + T(348, 946, '硫酸緩緩倒入水並攪拌', 24, C.ok, 'start') +
+      cross(675, 938, .65) + T(708, 946, '水倒入硫酸會噴濺！', 24, C.exc, 'start') +
+      T(540, 1020, '因為稀釋放出大量的熱，且硫酸密度比水大', 23, C.ink));
+    s += fadeIn(lt, 3.8, card(110, 1090, 860, 118, '#fff', C.ink, 3.5) +
+      T(540, 1134, '常見用途', 24, F.acid.txt) +
+      T(540, 1180, '醫藥  ｜  染料  ｜  肥料  ｜  造紙  ｜  鉛蓄電池', 24, C.ink));
+    s += caption(lt, '硫酸', F.acid.txt, [{ at: 1.5, segs: [['濃硫酸會'], seg('acid', '脫水', 1.8)] }, { at: 3.0, segs: [['稀釋要酸倒入水']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '四種酸', f: lt => {   // 10 硝酸
+    let s = acidStrip(3);
+    s += fadeIn(lt, .3, card(110, 630, 390, 500, '#fff', C.ink, 4) +
+      `<rect x="260" y="690" width="90" height="140" rx="14" fill="#9a5b25" ${SW}/><rect x="285" y="666" width="40" height="24" rx="4" fill="#6b4423" ${SW}/>` +
+      T(305, 770, 'HNO₃', 22, '#fff') +
+      T(305, 890, '見光會分解', 28, C.exc) +
+      T(305, 942, '產生紅棕色有毒的二氧化氮', 22, C.ink) +
+      pill(305, 1020, '裝棕色瓶・放陰暗處', 'acid', 22));
+    s += fadeIn(lt, 2.0, card(530, 630, 440, 500, F.acid.light, F.acid.col, 4) +
+      pill(750, 675, '硝酸 ＋ 銅片', 'acid', 24) +
+      G(640, 845, 1.3, tubeMini('#9a4a22', '濃硝酸')) +
+      pill(640, 995, '紅棕色二氧化氮', 'exc', 20) + T(640, 1038, '（有毒）', 20, C.exc) +
+      G(860, 845, 1.3, tubeMini('#bfe3f5', '稀硝酸')) +
+      pill(860, 995, '無色一氧化氮', 'neu', 20));
+    s += fadeIn(lt, 4.0, T(540, 1185, '銅不會和一般的酸產生氫氣，但會被硝酸溶解', 25, C.ink));
+    s += caption(lt, '硝酸', F.acid.txt, [{ at: 1.5, segs: [['見光會分解']] }, { at: 2.8, segs: [['要裝'], seg('acid', '棕色瓶', 3.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    const traps = [
+      ['陷阱一', `鎂帶＋鹽酸是${ts('氫氣', C.exc)}（不是氧氣）；大理岩想二氧化碳`],
+      ['陷阱二', `濃度高的弱酸導電不一定強；強弱看${ts('解離程度', C.exc)}`],
+      ['陷阱三', `稀釋硫酸要${ts('硫酸倒入水', C.exc)}（放出大量的熱）`],
+      ['陷阱四', `方糖變黑、大理岩冒泡、遇氨白煙都是${ts('化學變化', F.acid.txt)}`],
+    ];
+    let s = acidStrip('all');
+    traps.forEach(([hd, body], i) => {
+      const y = 630 + i * 150;
+      s += fadeIn(lt, .3 + i * 1.4, card(110, y, 860, 134, '#fff', C.exc, 4) +
+        pillL(135, y + 40, hd, 'exc', 24) + T(135, y + 102, body, 25, C.ink, 'start', 800));
+    });
+    s += carbGog({ x: 905, y: 690, s: .2, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['酸＋鎂是'], ['氫氣', C.exc, C.excL]] }, { at: 2.5, segs: [['不是氧氣']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = acidStrip('all');
+    const items = [
+      ['鹽酸', '胃液、酸霧、白煙', 110, 635],
+      ['醋酸', '冰醋酸、唯一弱酸', 555, 635],
+      ['硫酸', '脫水性、酸倒入水', 110, 845],
+      ['硝酸', '見光分解、棕色瓶', 555, 845],
+    ];
+    items.forEach(([nm, desc, x, y], i) => {
+      s += fadeIn(lt, .2 + i * .45, card(x, y, 415, 185, F.acid.light, F.acid.col, 4) +
+        pill(x + 207, y + 52, nm, 'acid', 28) + T(x + 207, y + 130, desc, 26, C.ink));
+    });
+    s += fadeIn(lt, 2.0, card(110, 1065, 650, 118, '#fff', C.ink, 4) +
+      T(435, 1114, `酸＋大理岩 → ${ts('二氧化碳', F.gas.txt)}`, 26) +
+      T(435, 1158, `酸＋鎂、鋅 → ${ts('氫氣', F.gas.txt)}`, 26));
+    s += carbGog({ x: 875, y: 1125, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+const CHIPS = [['生活', '#4f9a4a'], ['實驗', F.gas.col], ['酸的定義', F.acid.col], ['四種酸', '#e08a3c'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `${ts('酸', F.acid.txt)}有什麼本事？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 148, gap = 16, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 26, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.acid.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 50), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-2 常見的酸、鹼性物質';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

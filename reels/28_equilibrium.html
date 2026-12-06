@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>28 反應停下來了嗎？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-06 製作
+/* 28 反應停下來了嗎？（4-2 可逆反應與平衡，12 頁）— 分鏡見 台詞/28_可逆反應與平衡_分鏡腳本.md
+   主圖為「五格路線列＋雙向箭頭天平」：balance() 畫出正／逆反應箭頭、速率表與傾斜翹翹板。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  fwd:  { name: '正反應', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  rev:  { name: '逆反應', col: '#d0504a', txt: '#a83a35', light: '#f8dedc', body: '#eca29e', dark: '#a83a35' },
+  heat: { name: '熱',     col: '#e0a820', txt: '#a87a0c', light: '#fbf0cf', body: '#f0d27a', dark: '#a87a0c' },
+  eq:   { name: '平衡',   col: '#4f9a4a', txt: '#357a32', light: '#e0f0dd', body: '#a8d4a2', dark: '#357a32' },
+};
+const MAT = {
+  cuWhite: '#f4f4f0',
+  cuBlue:  '#3f8fd8',
+  yellow:  '#f2c81e',
+  orange:  '#e86a1c',
+  no2:     '#9a4a22',
+  water:   '#bfe3f5',
+};
+const KEYS = ['fwd', 'rev', 'heat', 'eq'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const carbChar = o => chara({ ...CAST.carbon, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const T = text;
+const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
+const stopwatch = `<circle r="18" fill="#fff" ${SW}/><rect x="-5" y="-24" width="10" height="6" rx="2" fill="${C.ink}"/><line x1="0" y1="0" x2="0" y2="-11" stroke="${C.exc}" stroke-width="3" stroke-linecap="round"/>`;
+const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.heat.col}" ${SW}/>${T(0, 9, '!', 18, C.ink)}`);
+
+/* ====== 路線列 eqStrip(act) ====== */
+const EQ_ICONS = [
+  `<rect x="-9" y="-9" width="18" height="20" rx="2" fill="#fff" ${SW}/><rect x="-7" y="1" width="14" height="8" fill="${MAT.water}"/><rect x="-12" y="-12" width="24" height="4" rx="2" fill="#9a9a9a" ${SW}/>`,
+  `<path d="M-13 -4 H13 l-5 -5 M13 4 H-13 l5 5" fill="none" stroke="${F.fwd.col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<path d="M-4 -14 h8 v5 l-2 14 h-4 l-2 -14 Z" fill="#fff" ${SW}/><circle cx="0" cy="11" r="3" fill="#e08a3c"/>`,
+  `<rect x="-4" y="-13" width="8" height="20" rx="4" fill="#fff" ${SW}/><circle cx="0" cy="9" r="6" fill="${C.exc}" ${SW}/>`,
+  `<polygon points="0,4 -6,12 6,12" fill="${C.ink}"/><line x1="-13" y1="3" x2="13" y2="3" stroke="${F.eq.col}" stroke-width="4" stroke-linecap="round"/>`,
+];
+const EQ_NAMES = ['動態平衡', '可逆反應', '濃度', '溫度', '新平衡'];
+function eqStrip(act) {
+  let s = ''; const w = 160, gap = 15, x0 = 540 - (5 * w + 4 * gap) / 2;
+  EQ_NAMES.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.eq.light : '#f5f1ea'}" stroke="${on ? F.eq.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += G(x + 26, 564, .88, EQ_ICONS[j]) + T(x + 98, 574, nm, nm.length >= 4 ? 22 : 24, on ? F.eq.txt : '#a89c8e');
+  });
+  return s;
+}
+
+/* ====== 雙向箭頭天平 balance(lt, o) ====== */
+function gauge(x, y, v, col, label) {
+  const ang = -72 + Math.max(0, Math.min(1, v)) * 144;
+  return `<g transform="translate(${x},${y})">
+    <path d="M-38 8 A38 38 0 0 1 38 8 Z" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+    <path d="M-28 4 A28 28 0 0 1 28 4" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+    <g transform="rotate(${ang})"><line x1="0" y1="4" x2="0" y2="-28" stroke="${col}" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="0" cy="4" r="6" fill="${C.ink}"/>
+    ${label ? T(0, 28, label, 19, col) : ''}
+  </g>`;
+}
+
+function balance(lt, o = {}) {
+  const vf = typeof o.vf === 'function' ? o.vf(lt) : (o.vf ?? .5);
+  const vr = typeof o.vr === 'function' ? o.vr(lt) : (o.vr ?? .5);
+  const cy = o.cy || 0, tilt = (vf - vr) * 12, rad = tilt * Math.PI / 180;
+  const pivX = o.pivX ?? 540, pivY = (o.pivY ?? 900) + cy;
+  const dx = 240, lx = pivX - dx * Math.cos(rad), ly = pivY - dx * Math.sin(rad);
+  const rx = pivX + dx * Math.cos(rad), ry = pivY + dx * Math.sin(rad);
+  const fwdW = 4 + vf * 10, revW = 4 + vr * 10;
+  const fwdCol = F.fwd.col, revCol = F.rev.col;
+  const gLeft = o.gaugeSide === 'left';
+  const ax0 = gLeft ? 290 : 210, ax1 = gLeft ? 730 : 750;
+  const gx = gLeft ? 190 : 845;
+  const fwdY = (o.fwdY ?? 695) + cy, revY = (o.revY ?? 1005) + cy;
+  let s = '';
+
+  // 正反應箭頭（上，往右）
+  s += `<line x1="${ax0}" y1="${fwdY}" x2="${ax1 - 18}" y2="${fwdY}" stroke="${fwdCol}" stroke-width="${fwdW}" stroke-linecap="round"/>`;
+  s += `<polygon points="${ax1},${fwdY} ${ax1 - 24},${fwdY - 15} ${ax1 - 24},${fwdY + 15}" fill="${fwdCol}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 3; i++) {
+    const p = ((lt * (.35 + vf * .85) + i / 3) % 1);
+    s += `<circle cx="${ax0 + 20 + p * (ax1 - ax0 - 50)}" cy="${fwdY}" r="${4.5 + vf * 2.5}" fill="#fff" stroke="${fwdCol}" stroke-width="2.5"/>`;
+  }
+  s += T((ax0 + ax1) / 2, fwdY - 18, o.fwdLabel || '正反應', 26, F.fwd.txt);
+
+  // 逆反應箭頭（下，往左）
+  s += `<line x1="${ax0 + 18}" y1="${revY}" x2="${ax1}" y2="${revY}" stroke="${revCol}" stroke-width="${revW}" stroke-linecap="round"/>`;
+  s += `<polygon points="${ax0},${revY} ${ax0 + 24},${revY - 15} ${ax0 + 24},${revY + 15}" fill="${revCol}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 3; i++) {
+    const p = ((lt * (.35 + vr * .85) + i / 3) % 1);
+    s += `<circle cx="${ax1 - 20 - p * (ax1 - ax0 - 50)}" cy="${revY}" r="${4.5 + vr * 2.5}" fill="#fff" stroke="${revCol}" stroke-width="2.5"/>`;
+  }
+  s += T((ax0 + ax1) / 2, revY + 34, o.revLabel || '逆反應', 26, F.rev.txt);
+
+  // 速率表＋相等小牌
+  s += gauge(gx, fwdY, vf, fwdCol, '正速率');
+  s += gauge(gx, revY, vr, revCol, '逆速率');
+  if (Math.abs(vf - vr) < .03) {
+    const eqX = gLeft ? gx + 68 : gx + 72;
+    s += `<rect x="${eqX - 24}" y="${(fwdY + revY) / 2 - 20}" width="48" height="40" rx="14" fill="${F.eq.light}" stroke="${F.eq.col}" stroke-width="3.5"/>` +
+      T(eqX, (fwdY + revY) / 2 + 10, '＝', 30, F.eq.txt);
+  }
+
+  // 支點與翹翹板
+  s += `<polygon points="${pivX},${pivY + 6} ${pivX - 28},${pivY + 52} ${pivX + 28},${pivY + 52}" fill="#8e7f71" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<g transform="translate(${pivX},${pivY}) rotate(${tilt})"><rect x="-300" y="-7" width="600" height="14" rx="7" fill="#c7b299" stroke="${C.ink}" stroke-width="4"/></g>`;
+
+  // 左盤與右盤
+  const pan = (px, py, label, sub, icon, badge) => {
+    let p = `<g transform="translate(${px},${py})">`;
+    p += `<path d="M-112 -14 H112 L94 4 H-94 Z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+    if (icon) p += icon;
+    if (label) p += T(0, -24, label, 24, C.ink);
+    if (sub) p += T(0, 28, sub, 20, C.mute, 'middle', 800);
+    if (badge) p += `<rect x="-42" y="-108" width="84" height="32" rx="16" fill="${badge.col}" stroke="${C.ink}" stroke-width="3"/>` + T(0, -85, badge.t, 20, badge.darkTxt ? C.ink : '#fff');
+    return p + '</g>';
+  };
+  s += pan(lx, ly, o.left, o.leftSub, o.leftIcon, o.leftBadge);
+  s += pan(rx, ry, o.right, o.rightSub, o.rightIcon, o.rightBadge);
+  return s;
+}
+
+/* ====== 實驗小圖 ====== */
+function waterCup(x, y, level = .55, lid = false, vapors = [], t = 0) {
+  const w = 136, h = 160, wy = h / 2 - 12 - level * 110, wh = h / 2 - 12 - wy;
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<rect x="${-w / 2 + 5}" y="${wy}" width="${w - 10}" height="${wh}" rx="6" fill="${MAT.water}"/>`;
+  s += `<line x1="${-w / 2 + 6}" y1="${wy}" x2="${w / 2 - 6}" y2="${wy}" stroke="#5da9d6" stroke-width="4"/>`;
+  if (lid) s += `<rect x="${-w / 2 - 10}" y="${-h / 2 - 14}" width="${w + 20}" height="18" rx="6" fill="#9a9a9a" stroke="${C.ink}" stroke-width="4"/>`;
+  vapors.forEach(v => {
+    const p = ((t * v.spd + v.ph) % 1);
+    const vx = v.x + Math.sin(p * 6 + v.ph * 5) * 8;
+    const vy = lid ? (wy - 10 - (p < .5 ? p * 2 : (1 - p) * 2) * (wy - (-h / 2 + 16))) : (wy - 10 - p * 120);
+    s += `<circle cx="${vx}" cy="${vy}" r="5.5" fill="#6ab5e8" stroke="${C.ink}" stroke-width="2" opacity="${lid ? .9 : 1 - p * .7}"/>`;
+  });
+  return s + '</g>';
+}
+const dish = (col, x = 0, y = -58) => `<g transform="translate(${x},${y})"><path d="M-42 0 H42 Q34 18 0 18 Q-34 18 -42 0 Z" fill="#fff" ${SW}/><path d="M-30 0 Q0 -20 30 0 Z" fill="${col}" stroke="#8c8c8c" stroke-width="2.5"/></g>`;
+const dropper = (x, y, col, dropT = 0) => `<g transform="translate(${x},${y})"><rect x="-12" y="-56" width="24" height="24" rx="10" fill="${C.exc}" ${SW}/><path d="M-8 -32 h16 l-4 34 h-8 Z" fill="#fff" ${SW}/>${dropT > 0 ? `<circle cx="0" cy="${12 + dropT * 26}" r="6" fill="${col}" stroke="${C.ink}" stroke-width="2"/>` : ''}</g>`;
+const testTube = (x, y, col, w = 44, h = 112) => `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${w / 2}" fill="#fff" ${SW}/><rect x="${-w / 2 + 4}" y="-6" width="${w - 8}" height="${h / 2 + 2}" rx="${(w - 8) / 2}" fill="${col}"/></g>`;
+const gasBottle = (x, y, col, alpha, label, hi = false) => `<g transform="translate(${x},${y})">
+  <rect x="-86" y="-82" width="172" height="164" rx="20" fill="${hi ? '#fff' : '#faf6ef'}" stroke="${hi ? C.exc : C.ink}" stroke-width="${hi ? 5.5 : 3.5}"/>
+  <rect x="-26" y="-56" width="52" height="82" rx="10" fill="#fff" ${SW}/><rect x="-22" y="-52" width="44" height="74" rx="7" fill="${col}" opacity="${alpha}"/>
+  <rect x="-14" y="-66" width="28" height="12" rx="3" fill="#8e7f71" ${SW}/>
+  ${T(0, 58, label, 26, hi ? C.exc : C.ink)}
+</g>`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${T(0, -16, '反應', 76)}${T(0, 92, '停下來了嗎？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${T(540, 850, '國二自然｜4-2 可逆反應與平衡', 38, F.fwd.txt, 'middle', 800)}</g>`;
+    s += fadeIn(lt, .6, waterCup(610, 1110, .55 + Math.sin(lt * 4) * .01, true, [{ x: -24, ph: 0, spd: .5 }, { x: 18, ph: .4, spd: .6 }], lt) +
+      T(770, 1140, '？', 110, C.exc));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += carbChar({ x: 330, y: 1120, s: .5 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.0, stopwatch, 408, 1110);
+    s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['反應'], ['停下來', C.exc, C.excL], ['了嗎？']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '平衡', f: lt => {   // 2 加蓋與未加蓋
+    let s = eqStrip(0);
+    const drop = Math.min(.32, Math.max(0, (lt - .6) * .07));
+    s += fadeIn(lt, .2, card(110, 625, 415, 595, '#fff', C.ink, 4) +
+      pill(318, 668, '未加蓋', 'rev', 28) +
+      waterCup(318, 845, .62 - drop, false, [{ x: -28, ph: 0, spd: .45 }, { x: 0, ph: .33, spd: .55 }, { x: 26, ph: .66, spd: .5 }], lt) +
+      T(318, 995, '水蒸氣飄出杯外，水量減少', 24, C.ink, 'middle', 800) +
+      T(318, 1048, '蒸發速率 ＞ 凝結速率', 28, F.rev.txt) +
+      cross(318, 1118, .95) + T(318, 1185, '無法達到平衡', 28, C.exc));
+    s += fadeIn(lt, 1.2, card(555, 625, 415, 595, F.eq.light, F.eq.col, 4) +
+      pill(762, 668, '有加蓋', 'eq', 28) +
+      waterCup(762, 845, .62, true, [{ x: -28, ph: 0, spd: .55 }, { x: 0, ph: .33, spd: .6 }, { x: 26, ph: .66, spd: .5 }], lt) +
+      T(762, 995, '水蒸氣留在杯內、又凝結落回', 24, C.ink, 'middle', 800) +
+      T(762, 1048, '蒸發速率 ＝ 凝結速率', 28, F.eq.txt) +
+      check(762, 1118, .95) + T(762, 1185, '一段時間後達到平衡', 26, F.eq.txt));
+    s += caption(lt, '加蓋與未加蓋', F.eq.txt, [{ at: 1.8, segs: [['加蓋：'], seg('eq', '蒸發＝凝結', 2.2)] }, { at: 3.8, segs: [['水量看起來不變']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '平衡', f: lt => {   // 3 動態平衡
+    let s = eqStrip(0);
+    s += fadeIn(lt, .2, balance(lt, {
+      left: '液態水', right: '水蒸氣', fwdLabel: '蒸發', revLabel: '凝結', vf: .5, vr: .5, gaugeSide: 'left', cy: 15,
+      leftIcon: `<rect x="-32" y="-84" width="64" height="30" rx="6" fill="${MAT.water}" ${SW}/>`,
+      rightIcon: `<circle cx="-18" cy="-68" r="9" fill="#8dc9f0" ${SW}/><circle cx="6" cy="-74" r="9" fill="#8dc9f0" ${SW}/><circle cx="22" cy="-62" r="9" fill="#8dc9f0" ${SW}/>`,
+    }));
+    // 右上放大鏡
+    s += fadeIn(lt, 1.2, `<g transform="translate(865,710)"><circle r="84" fill="#fff" stroke="${C.ink}" stroke-width="5"/><circle r="74" fill="#eef7fc"/>` +
+      [-36, -12, 14, 38].map((mx, j) => `<circle cx="${mx}" cy="${Math.sin(lt * 3.5 + j * 1.4) * 34}" r="8" fill="${F.fwd.col}" stroke="${C.ink}" stroke-width="2"/>`).join('') +
+      `<line x1="-60" y1="60" x2="-92" y2="92" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/>` +
+      T(0, 114, '分子一直上下跑', 21, F.fwd.txt) + `</g>`);
+    // 下方飽和食鹽水小卡
+    s += fadeIn(lt, 2.5, card(110, 1090, 860, 130, '#fff', C.ink, 4) +
+      `<g transform="translate(180,1155)"><rect x="-32" y="-38" width="64" height="76" rx="8" fill="#fff" ${SW}/><rect x="-28" y="-12" width="56" height="46" rx="4" fill="${MAT.water}"/><rect x="-22" y="24" width="44" height="8" rx="3" fill="#fff" stroke="#9a9a9a" stroke-width="2"/></g>` +
+      T(250, 1142, '飽和食鹽水：杯底有未溶完的鹽', 26, C.ink, 'start') +
+      T(250, 1188, `氯化鈉的${ts('解離', F.fwd.txt)}速率＝${ts('結合', F.rev.txt)}速率，也是${ts('動態平衡', F.eq.txt)}`, 25, C.ink, 'start', 800));
+    s += caption(lt, '動態平衡', F.eq.txt, [{ at: 1.5, segs: [['看起來不變']] }, { at: 3.2, segs: [['其實兩邊'], seg('eq', '都還在跑', 3.6)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '可逆', f: lt => {   // 4 硫酸銅
+    let s = eqStrip(1);
+    const isRev = lt >= 4.5;
+    const pHyd = k(lt, .8, 1.2), pDeh = k(lt, 4.5, 1.2);
+    const leftCol = isRev ? lerpC(MAT.cuBlue, MAT.cuWhite, pDeh) : lerpC(MAT.cuWhite, MAT.cuBlue, pHyd);
+    const vf = !isRev && lt >= .8 ? .8 : .35;
+    const vr = isRev ? .8 : .35;
+    s += fadeIn(lt, .15, balance(lt, {
+      left: '無水硫酸銅＋水', right: '含水硫酸銅＋熱',
+      fwdLabel: lt >= .8 && !isRev ? '正反應（放熱）' : '正反應',
+      revLabel: isRev ? '逆反應（吸熱）' : '逆反應',
+      vf, vr, cy: 40,
+      leftIcon: dish(leftCol),
+      rightIcon: dish(MAT.cuBlue),
+    }));
+    if (lt >= .8 && !isRev) {
+      s += fadeIn(lt, .8, dropper(300, 745, MAT.water, (lt - .8) % 1) +
+        pill(780, 760, '放熱！', 'heat', 26));
+    }
+    if (isRev) {
+      s += fadeIn(lt, 4.5, `<g transform="translate(905,945)"><rect x="-26" y="0" width="52" height="32" rx="8" fill="#d9cdbd" ${SW}/>${flame(0, 0, 44, lt)}</g>` +
+        pill(300, 780, '吸熱！', 'heat', 26));
+    }
+    s += fadeIn(lt, .4, card(140, 1110, 800, 95, F.heat.light, F.heat.col, 3.5) +
+      T(540, 1168, isRev ? '加熱含水硫酸銅 → 變回白色無水硫酸銅（吸熱）' : '無水硫酸銅（白）加水 → 變藍色含水硫酸銅（放熱）', 26, C.ink, 'middle', 800));
+    s += caption(lt, '硫酸銅', F.fwd.txt, [{ at: 1.0, segs: [['加水變藍、'], seg('heat', '放熱', 1.4)] }, { at: 4.6, segs: [['加熱變白、'], seg('heat', '吸熱', 5.0)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '可逆', f: lt => {   // 5 可逆反應
+    let s = eqStrip(1);
+    const pRev = k(lt, 1.0, .6);
+    s += fadeIn(lt, .15, card(110, 608, 860, 68, '#fff', C.ink, 4) +
+      T(340, 651, '無水硫酸銅 ＋ 水', 28) +
+      `<path d="M495 638 h80 l-12 -10" fill="none" stroke="${F.fwd.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      (pRev > 0 ? `<g opacity="${pRev}"><path d="M${575 - (1 - pRev) * 40} 650 H495 l12 10" fill="none" stroke="${F.rev.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>` : '') +
+      T(755, 651, '含水硫酸銅 ＋ 熱', 28));
+    s += fadeIn(lt, .5, balance(lt, {
+      left: '反應物', right: '生成物', vf: .5, vr: .5, fwdY: 730, pivY: 875, revY: 985,
+      leftIcon: dish(MAT.cuWhite), rightIcon: dish(MAT.cuBlue),
+    }));
+    s += fadeIn(lt, 2.2, card(110, 1068, 860, 76, F.fwd.light, F.fwd.col, 3.5) +
+      T(540, 1116, `產物可變回反應物，正與逆反應${ts('同時進行', F.fwd.txt)}＝${ts('可逆反應', F.fwd.txt)}`, 25, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(110, 1156, 860, 76, F.eq.light, F.eq.col, 3.5) +
+      T(540, 1204, `密閉時，正反應速率＝逆反應速率 → 達到${ts('化學平衡', F.eq.txt)}`, 25, C.ink, 'middle', 800));
+    s += caption(lt, '可逆反應', F.fwd.txt, [{ at: 1.4, segs: [['正、逆反應']] }, { at: 2.6, segs: [seg('fwd', '同時', 2.8), ['進行']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '濃度', f: lt => {   // 6 鉻酸鉀
+    let s = eqStrip(2);
+    s += fadeIn(lt, .2, testTube(168, 705, MAT.yellow) + T(168, 784, '鉻酸鉀溶液', 20, C.ink));
+    s += fadeIn(lt, .4, balance(lt, {
+      left: '2CrO₄²⁻ ＋ 2H⁺', right: 'Cr₂O₇²⁻ ＋ H₂O', vf: .5, vr: .5, cy: 15,
+      leftBadge: { t: '黃色', col: MAT.yellow, darkTxt: true },
+      rightBadge: { t: '橘紅', col: MAT.orange },
+    }));
+    s += fadeIn(lt, 2.0, card(110, 1070, 860, 74, '#fff', C.ink, 3.5) +
+      T(540, 1116, `平衡不是永久不變，${ts('濃度、溫度', C.exc)}改變，平衡就會改變`, 27, C.ink, 'middle', 800));
+    s += fadeIn(lt, 3.6, card(110, 1156, 860, 64, F.heat.light, F.heat.col, 3) +
+      warnTri(160, 1188, .95) +
+      T(555, 1197, '鉻酸鉀、二鉻酸鉀有毒性，使用要小心', 25, C.ink, 'middle', 800));
+    s += caption(lt, '鉻酸鉀', '#e08a3c', [{ at: 1.5, segs: [['黃色的鉻酸根']] }, { at: 3.0, segs: [['橘紅的'], ['二鉻酸根', MAT.orange, '#fde5d4']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '濃度', f: lt => {   // 7 加酸加鹼
+    let s = eqStrip(2);
+    const pAcid = k(lt, 1.0, 2.0), pBase = k(lt, 5.0, 2.0);
+    const isBase = lt >= 5.0;
+    const solCol = isBase ? lerpC(MAT.orange, MAT.yellow, pBase) : lerpC(MAT.yellow, MAT.orange, pAcid);
+    const vf = isBase ? (.85 - .5 * pBase) : (lt < 1.0 ? .5 : .5 + .35 * pAcid);
+    const vr = isBase ? (.35 + .5 * pBase) : (lt < 1.0 ? .5 : .5 - .15 * pAcid);
+    s += testTube(148, 705, solCol) + T(148, 784, isBase ? '變回黃色' : lt >= 1.0 ? '變橘紅色' : '鉻酸鉀', 20, C.ink);
+    s += balance(lt, {
+      left: '2CrO₄²⁻ ＋ 2H⁺', right: 'Cr₂O₇²⁻ ＋ H₂O', vf, vr, fwdY: 690, pivY: 885, revY: 995,
+      leftBadge: { t: '黃色', col: MAT.yellow, darkTxt: true },
+      rightBadge: { t: '橘紅', col: MAT.orange },
+    });
+    if (lt >= 1.0 && !isBase) {
+      s += fadeIn(lt, 1.0, dropper(300, 740, C.exc, Math.min(1, (lt - 1) * .9)) +
+        pill(540, 1094, '加酸：H⁺ 變多 → 有利正反應', 'fwd', 26));
+    }
+    if (isBase) {
+      s += fadeIn(lt, 5.0, dropper(300, 740, F.fwd.col, Math.min(1, (lt - 5) * .9)) +
+        pill(540, 1094, '加鹼：H⁺ 減少 → 有利逆反應', 'rev', 26));
+    }
+    s += fadeIn(lt, 1.2, card(110, 1140, 860, 82, '#fff', C.ink, 3.5) +
+      T(540, 1190, isBase ? '鹼性溶液減少 H⁺ → 反應向左移動 → 橘紅變黃色' : '酸性溶液增加 H⁺ → 反應向右移動 → 黃色變橘紅', 26, C.ink, 'middle', 800));
+    s += caption(lt, '濃度改變', '#e08a3c', [{ at: 1.5, segs: [['加酸變'], ['橘紅', MAT.orange, '#fde5d4']] }, { at: 5.2, segs: [['加鹼變'], ['黃', F.heat.txt, F.heat.light]] }]);
+    return s;
+  } },
+  { dur: 10, ch: '溫度', f: lt => {   // 8 二氧化氮
+    let s = eqStrip(3);
+    const isCold = lt >= 5.5, isHot = lt >= 2.0 && !isCold;
+    const pHot = k(lt, 2.0, 1.5), pCold = k(lt, 5.5, 1.5);
+    const vf = isCold ? (.8 - .45 * pCold) : isHot ? (.5 + .3 * pHot) : .5;
+    const vr = isCold ? (.35 + .45 * pCold) : isHot ? (.5 - .15 * pHot) : .5;
+    s += balance(lt, {
+      left: 'N₂O₄（無色）＋熱', right: '2NO₂（紅棕色）', vf, vr, fwdY: 660, pivY: 825, revY: 930,
+      leftBadge: { t: '無色', col: '#e6e0d6', darkTxt: true },
+      rightBadge: { t: '紅棕', col: MAT.no2 },
+    });
+    s += fadeIn(lt, .4, gasBottle(240, 1140, MAT.no2, .18, '冰水（淺）', isCold));
+    s += fadeIn(lt, .8, gasBottle(540, 1140, MAT.no2, .48, '室溫', false));
+    s += fadeIn(lt, 1.2, gasBottle(840, 1140, MAT.no2, .88, '熱水（深）', isHot));
+    if (isHot) s += fadeIn(lt, 2.0, pill(540, 1018, '升溫：熱增加 → 正反應 → NO₂ 變多（變深）', 'rev', 24));
+    if (isCold) s += fadeIn(lt, 5.5, pill(540, 1018, '降溫：熱減少 → 逆反應 → N₂O₄ 變多（變淺）', 'fwd', 24));
+    s += caption(lt, '溫度改變', F.heat.txt, [{ at: 2.2, segs: [['熱水'], ['變深', MAT.no2, '#f2dfd6']] }, { at: 5.7, segs: [['冰水'], seg('fwd', '變淺', 6.0)] }]);
+    return s;
+  } },
+  { dur: 9, ch: '溫度', f: lt => {   // 9 新平衡
+    let s = eqStrip(4);
+    const vf = t => t < .5 ? .5 : t < 2 ? .9 : t < 5 ? .9 - .3 * ((t - 2) / 3) : .6;
+    const vr = t => t < .5 ? .5 : t < 2 ? .3 : t < 5 ? .3 + .3 * ((t - 2) / 3) : .6;
+    s += balance(lt, { left: '反應物', right: '生成物', vf, vr, cy: -35 });
+    if (lt >= 5.0) s += popIn(lt, 5.0, pill(0, 0, '新的平衡！', 'eq', 32), 540, 760);
+    // 下方練習卡
+    s += fadeIn(lt, 1.8, card(110, 1068, 860, 162, '#fff', C.ink, 4) +
+      pill(225, 1106, 'A＋熱 ⇌ B', 'neutral', 24) +
+      T(355, 1114, '1. 平衡時正、逆反應都不會停：', 24, C.ink, 'start', 800) +
+      check(730, 1106, .65) + T(762, 1114, '都會繼續', 24, F.eq.txt, 'start') +
+      T(355, 1178, '2. 升溫有利吸熱的哪一邊？：', 24, C.ink, 'start', 800) +
+      check(730, 1170, .65) + T(762, 1178, '正反應', 24, F.fwd.txt, 'start'));
+    s += caption(lt, '新平衡', F.eq.txt, [{ at: 1.5, segs: [['條件改變後']] }, { at: 5.0, segs: [['會達到'], seg('eq', '新的平衡', 5.2)] }]);
+    return s;
+  } },
+  { dur: 10, ch: '平衡', f: lt => {   // 10 練習（倒放燒瓶＋冰塊）
+    let s = eqStrip(4);
+    s += fadeIn(lt, .2, card(110, 625, 860, 485, '#fff', C.ink, 4));
+    // 倒放圓底燒瓶（瓶口朝下塞住）
+    s += `<g transform="translate(460,885)">
+      <path d="M-28 110 V165 H28 V110 A120 120 0 1 0 -28 110 Z" fill="#f7fbff" stroke="${C.ink}" stroke-width="5"/>
+      <path d="M-112 10 A120 120 0 0 0 -28 110 V140 H28 V110 A120 120 0 0 0 112 10 Z" fill="${MAT.water}" opacity=".85"/>
+      <rect x="-24" y="148" width="48" height="24" rx="4" fill="#8e7f71" stroke="${C.ink}" stroke-width="3.5"/>
+    </g>`;
+    // 1秒：冰塊袋放瓶底（朝上那端）
+    if (lt >= 1.0) {
+      s += popIn(lt, 1.0, `<rect x="-66" y="-26" width="132" height="52" rx="18" fill="#d6eefc" stroke="${F.fwd.col}" stroke-width="4"/>${T(0, 10, '冰塊袋', 26, F.fwd.txt)}`, 460, 705);
+      // 水蒸氣凝結水滴
+      for (let i = 0; i < 4; i++) {
+        const y = 765 + ((lt * 45 + i * 22) % 85);
+        s += `<circle cx="${410 + i * 34}" cy="${y}" r="5.5" fill="${F.fwd.col}" opacity=".85"/>`;
+      }
+      s += fadeIn(lt, 1.4, pill(760, 745, '水蒸氣凝結 → 氣壓降低', 'fwd', 24));
+    }
+    // 3.5秒：水中冒泡
+    if (lt >= 3.5) {
+      for (let i = 0; i < 6; i++) {
+        const by = 990 - ((lt * 70 + i * 18) % 90);
+        s += `<circle cx="${410 + (i % 3) * 45}" cy="${by}" r="7" fill="#fff" stroke="${F.rev.col}" stroke-width="2.5"/>`;
+      }
+      s += fadeIn(lt, 3.8, pill(760, 910, '水再汽化 → 達到新平衡', 'rev', 24));
+    }
+    s += fadeIn(lt, 5.2, card(110, 1128, 860, 92, F.eq.light, F.eq.col, 3.5) +
+      T(540, 1184, '提示：這是物理變化（狀態改變），不是水分解！', 28, F.eq.txt));
+    s += caption(lt, '練習', F.eq.txt, [{ at: 1.5, segs: [['冰塊讓水蒸氣'], seg('fwd', '凝結', 1.8)] }, { at: 4.0, segs: [['水再'], seg('rev', '汽化', 4.3), ['補回來']] }]);
+    return s;
+  } },
+  { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
+    let s = eqStrip('all');
+    const traps = [
+      { y: 635, n: '陷阱一', t1: `反應${ts('沒有停止', C.exc)}、反應物沒用完，濃度也不一定相等`, t2: `正反應速率 ＝ 逆反應速率，且${ts('不為 0', C.exc)}！` },
+      { y: 840, n: '陷阱二', t1: '鉻酸鉀溶液看起來是黃色，不代表只有 CrO₄²⁻', t2: `兩種離子${ts('同時都在', F.fwd.txt)}，只是黃色的比較多！` },
+      { y: 1045, n: '陷阱三', t1: `改變${ts('容器形狀', C.exc)}不會改變平衡`, t2: '要改變「濃度」或「溫度」才會打破平衡！' },
+    ];
+    traps.forEach((tr, i) => {
+      s += fadeIn(lt, .3 + i * 1.6, card(110, tr.y, 860, 185, '#fff', C.exc, 4) +
+        pillL(135, tr.y + 42, tr.n, 'exc', 26) +
+        T(140, tr.y + 104, tr.t1, 26, C.ink, 'start', 800) +
+        T(140, tr.y + 152, tr.t2, 26, C.ink, 'start'));
+    });
+    s += carbChar({ x: 905, y: 700, s: .2, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['平衡'], ['不是停止', C.exc, C.excL]] }, { at: 2.5, segs: [['正、逆速率相等']] }]);
+    return s;
+  } },
+  { dur: 8, ch: 'all', f: lt => {   // 12 總整理
+    let s = eqStrip('all');
+    const rows = [
+      ['動態平衡', '加蓋水杯、飽和食鹽水', F.eq.light, F.eq.txt],
+      ['可逆反應', `硫酸銅：${ts('白', '#6f6f6f')} ⇌ ${ts('藍', MAT.cuBlue)}`, F.fwd.light, F.fwd.txt],
+      ['濃度改變', `鉻酸鉀：加酸${ts('橘紅', MAT.orange)}、加鹼${ts('黃', '#b58900')}`, '#fdecd9', '#b56015'],
+      ['溫度改變', `二氧化氮：${ts('熱深', MAT.no2)}、${ts('冷淺', F.fwd.txt)}`, F.heat.light, F.heat.txt],
+      ['新的平衡', `條件改變後 → ${ts('正速率 ＝ 逆速率', F.eq.txt)}`, F.eq.light, F.eq.txt],
+    ];
+    rows.forEach(([kNm, desc, bg, kCol], i) => {
+      const y = 635 + i * 102;
+      s += fadeIn(lt, .2 + i * .45, card(110, y, 860, 88, '#fff', C.ink, 3.5, 18) +
+        card(126, y + 14, 190, 60, bg, kCol, 3, 14) + T(221, y + 54, kNm, 28, kCol) +
+        T(345, y + 55, desc, 28, C.ink, 'start', 800));
+    });
+    s += carbChar({ x: 875, y: 1180, s: .32, t: lt, mood: 'happy' });
+    s += caption(lt, '總整理', F.eq.txt, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; }); const TOTAL = acc;
+
+/* ====== 頂部標題＋章節列＋進度點＋圖例＋頁尾 ====== */
+const CHIPS = [['平衡', F.eq.col], ['可逆', F.fwd.col], ['濃度', '#e08a3c'], ['溫度', F.heat.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(0);
+  return text(540, 336, `反應${ts('停下來', C.exc)}了嗎？`, 64) + dots(i) + chips(SCENES[i].ch);
+}
+function chips(ch) {
+  let s = ''; const w = 136, gap = 22, x0 = 540 - (5 * w + 4 * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.eq.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 30 + 56), total = ws.reduce((a, b) => a + b, 0) + W(note) * 22;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 13}" cy="1279" r="12" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 32, 1289, t, 30, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1287, note, 22, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-2 可逆反應與平衡';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>
