@@ -56,5 +56,7 @@ const CAST = {
   // 第 5 章系列主角「小碳」：深灰碳原子＋白色 C 字帽；身體深，所以臉墊淺色
   carbon: { name: '小碳', body: '#6b6b75', dark: '#3f3f47', face: '#ececf0', size: 1, acc: `<path d="M-52 -58 q52 -46 104 0 v10 h-104z" fill="#fff" stroke="#3b2f2a" stroke-width="6" stroke-linejoin="round"/><text x="0" y="-58" text-anchor="middle" font-size="32" font-weight="900" fill="#4a4a4a" font-family="Microsoft JhengHei, sans-serif">C</text>` },
   drop: { name: '水', body: '#9fd8ff', dark: '#4a9bd1', shape: 'drop', size: 1, acc: '' },
+  // 生殖章系列主角「小胞」：淡粉色細胞，肚子上一顆細胞核
+  cell: { name: '小胞', body: '#ffc9d3', dark: '#d9808f', size: 1, acc: `<circle cx="0" cy="50" r="20" fill="#d7c4f2" stroke="#3b2f2a" stroke-width="5"/><circle cx="6" cy="46" r="6" fill="#9b7fd0"/>` },
 };
 if (typeof module !== 'undefined') module.exports = { chara, CAST, STYLE };

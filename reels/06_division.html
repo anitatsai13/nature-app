@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>06 細胞分裂和減數分裂差在哪？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Claude] 於 2026-12-06 審閱修改
+/* 06 細胞分裂和減數分裂差在哪？（1-1 細胞的分裂，11 頁）— 分鏡見 台詞/06_細胞分裂_分鏡腳本.md
+   主圖「細胞工廠」：chromo() 畫染色體（藍＝爸爸、紅＝媽媽，複製後 X 形），A 線細胞分裂、B 線減數分裂。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  dad: { name: '來自爸爸', col: '#3a7fc4', txt: '#2d68a6', light: '#d8e8f8', body: '#93c1ec', dark: '#3a7fc4' },
+  mom: { name: '來自媽媽', col: '#e0565b', txt: '#c0392b', light: '#fde0e1', body: '#f4a3a6', dark: '#b8323d' },
+  mit: { name: '細胞分裂', col: '#3e9d5a', txt: '#2f7f47', light: '#d6f0de', body: '#8fd3a5', dark: '#3e9d5a' },
+  mei: { name: '減數分裂', col: '#f08a24', txt: '#b35f00', light: '#ffe2c4', body: '#ffb066', dark: '#c96a10' },
+};
+const KEYS = ['dad', 'mom', 'mit', 'mei'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* ====== 主圖：細胞工廠（染色體：藍＝爸爸、紅＝媽媽；複製後畫成 X 形） ====== */
+const DAD = F.dad.col, MOM = F.mom.col, GREY = '#9a9aa6';
+function chromo(x, y, h, col, dup = false, ang = 0, s = 1) {
+  if (s <= 0) return '';
+  const rod = r => `<rect x="-7" y="${-h / 2}" width="14" height="${h}" rx="7" fill="${col}" stroke="${C.ink}" stroke-width="3" transform="rotate(${r})"/>`;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang}) scale(${s})">${dup ? rod(-14) + rod(14) + `<circle r="5" fill="#fff" stroke="${C.ink}" stroke-width="2"/>` : rod(0)}</g>`;
+}
+const ALL = [['L', DAD], ['L', MOM], ['S', DAD], ['S', MOM]];
+const LEN = { L: 56, S: 34 };
+/* 一組染色體排成一列 */
+const set = (x, y, items, dup, sc = 1, gap = 30) => items.map((it, i) => chromo(x + (i - (items.length - 1) / 2) * gap * sc, y, LEN[it[0]] * sc, it[1], dup, 0, sc)).join('');
+const cellC = (x, y, R, inner = '', o = {}) => R <= 0 ? '' : `<circle cx="${x}" cy="${y}" r="${R}" fill="${o.fill || '#fff6f2'}" stroke="${o.stroke || C.ink}" stroke-width="${o.sw || 5}"/>` + inner;
+const popCell = (lt, a, x, y, R, inner, o) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q}) translate(${-x},${-y})">${cellC(x, y, R, inner, o)}</g>` : ''; };
+const lab = (x, y, str, size = 26, col = C.ink) => text(x, y, str, size, col, 'middle', 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${720 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${text(0, -14, `${ts('細胞分裂', F.mit.txt)}和`, 76)}${text(0, 90, `${ts('減數分裂', F.mei.txt)}差在哪？`, 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${text(540, 920, '國一自然｜1-1 細胞的分裂', 42, F.mom.txt, 'middle', 800)}</g>`;
+    const glow = lt > 1.2 ? .5 + .5 * Math.sin(lt * 5) : 0;
+    s += popCell(lt, .6, 560, 1080, 110, `<circle cx="560" cy="1080" r="70" fill="#efe6fb" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + `<g opacity="${.6 + .4 * glow}">${set(560, 1080, ALL, false, 1, 30)}</g>`);
+    s += popIn(lt, 1.4, pill(0, 0, '受精卵長大', 'neutral', 26), 820, 990) + popIn(lt, 1.7, pill(0, 0, '傷口癒合', 'neutral', 26), 850, 1090) + popIn(lt, 2.0, pill(0, 0, '像爸也像媽', 'neutral', 26), 820, 1190);
+    const q = back(lt, 1.0, .45);
+    if (q > 0) s += cellChar({ x: 250, y: 1120, s: .62 * q, t: lt, mood: 'happy' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.4, segs: [['長大、修補、像爸媽']] }, { at: 2.0, segs: [['都跟'], ['分裂', F.mit.txt, F.mit.light], ['有關？']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '染色體', f: lt => {   // 2 遺傳物質
+    const m = k(lt, 2.4, 1.2);   // 細絲 → 棒狀
+    let s = popCell(lt, .2, 330, 830, 190, `<circle cx="330" cy="830" r="118" fill="#efe6fb" stroke="${C.ink}" stroke-width="4"/>`);
+    s += fadeIn(lt, .4, lab(330, 610, '細胞核', 30));
+    if (lt > .5) {
+      let th = '';
+      for (let i = 0; i < 7; i++) { const a = i * 0.9; th += `<path d="M${330 + Math.cos(a) * 60} ${830 + Math.sin(a) * 50} q${30 * Math.sin(i)} -40 ${-40 * Math.cos(i * 2)} -10 t${50 * Math.sin(i * 3)} 30 t${-30} 40" fill="none" stroke="${i % 2 ? DAD : MOM}" stroke-width="5" stroke-linecap="round"/>`; }
+      s += `<g opacity="${k(lt, .5, .4) * (1 - m)}">${th}</g>`;
+    }
+    if (m > 0) s += `<g opacity="${m}">${set(330, 830, ALL, false, 1.25, 34)}</g>`;
+    s += fadeIn(lt, .8, lab(330, 1060, m > .5 ? '分裂時：棒狀的染色體' : '平常：細絲狀', 30, m > .5 ? '#6e44a8' : C.ink));
+    // 放大一條：DNA 纏在蛋白質上
+    const z = back(lt, 4.2, .5);
+    if (z > 0) {
+      s += `<path d="M${330 + 60} 800 L640 760" stroke="${C.mute}" stroke-width="3" stroke-dasharray="8 6" opacity="${Math.min(1, z)}"/>`;
+      s += `<g transform="translate(790,830) scale(${z})"><circle r="170" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+      for (let i = 0; i < 6; i++) s += `<circle cx="${-100 + i * 40}" cy="${Math.sin(i * 1.3) * 26}" r="17" fill="#ffd98a" stroke="${C.ink}" stroke-width="3"/>`;
+      s += `<path d="M-140 0 ${Array.from({ length: 28 }, (_, i) => `L${-140 + i * 10} ${Math.sin(i * .9) * 34 + Math.sin(i * 1.3 / 4) * 10}`).join(' ')}" fill="none" stroke="#8a5cc7" stroke-width="6" stroke-linecap="round"/>`;
+      s += text(-60, -96, 'DNA', 34, '#6e44a8') + text(60, 110, '蛋白質', 30, '#a87800') + `</g>`;
+    }
+    s += caption(lt, '遺傳物質', '#8a5cc7', [{ at: .8, segs: [['平常是細絲狀']] }, { at: 2.6, segs: [['分裂時變成'], ['染色體', '#6e44a8', '#ece2fa']] }, { at: 4.6, segs: [['染色體＝DNA＋蛋白質']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '染色體', f: lt => {   // 3 同源染色體
+    let s = '';
+    s += popIn(lt, .3, chromo(0, 0, 240, DAD, false, 0, 1), 250, 840) + popIn(lt, .6, chromo(0, 0, 240, MOM, false, 0, 1), 350, 840);
+    s += fadeIn(lt, 1.0, lab(250, 1000, '爸爸', 30, F.dad.txt) + lab(350, 1000, '媽媽', 30, F.mom.txt));
+    s += fadeIn(lt, 1.6, `<path d="M210 690 V670 H390 V690" fill="none" stroke="${C.ink}" stroke-width="4"/>` + text(300, 650, '同源染色體', 34));
+    s += fadeIn(lt, 2.2, lab(300, 1060, '大小、形狀相似', 28) + lab(300, 1100, '兩兩成對', 28));
+    const rows = [['生物', '染色體', '對數'], ['豌豆', '14 條', '7 對'], ['人類', '46 條', '23 對'], ['黑猩猩', '48 條', '24 對']];
+    rows.forEach((r, i) => {
+      const y = 700 + i * 84, a = 2.8 + i * .4;
+      s += fadeIn(lt, a, `<rect x="520" y="${y}" width="440" height="78" rx="${i ? 12 : 16}" fill="${i ? '#fff' : '#ece2fa'}" stroke="${C.ink}" stroke-width="3"/>` + r.map((c, j) => text(600 + j * 140, y + 50, c, i ? 30 : 28, i === 2 ? '#6e44a8' : C.ink, 'middle', i ? 800 : 900)).join(''));
+    });
+    s += fadeIn(lt, 4.8, lab(740, 1080, '同一種生物，數目都一樣', 26, C.mute));
+    s += caption(lt, '同源染色體', '#8a5cc7', [{ at: 1.6, segs: [['大小、形狀相似、成對']] }, { at: 2.2, segs: [['一條來自'], seg('dad', '爸爸'), ['、一條來自'], seg('mom', '媽媽')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '細胞分裂', f: lt => {   // 4 A 線：細胞分裂
+    let s = popIn(lt, .1, pill(0, 0, 'A 線：細胞分裂', 'mit', 32), 540, 590);
+    const Y = 860;
+    s += popCell(lt, .3, 170, Y, 90, set(170, Y, ALL, false, .9, 28)) + fadeIn(lt, .5, lab(170, Y + 130, '原本 4 條'));
+    s += fadeIn(lt, 1.4, arrowR(268, Y, 46));
+    s += popCell(lt, 1.6, 410, Y, 90, set(410, Y, ALL, true, .85, 36)) + fadeIn(lt, 1.8, lab(410, Y + 130, '① 複製 1 次'));
+    s += fadeIn(lt, 2.8, arrowR(508, Y, 46));
+    // 排到中間再分開
+    const sp = k(lt, 4.0, .9);
+    let mid = '';
+    ALL.forEach(([L, c], i) => { const yy = Y - 51 + i * 34; if (sp <= 0) mid += chromo(650, yy, LEN[L] * .8, c, true, 90, 1); else { mid += chromo(650 - 6 - 34 * sp, yy, LEN[L] * .8, c, false, 90, 1) + chromo(650 + 6 + 34 * sp, yy, LEN[L] * .8, c, false, 90, 1); } });
+    s += popCell(lt, 3.0, 650, Y, 90, `<path d="M650 ${Y - 82} V${Y + 82}" stroke="${C.mute}" stroke-width="3" stroke-dasharray="6 6"/>` + mid) + fadeIn(lt, 3.2, lab(650, Y + 130, '② 分開'));
+    s += fadeIn(lt, 5.0, arrowR(748, Y, 40));
+    s += popCell(lt, 5.3, 880, Y - 92, 74, set(880, Y - 92, ALL, false, .78, 25)) + popCell(lt, 5.5, 880, Y + 92, 74, set(880, Y + 92, ALL, false, .78, 25));
+    s += fadeIn(lt, 5.8, lab(880, Y + 200, '2 個，各 4 條', 26, F.mit.txt));
+    s += popIn(lt, 6.4, `<rect x="-330" y="-40" width="660" height="80" rx="40" fill="${F.mit.light}" stroke="${F.mit.col}" stroke-width="5"/>${text(0, 13, '1 個 → 2 個，染色體數目不變', 34, F.mit.txt)}`, 540, 1150);
+    s += caption(lt, 'A 線', F.mit.col, [{ at: 1.8, segs: [['複製 1 次、分裂 '], ['1', F.mit.txt, F.mit.light], [' 次']] }, { at: 5.8, segs: [['→2 個子細胞，數目'], ['不變', F.mit.txt, F.mit.light]] }]);
+    return s;
+  } },
+  { dur: 8, ch: '細胞分裂', f: lt => {   // 5 誰在做細胞分裂
+    let s = fadeIn(lt, .1, text(540, 600, '誰在做細胞分裂？', 38));
+    const P = [[130, 630, '變形蟲變兩隻'], [550, 630, '傷口長回來'], [130, 840, '種子發芽'], [550, 840, '受精卵長成胎兒']];
+    P.forEach(([x, y, nm], i) => {
+      const a = .4 + i * .6, q = k(lt, a, .4), cx = x + 140, cy = y + 90;
+      if (q <= 0) return;
+      let ic = '';
+      if (i === 0) { const d = 30 * k(lt, a + .3, 1); ic = `<ellipse cx="${cx - 10 - d}" cy="${cy}" rx="44" ry="34" fill="#c7e7b5" stroke="${C.ink}" stroke-width="4"/><ellipse cx="${cx + 10 + d}" cy="${cy}" rx="44" ry="34" fill="#c7e7b5" stroke="${C.ink}" stroke-width="4"/><circle cx="${cx - 10 - d}" cy="${cy}" r="10" fill="#7fb06a"/><circle cx="${cx + 10 + d}" cy="${cy}" r="10" fill="#7fb06a"/>`; }
+      else if (i === 1) { const c = 1 - k(lt, a + .3, 1.2); ic = `<rect x="${cx - 80}" y="${cy - 30}" width="160" height="60" rx="16" fill="#f7cfa8" stroke="${C.ink}" stroke-width="4"/><path d="M${cx - 50} ${cy} Q${cx} ${cy - 18 * c} ${cx + 50} ${cy}" fill="none" stroke="#d9534f" stroke-width="${2 + 6 * c}" stroke-linecap="round"/>`; }
+      else if (i === 2) { const g = k(lt, a + .3, 1.2); ic = `<ellipse cx="${cx}" cy="${cy + 30}" rx="40" ry="24" fill="#c9a77c" stroke="${C.ink}" stroke-width="4"/><path d="M${cx} ${cy + 10} V${cy + 10 - 60 * g}" stroke="#3e9d5a" stroke-width="6" stroke-linecap="round"/><ellipse cx="${cx + 18}" cy="${cy + 6 - 60 * g}" rx="${16 * g}" ry="${8 * g}" fill="#8fd3a5" stroke="${C.ink}" stroke-width="3"/>`; }
+      else { const g = k(lt, a + .3, 1.2); ic = `<circle cx="${cx - 60}" cy="${cy}" r="24" fill="#ffe3e8" stroke="${C.ink}" stroke-width="4"/>${arrowR(cx - 26, cy, 36)}<g opacity="${g}"><circle cx="${cx + 50}" cy="${cy}" r="40" fill="#ffd9c7" stroke="${C.ink}" stroke-width="4"/><circle cx="${cx + 62}" cy="${cy - 12}" r="16" fill="#ffc4a8" stroke="${C.ink}" stroke-width="3"/></g>`; }
+      s += `<g opacity="${q}"><rect x="${x}" y="${y}" width="400" height="190" rx="22" fill="#fff" stroke="${C.ink}" stroke-width="4"/>${ic}${text(x + 200, y + 172, nm, 26, C.ink, 'middle', 800)}</g>`;
+      s += popIn(lt, a + .8, check(0, 0, .7), x + 372, y + 26);
+    });
+    // 壁虎斷尾
+    s += fadeIn(lt, 3.6, `<rect x="130" y="1060" width="820" height="120" rx="22" fill="${C.excL}" stroke="${C.exc}" stroke-width="4"/>` +
+      `<g transform="translate(220,1120)"><ellipse rx="46" ry="18" fill="#e6c36a" stroke="${C.ink}" stroke-width="4"/><circle cx="46" cy="-6" r="16" fill="#e6c36a" stroke="${C.ink}" stroke-width="4"/><path d="M-46 0 q-30 6 -40 ${-10 + 10 * Math.sin(lt * 3)}" fill="none" stroke="#e6c36a" stroke-width="10" stroke-linecap="round"/></g>` +
+      text(300, 1110, '壁虎斷尾再長出來：', 28, C.ink, 'start', 800) + text(300, 1152, ts('是細胞分裂，但不算生殖', C.exc), 30, C.ink, 'start'));
+    s += caption(lt, '用途', F.mit.col, [{ at: .4, segs: [['生長、修補靠'], seg('mit', '細胞分裂')] }, { at: 3.6, segs: [['斷尾再長'], ['不算', C.exc, C.excL], ['生殖']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '減數分裂', f: lt => {   // 6 B 線：減數分裂
+    let s = popIn(lt, .1, pill(0, 0, 'B 線：減數分裂', 'mei', 32), 540, 590);
+    const Y = 860;
+    s += popCell(lt, .3, 150, Y, 82, set(150, Y, ALL, false, .85, 26)) + fadeIn(lt, .5, lab(150, Y + 120, '原本 4 條'));
+    s += fadeIn(lt, 1.2, arrowR(238, Y, 36));
+    s += popCell(lt, 1.4, 360, Y, 82, set(360, Y, ALL, true, .8, 34)) + fadeIn(lt, 1.6, lab(360, Y + 120, '① 複製 1 次'));
+    s += fadeIn(lt, 2.4, arrowR(448, Y, 36));
+    // 第一次分裂：同源染色體分開
+    const c1 = [['L', DAD], ['S', MOM]], c2 = [['L', MOM], ['S', DAD]];
+    s += popCell(lt, 2.6, 580, Y - 96, 66, set(580, Y - 96, c1, true, .78, 40)) + popCell(lt, 2.8, 580, Y + 96, 66, set(580, Y + 96, c2, true, .78, 40));
+    s += fadeIn(lt, 3.2, lab(580, Y + 196, '② 第一次分裂', 24) + lab(580, Y + 228, '同源染色體分開', 24, F.mei.txt));
+    s += fadeIn(lt, 4.2, arrowR(656, Y - 96, 34) + arrowR(656, Y + 96, 34));
+    // 第二次分裂：4 個細胞，每個 2 條
+    const fin = [[c1, Y - 150], [c1, Y - 50], [c2, Y + 50], [c2, Y + 150]];
+    fin.forEach(([c, yy], i) => s += popCell(lt, 4.5 + i * .15, 800, yy, 44, set(800, yy, c, false, .62, 30)));
+    s += fadeIn(lt, 5.2, lab(800, Y + 230, '③ 4 個，各 2 條', 24, F.mei.txt));
+    s += popIn(lt, 6.4, `<rect x="-330" y="-40" width="660" height="80" rx="40" fill="${F.mei.light}" stroke="${F.mei.col}" stroke-width="5"/>${text(0, 13, '1 個 → 4 個，染色體數目減半', 34, F.mei.txt)}`, 540, 1170);
+    s += caption(lt, 'B 線', F.mei.col, [{ at: 1.6, segs: [['複製 1 次、分裂 '], ['2', F.mei.txt, F.mei.light], [' 次']] }, { at: 5.2, segs: [['→4 個子細胞，數目'], ['減半', F.mei.txt, F.mei.light]] }]);
+    return s;
+  } },
+  { dur: 8, ch: '減數分裂', f: lt => {   // 7 2n 和 n
+    const G2 = [['L', GREY], ['L', GREY], ['S', GREY], ['S', GREY]];
+    let s = '';
+    s += popCell(lt, .2, 190, 720, 78, set(190, 720, G2, false, .8, 26), { fill: '#eef4fb' }) + fadeIn(lt, .4, lab(190, 830, '精母細胞', 26) + lab(190, 864, '46 條（2n）', 26, C.mute));
+    s += popCell(lt, .5, 190, 1010, 78, set(190, 1010, G2, false, .8, 26), { fill: '#fdeef0' }) + fadeIn(lt, .7, lab(190, 1120, '卵母細胞', 26) + lab(190, 1154, '46 條（2n）', 26, C.mute));
+    s += fadeIn(lt, 1.4, arrowR(286, 720, 80) + arrowR(286, 1010, 80) + lab(326, 870 + 10, '減數分裂', 26, F.mei.txt));
+    // 精子、卵
+    const q = back(lt, 2.0, .45);
+    if (q > 0) {
+      s += `<g transform="translate(500,720) scale(${q})"><path d="M40 0 q30 -16 60 0 t60 0" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/><ellipse rx="44" ry="34" fill="#eef4fb" stroke="${C.ink}" stroke-width="5"/>${set(0, 0, [['L', DAD], ['S', DAD]], false, .7, 26)}</g>`;
+      s += `<g transform="translate(500,1010) scale(${q})"><circle r="60" fill="#fdeef0" stroke="${C.ink}" stroke-width="5"/>${set(0, 0, [['L', MOM], ['S', MOM]], false, .8, 28)}</g>`;
+    }
+    s += fadeIn(lt, 2.4, lab(520, 800, '精子', 26) + lab(520, 834, '23 條（n）', 26, F.dad.txt) + lab(500, 1110, '卵', 26) + lab(500, 1144, '23 條（n）', 26, F.mom.txt));
+    s += fadeIn(lt, 3.4, `<path d="M640 740 Q720 760 760 840" fill="none" stroke="${C.ink}" stroke-width="5"/><path d="M590 990 Q720 960 760 900" fill="none" stroke="${C.ink}" stroke-width="5"/>` + lab(690, 880, '受精', 26, C.ok));
+    s += popCell(lt, 4.0, 860, 870, 92, set(860, 870, ALL, false, .9, 28), { fill: '#fff6f2' });
+    s += fadeIn(lt, 4.4, lab(860, 995, '受精卵', 28) + lab(860, 1030, '46 條（2n）', 28, C.ok));
+    s += fadeIn(lt, 5.2, lab(860, 1080, '同源染色體又成對', 26, '#6e44a8'));
+    s += caption(lt, '2n 和 n', F.mei.col, [{ at: 2.4, segs: [['精子、卵＝'], ['單套 n', F.mei.txt, F.mei.light]] }, { at: 4.4, segs: [['受精卵恢復'], ['雙套 2n', C.ok, C.okL]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '比較', f: lt => {   // 8 比較表
+    const R = [['比較', '細胞分裂', '減數分裂'], ['發生在', '全身體細胞', '睪丸、卵巢'], ['功能', '生長、修補', '產生精子、卵'], ['複製', '1 次', '1 次'], ['分裂', '1 次', '2 次'], ['子細胞', '2 個', '4 個'], ['染色體數', '不變 2n→2n', '減半 2n→n'], ['同源染色體', '不分開', '會分開']];
+    let s = '';
+    R.forEach((r, i) => {
+      const y = 588 + i * 70, a = .2 + i * .45, hot = i === 7;
+      const bg = i === 0 ? null : hot && lt > a + .5 ? C.excL : '#fff';
+      s += fadeIn(lt, a, (i === 0 ? `<rect x="120" y="${y}" width="230" height="64" rx="14" fill="#ececec" stroke="${C.ink}" stroke-width="3"/><rect x="358" y="${y}" width="298" height="64" rx="14" fill="${F.mit.light}" stroke="${F.mit.col}" stroke-width="4"/><rect x="664" y="${y}" width="298" height="64" rx="14" fill="${F.mei.light}" stroke="${F.mei.col}" stroke-width="4"/>`
+        : `<rect x="120" y="${y}" width="842" height="64" rx="14" fill="${bg}" stroke="${hot ? C.exc : '#d9cdbd'}" stroke-width="${hot ? 4 : 3}"/>`) +
+        text(235, y + 42, r[0], i === 0 ? 30 : 26, C.ink, 'middle', i === 0 ? 900 : 800) + text(507, y + 42, r[1], i === 0 ? 30 : 28, i === 0 ? F.mit.txt : C.ink, 'middle', i === 0 ? 900 : 800) + text(813, y + 42, r[2], i === 0 ? 30 : 28, i === 0 ? F.mei.txt : (hot || i === 4 || i === 5 || i === 6 ? F.mei.txt : C.ink), 'middle', i === 0 || hot ? 900 : 800));
+    });
+    s += caption(lt, '比一比', '#6f8aa0', [{ at: 3.6, segs: [['同源染色體分開']] }, { at: 3.9, segs: [['只發生在'], seg('mei', '減數分裂')] }]);
+    return s;
+  } },
+  { dur: 8, ch: '陷阱', f: lt => {   // 9 陷阱一：圖表判讀
+    let s = popIn(lt, .1, pill(0, 0, '考點：看圖判斷', 'exc', 28), 540, 588);
+    const chart = (x0, key, pts, a) => {
+      const w = 360, yb = 960, L = [];
+      let t = fadeIn(lt, a, `<path d="M${x0} 650 V${yb} H${x0 + w}" fill="none" stroke="${C.ink}" stroke-width="5"/>` + text(x0 + 10, 672, '染色體數目', 24, C.mute, 'start', 800) + text(x0 + w, yb + 34, '時間', 22, C.mute, 'end', 800) +
+        `<path d="M${x0} 860 H${x0 + w}" stroke="${C.mute}" stroke-width="2" stroke-dasharray="6 6"/>`);
+      const p = k(lt, a + .3, 2.2), n = Math.max(1, Math.floor(p * (pts.length - 1) * 10) / 10);
+      const P = pts.map(([px, py]) => [x0 + px * w, py]);
+      let d = `M${P[0][0]} ${P[0][1]}`;
+      for (let i = 1; i < P.length; i++) { const f = Math.max(0, Math.min(1, p * (P.length - 1) - (i - 1))); if (f <= 0) break; d += ` L${P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f} ${P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f}`; }
+      if (p > 0) t += `<path d="${d}" fill="none" stroke="${F[key].col}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>`;
+      return t;
+    };
+    s += chart(140, 'mit', [[0, 860], [.25, 860], [.3, 760], [.6, 760], [.65, 860], [1, 860]], .3);
+    s += chart(580, 'mei', [[0, 860], [.2, 860], [.25, 760], [.5, 760], [.55, 860], [.75, 860], [.8, 920], [1, 920]], 1.0);
+    s += fadeIn(lt, 3.4, lab(320, 1010, '上去 1 次、下來 1 次', 26) + text(320, 1056, ts('回到原點＝細胞分裂', F.mit.txt), 28));
+    s += fadeIn(lt, 4.2, lab(760, 1010, '上去 1 次、下來 2 次', 26) + text(760, 1056, ts('只剩一半＝減數分裂', F.mei.txt), 28));
+    s += fadeIn(lt, 4.6, `<path d="M${580 + 360} 860 v60" stroke="${C.exc}" stroke-width="4"/>` + text(930, 900, '一半', 24, C.exc, 'end'));
+    s += popIn(lt, 5.4, pill(0, 0, '看「終點」比「起點」低 → 減數分裂', 'exc', 28), 540, 1140);
+    s += caption(lt, '陷阱一', C.exc, [{ at: 5.4, segs: [['終點比起點'], ['低', C.exc, C.excL]] }, { at: 5.7, segs: [['→'], seg('mei', '減數分裂')] }]);
+    return s;
+  } },
+  { dur: 9, ch: '陷阱', f: lt => {   // 10 陷阱二：113 會考
+    let s = badge(lt, '113 會考', 870, 560);
+    s += fadeIn(lt, .2, `<rect x="120" y="606" width="840" height="130" rx="22" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + text(150, 656, '青蛙有 13 對染色體，其中 1 對是性染色體。', 28, C.ink, 'start', 800) + text(150, 706, '卵經減數分裂後，有幾條性染色體？', 28, C.ink, 'start', 800));
+    const opts = [['(A) 1 條', true], ['(B) 2 條', false], ['(C) 13 條', false], ['(D) 26 條', false]];
+    opts.forEach(([o, ok], i) => {
+      const x = 120 + i * 214, c = k(lt, 2.6 + i * .4, .35);
+      s += fadeIn(lt, 1.0 + i * .2, `<rect x="${x}" y="760" width="198" height="80" rx="18" fill="${ok && c > .5 ? C.okL : '#fff'}" stroke="${ok && c > .5 ? C.ok : '#d9cdbd'}" stroke-width="4"/>` + text(x + 99, 812, o, 30, C.ink, 'middle', 800));
+      if (c > 0) s += `<g opacity="${c}">${ok ? check(x + 180, 770, .6) : cross(x + 180, 770, .6)}</g>`;
+    });
+    s += fadeIn(lt, 4.4, lab(540, 892, '減數分裂後，每一對只剩一條 → 性染色體 1 條', 28, C.ok));
+    // 補一題：黑猩猩
+    s += fadeIn(lt, 5.4, `<rect x="120" y="940" width="840" height="220" rx="22" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + text(540, 990, '黑猩猩體細胞有 48 條染色體', 30));
+    s += popIn(lt, 6.0, `<rect x="-170" y="-50" width="340" height="100" rx="20" fill="${F.mit.light}" stroke="${F.mit.col}" stroke-width="4"/>${text(0, -8, '皮膚細胞', 28)}${text(0, 34, '48 條（不變）', 28, F.mit.txt)}`, 330, 1084);
+    s += popIn(lt, 6.4, `<rect x="-170" y="-50" width="340" height="100" rx="20" fill="${F.mei.light}" stroke="${F.mei.col}" stroke-width="4"/>${text(0, -8, '精子', 28)}${text(0, 34, '24 條（減半）', 28, F.mei.txt)}`, 750, 1084);
+    s += swap(lt, 4.4,
+      caption(lt, '陷阱二', C.exc, [{ at: .3, segs: [['卵有幾條性染色體？']] }]),
+      caption(lt, '陷阱二', C.exc, [{ at: 4.4, segs: [['減數分裂後']] }, { at: 4.7, segs: [['每一對只剩'], ['一條', C.exc, C.excL]] }]));
+    return s;
+  } },
+  { dur: 6.5, ch: 'all', f: lt => {   // 11 總整理
+    let s = '';
+    const cards = [['1 染色體', '#8a5cc7', ['DNA＋蛋白質', '同源染色體成對']], ['2 細胞分裂', F.mit.col, ['1 個 → 2 個', '數目不變（2n）']], ['3 減數分裂', F.mei.col, ['1 個 → 4 個', '減半，同源分開']], ['4 2n → n → 2n', '#6f8aa0', ['精子、卵：n', '受精卵：2n']]];
+    cards.forEach(([t, col, lines], i) => {
+      const x = i % 2 ? 550 : 110, y = i < 2 ? 580 : 900;
+      s += fadeIn(lt, .2 + i * .4, `<rect x="${x}" y="${y}" width="420" height="290" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="6"/><path d="M${x} ${y + 66} V${y + 28} Q${x} ${y} ${x + 28} ${y} H${x + 392} Q${x + 420} ${y} ${x + 420} ${y + 28} V${y + 66}Z" fill="${col}" stroke="${C.ink}" stroke-width="6"/>` +
+        text(x + 24, y + 46, t, 36, '#fff', 'start') + lines.map((L, j) => text(x + 24, y + 140 + j * 70, L, 33, C.ink, 'start', 800)).join(''));
+    });
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 12, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['染色體', '#8a5cc7'], ['細胞分裂', F.mit.col], ['減數分裂', F.mei.col], ['比較', '#6f8aa0'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `${ts('細胞分裂', F.mit.txt)}和${ts('減數分裂', F.mei.txt)}差在哪？`, 54) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.mom.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]), note = '＊顏色只用來分類';
+  const ws = items.map(([t]) => W(t) * 32 + 64), total = ws.reduce((a, b) => a + b, 0) + W(note) * 24;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 14}" cy="1279" r="13" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 36, 1290, t, 32, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1288, note, 24, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜1-1 細胞的分裂';
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

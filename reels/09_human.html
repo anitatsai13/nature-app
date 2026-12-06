@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>09 一個受精卵怎麼變成寶寶？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  /* 圖卡模式：一頁一頁切換 */
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Claude] 於 2026-12-06 審閱修改
+/* 09 一個受精卵怎麼變成寶寶？（1-3 有性生殖・人類，11 頁）— 分鏡見 台詞/09_人類的生殖_分鏡腳本.md
+   主圖「女性生殖器官正面圖」：femaleSys() 畫卵巢、輸卵管、子宮、陰道；along() 是卵沿右側輸卵管走的路線；route() 是上方的六步路線列。 */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  sp: { name: '精子', col: '#3a7fc4', txt: '#2d68a6', light: '#d8e8f8', body: '#93c1ec', dark: '#3a7fc4' },
+  ov: { name: '卵', col: '#e0565b', txt: '#c0392b', light: '#fde0e1', body: '#f4a3a6', dark: '#b8323d' },
+  zy: { name: '受精卵・胎兒', col: '#8a5cc7', txt: '#6e44a8', light: '#ece2fa', body: '#c4a6ee', dark: '#7a5cc0' },
+  mo: { name: '母體', col: '#f2a7b5', txt: '#c0506a', light: '#fde8ec', body: '#f7c6cf', dark: '#d77a8c' },
+};
+const KEYS = ['sp', 'ov', 'zy', 'mo'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+// 字寬（以字級為單位）：照微軟正黑體粗體實測，大寫約 .72、數字 .6、下標和空白 .3
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+
+/* ====== 小圖示 ====== */
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* ====== 主圖：女性生殖器官正面圖（卵巢 → 輸卵管 → 子宮 → 陰道） ====== */
+const SP = F.sp.col, OV = F.ov.col, ZY = F.zy.col, MO = F.mo.col, MOD = '#d77a8c';
+const lab = (x, y, str, size = 26, col = C.ink) => text(x, y, str, size, col, 'middle', 800);
+const cellChar = o => chara({ ...CAST.cell, ...o });
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const sperm = (x, y, s = 1, ang = 0) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${s})"><path d="M10 0 q14 -7 26 0 t26 0" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/><ellipse rx="11" ry="8" fill="${SP}" stroke="${C.ink}" stroke-width="3"/></g>`;
+const egg = (x, y, r = 14, col = '#fde0e1', nuc = OV) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="${C.ink}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r * .35}" fill="${nuc}"/>`;
+/* 胚：n＝細胞數（1、2、4、8…） */
+function embryo(x, y, r, n) {
+  if (n <= 1) return egg(x, y, r, '#efe6fb', ZY);
+  const m = Math.min(n, 8), rr = r * (m === 2 ? .52 : m === 4 ? .46 : .4);
+  let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/>`;
+  for (let i = 0; i < m; i++) { const a = i / m * Math.PI * 2 + .4, d = m === 2 ? r * .45 : r * .5; s += `<circle cx="${(x + Math.cos(a) * d).toFixed(1)}" cy="${(y + Math.sin(a) * d).toFixed(1)}" r="${rr.toFixed(1)}" fill="#c4a6ee" stroke="${C.ink}" stroke-width="2"/>`; }
+  return s;
+}
+/* 女性器官（區域座標；子宮中心在原點） */
+function femaleSys(o = {}) {
+  const { lining = 0, hi = null } = o;
+  const tube = (sd) => `M${sd * 82} -78 C${sd * 150} -110 ${sd * 230} -100 ${sd * 250} -40 C${sd * 262} -10 ${sd * 250} 10 ${sd * 236} 18`;
+  const H = (k, c) => hi === k ? C.exc : c;
+  let s = '';
+  [-1, 1].forEach(sd => {
+    s += `<path d="${tube(sd)}" fill="none" stroke="${C.ink}" stroke-width="26" stroke-linecap="round"/><path d="${tube(sd)}" fill="none" stroke="${H('tube', MO)}" stroke-width="16" stroke-linecap="round"/>`;
+    s += [0, 1, 2, 3].map(i => `<path d="M${sd * 236} 18 l${sd * (8 - i * 8)} ${14 + i * 2}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`).join('');
+    s += `<ellipse cx="${sd * 190}" cy="44" rx="40" ry="26" fill="${H('ovary', '#f7c6cf')}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<path d="M${sd * 150} 44 L${sd * 96} 10" stroke="${C.ink}" stroke-width="3"/>`;
+  });
+  s += `<path d="M-22 150 L-30 270 Q0 280 30 270 L22 150Z" fill="${H('vagina', MO)}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-100 -84 Q-112 70 -26 150 H26 Q112 70 100 -84 Q0 -116 -100 -84Z" fill="${H('uterus', MO)}" stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  const L = 8 + 14 * lining;
+  s += `<path d="M${-66 + L} -60 Q${-70 + L} 40 -8 112 H8 Q${70 - L} 40 ${66 - L} -60 Q0 -78 ${-66 + L} -60Z" fill="#fff1f3" stroke="${MOD}" stroke-width="${3 + 6 * lining}"/>`;
+  return s;
+}
+/* 卵沿右側輸卵管走的路線（區域座標） */
+const PATH = [[190, 44], [236, 22], [252, -30], [230, -88], [160, -102], [96, -80], [40, -40], [36, 6]];
+function along(t) {
+  t = Math.max(0, Math.min(1, t));
+  const seg = PATH.length - 1, f = t * seg, i = Math.min(seg - 1, Math.floor(f)), r = f - i;
+  return [PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * r, PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * r];
+}
+const STEPS = ['排卵', '受精', '分裂', '著床', '懷孕', '分娩'];
+function route(on) {
+  let s = '';
+  const w = 140, g = 12, x0 = 540 - (6 * w + 5 * g) / 2;
+  STEPS.forEach((nm, i) => {
+    const x = x0 + i * (w + g), lit = on.includes(i);
+    s += `<rect x="${x}" y="532" width="${w}" height="60" rx="30" fill="${lit ? ZY : '#fff'}" stroke="${lit ? C.ink : '#ddd2c3'}" stroke-width="${lit ? 4 : 3}"/>` + text(x + w / 2, 572, nm, 28, lit ? '#fff' : '#c4b6a5', 'middle', 900);
+    if (i < 5) s += `<path d="M${x + w + 2} 562 l8 0" stroke="#ddd2c3" stroke-width="3"/>`;
+  });
+  return s;
+}
+const fetus = (x, y, s = 1, ang = 0) => `<g transform="translate(${x},${y}) rotate(${ang}) scale(${s})"><path d="M-10 -40 C40 -50 60 10 30 46 C10 70 -40 60 -44 24 C-48 -6 -40 -34 -10 -40Z" fill="#f7cdb4" stroke="${C.ink}" stroke-width="4"/><circle cx="-14" cy="-56" r="34" fill="#f7cdb4" stroke="${C.ink}" stroke-width="4"/><path d="M-30 -60 q6 4 12 0" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/><path d="M8 40 q20 6 26 -10" fill="none" stroke="${C.ink}" stroke-width="4"/><path d="M-22 10 q-6 22 14 26" fill="none" stroke="${C.ink}" stroke-width="4"/></g>`;
+function womb(cx, cy, r, inner = '') {
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${MO}" stroke="${C.ink}" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${r * .82}" fill="#dff1fa" stroke="#7fb8d6" stroke-width="4" stroke-dasharray="10 6"/>${inner}`;
+}
+function male() {   // 男性器官示意（區域座標）
+  return `<path d="M-16 -70 V60 Q-16 90 0 92 Q16 90 16 60 V-70Z" fill="#f3d2bd" stroke="${C.ink}" stroke-width="4"/>` +
+    `<ellipse cx="-44" cy="74" rx="30" ry="36" fill="#cfe0f5" stroke="${C.ink}" stroke-width="4"/><ellipse cx="44" cy="74" rx="30" ry="36" fill="#cfe0f5" stroke="${C.ink}" stroke-width="4"/>` +
+    `<path d="M-44 40 C-90 0 -80 -90 -10 -60 M44 40 C90 0 80 -90 10 -60" fill="none" stroke="${SP}" stroke-width="8" stroke-linecap="round"/>` +
+    `<ellipse cy="-96" rx="56" ry="34" fill="#f6e3a8" stroke="${C.ink}" stroke-width="4"/>${text(0, -88, '膀胱', 20, '#8a6a3a', 'middle', 800)}`;
+}
+const numDot = (x, y, n, col = C.ink) => `<circle cx="${x}" cy="${y}" r="18" fill="${col}" stroke="#fff" stroke-width="3"/>${text(x, y + 9, n, 24, '#fff')}`;
+
+/* ====== 各頁 ====== */
+const SCENES = [
+  { dur: 4.5, ch: null, f: lt => {   // 1 封面
+    const p = back(lt, .05, .55);
+    let s = `<g transform="translate(540,${640 - (1 - p) * 120}) scale(${.6 + .4 * p})" opacity="${k(lt, 0, .25)}"><rect x="-430" y="-140" width="860" height="280" rx="60" fill="#fff" stroke="${C.ink}" stroke-width="8"/>
+      ${text(0, -16, ts('一個細胞', F.zy.txt), 76)}${text(0, 92, '怎麼變成寶寶？', 76)}</g>`;
+    s += `<g opacity="${k(lt, .4, .4)}">${text(560, 850, '國一自然｜1-3 有性生殖（人類）', 40, F.zy.txt, 'middle', 800)}</g>`;
+    s += popIn(lt, .8, embryo(0, 0, 26, 1), 260, 1040) + fadeIn(lt, .9, lab(260, 1100, '受精卵', 28, F.zy.txt));
+    const g = k(lt, 1.3, 1.0);
+    s += fadeIn(lt, 1.2, `<path d="M320 1040 H${320 + 300 * g}" stroke="${C.ink}" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round"/>`);
+    s += popIn(lt, 2.2, `<ellipse rx="90" ry="70" fill="#fff3d6" stroke="${C.ink}" stroke-width="5"/><circle cx="-30" cy="-6" r="42" fill="#f7cdb4" stroke="${C.ink}" stroke-width="4"/><circle cx="-42" cy="-10" r="4" fill="${C.ink}"/><circle cx="-18" cy="-10" r="4" fill="${C.ink}"/><path d="M-38 8 q8 6 16 0" fill="none" stroke="${C.ink}" stroke-width="3"/>`, 760, 1040) + fadeIn(lt, 2.4, lab(760, 1140, '寶寶', 28));
+    const q = back(lt, .8, .45);
+    if (q > 0) s += cellChar({ x: 170, y: 850, s: .4 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '封面', C.ink, [{ at: 1.4, segs: [['一個細胞']] }, { at: 2.2, segs: [['怎麼變成'], ['寶寶', F.zy.txt, F.zy.light], ['？']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '構造', f: lt => {   // 2 生殖器官
+    let s = fadeIn(lt, .1, card(110, 560, 420, 600, '#fff', SP, 5) + `<rect x="110" y="560" width="420" height="60" rx="22" fill="#d8e8f8" stroke="${SP}" stroke-width="5"/>` + text(320, 602, '男生', 32, SP));
+    s += fadeIn(lt, .1, card(550, 560, 420, 600, '#fff', OV, 5) + `<rect x="550" y="560" width="420" height="60" rx="22" fill="#fde0e1" stroke="${OV}" stroke-width="5"/>` + text(760, 602, '女生', 32, OV));
+    s += popIn(lt, .4, male(), 320, 790);
+    s += fadeIn(lt, .9, numDot(250, 864, '①', SP) + numDot(232, 760, '②', SP));
+    s += fadeIn(lt, 1.0, text(140, 960, '① 睪丸：製造精子、', 26, C.ink, 'start', 800) + text(194, 996, '分泌雄性激素', 26, C.ink, 'start', 800) + text(140, 1042, '② 輸精管：運送精子', 26, C.ink, 'start', 800));
+    s += popIn(lt, 2.0, `<g transform="scale(.62)">${femaleSys()}</g>`, 760, 760);
+    s += fadeIn(lt, 2.6, numDot(878, 787, '①', OV) + numDot(905, 730, '②', OV) + numDot(760, 760, '③', OV) + numDot(760, 912, '④', OV));
+    s += fadeIn(lt, 2.8, ['① 卵巢：製造卵、排卵', '② 輸卵管：受精地點', '③ 子宮：寶寶的房間', '④ 陰道：產道'].map((t, i) => text(574, 960 + i * 46, t, 26, i === 1 ? C.exc : C.ink, 'start', 800)).join(''));
+    s += fadeIn(lt, 4.6, lab(540, 1222, '精子數以億計；卵通常一次排出一顆', 28, F.zy.txt));
+    s += caption(lt, '生殖器官', F.zy.col, [{ at: 1.0, segs: [['睪丸產生'], ['精子', F.sp.txt, F.sp.light]] }, { at: 2.8, segs: [['卵巢產生'], ['卵', F.ov.txt, F.ov.light]] }]);
+    return s;
+  } },
+  { dur: 9, ch: '受精', f: lt => {   // 3 受精
+    const cx = 540, cy = 860, S = 1.25;
+    let s = route(lt < 2.6 ? [0] : [0, 1]);
+    s += fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys()}</g>`);
+    s += fadeIn(lt, .3, lab(cx - 190 * S, cy + 44 * S + 64, '卵巢', 26, C.mute) + lab(cx - 250 * S - 10, cy - 100 * S - 20, '輸卵管', 26, C.mute) + lab(cx, cy + 10, '子宮', 30, C.mute) + lab(cx + 120, cy + 250 * S, '陰道', 26, C.mute));
+    // 卵：卵巢 → 輸卵管中段
+    const te = .45 * k(lt, .6, 1.8), [ex, ey] = along(te);
+    const fert = k(lt, 4.4, .4);
+    // 精子：陰道 → 子宮 → 右輸卵管
+    const sw = k(lt, 2.2, 2.2);
+    if (fert < 1) for (let i = 0; i < 7; i++) {
+      const d = Math.max(0, Math.min(1, sw * 1.15 - i * .05)), wob = Math.sin(lt * 8 + i) * 6;
+      let x, y, ang;
+      if (d < .45) { const q = d / .45; x = (i - 3) * 6 + wob; y = 260 - q * 300; ang = -90; }
+      else { const q = (d - .45) / .55, [tx, ty] = along(.86 - q * (.86 - te)); x = tx + wob * .5 + (i - 3) * 4; y = ty + (i - 3) * 3; ang = Math.atan2(ty - (-40), tx - 40) * 180 / Math.PI; }
+      s += `<g opacity="${1 - fert}">${sperm(cx + x * S, cy + y * S, .9, ang)}</g>`;
+    }
+    if (lt > .6) s += fert > 0 ? `<g transform="translate(${cx + ex * S},${cy + ey * S}) scale(${1 + .3 * back(lt, 4.4, .5)})">${embryo(0, 0, 18, 1)}</g>` : egg(cx + ex * S, cy + ey * S, 16);
+    const fl = back(lt, 4.8, .45);
+    if (fl > 0) { const fx = cx + ex * S, fy = cy + ey * S; s += `<g transform="translate(${fx + 30},${fy - 20}) scale(${fl})"><path d="M0 0 V-90" stroke="${C.ink}" stroke-width="5"/><path d="M0 -90 H160 L140 -66 L160 -42 H0Z" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(76, -56, '受精地點', 26, '#fff')}</g>`; }
+    s += fadeIn(lt, .8, lab(cx + 330, cy + 120, '卵從卵巢排出', 24, F.ov.txt)) + fadeIn(lt, 2.4, lab(cx - 240, cy + 250, '精子從陰道游上來', 24, F.sp.txt));
+    s += caption(lt, '受精', ZY, [{ at: 4.6, segs: [['精子和卵在'], ['輸卵管', C.exc, C.excL], ['相遇']] }, { at: 5.2, segs: [['結合成受精卵']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '懷孕', f: lt => {   // 4 分裂、著床
+    const cx = 540, cy = 850, S = 1.15, lin = k(lt, .2, 1.2);
+    let s = route(lt < 4.6 ? [2] : [2, 3]);
+    s += fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys({ lining: lin })}</g>`);
+    const mv = k(lt, .8, 3.6), [x, y] = along(.45 + .55 * mv), n = mv < .2 ? 1 : mv < .45 ? 2 : mv < .7 ? 4 : 8;
+    const sink = k(lt, 4.6, .8);
+    s += `<g opacity="${1 - .25 * sink}">${embryo(cx + (x + 14 * sink) * S, cy + y * S, 16 + 4 * Math.min(1, mv * 2), n)}</g>`;
+    s += fadeIn(lt, 1.0, lab(cx + 300, cy - 190, '一邊移動一邊分裂', 26, F.zy.txt));
+    s += fadeIn(lt, 1.6, `<path d="M${cx - 150} ${cy + 140} L${cx - 62} ${cy + 60}" stroke="${C.mute}" stroke-width="3"/>` + lab(cx - 210, cy + 170, '子宮內膜變厚', 26, MOD));
+    s += popIn(lt, 5.2, pill(0, 0, '著床', 'zy', 30), cx + 150, cy + 30);
+    s += fadeIn(lt, 6.0, card(110, 1160, 860, 84, '#fffdf8', '#d9cdbd', 3) + text(140, 1214, '沒有受精 → 子宮內膜剝落、出血排出＝月經', 28, C.ink, 'start', 800));
+    s += caption(lt, '著床', ZY, [{ at: 1.0, segs: [['一邊分裂一邊移到子宮']] }, { at: 5.2, segs: [['著床', F.zy.txt, F.zy.light], ['在子宮內膜']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '懷孕', f: lt => {   // 5 胎盤和臍帶
+    const cx = 480, cy = 870, R = 230;
+    let s = route([4]);
+    s += popIn(lt, .1, womb(0, 0, R) + `<path d="M${R * .55} ${-R * .6} A${R * .82} ${R * .82} 0 0 1 ${R * .8} ${-R * .1} L${R * .66} ${-R * .08} A${R * .68} ${R * .68} 0 0 0 ${R * .44} ${-R * .5}Z" fill="#b8323d" stroke="${C.ink}" stroke-width="4"/>` +
+      `<path d="M${R * .58} ${-R * .3} C${R * .3} ${-R * .2} ${R * .2} ${R * .3} 20 30" fill="none" stroke="#c9a0e0" stroke-width="12" stroke-linecap="round"/><path d="M${R * .58} ${-R * .3} C${R * .3} ${-R * .2} ${R * .2} ${R * .3} 20 30" fill="none" stroke="${C.ink}" stroke-width="2" stroke-dasharray="4 8"/>` + fetus(-20, 10, 1.25, 10), cx, cy);
+    const L = [['子宮', cx - R - 20, cy - R + 20, 1.0], ['羊水', cx - 120, cy + 150, 1.4], ['胎兒', cx - 60, cy - 120, 1.8], ['胎盤', cx + R + 70, cy - 130, 2.2], ['臍帶', cx + R + 70, cy + 10, 2.6]];
+    L.forEach(([t, x, y, a]) => s += fadeIn(lt, a, lab(x, y, t, 30, t === '胎盤' || t === '臍帶' ? '#b8323d' : C.ink)));
+    s += fadeIn(lt, 2.2, `<path d="M${cx + R + 30} ${cy - 135} L${cx + R * .7} ${cy - R * .35}" stroke="${C.mute}" stroke-width="3"/><path d="M${cx + R + 30} ${cy + 5} L${cx + R * .38} ${cy - 10}" stroke="${C.mute}" stroke-width="3"/>`);
+    s += fadeIn(lt, 3.4, card(110, 1130, 860, 116, '#fff', C.ink) + text(140, 1178, `母體 → 胎兒：${ts('氧氣、養分', C.ok)}`, 28, C.ink, 'start', 800) + text(140, 1226, `胎兒 → 母體：${ts('二氧化碳、廢物', '#a87800')}`, 28, C.ink, 'start', 800));
+    s += popIn(lt, 5.0, `<path d="M0 -40 L46 40 H-46Z" fill="#ffd34d" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>${text(0, 30, '!', 40, C.ink)}`, 200, 1010) + fadeIn(lt, 5.2, lab(200, 1094, '血管不直接相連', 26, C.exc));
+    s += caption(lt, '胎盤和臍帶', '#b8323d', [{ at: 3.4, segs: [['靠'], ['胎盤、臍帶', '#b8323d', '#fde0e1'], ['交換物質']] }, { at: 5.2, segs: [['血管'], ['不直接相連', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 8, ch: '懷孕', f: lt => {   // 6 羊水、會穿過胎盤的物質
+    const sway = Math.sin(lt * 3) * 6;
+    let s = route([4]);
+    s += popIn(lt, .1, womb(0, 0, 170) + fetus(-6, 10 + sway, .95, sway), 300, 820);
+    s += fadeIn(lt, .8, lab(300, 1030, '羊水：減低震動', 28, '#1f78a8'));
+    const T = [['尼古丁（菸）', '#8a8a8a'], ['酒精', '#c0506a'], ['毒品', '#6e44a8'], ['病毒', '#3e9d5a']];
+    s += fadeIn(lt, 2.0, card(530, 610, 440, 420, '#fff', C.exc) + text(750, 660, '危險入侵者', 32, C.exc));
+    T.forEach(([t, col], i) => {
+      const y = 730 + i * 74, a = 2.4 + i * .4, mv = k(lt, a + .2, 1.0);
+      s += fadeIn(lt, a, `<circle cx="${580 + 160 * mv}" cy="${y - 10}" r="14" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + text(610, y, t, 28, C.ink, 'start', 800));
+    });
+    s += fadeIn(lt, 2.4, `<path d="M780 690 V1010" stroke="#b8323d" stroke-width="10" stroke-dasharray="16 10"/>` + text(800, 1012, '胎盤', 24, '#b8323d', 'start'));
+    s += popIn(lt, 4.6, pill(0, 0, '這些會穿過胎盤，影響寶寶發育', 'exc', 30), 540, 1110);
+    s += fadeIn(lt, 5.2, lab(540, 1200, '「一人吃兩人補」，吃壞東西也是兩人受害', 24, C.mute));
+    s += caption(lt, '羊水和保護', '#1f78a8', [{ at: .8, segs: [['羊水幫寶寶'], ['減震', '#1f78a8', '#d6eef9']] }, { at: 4.6, segs: [['菸、酒會穿過'], ['胎盤', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 8, ch: '懷孕', f: lt => {   // 7 懷孕時間軸
+    let s = route([4]);
+    const P = [[190, '受精卵', '0 週', () => embryo(0, 0, 22, 1), .3], [420, '8 週', '初具人形', () => fetus(0, 0, .45), 1.2], [650, '16 週', '可分辨男女', () => fetus(0, 0, .7), 2.1], [880, '38～40 週', '準備出生', () => fetus(0, 0, 1.0), 3.0]];
+    s += fadeIn(lt, .1, `<path d="M150 1000 H960" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M950 986 l16 14 l-16 14" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    P.forEach(([x, t1, t2, ic, a], i) => {
+      s += popIn(lt, a, ic(), x, 860 - i * 6);
+      s += fadeIn(lt, a, `<circle cx="${x}" cy="1000" r="12" fill="${i === 3 ? C.exc : ZY}" stroke="${C.ink}" stroke-width="3"/>` + lab(x, 1052, t1, 30, i === 3 ? C.exc : F.zy.txt) + lab(x, 1092, t2, 26));
+    });
+    s += popIn(lt, 4.2, pill(0, 0, '從受精到出生：約 38～40 週', 'zy', 32), 540, 1180);
+    s += caption(lt, '懷孕時間', ZY, [{ at: 4.2, segs: [['約 '], ['38～40 週', F.zy.txt, F.zy.light], ['出生']] }, { at: 1.4, segs: [['8 週有人的樣子']] }]);
+    return s;
+  } },
+  { dur: 8, ch: '分娩', f: lt => {   // 8 分娩、肚臍
+    let s = route([5]);
+    const pulse = lt > .8 && lt < 3.6 ? 1 + .04 * Math.sin(lt * 9) : 1;
+    s += fadeIn(lt, .1, `<g transform="translate(320,830) scale(${pulse})">${womb(0, 0, 160)}${fetus(0, 10, .9, 180)}</g><path d="M300 990 L292 1040 H348 L340 990Z" fill="${MO}" stroke="${C.ink}" stroke-width="4"/>`);
+    s += fadeIn(lt, .8, `<path d="M200 740 l-26 -16 M200 920 l-26 16 M440 740 l26 -16 M440 920 l26 16" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/>` + lab(320, 650, '子宮收縮（陣痛）', 26, C.exc));
+    s += fadeIn(lt, 1.6, `<path d="M320 1010 V1080" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M306 1066 l14 16 l14 -16" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` + lab(320, 1120, '由陰道產出', 26));
+    s += fadeIn(lt, 2.6, lab(320, 1160, '臍帶、胎盤再脫落排出', 24, C.mute));
+    s += fadeIn(lt, 3.6, card(550, 620, 420, 560, '#fff', C.ink) + text(760, 676, '肚臍怎麼來的？', 30));
+    const cut = k(lt, 4.4, .4), shrink = k(lt, 5.2, .8);
+    s += fadeIn(lt, 3.8, `<ellipse cx="760" cy="880" rx="120" ry="140" fill="#f7cdb4" stroke="${C.ink}" stroke-width="5"/>` +
+      `<path d="M760 880 Q${820 - 40 * shrink} ${820} ${880 - 120 * shrink} ${800 - 40 * shrink}" fill="none" stroke="#c9a0e0" stroke-width="${12 - 8 * shrink}" stroke-linecap="round" opacity="${1 - shrink}"/>` +
+      (cut > 0 && shrink < 1 ? `<path d="M830 800 l30 30 M860 800 l-30 30" stroke="${C.exc}" stroke-width="5" opacity="${cut * (1 - shrink)}"/>` : '') +
+      `<circle cx="760" cy="880" r="${4 + 8 * shrink}" fill="#d9a080" stroke="${C.ink}" stroke-width="3"/>`);
+    s += fadeIn(lt, 5.6, lab(760, 1080, '剪斷臍帶，脫落後的痕跡', 24) + lab(760, 1120, '＝肚臍（胎生動物的特徵）', 24, F.zy.txt));
+    s += caption(lt, '分娩', ZY, [{ at: 1.6, segs: [['子宮收縮，從'], ['陰道', F.zy.txt, F.zy.light], ['產出']] }, { at: 5.6, segs: [['肚臍是'], ['臍帶', '#b8323d', '#fde0e1'], ['留下的']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '分娩', f: lt => {   // 9 雙胞胎、試管嬰兒
+    let s = '';
+    const C2 = [[110, '同卵雙胞胎', '#3e9d5a', .2], [550, '異卵雙胞胎', '#f08a24', 2.6]];
+    C2.forEach(([x, t, col, a]) => s += fadeIn(lt, a, card(x, 560, 420, 520, '#fff', col, 5) + `<rect x="${x}" y="560" width="420" height="60" rx="22" fill="${col}" stroke="${C.ink}" stroke-width="4"/>` + text(x + 210, 602, t, 30, '#fff')));
+    // 同卵：1 卵 1 精 → 分成兩個
+    const sp1 = k(lt, 1.2, .8);
+    s += popIn(lt, .5, egg(0, 0, 24) + sperm(-46, -10, .8, 0), 200, 700) + fadeIn(lt, .9, arrowR(240, 700, 50));
+    s += popIn(lt, 1.0, `<circle cx="${-30 * sp1}" r="${24 - 4 * sp1}" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/><circle cx="${30 * sp1}" r="${24 - 4 * sp1}" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/>`, 400, 700);
+    s += fadeIn(lt, 1.6, lab(320, 780, '一個受精卵分成兩個', 24, '#2f7f47') + fetus(260, 880, .55) + fetus(380, 880, .55));
+    // 異卵：2 卵 2 精
+    s += popIn(lt, 2.9, egg(0, -26, 20) + sperm(-40, -30, .7, 0) + egg(0, 30, 20, '#fde0e1', '#f08a24') + sperm(-40, 26, .7, 0), 650, 700) + fadeIn(lt, 3.3, arrowR(690, 700, 50));
+    s += popIn(lt, 3.4, embryo(-26, 0, 20, 1) + `<circle cx="26" r="20" fill="#ffe2c4" stroke="${C.ink}" stroke-width="3"/>`, 840, 700);
+    s += fadeIn(lt, 3.8, lab(760, 780, '兩個不同的受精卵', 24, '#b35f00') + fetus(700, 880, .55) + `<g transform="translate(820,880) scale(.55)"><path d="M-10 -40 C40 -50 60 10 30 46 C10 70 -40 60 -44 24 C-48 -6 -40 -34 -10 -40Z" fill="#e8b892" stroke="${C.ink}" stroke-width="4"/><circle cx="-14" cy="-56" r="34" fill="#e8b892" stroke="${C.ink}" stroke-width="4"/></g>`);
+    const R = [['1 卵 1 精', '2 卵 2 精'], ['基因相同', '像兄弟姊妹'], ['性別一定相同', '可能一男一女']];
+    R.forEach(([a, b], i) => s += fadeIn(lt, 4.6 + i * .4, text(320, 970 + i * 40, a, 28, i === 2 ? '#2f7f47' : C.ink, 'middle', 900) + text(760, 970 + i * 40, b, 28, i === 2 ? '#b35f00' : C.ink, 'middle', 900)));
+    s += fadeIn(lt, 6.2, card(110, 1100, 860, 140, '#fffdf8', '#d9cdbd', 3) + text(140, 1150, '試管嬰兒：精子和卵在培養皿裡受精，', 27, C.ink, 'start', 800) + text(140, 1200, `再植回子宮著床——${ts('不是在試管裡長大', C.exc)}`, 27, C.ink, 'start', 800));
+    s += caption(lt, '雙胞胎', '#3e9d5a', [{ at: 1.6, segs: [['同卵：'], ['1 卵 1 精', '#2f7f47', '#d6f0de']] }, { at: 5.4, segs: [['龍鳳胎一定是'], ['異卵', '#b35f00', '#ffe2c4']] }]);
+    return s;
+  } },
+  { dur: 9, ch: '陷阱', f: lt => {   // 10 陷阱
+    const cx = 330, cy = 820, S = .9;
+    let s = fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys()}</g>`);
+    const M = [['甲', -190, 44], ['乙', -238, -60], ['丙', 0, 10], ['丁', 0, 220]];
+    M.forEach(([t, x, y], i) => s += popIn(lt, .4 + i * .2, `<circle r="22" fill="#fff" stroke="${C.exc}" stroke-width="4"/>${text(0, 9, t, 26, C.exc)}`, cx + x * S, cy + y * S));
+    const A = [['甲 卵巢', '製造卵'], ['乙 輸卵管', '受精'], ['丙 子宮', '胎兒發育'], ['丁 陰道', '產道（排尿是尿道）']];
+    A.forEach(([a, b], i) => s += fadeIn(lt, 1.4 + i * .6, card(620, 600 + i * 104, 350, 92, i === 1 ? C.excL : '#fff', i === 1 ? C.exc : '#d9cdbd', 3, 18) + text(640, 640 + i * 104, a, 28, C.ink, 'start') + text(640, 676 + i * 104, b, 24, i === 1 ? C.exc : C.mute, 'start', 800)));
+    const Q = [['受精在子宮進行', false], ['胎兒血液和母體相通', false], ['胎盤是物質交換的場所', true]];
+    Q.forEach(([t, ok], i) => {
+      const y = 1040 + i * 70, a = 4.4 + i * .6;
+      s += fadeIn(lt, a, card(110, y, 860, 60, ok ? C.okL : '#fff', ok ? C.ok : '#d9cdbd', 3, 16) + text(140, y + 41, t, 28, C.ink, 'start', 800));
+      s += popIn(lt, a + .4, ok ? check(0, 0, .65) : cross(0, 0, .65), 935, y + 30);
+    });
+    const q = back(lt, 6.4, .45);
+    if (q > 0) s += cellChar({ x: 520, y: 990, s: .26 * q, t: lt, mood: 'surprise' });
+    s += caption(lt, '陷阱', C.exc, [{ at: 2.0, segs: [['受精在'], ['輸卵管', C.exc, C.excL]] }, { at: 4.8, segs: [['不是子宮']] }, { at: 5.6, segs: [['母子血液'], ['不相通', C.exc, C.excL]] }]);
+    return s;
+  } },
+  { dur: 7, ch: 'all', f: lt => {   // 11 總整理
+    const cx = 540, cy = 860, S = 1.1;
+    let s = route([0, 1, 2, 3, 4, 5]);
+    s += fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys({ lining: 1 })}</g>`);
+    const B = [['① 卵巢', '排卵', cx - 330, 700, -190, 44], ['② 輸卵管', '受精', cx + 330, 700, 236, -60], ['③ 子宮', '著床、懷孕 38～40 週', cx + 290, 1050, 60, 40], ['④ 陰道', '分娩', cx - 290, 1150, -20, 230]];
+    B.forEach(([t, d, x, y, px, py], i) => s += fadeIn(lt, .3 + i * .4, `<path d="M${x} ${y} L${cx + px * S} ${cy + py * S}" stroke="${C.mute}" stroke-width="3"/>` + card(x - 150, y - 44, 300, 88, '#fff', ZY, 4, 18) + text(x, y - 6, t, 28, F.zy.txt) + text(x, y + 30, d, d.length > 6 ? 22 : 26, C.ink, 'middle', 800)));
+    const q = back(lt, 2.0, .45);
+    if (q > 0) s += cellChar({ x: 180, y: 1220, s: .24 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 12, mood: 'proud' });
+    s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
+    return s;
+  } },
+];
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['構造', '#6f8aa0'], ['受精', ZY], ['懷孕', '#c0506a'], ['分娩', '#e07a3a'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return dots(i);
+  let s = text(540, 336, `一個${ts('受精卵', F.zy.txt)}怎麼變成寶寶？`, 54) + dots(i);
+  const ch = SCENES[i].ch, w = 156, gap = 16, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 30, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? ZY : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]), note = '＊顏色只用來分類';
+  const ws = items.map(([t]) => W(t) * 32 + 64), total = ws.reduce((a, b) => a + b, 0) + W(note) * 24;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 14}" cy="1279" r="13" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 36, 1290, t, 32, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1288, note, 24, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜1-3 有性生殖（人類）';
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+/* ====== 圖卡模式：每頁播完動畫後停在完整畫面，點右半邊／▶ 下一頁、左半邊／◀ 上一頁、可滑動、鍵盤左右鍵 ====== */
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);   // 停在淡出前的完整畫面
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    // 嵌在學習網裡（iframe）時，最後一頁多一顆「看重點 ↓」捲到下面的重點表格；按鈕太多會擠，所以這頁 ↻ 先藏起來、◀ 只留箭頭
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };  // 動畫沒播完先跳到完整畫面
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  // 學習網重點段落的「🎞 圖卡第 N 頁」按鈕：網址 ?cards&p=N 直接開在第 N 頁，已開著的用 postMessage 翻頁
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>
