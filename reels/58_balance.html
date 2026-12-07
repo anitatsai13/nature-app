@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>58 天平怎麼秤才準？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 58 天平怎麼秤才準？（1-2 質量與密度的測量，10 頁）— 分鏡見 台詞/58_質量與天平_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  obj:  { name: '待測物', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  wt:   { name: '砝碼',   col: '#c9a227', txt: '#9a7a12', light: '#f7efcf', body: '#e6d48a', dark: '#9a7a12' },
+  zero: { name: '歸零',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  grav: { name: '重量',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['obj', 'wt', 'zero', 'grav'];
+const ROUTE = ['①歸零', '②秤量物品', '③砝碼總質量'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbTweez(x, y, s, mood = 'happy', t = 0) {
+  const tw = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M68 -10 l36 -30 l-8 -8 l-36 30" fill="#b9b9b9" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + tw;
+}
+
+function routeStrip(act) {
+  let s = ''; const w = 272, gap = 22, x0 = 540 - (3 * w + 2 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.wt.light : '#f5f1ea'}" stroke="${on ? F.wt.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 26, on ? F.wt.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function balance(x, y, sc = 1, o = {}) {
+  const tilt = o.tilt ?? 0, left = o.left ?? [], right = o.right ?? [];
+  const ang = tilt * 14, dy = Math.sin(ang * Math.PI / 180) * 140;
+  const fs = Math.ceil(20 / sc);
+  let s = `<g transform="translate(${x},${y}) scale(${sc})">`;
+  // 底座與中柱
+  s += `<rect x="-130" y="96" width="260" height="28" rx="10" fill="#d9cfc2" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="-16" y="-40" width="32" height="140" rx="6" fill="#e5d9c5" stroke="${C.ink}" stroke-width="4"/>`;
+  // 校準螺絲
+  s += `<circle cx="-186" cy="-40" r="14" fill="${F.zero.body}" stroke="${C.ink}" stroke-width="3.5"/>
+        <circle cx="186" cy="-40" r="14" fill="${F.zero.body}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  // 橫桿與指針
+  s += `<g transform="translate(0,-40) rotate(${ang})">
+    <line x1="-160" y1="0" x2="160" y2="0" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="0" y2="-66" stroke="${F.zero.col}" stroke-width="6" stroke-linecap="round"/>
+  </g>`;
+  // 刻度盤
+  s += `<path d="M-28 -108 a28 28 0 0 1 56 0" fill="none" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<line x1="0" y1="-116" x2="0" y2="-100" stroke="${F.zero.col}" stroke-width="4"/>`;
+  // 左秤盤
+  s += `<line x1="-140" y1="${-40 - dy}" x2="-140" y2="${-68 - dy}" stroke="${C.ink}" stroke-width="4"/>
+        <rect x="-210" y="${-78 - dy}" width="140" height="14" rx="7" fill="#c9b8a3" stroke="${C.ink}" stroke-width="3.5"/>`;
+  left.forEach((lbl, i) => {
+    s += `<rect x="${-195 + i * 20}" y="${-122 - dy}" width="110" height="44" rx="10" fill="${F.obj.light}" stroke="${F.obj.col}" stroke-width="3.5"/>`;
+    s += T(-140 + i * 20, -92 - dy, lbl, fs, F.obj.txt);
+  });
+  // 右秤盤
+  s += `<line x1="140" y1="${-40 + dy}" x2="140" y2="${-68 + dy}" stroke="${C.ink}" stroke-width="4"/>
+        <rect x="70" y="${-78 + dy}" width="140" height="14" rx="7" fill="#c9b8a3" stroke="${C.ink}" stroke-width="3.5"/>`;
+  right.forEach((lbl, i) => {
+    const isWt = /g$/.test(lbl);
+    const wBox = isWt ? 66 : 110, hBox = isWt ? 38 : 44;
+    const rx = isWt ? 74 + (i % 2) * 70 : 85, ry = -118 + dy - Math.floor(i / 2) * 42;
+    s += `<rect x="${rx}" y="${ry}" width="${wBox}" height="${hBox}" rx="8" fill="${isWt ? F.wt.light : F.obj.light}" stroke="${isWt ? F.wt.col : F.obj.col}" stroke-width="3"/>`;
+    s += T(rx + wBox / 2, ry + hBox * .72, lbl, fs, isWt ? F.wt.txt : F.obj.txt);
+  });
+  s += `</g>`;
+  if (o.labels) {
+    s += pill(x - 240 * sc, y - 110 * sc, '秤盤', 'neutral', 20) +
+         pill(x, y - 148 * sc, '指針', 'zero', 20) +
+         pill(x + 272 * sc, y - 40 * sc, '校準螺絲', 'zero', 20);
+  }
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += T(540, 608, '橘子與蘋果放上天平，指針偏向哪一邊？', 28, C.ink);
+    const tilt = lt < 2.8 ? Math.sin(lt * 5) * .25 : .25;
+    s += balance(590, 960, 1.1, { tilt, left: ['橘子'], right: ['蘋果'] });
+    s += carbTweez(190, 1110, .44, 'surprise', lt);
+    s += caption(lt, '封面', F.zero.col, [
+      { at: .4, segs: [['天平怎麼秤']] },
+      { at: 1.0, segs: [seg('zero', '才準', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 質量定義與比一比 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 110, F.obj.light, F.obj.col, 4, 22);
+    s += T(540, 606, `物體由物質組成，這些物質的${ts('總量', F.obj.txt)}多少 ＝ 物體的${ts('質量', F.obj.txt)}`, 28, C.ink);
+
+    // 砝碼一排
+    s += fadeIn(lt, .6, card(100, 670, 880, 130, '#fff', F.wt.col, 4, 22) +
+      T(540, 712, '組成物質越多，質量越大（標準砝碼由小到大）：', 22, F.wt.txt));
+    ['1 g', '2 g', '5 g', '10 g', '20 g', '50 g', '100 g'].forEach((w, i) => {
+      const bx = 148 + i * 114;
+      s += fadeIn(lt, .8 + i * .2, `<rect x="${bx}" y="732" width="84" height="48" rx="10" fill="${F.wt.light}" stroke="${F.wt.col}" stroke-width="3"/>${T(bx + 42, 764, w, 20, F.wt.txt)}`);
+    });
+
+    // 手掂 vs 天平
+    s += fadeIn(lt, 2.0, card(100, 824, 426, 392, '#fff', C.exc, 4, 24) +
+      pillL(124, 870, '用手掂一掂', 'exc', 22) + cross(476, 870, .75) +
+      T(313, 996, '只能大概感覺誰比較重', 23, C.ink) +
+      T(313, 1060, '主觀、不精確！', 26, C.exc));
+
+    s += fadeIn(lt, 2.8, card(554, 824, 426, 392, F.okL, C.ok, 4, 24) +
+      pillL(578, 870, '用天平測量', 'ok', 22) + check(930, 870, .75) +
+      balance(767, 1020, .62, { tilt: .25, left: ['橘子'], right: ['蘋果'] }) +
+      T(767, 1152, '指針偏向蘋果 → 客觀、精確！', 23, C.ok));
+
+    s += caption(lt, '質量', F.obj.col, [
+      { at: .6, segs: [['質量＝']] },
+      { at: 2.0, segs: [['物質的'], seg('obj', '總量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 質量與重量＋單位表 (10s)
+  { dur: 10, f(lt) {
+    // 地球 vs 月球
+    let s = card(100, 540, 426, 260, '#fff', F.obj.col, 4, 24);
+    s += pillL(124, 586, '在地球上的西瓜', 'obj', 22);
+    s += T(313, 666, `質量 ＝ ${ts('6 公斤', F.obj.txt)}`, 28, C.ink) +
+         T(313, 720, `重量 ＝ ${ts('6 公斤重', F.grav.txt)}`, 24, C.ink);
+
+    s += fadeIn(lt, 1.0, card(554, 540, 426, 260, '#fff', F.grav.col, 4, 24) +
+      pillL(578, 586, '搬到月球上的同一顆西瓜', 'grav', 22) +
+      T(767, 666, `質量還是 ${ts('6 公斤', F.obj.txt)}！`, 28, C.ink) +
+      T(767, 720, `重量 ＝ ${ts('1 公斤重', F.grav.txt)}`, 24, C.ink));
+
+    s += fadeIn(lt, 2.0, card(100, 818, 880, 96, F.grav.light, F.grav.col, 4, 20) +
+      T(540, 876, `質量${ts('不會隨地點改變', F.obj.txt)}；重量是所受的${ts('重力', F.grav.txt)}，會隨地點改變！`, 25, C.ink));
+
+    // 單位表
+    s += fadeIn(lt, 2.8, card(100, 932, 880, 284, '#fff', C.ink, 4, 24) +
+      pill(220, 974, '質量單位', 'obj', 20) + pill(480, 974, '符號', 'neutral', 20) + pill(760, 974, '換算為克', 'neutral', 20));
+    const units = [
+      ['公噸', 't', '10⁶ g', false],
+      ['公斤（基本單位）', 'kg', '10³ g', true],
+      ['公克', 'g', '1 g', false],
+      ['毫克', 'mg', '10⁻³ g', false],
+    ];
+    units.forEach(([nm, sym, val, hi], i) => {
+      const y = 1026 + i * 48;
+      s += fadeIn(lt, 3.0 + i * .35, (hi ? card(120, y - 16, 840, 42, F.obj.light, F.obj.col, 3, 10) : '') +
+        T(220, y + 12, nm, 20, hi ? F.obj.txt : C.ink) +
+        T(480, y + 12, sym, 20, hi ? F.obj.txt : C.ink) +
+        T(760, y + 12, val, 20, hi ? F.obj.txt : C.ink));
+    });
+
+    s += caption(lt, '質量與重量', F.obj.col, [
+      { at: .6, segs: [['到了月球']] },
+      { at: 2.0, segs: [seg('obj', '質量不變', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 歸零 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip(0);
+    const tilt = lt < 1.2 ? .2 : 0;
+    s += card(100, 616, 880, 390, '#fff', F.zero.col, 4, 24);
+    s += balance(540, 825, .86, { tilt, labels: true });
+    s += T(540, 984, tilt === 0 ? '✔ 指針指在正中央！' : '進行歸零...', 24, F.zero.txt);
+
+    s += fadeIn(lt, 1.6, card(100, 1026, 880, 90, F.zero.light, F.zero.col, 4, 20) +
+      T(540, 1080, '① 歸零：秤量前先旋轉兩側校準螺絲，讓指針指在正中央', 24, F.zero.txt));
+    s += fadeIn(lt, 2.8, card(100, 1132, 880, 86, F.obj.light, F.obj.col, 4, 20) +
+      T(540, 1184, `提醒：要秤藥品時，${ts('先放秤量紙，再歸零', F.zero.txt)}！`, 25, C.ink));
+
+    s += caption(lt, '歸零', F.zero.col, [
+      { at: .6, segs: [['先'], seg('zero', '歸零', .6)] },
+      { at: 2.0, segs: [['再秤量']] }
+    ]);
+    return s;
+  }},
+
+  // P5 秤量 (10s)
+  { dur: 10, f(lt) {
+    const act = lt < 2.5 ? [1] : [1, 2];
+    const r = lt < 1.0 ? ['50 g'] : lt < 1.8 ? ['50 g', '20 g'] : ['50 g', '20 g', '10 g'];
+    const tilt = lt < 1.0 ? -.3 : lt < 1.8 ? -.15 : 0;
+    let s = routeStrip(act);
+    s += card(100, 616, 880, 330, '#fff', F.wt.col, 4, 24);
+    s += balance(540, 748, .7, { tilt, left: ['待測物'], right: r });
+    s += T(540, 870, '② 待測物放左盤；砝碼夾「由大到小」夾砝碼放右盤；指針偏向較重的一方', 22, C.ink);
+    // 常見砝碼一排
+    ['100 mg', '200 mg', '500 mg', '1 g', '2 g', '5 g', '10 g', '20 g', '50 g', '100 g'].forEach((w, i) => {
+      const bx = 114 + i * 86;
+      s += `<rect x="${bx}" y="888" width="80" height="34" rx="8" fill="${F.wt.light}" stroke="${F.wt.col}" stroke-width="2.5"/>${T(bx + 40, 912, w, 20, F.wt.txt)}`;
+    });
+
+    s += fadeIn(lt, 2.5, card(100, 964, 880, 112, F.wt.light, F.wt.col, 4, 20) +
+      T(540, 1012, '③ 指針停在中央，或左右擺動幅度相等 → 達成平衡！', 23, F.wt.txt) +
+      T(540, 1054, '→ 待測物質量 ＝ 砝碼總質量', 24, C.ink));
+
+    s += fadeIn(lt, 3.6, card(100, 1094, 880, 122, '#fff', C.ink, 4, 20) +
+      T(540, 1142, '練習：50 g ＋ 20 g ＋ 10 g ＋ 200 mg ＋ 100 mg', 23, C.ink) +
+      T(540, 1190, `＝ 50 ＋ 20 ＋ 10 ＋ 0.20 ＋ 0.10 ＝ ${ts('80.30 g', F.wt.txt)}`, 26, C.ink));
+
+    s += caption(lt, '秤量', F.wt.col, [
+      { at: .6, segs: [['左物右碼']] },
+      { at: 2.0, segs: [seg('wt', '由大到小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 秤 4 g 小蘇打粉 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.zero.col, 4, 24);
+    s += pillL(126, 586, '正確順序：秤 4 g 小蘇打粉', 'zero', 22);
+    const steps = [
+      ['乙', '左盤放\n秤量紙', 'obj', .3],
+      ['甲', '調校準螺絲\n歸零', 'zero', 1.1],
+      ['丁', '右盤放\n4 g 砝碼', 'wt', 1.9],
+      ['丙', '慢慢加\n小蘇打粉到平衡', 'ok', 2.7],
+    ];
+    steps.forEach(([tag, desc, kind, at], i) => {
+      const x = 122 + i * 214, [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, 636, 198, 210, kind === 'ok' ? C.okL : F[kind].light, kind === 'ok' ? C.ok : F[kind].col, 3.5, 18) +
+        pill(x + 99, 686, tag, kind, 24) +
+        T(x + 99, 766, l1, 20, C.ink) +
+        T(x + 99, 804, l2, 20, kind === 'ok' ? C.ok : F[kind].txt));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 904, 880, 144, C.okL, C.ok, 4, 22) +
+      check(156, 976, .9) +
+      T(210, 984, '注意事項 ①：秤之前先歸零 → 減少測量誤差', 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 4.2, card(100, 1070, 880, 146, C.okL, C.ok, 4, 22) +
+      check(156, 1143, .9) +
+      T(210, 1128, '注意事項 ②：用砝碼夾拿砝碼，不用手直接拿', 24, C.ink, 'start') +
+      T(210, 1178, '→ 避免手汗、髒汙讓砝碼生鏽！', 22, C.exc, 'start'));
+
+    s += caption(lt, '秤藥品', F.zero.col, [
+      { at: .6, segs: [['先放紙']] },
+      { at: 2.0, segs: [['再'], seg('zero', '歸零', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 電子天平 (10s)
+  { dur: 10, f(lt) {
+    // 左：電子天平大圖
+    let s = card(100, 540, 380, 676, '#fff', F.zero.col, 4, 24);
+    s += pillL(124, 586, '電子天平構造', 'zero', 22);
+    s += `<rect x="160" y="700" width="260" height="24" rx="8" fill="#d9cfc2" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="140" y="730" width="300" height="170" rx="18" fill="#eef4fa" stroke="${C.ink}" stroke-width="4"/>
+          <rect x="160" y="760" width="150" height="60" rx="8" fill="#cdeed9" stroke="${C.ink}" stroke-width="3"/>
+          ${T(235, 798, '0.00 g', 26, C.ok)}
+          <circle cx="338" cy="774" r="14" fill="${F.zero.col}" stroke="${C.ink}" stroke-width="3"/>
+          <line x1="352" y1="774" x2="372" y2="774" stroke="${F.zero.col}" stroke-width="3"/>
+          ${T(376, 782, '歸零', 20, F.zero.txt, 'start')}
+          <circle cx="338" cy="836" r="14" fill="${C.exc}" stroke="${C.ink}" stroke-width="3"/>
+          <line x1="352" y1="836" x2="372" y2="836" stroke="${C.exc}" stroke-width="3"/>
+          ${T(376, 844, '電源', 20, C.exc, 'start')}`;
+    s += T(290, 676, '秤盤', 22, C.ink);
+
+    // 右：三步驟
+    const steps = [
+      ['① 放在水平桌面', '氣泡水平儀的氣泡\n在中心就是水平', 'zero', .5],
+      ['② 先放容器再按歸零', '放秤量紙或容器在中心\n→ 按歸零鈕(顯示 0.00)', 'zero', 1.6],
+      ['③ 放待測物讀數字', '待測物放秤盤中心\n→ 螢幕數字＝待測物質量', 'obj', 2.7],
+    ];
+    steps.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 230, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(504, y, 476, 206, F[kind].light, F[kind].col, 4, 24) +
+        pillL(528, y + 52, k1, kind, 22) +
+        T(528, y + 124, l1, 22, C.ink, 'start') +
+        T(528, y + 168, l2, 22, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '電子天平', F.zero.col, [
+      { at: .6, segs: [['先放容器']] },
+      { at: 2.0, segs: [['再按'], seg('zero', '歸零', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 騎碼與懸吊式等臂天平 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 310, '#fff', '#4a9a5a', 4, 24);
+    s += pillL(126, 586, '懸吊式等臂天平（含騎碼）', 'ok', 22);
+    const rv = 3.4 * k(lt, .8, 1.4);                 // 騎碼讀數（滑到 3.4 g）
+    // 支架：底座＋立柱＋頂端支點
+    let g = `<rect x="470" y="818" width="140" height="22" rx="8" fill="#d9cfc2" stroke="${C.ink}" stroke-width="4"/>`
+      + `<rect x="530" y="646" width="20" height="174" rx="5" fill="#e5d9c5" stroke="${C.ink}" stroke-width="3.5"/>`
+      + `<rect x="510" y="786" width="60" height="16" rx="3" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>`;
+    for (let i = -2; i <= 2; i++) g += `<line x1="${540 + i * 10}" y1="786" x2="${540 + i * 10}" y2="${i ? 794 : 800}" stroke="${C.ink}" stroke-width="2"/>`;
+    // 吊盤（兩端掛鉤＋三條吊繩＋盤子）
+    for (const hx of [360, 720]) {
+      g += `<path d="M${hx} 646 v12" stroke="${C.ink}" stroke-width="3.5" fill="none"/>`
+        + `<path d="M${hx} 658 L${hx - 52} 758 M${hx} 658 L${hx} 758 M${hx} 658 L${hx + 52} 758" stroke="${C.ink}" stroke-width="2.5" fill="none"/>`
+        + `<path d="M${hx - 60} 756 q60 26 120 0 z" fill="#c9b8a3" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    }
+    // 橫梁（右臂有刻度）＋兩端校準螺絲＋指針＋騎碼
+    g += `<rect x="346" y="630" width="388" height="16" rx="6" fill="#efe6d6" stroke="${C.ink}" stroke-width="3.5"/>`;
+    for (let i = 0; i <= 10; i++) g += `<line x1="${556 + i * 16}" y1="630" x2="${556 + i * 16}" y2="${i % 5 ? 638 : 642}" stroke="${C.ink}" stroke-width="2"/>`;
+    g += `<circle cx="334" cy="638" r="12" fill="${F.zero.body}" stroke="${C.ink}" stroke-width="3.5"/><circle cx="746" cy="638" r="12" fill="${F.zero.body}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    g += `<polygon points="532,650 548,650 540,634" fill="${C.ink}"/>`;
+    g += `<line x1="540" y1="640" x2="540" y2="796" stroke="${F.zero.col}" stroke-width="5" stroke-linecap="round"/>`;
+    const rx0 = 556 + rv * 16;
+    g += `<path d="M${rx0 - 9} 648 L${rx0 - 9} 620 L${rx0 + 9} 620 L${rx0 + 9} 648" fill="#4a9a5a" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+    s += g;
+    // 標籤＋引線
+    const lead = (x1, y1, x2, y2, col) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5"/><circle cx="${x1}" cy="${y1}" r="4" fill="${col}"/>`;
+    s += lead(rx0 + 4, 618, 680, 600, '#357a44') + T(686, 606, '騎碼', 22, '#357a44', 'start');
+    s += lead(544, 772, 620, 806, F.zero.col) + T(626, 814, '指針', 22, F.zero.txt, 'start');
+    s += lead(326, 646, 260, 690, F.zero.col) + T(250, 702, '校準螺絲', 22, F.zero.txt, 'end');
+    s += lead(752, 646, 820, 690, F.zero.col) + T(830, 702, '校準螺絲', 22, F.zero.txt, 'start');
+
+    // 橫梁刻度放大條 0～10 g（畫滿 100 格），騎碼跟著滑
+    s += `<rect x="250" y="866" width="580" height="40" rx="8" fill="#f5f1ea" stroke="${C.ink}" stroke-width="3.5"/>`;
+    for (let i = 0; i <= 100; i++) {
+      const tx = 268 + i * 5.44, maj = i % 10 === 0;
+      s += `<line x1="${tx}" y1="866" x2="${tx}" y2="${maj ? 890 : 878}" stroke="${C.ink}" stroke-width="${maj ? 2.5 : 1}"/>`;
+      if (maj) s += T(tx, 932, (i / 10) + ' g', 20, C.ink);
+    }
+    const bx = 268 + rv * 54.4;
+    s += `<rect x="${bx - 11}" y="856" width="22" height="28" rx="6" fill="#4a9a5a" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(540, 976, `橫梁讀數 ${ts('0～10 公克', '#357a44')}，分成 100 個刻度，每刻度 ${ts('0.1 公克', '#357a44')}`, 24, C.ink);
+
+    s += fadeIn(lt, 1.4, card(100, 1000, 880, 232, '#fff', C.ink, 4, 24) +
+      T(126, 1042, `① 歸零時，${ts('騎碼移到 0', '#357a44')}`, 24, C.ink, 'start') +
+      T(126, 1086, '② 待測物放左盤、砝碼放右盤', 24, C.ink, 'start') +
+      card(126, 1106, 828, 106, F.okL, C.ok, 3.5, 18) +
+      T(540, 1170, `③ 平衡時：物體質量 ＝ 砝碼總質量 ${ts('＋ 騎碼讀數', '#357a44')}`, 28, C.ink));
+
+    s += caption(lt, '騎碼', '#4a9a5a', [
+      { at: .6, segs: [['別忘了加上']] },
+      { at: 2.0, segs: [['騎碼讀數', '#357a44', '#dff0e2']] }
+    ]);
+    return s;
+  }},
+
+  // P9 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '質量' + ts('不會', C.exc) + '因為到月球就變小，變的是' + ts('重量（重力）', F.grav.txt)],
+      ['陷阱二', '秤藥品要' + ts('先放紙、再歸零', F.zero.txt) + '，順序絕對不能反'],
+      ['陷阱三', '左物右碼；砝碼由大到小，一定要用砝碼夾拿'],
+      ['陷阱四', '指針' + ts('左右擺動幅度相等', C.ok) + '也算平衡，不一定要完全停住'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166;
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) + T(246, y + 78, txt, 20, C.ink, 'start'));
+    });
+    s += carbTweez(950, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, `<g transform="rotate(-10) scale(1.2)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`, 908, 962);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['質量不變']] },
+      { at: 2.0, segs: [['重量', C.exc, C.excL], ['才會變']] }
+    ]);
+    return s;
+  }},
+
+  // P10 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = routeStrip('all');
+    s += card(100, 616, 880, 260, '#fff', C.ink, 4, 24);
+    s += balance(460, 764, .66, { tilt: 0, left: ['待測物'], right: ['50 g', '20 g', '10 g'] });
+    s += carbTweez(880, 750, .44, 'happy', lt);
+
+    const items = [
+      ['質量', '物質總量，基本單位 kg，不隨地點變', 'obj', 100, 898],
+      ['上皿天平', '歸零 → 左物右碼 → 砝碼總質量', 'wt', 554, 898],
+      ['電子天平', '放水平 → 放容器再歸零 → 讀螢幕', 'zero', 100, 1066],
+      ['騎碼天平', '質量＝砝碼總質量＋騎碼讀數', 'ok', 554, 1066],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 148, '#fff', kind === 'ok' ? C.ok : F[kind].col, 4, 22) +
+        pillL(x + 22, y + 48, k1, kind, 22) +
+        T(x + 22, y + 108, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['質量', F.obj.col], ['上皿', F.wt.col], ['電子', F.zero.col], ['騎碼', '#4a9a5a'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 1, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '天平怎麼秤', 76, C.ink);
+    s += text(540, 345, '才準？', 76, F.zero.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `天平怎麼秤${ts('才準', F.zero.txt)}？`, 58, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.zero.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-2 質量與密度的測量';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

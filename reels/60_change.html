@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>60 冰變水，算不算變成新東西？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 60 冰變水，算不算變成新東西？（2-1 認識物質，12 頁）— 分鏡見 台詞/60_物質變化_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  phys:  { name: '物理變化', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  chem:  { name: '化學變化', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  pprop: { name: '物理性質', col: '#2aa5a0', txt: '#1d7a76', light: '#d8f0ee', body: '#8fd3cf', dark: '#1d7a76' },
+  cprop: { name: '化學性質', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+};
+const KEYS = ['phys', 'chem', 'pprop', 'cprop'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbMage(x, y, s, mood = 'happy', t = 0) {
+  const cape = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-46 18 L-86 80 L86 80 L46 18 Z" fill="#8a5cc2" stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"/>
+  </g>`;
+  return cape + chara({ ...CAST.carbon, x, y, s, mood, t });
+}
+
+function boxes(y, act = 'all', h = 196) {
+  const names = ['固態', '液態', '氣態'];
+  let s = '';
+  names.forEach((nm, i) => {
+    const x = 136 + i * 284, on = act === 'all' || act === i;
+    s += card(x, y, 240, h, on ? '#fff' : '#f5f1ea', on ? F.phys.col : '#d9cdbd', on ? 4.5 : 3, 20);
+    s += pill(x + 120, y + h - 30, nm, on ? 'phys' : 'neutral', 20);
+    // 粒子
+    if (i === 0) {
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        s += `<circle cx="${x + 76 + c * 28}" cy="${y + 38 + r * 26}" r="10" fill="${F.phys.body}" stroke="${F.phys.col}" stroke-width="2.5"/>`;
+      }
+    } else if (i === 1) {
+      [[60, 108], [94, 114], [128, 106], [164, 114], [76, 84], [116, 86], [154, 82]].forEach(([dx, dy]) => {
+        s += `<circle cx="${x + dx}" cy="${y + dy}" r="10" fill="${F.phys.body}" stroke="${F.phys.col}" stroke-width="2.5"/>`;
+      });
+    } else {
+      [[60, 44], [176, 54], [118, 76], [74, 108], [164, 112]].forEach(([dx, dy]) => {
+        s += `<circle cx="${x + dx}" cy="${y + dy}" r="10" fill="${F.phys.body}" stroke="${F.phys.col}" stroke-width="2.5"/>`;
+      });
+    }
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    // 左：冰塊變水
+    s += card(140, 666, 330, 320, F.phys.light, F.phys.col, 4, 24);
+    s += T(305, 720, '冰塊 → 熔化成水', 24, F.phys.txt);
+    s += `<rect x="255" y="760" width="100" height="80" rx="14" fill="#c7e6f9" stroke="${F.phys.col}" stroke-width="4"/>`;
+    s += T(305, 810, '冰', 28, F.phys.txt);
+    s += `<ellipse cx="305" cy="910" rx="110" ry="28" fill="${F.phys.body}" stroke="${F.phys.col}" stroke-width="3.5"/>`;
+    s += T(305, 918, '水', 24, '#fff');
+
+    // 右：紙張燒成灰
+    s += card(610, 666, 330, 320, F.chem.light, F.chem.col, 4, 24);
+    s += T(775, 720, '紙張 → 燒成灰燼', 24, F.chem.txt);
+    s += `<rect x="720" y="760" width="110" height="72" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += T(775, 804, '紙張', 24, C.ink);
+    s += `<ellipse cx="775" cy="910" rx="100" ry="26" fill="#7a7a7a" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += T(775, 918, '灰燼', 22, '#fff');
+
+    s += fadeIn(lt, 1.4, T(540, 836, '？', 76, '#8a5cc2'));
+    s += carbMage(200, 1100, .44, 'surprise', lt);
+    s += caption(lt, '封面', F.chem.col, [
+      { at: .4, segs: [['冰變水']] },
+      { at: 1.0, segs: [['算不算'], seg('chem', '新東西', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 物質與物體 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 240, '#fff', '#8a5cc2', 4, 24);
+    s += T(540, 586, '雲、霧、雨、雪，雖然樣子不同，全都是「水」組成的！', 24, '#6a3fa0');
+    [['雲', 210], ['霧', 370], ['雨', 710], ['雪', 870]].forEach(([nm, x]) => {
+      s += pill(x, 650, nm, 'phys', 24);
+      s += `<line x1="${x}" y1="674" x2="540" y2="716" stroke="${F.phys.col}" stroke-width="3"/>`;
+    });
+    s += `<circle cx="540" cy="726" r="36" fill="${F.phys.light}" stroke="${F.phys.col}" stroke-width="4"/>${T(540, 736, '水', 28, F.phys.txt)}`;
+
+    s += fadeIn(lt, 1.2, card(100, 800, 880, 146, '#ece2f6', '#8a5cc2', 4, 24) +
+      pillL(126, 846, '什麼是物質？', 'neutral', 22) +
+      T(310, 854, `凡是${ts('占有空間', '#6a3fa0')}、${ts('具有質量', '#6a3fa0')}的，就是物質！`, 26, C.ink, 'start') +
+      T(126, 912, `「物體」是由物質組成的`, 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.4, card(100, 968, 880, 248, '#fff', C.ink, 4, 24) +
+      pillL(126, 1014, '同物質性質相似', 'neutral', 22) +
+      pill(240, 1084, '剪刀', 'neutral', 22) + pill(380, 1084, '長尾夾', 'neutral', 22) + pill(540, 1084, '迴紋針', 'neutral', 22) +
+      T(664, 1092, '→', 26, C.ink) + pill(790, 1084, '都是「鐵」做', 'pprop', 22) +
+      T(540, 1166, `都能被${ts('磁鐵吸引', F.pprop.txt)} → 同一種物質組成的物體，性質相似！`, 24, C.ink));
+
+    s += caption(lt, '物質', '#8a5cc2', [
+      { at: .6, segs: [['占空間、有質量']] },
+      { at: 2.0, segs: [['就是'], ['物質', '#6a3fa0', '#ece2f6']] }
+    ]);
+    return s;
+  }},
+
+  // P3 物質三態 (10s)
+  { dur: 10, f(lt) {
+    const act = lt < 1.5 ? 0 : lt < 2.7 ? 1 : lt < 3.9 ? 2 : 'all';
+    let s = card(100, 540, 880, 270, '#fff', C.ink, 4, 24);
+    s += boxes(562, act, 224);
+
+    // 三態表格
+    s += fadeIn(lt, 1.2, card(100, 834, 880, 382, '#fff', F.phys.col, 4, 24) +
+      pill(220, 882, '狀態', 'phys', 22) + pill(510, 882, '體積', 'phys', 22) + pill(800, 882, '形狀', 'phys', 22));
+    const rows = [
+      ['固態', '固定', '固定（不隨容器改變）', .5],
+      ['液態', '固定', '不固定（隨容器改變）', 1.7],
+      ['氣態', '不固定（充滿容器）', '不固定（隨容器改變）', 2.9],
+    ];
+    rows.forEach(([st, v, sh, at], i) => {
+      const y = 948 + i * 86;
+      s += fadeIn(lt, at, `<line x1="126" y1="${y - 30}" x2="954" y2="${y - 30}" stroke="#ece4d8" stroke-width="2"/>` +
+        T(220, y + 18, st, 24, F.phys.txt) + T(510, y + 18, v, 22, C.ink) + T(800, y + 18, sh, 22, C.ink));
+    });
+
+    s += caption(lt, '三態', F.phys.col, [
+      { at: .6, segs: [['固、液、氣']] },
+      { at: 2.0, segs: [['差在'], seg('phys', '形狀體積', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 氣體可壓縮 (10s)
+  { dur: 10, f(lt) {
+    // 左：紅墨水不易壓縮
+    let s = card(100, 540, 426, 380, '#fff', F.phys.col, 4, 24);
+    s += pillL(124, 586, '① 注射筒裝紅墨水 (液體)', 'phys', 20);
+    s += `<rect x="240" y="650" width="146" height="120" rx="8" fill="#ffd9d6" stroke="${C.ink}" stroke-width="3.5"/>
+          <rect x="234" y="638" width="158" height="14" rx="4" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(313, 820, '15 mL → 活塞推不動！', 22, F.phys.txt) +
+         T(313, 868, '液體「不易」壓縮', 24, C.ink);
+
+    // 右：空氣容易壓縮
+    s += fadeIn(lt, 1.2, card(554, 540, 426, 380, F.phys.light, F.phys.col, 4, 24) +
+      pillL(578, 586, '② 注射筒裝空氣 (氣體)', 'phys', 20) +
+      `<rect x="694" y="686" width="146" height="84" rx="8" fill="#dde9f6" stroke="${C.ink}" stroke-width="3.5"/>
+       <rect x="688" y="674" width="158" height="14" rx="4" fill="#b9ab9c" stroke="${C.ink}" stroke-width="3"/>` +
+      T(767, 820, '15 mL → 被壓到 10 mL！', 22, F.phys.txt) +
+      T(767, 868, '氣體「容易」壓縮！', 24, F.phys.txt));
+
+    // 下：練習題
+    s += fadeIn(lt, 2.4, card(100, 944, 880, 272, '#fff', C.ink, 4, 24) +
+      pillL(126, 990, '考題練習：氣態物質的共通性質是什麼？', 'neutral', 22) +
+      pill(260, 1074, '(A) 固定體積 ✘', 'exc', 22) + pill(540, 1074, '(B) 無色無味 ✘', 'exc', 22) + pill(820, 1074, '(C) 形狀固定 ✘', 'exc', 22) +
+      pill(540, 1158, '(D) 可壓縮 ✔', 'ok', 24));
+
+    s += caption(lt, '可壓縮', F.phys.col, [
+      { at: .6, segs: [['只有氣體']] },
+      { at: 2.0, segs: [seg('phys', '壓得下去', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 物理變化 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 130, F.phys.light, F.phys.col, 4, 24);
+    s += T(540, 594, `有沒有產生新物質？ → ${ts('沒有', F.phys.txt)} ＝ ${ts('物理變化', F.phys.txt)}`, 30, C.ink);
+    s += T(540, 642, '只有狀態、形狀改變，物質的本質完全不變！', 23, C.ink);
+
+    // 水的三態循環
+    s += fadeIn(lt, 1.0, card(100, 694, 880, 250, '#fff', F.phys.col, 4, 24) +
+      pillL(126, 740, '水的三態變化（全部都是物理變化！）', 'phys', 22) +
+      pill(210, 820, '冰(固)', 'phys', 24) + T(318, 828, '熔化→', 20, C.ink) +
+      pill(436, 820, '水(液)', 'phys', 24) + T(548, 828, '汽化→', 20, C.ink) +
+      pill(690, 820, '水蒸氣(氣)', 'phys', 24) +
+      T(540, 898, '反過來：水蒸氣 → 凝結 → 水 → 凝固 → 冰', 22, F.phys.txt));
+
+    // 更多例子
+    s += fadeIn(lt, 2.4, card(100, 968, 426, 248, F.phys.light, F.phys.col, 4, 22) +
+      pillL(126, 1016, '例子一：冰淇淋熔化', 'phys', 22) +
+      T(126, 1084, '固態變成液態，還是冰淇淋', 22, C.ink, 'start') +
+      T(126, 1138, '沒有產生新物質 → 物理變化', 22, F.phys.txt, 'start'));
+
+    s += fadeIn(lt, 3.2, card(554, 968, 426, 248, F.phys.light, F.phys.col, 4, 22) +
+      pillL(580, 1016, '例子二：剪紙', 'phys', 22) +
+      T(580, 1084, '一張紙剪成很多小片', 22, C.ink, 'start') +
+      T(580, 1138, '紙還是紙 → 物理變化', 22, F.phys.txt, 'start'));
+
+    s += caption(lt, '物理變化', F.phys.col, [
+      { at: .6, segs: [['沒有新物質']] },
+      { at: 2.0, segs: [['＝'], seg('phys', '物理變化', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 化學變化 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 130, F.chem.light, F.chem.col, 4, 24);
+    s += T(540, 594, `有沒有產生新物質？ → ${ts('有！', F.chem.txt)} ＝ ${ts('化學變化', F.chem.txt)}`, 30, C.ink);
+    s += T(540, 642, '物質的本質改變，產生了原本沒有的新物質！', 23, C.ink);
+
+    const ex = [
+      ['① 蛋白加熱', '透明液態蛋白 → 白色固體新物質', 100, .8],
+      ['② 鐵生鏽', '銀白色螺栓 → 褐色鐵鏽', 405, 1.8],
+      ['③ 紙燃燒', '紙張 → 二氧化碳和灰燼', 710, 2.8],
+    ];
+    ex.forEach(([k1, v1, x, at]) => {
+      s += fadeIn(lt, at, card(x, 694, 270, 310, '#fff', F.chem.col, 4, 22) +
+        pill(x + 135, 746, k1, 'chem', 22) +
+        card(x + 20, 800, 230, 174, F.chem.light, F.chem.col, 3, 16) +
+        T(x + 135, 874, v1.split('→')[0], 20, C.ink) +
+        T(x + 135, 922, '→' + v1.split('→')[1], 20, F.chem.txt));
+    });
+
+    s += fadeIn(lt, 3.6, card(100, 1028, 880, 188, '#fff', C.ink, 4, 24) +
+      pillL(126, 1074, '考題分一分', 'neutral', 22) +
+      T(126, 1134, `• 露水蒸發、粉筆斷裂、冰雪熔化 → ${ts('物理變化', F.phys.txt)}（沒新物質）`, 23, C.ink, 'start') +
+      T(126, 1184, `• ${ts('生米煮熟', F.chem.txt)} → ${ts('化學變化', F.chem.txt)}（產生新物質）`, 24, C.ink, 'start'));
+
+    s += caption(lt, '化學變化', F.chem.col, [
+      { at: .6, segs: [['有新物質']] },
+      { at: 2.0, segs: [['＝'], seg('chem', '化學變化', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 蠟燭燃燒 (10s)
+  { dur: 10, f(lt) {
+    // 左：蠟燭圖
+    let s = card(100, 540, 320, 420, '#fff', C.ink, 4, 24);
+    s += `<rect x="220" y="720" width="80" height="190" rx="8" fill="#fbe6d4" stroke="${C.ink}" stroke-width="3.5"/>
+          <line x1="260" y1="684" x2="260" y2="720" stroke="${C.ink}" stroke-width="4"/>
+          <path d="M260 600 c22 30 22 66 0 84 c-22 -18 -22 -54 0 -84 z" fill="#f5a623" stroke="${C.exc}" stroke-width="3"/>`;
+    s += pill(170, 740, '甲', 'phys', 22) + pill(346, 700, '乙', 'phys', 22) + pill(346, 630, '丙', 'chem', 22);
+
+    // 右：甲乙丙說明
+    const desc = [
+      ['甲：固態蠟 → 液態蠟', '熔化，沒有新物質', 'phys', .5],
+      ['乙：液態蠟 → 氣態蠟', '汽化，沒有新物質', 'phys', 1.4],
+      ['丙：氣態蠟燃燒', '產生二氧化碳和水蒸氣(新物質)', 'chem', 2.3],
+    ];
+    desc.forEach(([hd, sub, kind, at], i) => {
+      const y = 540 + i * 144;
+      s += fadeIn(lt, at, card(444, y, 536, 128, F[kind].light, F[kind].col, 4, 20) +
+        pillL(466, y + 44, hd, kind, 21) + T(466, y + 96, sub, 21, C.ink, 'start'));
+    });
+
+    // 下：判斷表
+    s += fadeIn(lt, 3.2, card(100, 984, 880, 232, '#fff', C.ink, 4, 24) +
+      pill(220, 1028, '部位', 'neutral', 20) + pill(460, 1028, '甲(熔化)', 'phys', 20) +
+      pill(660, 1028, '乙(汽化)', 'phys', 20) + pill(860, 1028, '丙(燃燒)', 'chem', 20) +
+      T(220, 1094, '(1) 產生新物質？', 21, C.ink) + T(460, 1094, '否', 22, F.phys.txt) +
+      T(660, 1094, '否', 22, F.phys.txt) + T(860, 1094, '是', 22, F.chem.txt) +
+      `<line x1="126" y1="1122" x2="954" y2="1122" stroke="#ece4d8" stroke-width="2"/>` +
+      T(220, 1168, '(2) 屬於何種變化？', 21, C.ink) + T(460, 1168, '物理變化', 22, F.phys.txt) +
+      T(660, 1168, '物理變化', 22, F.phys.txt) + T(860, 1168, '化學變化', 22, F.chem.txt));
+
+    s += caption(lt, '蠟燭', F.chem.col, [
+      { at: .6, segs: [['一根蠟燭']] },
+      { at: 2.0, segs: [seg('chem', '兩種變化', 2.0), ['都有']] }
+    ]);
+    return s;
+  }},
+
+  // P8 物理性質 vs 化學性質 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 420, F.pprop.light, F.pprop.col, 4, 24);
+    s += pillL(126, 588, '物理性質', 'pprop', 24);
+    s += T(126, 660, '用觀察、測量等', 24, C.ink, 'start');
+    s += T(126, 704, `${ts('不改變物質組成', F.pprop.txt)}的方法就能知道！`, 24, C.ink, 'start');
+    s += card(126, 748, 374, 180, '#fff', F.pprop.col, 3, 16) +
+         T(313, 810, '常見例子：', 22, C.mute) +
+         T(313, 858, '質量、密度、熔點', 23, F.pprop.txt) +
+         T(313, 902, '顏色、狀態也是！', 22, C.ink);
+
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 420, F.cprop.light, F.cprop.col, 4, 24) +
+      pillL(580, 588, '化學性質', 'cprop', 24) +
+      T(580, 660, '必須在發生', 24, C.ink, 'start') +
+      T(580, 704, `${ts('化學變化', F.cprop.txt)}時才表現出來的特性！`, 24, C.ink, 'start') +
+      card(580, 748, 374, 180, '#fff', F.cprop.col, 3, 16) +
+      T(767, 810, '常見例子：', 22, C.mute) +
+      T(767, 858, '可燃性、助燃性', 24, F.cprop.txt) +
+      T(767, 902, '酸鹼性', 22, C.ink));
+
+    s += fadeIn(lt, 2.8, card(100, 984, 880, 232, '#fff', C.ink, 4, 24) +
+      pillL(126, 1030, '練習：煤炭的兩種描述', 'neutral', 22) +
+      T(126, 1094, `① 「黑色或棕黑色固體」 → ${ts('物理性質', F.pprop.txt)}`, 23, C.ink, 'start') +
+      T(126, 1152, `② 「具有可燃性」 → ${ts('化學性質', F.cprop.txt)}`, 23, C.ink, 'start'));
+
+    s += caption(lt, '兩種性質', F.cprop.col, [
+      { at: .6, segs: [['可燃性是']] },
+      { at: 2.0, segs: [seg('cprop', '化學性質', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 會考題三張卡 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 鮮奶油變色 vs 變質', '鮮奶油加食用色素變色、仍維持原性質 →\n物理變化；放久腐壞變質 → 化學變化！', 'chem', .3],
+      ['② 天平與量筒測量', '用上皿天平測質量、量筒測體積 →\n不改變物質組成 → 都是物理性質！', 'pprop', 1.6],
+      ['③ 雨水、冰雪與水', '雨水和冰雪是不同物體，組成物質都是「水」；\n冰熔化成水本質不變 → 物理變化', 'phys', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 22) +
+        T(124, y + 114, l1, 21, C.ink, 'start') +
+        T(124, y + 158, l2, 21, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '會考題', F.chem.col, [
+      { at: .6, segs: [['變色不一定']] },
+      { at: 2.0, segs: [['是'], seg('chem', '化學變化', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 11張卡分類 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 676, F.phys.light, F.phys.col, 4, 24);
+    s += pill(313, 588, '物理變化（沒新物質）', 'phys', 22);
+    const pList = ['① 冰淇淋熔化', '② 剪紙', '③ 露水蒸發', '④ 粉筆斷裂', '⑤ 糖溶於水', '⑥ 過濾・蒸發', '⑦ 鮮奶油加色素'];
+    pList.forEach((txt, i) => {
+      const y = 640 + i * 78;
+      s += fadeIn(lt, .3 + i * .4, card(128, y, 370, 62, '#fff', F.phys.col, 3, 14) + T(313, y + 40, txt, 22, F.phys.txt));
+    });
+
+    s += card(554, 540, 426, 676, F.chem.light, F.chem.col, 4, 24);
+    s += pill(767, 588, '化學變化（有新物質）', 'chem', 22);
+    const cList = ['① 蛋白煮熟', '② 鐵釘生鏽', '③ 紙燃燒', '④ 鮮奶油腐壞'];
+    cList.forEach((txt, i) => {
+      const y = 640 + i * 116;
+      s += fadeIn(lt, 1.0 + i * .55, card(582, y, 370, 92, '#fff', F.chem.col, 3, 16) + T(767, y + 56, txt, 24, F.chem.txt));
+    });
+    s += fadeIn(lt, 3.6, T(767, 1148, '溶解、過濾、蒸發都沒新物質！', 21, F.phys.txt));
+
+    s += caption(lt, '分類', F.phys.col, [
+      { at: .6, segs: [['溶解、過濾、蒸發']] },
+      { at: 2.0, segs: [['都是'], seg('phys', '物理變化', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '三態變化只是狀態改變，是' + ts('物理變化', F.phys.txt)],
+      ['陷阱二', '顏色改變' + ts('不一定', C.exc) + '是化學變化，要看有沒有產生新物質'],
+      ['陷阱三', '氣體體積' + ts('不固定', F.phys.txt) + '，會隨容器改變，而且容易壓縮'],
+      ['陷阱四', '可燃性、助燃性是' + ts('化學性質', F.cprop.txt) + '；顏色、狀態、熔點是物理性質'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166;
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) + T(246, y + 78, txt, 20, C.ink, 'start'));
+    });
+    s += carbMage(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['看有沒有']] },
+      { at: 2.0, segs: [['新物質', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', C.ink, 4, 24);
+    s += boxes(558, 'all', 180);
+    s += T(540, 774, '固液體積固定、氣體可壓縮；有沒有產生新物質決定物理／化學變化', 21, C.ink);
+
+    const items = [
+      ['物質', '占有空間、具有質量', 'phys', 100, 824],
+      ['三態', '固液體積固定，氣體可壓縮', 'phys', 554, 824],
+      ['變化', '沒新物質＝物理；有新物質＝化學', 'chem', 100, 1020],
+      ['性質', '觀察測量＝物理；\n化學變化才看得到＝化學', 'cprop', 554, 1020],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 360, 174, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 52, k1, kind, 22) +
+        v1.split('\n').map((ln, j, a) => T(x + 22, y + 118 + (j - (a.length - 1) / 2) * 30, ln, 20, C.ink, 'start')).join(''));
+    });
+    s += carbMage(944, 1232, .34, 'happy', lt);
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['物質', '#8a5cc2'], ['三態', F.phys.col], ['變化', F.chem.col], ['性質', F.pprop.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 1, 1, 2, 2, 2, 3, 3, 2, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '冰變水', 76, C.ink);
+    s += text(540, 345, '算不算新東西？', 76, F.chem.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `冰變水，算不算${ts('新東西', F.chem.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.chem.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-1 認識物質';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>56 測量結果怎麼寫才對？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 56 測量結果怎麼寫才對？（1-1 長度與體積的測量，12 頁）— 分鏡見 台詞/56_長度測量_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  acc:  { name: '準確數值', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  est:  { name: '估計數值', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  unit: { name: '單位',     col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  err:  { name: '誤差',     col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+};
+const KEYS = ['acc', 'est', 'unit', 'err'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbBuild(x, y, s, mood = 'happy', t = 0, hasTape = true) {
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-58 -52 c8 -48 108 -48 116 0 z" fill="#f5c43d" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-66" y="-56" width="132" height="14" rx="7" fill="#f5c43d" stroke="${C.ink}" stroke-width="5"/>
+    <rect x="-12" y="-88" width="24" height="32" rx="6" fill="#ffd966" stroke="${C.ink}" stroke-width="4"/>
+    ${hasTape ? `<circle cx="72" cy="18" r="22" fill="#e07a2a" stroke="${C.ink}" stroke-width="5"/><circle cx="72" cy="18" r="9" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` : ''}
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + hat;
+}
+
+function ruler(x, y, w, mm = false, read = '') {
+  let s = `<g transform="translate(${x},${y})">`;
+  // 鉛筆
+  s += `<rect x="20" y="-36" width="${w * .68}" height="24" rx="4" fill="#f5c43d" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<polygon points="${20 + w * .68},-36 ${20 + w * .68 + 26},-24 ${20 + w * .68},-12" fill="#f2d2b6" stroke="${C.ink}" stroke-width="3"/>`;
+  // 直尺
+  s += `<rect x="0" y="0" width="${w}" height="68" rx="8" fill="#f5dfb8" stroke="${C.ink}" stroke-width="3.5"/>`;
+  const ticks = 15;
+  for (let i = 0; i <= ticks; i++) {
+    const tx = 20 + i * ((w - 40) / ticks);
+    s += `<line x1="${tx}" y1="0" x2="${tx}" y2="24" stroke="${C.ink}" stroke-width="3"/>`;
+    if (mm && i < ticks) {
+      for (let m = 1; m < 5; m++) {
+        const mx = tx + m * ((w - 40) / ticks / 5);
+        s += `<line x1="${mx}" y1="0" x2="${mx}" y2="12" stroke="${C.ink}" stroke-width="1.5"/>`;
+      }
+    }
+  }
+  if (read) {
+    s += pill(w - 70, -24, read, 'est', 22);
+  }
+  return s + `</g>`;
+}
+
+function blocks(x, y, vals = ['13', '0.7', '公分'], step = 2) {
+  const cols = ['acc', 'est', 'unit'];
+  const lbls = ['準確數值', '估計數值', '單位'];
+  let s = `<g transform="translate(${x},${y})">`;
+  vals.forEach((v, i) => {
+    if (i > step) return;
+    const bx = i * 168;
+    const fk = F[cols[i]];
+    s += `<rect x="${bx}" y="0" width="150" height="72" rx="16" fill="${fk.light}" stroke="${fk.col}" stroke-width="4"/>`;
+    s += T(bx + 75, 48, v, 30, fk.txt);
+    s += T(bx + 75, 102, lbls[i], 20, fk.txt);
+  });
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += ruler(240, 830, 660, true, '');
+    s += fadeIn(lt, .6, pill(380, 696, '13.7 公分！', 'acc', 26));
+    s += fadeIn(lt, 1.2, pill(660, 696, '137.5 毫米！', 'est', 26));
+    s += fadeIn(lt, 1.8, T(540, 1040, '？', 76, F.unit.txt));
+    s += carbBuild(210, 1110, .44, 'surprise', lt, true);
+    s += caption(lt, '封面', F.unit.col, [
+      { at: .4, segs: [['測量結果']] },
+      { at: 1.0, segs: [['怎麼寫'], seg('unit', '才對', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 測量與單位 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 270, '#fff', C.ink, 4, 24);
+    s += T(540, 570, '用不同人的手掌量同一張桌子：', 24, C.ink);
+    s += `<rect x="240" y="640" width="600" height="50" rx="10" fill="#e5c8a3" stroke="${C.ink}" stroke-width="3.5"/>`;
+    // 手掌剪影（手腕在左、四指朝右、拇指朝外；flip＝畫在桌子下方，拇指朝下）
+    const palm = (x, y, len, flip, col, fill) => {
+      const kx = len / 150, ky = flip ? -.9 : .9;
+      return `<g transform="translate(${x},${y}) scale(${kx},${ky})" fill="${fill}" stroke="${col}" stroke-width="3.5" stroke-linejoin="round">`
+        + `<path vector-effect="non-scaling-stroke" d="M40 -18 q10 -20 34 -22 q9 1 5 9 q-16 4 -21 15 z"/>`
+        + `<rect vector-effect="non-scaling-stroke" x="72" y="-17" width="68" height="9" rx="4.5"/><rect vector-effect="non-scaling-stroke" x="72" y="-6" width="78" height="9" rx="4.5"/>`
+        + `<rect vector-effect="non-scaling-stroke" x="72" y="5" width="72" height="9" rx="4.5"/><rect vector-effect="non-scaling-stroke" x="70" y="15" width="56" height="8" rx="4"/>`
+        + `<path vector-effect="non-scaling-stroke" d="M0 -10 q0 -5 6 -6 l40 -4 q28 -2 34 2 l0 32 q-6 4 -34 3 l-40 -3 q-6 -1 -6 -6 z"/></g>`;
+    };
+    for (let i = 0; i < 3; i++) s += palm(242 + i * 199.3, 619, 196, false, F.acc.col, F.acc.light);
+    for (let i = 0; i < 4; i++) s += palm(242 + i * 149.5, 711, 147, true, F.est.col, F.est.light);
+    s += T(370, 786, `上方：約 ${ts('3 個', F.acc.txt)} A 手掌`, 24, C.ink);
+    s += T(710, 786, `下方：約 ${ts('4 個', F.est.txt)} B 手掌`, 24, C.ink);
+
+    s += fadeIn(lt, 1.2, card(100, 832, 880, 130, F.unit.light, F.unit.col, 4, 22) +
+      pillL(126, 876, '什麼是測量？', 'unit', 22) +
+      T(310, 884, `選一個參考量當「${ts('單位', F.unit.txt)}」，看待測物是單位的幾倍`, 24, C.ink, 'start') +
+      T(126, 936, '沒有統一標準時，每個人量出來的倍數都不同！', 22, F.unit.txt, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 986, 880, 230, F.acc.light, F.acc.col, 4, 24) +
+      pillL(126, 1034, '國際單位制（SI）', 'acc', 24) +
+      T(126, 1118, '國際間共同訂定了標準單位！', 26, C.ink, 'start'));
+
+    s += caption(lt, '測量', F.unit.col, [
+      { at: .6, segs: [['測量就是']] },
+      { at: 2.0, segs: [['和'], seg('unit', '單位', 2.0), ['比一比']] }
+    ]);
+    return s;
+  }},
+
+  // P3 長度單位表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 560, '#fff', C.ink, 4, 24);
+    const cols = [240, 460, 740];
+    s += pill(cols[0], 582, '長度單位', 'unit', 20) + pill(cols[1], 582, '符號', 'neutral', 20) + pill(cols[2], 582, '換算為米', 'acc', 20);
+    const rows = [
+      ['千米（公里）', 'km', '10³ m', false],
+      ['米（公尺）', 'm', '1 m（基本單位）', true],
+      ['分米（公寸）', 'dm', '10⁻¹ m', false],
+      ['厘米（公分）', 'cm', '10⁻² m', false],
+      ['毫米', 'mm', '10⁻³ m', false],
+      ['微米', 'μm', '10⁻⁶ m', false],
+      ['奈米', 'nm', '10⁻⁹ m', false],
+    ];
+    rows.forEach(([nm, sym, val, hi], i) => {
+      const y = 638 + i * 64;
+      s += fadeIn(lt, .3 + i * .45,
+        (hi ? card(120, y - 22, 840, 56, F.unit.light, F.unit.col, 3, 12) : `<line x1="120" y1="${y - 22}" x2="960" y2="${y - 22}" stroke="#ece4d8" stroke-width="2"/>`) +
+        T(cols[0], y + 14, nm, 21, hi ? F.unit.txt : C.ink) +
+        T(cols[1], y + 14, sym, 21, hi ? F.unit.txt : C.ink) +
+        T(cols[2], y + 14, val, 21, hi ? F.unit.txt : F.acc.txt));
+    });
+
+    s += fadeIn(lt, 3.6, card(100, 1118, 880, 98, F.acc.light, F.acc.col, 4, 22) +
+      T(540, 1176, `字首記法：kilo ＝ 千倍（km）　｜　milli ＝ 千分之一倍（mm）`, 24, F.acc.txt));
+
+    s += caption(lt, '長度單位', F.unit.col, [
+      { at: .6, segs: [['長度基本單位']] },
+      { at: 2.0, segs: [['是'], seg('unit', '米', 2.0), ['（公尺）']] }
+    ]);
+    return s;
+  }},
+
+  // P4 數值＋單位 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 170, '#fff', C.ink, 4, 24);
+    s += T(540, 594, `完整測量結果 ＝ ${ts('數值', F.acc.txt)} ＋ ${ts('單位', F.unit.txt)}`, 30, C.ink);
+    s += T(540, 654, `數值 ＝ ${ts('準確數值', F.acc.txt)} ＋ ${ts('估計數值', F.est.txt)}`, 28, C.ink);
+
+    const step = lt < 1.2 ? 0 : lt < 2.2 ? 1 : 2;
+    s += card(100, 730, 880, 220, '#fff', C.ink, 4, 24);
+    s += T(540, 778, '以 13.7 公分為例：', 24, C.ink);
+    s += blocks(290, 804, ['13', '0.7', '公分'], step);
+
+    s += fadeIn(lt, 2.4, card(100, 972, 426, 244, F.acc.light, F.acc.col, 4, 22) +
+      pillL(124, 1018, '準確數值', 'acc', 22) +
+      T(124, 1084, '最小刻度單位的整數倍', 22, C.ink, 'start') +
+      T(124, 1138, `記到${ts('最小刻度', F.acc.txt)}`, 25, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.2, card(554, 972, 426, 244, F.est.light, F.est.col, 4, 22) +
+      pillL(578, 1018, '估計數值', 'est', 22) +
+      T(578, 1084, '不足一單位的部分', 22, C.ink, 'start') +
+      T(578, 1138, `只估到最小刻度${ts('下一位', F.est.txt)}`, 25, C.ink, 'start'));
+
+    s += caption(lt, '數值＋單位', F.est.col, [
+      { at: .6, segs: [['估計到最小刻度']] },
+      { at: 2.0, segs: [['的'], seg('est', '下一位', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 兩把尺比一比 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', F.acc.col, 4, 24);
+    s += pillL(124, 586, 'A 尺（最小刻度 1 公分）', 'acc', 22);
+    s += ruler(140, 666, 460, false, '13.7 公分');
+    s += T(770, 676, '13（準確）＋ 0.7（估計）', 22, C.ink) + T(770, 718, '＝ 13.7 公分', 26, F.acc.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 822, 880, 260, '#fff', F.est.col, 4, 24) +
+      pillL(124, 868, 'B 尺（最小刻度 1 毫米）', 'est', 22) +
+      ruler(140, 948, 460, true, '137.5 毫米') +
+      T(770, 958, '137（準確）＋ 0.5（估計）', 22, C.ink) + T(770, 1000, '＝ 137.5 毫米', 26, F.est.txt));
+
+    s += fadeIn(lt, 2.8, card(100, 1106, 880, 110, F.acc.light, F.acc.col, 4, 22) +
+      T(540, 1170, `結論：最小刻度單位${ts('越小', F.acc.txt)}，測量結果就${ts('越精確', F.acc.txt)}！`, 27, C.ink));
+
+    s += caption(lt, '兩把尺', F.acc.col, [
+      { at: .6, segs: [['刻度越小']] },
+      { at: 2.0, segs: [['量得越'], seg('acc', '精確', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 反推最小刻度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 100, F.acc.light, F.acc.col, 4, 22);
+    s += T(540, 600, `口訣：數值${ts('倒數第二位', F.acc.txt)}的單位 ＝ ${ts('最小刻度單位', F.acc.txt)}`, 28, C.ink);
+
+    const ex = [
+      ['80.2 cm', '倒數第二位 0 → 公分(cm)', 100, .6],
+      ['80.25 cm', '倒數第二位 2 → 毫米(mm)', 405, 1.4],
+      ['40.8 mm', '倒數第二位 0 → 1 毫米(mm)', 710, 2.2],
+    ];
+    ex.forEach(([v, res, x, at]) => {
+      s += fadeIn(lt, at, card(x, 662, 270, 150, '#fff', F.acc.col, 3.5, 20) +
+        T(x + 135, 718, v, 28, F.acc.txt) + T(x + 135, 774, res, 20, C.ink));
+    });
+
+    s += fadeIn(lt, 3.0, card(100, 834, 880, 382, '#fff', C.ink, 4, 24) +
+      pillL(126, 880, '練習：最小刻度 mm 的直尺量書桌，誰寫錯？', 'neutral', 22) +
+      T(150, 944, '• 沛沛 1.2500 m （倒數第二位 0 → 0.001 m ＝ mm） ✔', 21, F.unit.txt, 'start') +
+      T(150, 992, '• 小軒 95.00 cm （倒數第二位 0 → 0.1 cm ＝ mm） ✔', 21, F.unit.txt, 'start') +
+      T(150, 1040, '• 小雯 800.0 mm （倒數第二位 0 → 1 mm） ✔', 21, F.unit.txt, 'start') +
+      T(150, 1088, '• 阿康 100.0 cm （倒數第二位 0 → 1 cm ≠ mm！） ✘', 21, C.exc, 'start') +
+      card(126, 1120, 828, 76, C.excL, C.exc, 3, 14) +
+      T(540, 1166, '阿康錯在：只記到最小刻度（1 mm），少了估計那一位！', 23, C.exc));
+
+    s += caption(lt, '反推刻度', F.acc.col, [
+      { at: .6, segs: [['倒數第二位']] },
+      { at: 2.0, segs: [['就是'], seg('acc', '最小刻度', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 誤差 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 210, '#fff', F.err.col, 4, 24);
+    s += T(540, 594, '兩位同學用同一把毫米尺量同一枝鉛筆：', 24, C.ink);
+    s += pill(330, 678, '同學甲：137.5 毫米！', 'acc', 26) + pill(750, 678, '同學乙：137.6 毫米？', 'est', 26);
+
+    s += fadeIn(lt, 1.2, card(100, 772, 880, 150, F.err.light, F.err.col, 4, 24) +
+      pillL(126, 818, '什麼是誤差？', 'err', 22) +
+      T(126, 878, `同一把尺，也會因測量者不同、每次${ts('估計數值不同', F.est.txt)}，結果略有差異 → ${ts('誤差', F.err.txt)}！`, 23, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.4, card(100, 944, 426, 272, '#fff', F.err.col, 4, 24) +
+      pillL(124, 990, '觀念一', 'err', 22) +
+      T(124, 1054, '正確測量得到的值，', 22, C.ink, 'start') +
+      T(124, 1098, '仍可能和實際值不同！', 22, C.ink, 'start') +
+      T(124, 1152, `同工具、不同人，${ts('不一定', C.exc)}相同`, 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.2, card(554, 944, 426, 272, F.unit.light, F.unit.col, 4, 24) +
+      pillL(578, 990, '觀念二：不是測量！', 'unit', 22) +
+      T(578, 1054, '「教室裡有 32 張桌子」', 23, F.unit.txt, 'start') +
+      T(578, 1098, '這是數出來的，不是測量值，', 22, C.ink, 'start') +
+      T(578, 1152, `因此${ts('沒有誤差', F.unit.txt)}！`, 24, C.ink, 'start'));
+
+    s += caption(lt, '誤差', F.err.col, [
+      { at: .6, segs: [['誤差']] },
+      { at: 2.0, segs: [seg('err', '無法避免', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 平均值與講桌表格 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 128, F.acc.light, F.acc.col, 4, 22);
+    s += T(540, 594, `平均值 ＝ 各次${ts('合理', F.acc.txt)}測量結果的總和 ÷ ${ts('合理', F.acc.txt)}測量的次數`, 26, C.ink);
+    s += T(540, 640, `注意：${ts('明顯有誤的值要先刪除', C.exc)}，不能一起算平均！`, 22, C.exc);
+
+    // 講桌表格
+    s += fadeIn(lt, 1.0, card(100, 688, 880, 130, '#fff', C.ink, 4, 22) +
+      T(540, 730, '四人量講桌長度：', 22, C.mute) +
+      pill(210, 782, '小雯 80.2 cm', 'acc', 20) + pill(430, 782, '小軒 80.3 cm', 'acc', 20) +
+      pill(650, 782, '沛沛 80.25 cm', 'unit', 20) + pill(870, 782, '阿康 31.57 cm', 'err', 20));
+
+    // 三個問答
+    const qa = [
+      ['(1) 小雯與小軒最後一位不同', '→ 因為兩人的「估計數值」不同', 'est', 1.8],
+      ['(2) 小雯與沛沛小數位數不同', '→ 因為使用的直尺「最小刻度」不同', 'acc', 2.6],
+      ['(3) 小雯、小軒用公分尺；', '沛沛、阿康用毫米尺', 'unit', 3.4],
+    ];
+    qa.forEach(([q, a, kind, at], i) => {
+      const y = 838 + i * 126;
+      s += fadeIn(lt, at, card(100, y, 880, 110, '#fff', F[kind].col, 3.5, 18) +
+        T(126, y + 46, q, 22, C.ink, 'start') + T(126, y + 86, a, 22, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '平均值', F.acc.col, [
+      { at: .6, segs: [['刪掉錯的']] },
+      { at: 2.0, segs: [['再求'], seg('acc', '平均', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 平均值計算兩題 (9s)
+  { dur: 9, f(lt) {
+    // 左：阿康重測
+    let s = card(100, 540, 426, 676, '#fff', F.acc.col, 4, 24);
+    s += pillL(124, 588, '計算一：講桌重測', 'acc', 22);
+    s += T(124, 660, '阿康發現 31.57 cm 明顯寫錯，重測三次：', 20, C.ink, 'start');
+    s += card(124, 696, 378, 140, F.acc.light, F.acc.col, 3, 16) +
+         T(313, 748, '80.23 cm、80.27 cm、80.25 cm', 22, F.acc.txt) +
+         T(313, 800, '31.57 cm 刪掉不計！', 22, C.exc);
+    s += fadeIn(lt, 1.6, card(124, 868, 378, 290, '#fff', C.ink, 3, 18) +
+      T(313, 932, '平均計算：', 22, C.mute) +
+      T(313, 986, '(80.23 ＋ 80.27 ＋ 80.25) ÷ 3', 21, C.ink) +
+      pill(313, 1086, '＝ 80.25 cm', 'acc', 30));
+
+    // 右：書櫃五人測量
+    s += fadeIn(lt, 2.4, card(554, 540, 426, 676, '#fff', F.err.col, 4, 24) +
+      pillL(578, 588, '計算二：五人量書櫃', 'err', 22) +
+      T(578, 660, '五人測量結果（cm）：', 20, C.ink, 'start') +
+      card(578, 696, 378, 170, F.err.light, F.err.col, 3, 16) +
+      T(767, 744, '60.02、60.04、60.01、60.05', 21, C.ink) +
+      T(767, 796, '以及小穎的 23.63 cm', 21, C.exc) +
+      T(767, 840, '→ 23.63 明顯有錯，不列入！', 21, C.exc) +
+      card(578, 896, 378, 262, '#fff', C.ink, 3, 18) +
+      T(767, 960, '平均計算（除以 4 次）：', 21, C.mute) +
+      T(767, 1012, '(60.02＋60.04＋60.01＋60.05)÷4', 20, C.ink) +
+      pill(767, 1096, '＝ 60.03 cm', 'acc', 30));
+
+    s += caption(lt, '平均值計算', F.err.col, [
+      { at: .6, segs: [['明顯錯的']] },
+      { at: 2.0, segs: [seg('err', '先刪掉', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 奈米與積體電路 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 110, '#ece2f6', '#8a5cc2', 4, 22);
+    s += T(540, 606, `奈米 (nm) ＝ 一公尺的${ts('十億分之一', '#6a3fa0')}（1 nm ＝ 10⁻⁹ m）`, 28, C.ink);
+
+    s += fadeIn(lt, 1.0, card(100, 674, 880, 310, '#fff', '#8a5cc2', 4, 24) +
+      pillL(126, 720, '半導體與積體電路 (IC)', 'neutral', 22) +
+      T(126, 780, `• ${ts('半導體', '#6a3fa0')}：導電性介於導體與絕緣體之間的物質（例如矽）`, 22, C.ink, 'start') +
+      T(126, 830, `• 加上電子元件組成精密電路 ＝ ${ts('積體電路（IC）', '#6a3fa0')}`, 22, C.ink, 'start') +
+      T(126, 880, '• 元件做到奈米尺度 → 同樣晶片可放上千億個元件！', 22, C.ink, 'start') +
+      T(126, 932, `→ 讓手機等電子產品${ts('更小、更快、更省電', F.unit.txt)}！`, 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 1006, 880, 210, '#fff', C.ink, 4, 24) +
+      T(540, 1054, '尺度大小排一排（由大到小）：', 24, '#6a3fa0') +
+      pill(176, 1134, 'IC 晶片', 'neutral', 20) + T(256, 1142, '＞', 26, C.ink) +
+      pill(346, 1134, '頭髮直徑', 'neutral', 20) + T(436, 1142, '＞', 26, C.ink) +
+      pill(514, 1134, '細菌', 'neutral', 20) + T(580, 1142, '＞', 26, C.ink) +
+      pill(674, 1134, '電子元件', 'neutral', 20) + T(764, 1142, '＞', 26, C.ink) +
+      pill(860, 1134, '金原子', 'neutral', 20));
+
+    s += caption(lt, '奈米', '#8a5cc2', [
+      { at: .6, segs: [['1 奈米＝']] },
+      { at: 2.0, segs: [['十億分之一', '#6a3fa0', '#ece2f6'], ['米']] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '測量結果' + ts('一定要有單位', C.exc)],
+      ['陷阱二', '估計數值只估一位；\n只記到最小刻度（mm 尺寫 100.0 cm）是錯的'],
+      ['陷阱三', '數出來的個數（32 張桌子）不是測量，' + ts('沒有誤差', F.unit.txt)],
+      ['陷阱四', '同工具、不同人，測量結果' + ts('不一定', C.exc) + '相同'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166;
+      const lines = txt.split('\n');
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) +
+        (lines.length === 1 ? T(246, y + 78, lines[0], 20, C.ink, 'start') :
+          T(246, y + 58, lines[0], 20, C.ink, 'start') + T(246, y + 94, lines[1], 20, C.ink, 'start')));
+    });
+    s += carbBuild(950, 940, .54, 'surprise', lt, false);
+    s += popIn(lt, .6, `<g transform="rotate(-10) scale(1.2)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`, 908, 962);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['沒有單位']] },
+      { at: 2.0, segs: [['不算', C.exc, C.excL], ['測量結果']] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', C.ink, 4, 24);
+    s += ruler(140, 628, 500, true, '137.5 毫米');
+    s += blocks(180, 710, ['137', '0.5', '毫米'], 2);
+    s += carbBuild(840, 720, .48, 'happy', lt, true);
+
+    const items = [
+      ['單位', 'SI 制，長度基本單位是米 (m)', 'unit', 100, 856],
+      ['讀數', '準確數值＋估計一位＋單位', 'acc', 554, 856],
+      ['誤差', '無法避免，刪掉錯的再平均', 'err', 100, 1036],
+      ['奈米', '10⁻⁹ m，讓晶片更小更快更省電', 'est', 554, 1036],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 156, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 50, k1, kind, 22) +
+        T(x + 22, y + 114, v1, 22, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['單位', F.unit.col], ['讀數', F.acc.col], ['誤差', F.err.col], ['奈米', '#8a5cc2'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 1, 2, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '測量結果', 76, C.ink);
+    s += text(540, 345, '怎麼寫才對？', 76, F.unit.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `測量結果怎麼寫${ts('才對', F.unit.txt)}？`, 58, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.unit.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-1 長度與體積的測量';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

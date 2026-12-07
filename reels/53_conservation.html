@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>53 保育到底在保什麼？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 53 保育到底在保什麼？（5-2 維護生物多樣性，12 頁）— 分鏡見 台詞/53_保育與國際公約_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  cons:  { name: '保育行動', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  treat: { name: '國際公約', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  red:   { name: '瀕危等級', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  ozone: { name: '臭氧層',   col: '#7a8fd0', txt: '#4f63a8', light: '#e3e8f7', body: '#b3c0ea', dark: '#4f63a8' },
+};
+const KEYS = ['cons', 'treat', 'red', 'ozone'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function explorer(x, y, s, mood = 'happy', t = 0) {
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="-64" rx="76" ry="16" fill="#d9b26f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -64 c6 -38 90 -38 96 0 z" fill="#c79a52" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-46" y="-76" width="92" height="12" rx="4" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/>
+    <circle cx="52" cy="18" r="22" fill="#d9eefb" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="68" y1="34" x2="86" y2="52" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.cell, x, y, s, mood, t }) + hat;
+}
+
+function shield(cx, cy, r, ozoneOn = true) {
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r + 48}" fill="none" stroke="${F.ozone.col}" stroke-width="${ozoneOn ? 14 : 6}" opacity="${ozoneOn ? .9 : .4}"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r + 22}" fill="none" stroke="${F.treat.col}" stroke-width="4" stroke-dasharray="10 6"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#5fa8d3" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<path d="M${cx - r * .5} ${cy - r * .2} q${r * .3} -20 ${r * .6} 10 t${r * .3} ${r * .35} q-${r * .3} 25 -${r * .6} 12 z" fill="#65b874"/>`;
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += shield(540, 860, 110, lt > 2.0);
+    const pacts = [['拉姆薩', 260, 740], ['華盛頓', 820, 740], ['蒙特婁', 230, 960], ['生物多樣性', 850, 960], ['氣候綱要', 540, 1080]];
+    pacts.forEach(([nm, x, y], i) => {
+      s += fadeIn(lt, .2 + i * .35, pill(x, y, nm, 'treat', 22));
+    });
+    s += explorer(190, 1110, .44, 'surprise', lt);
+    // 公約牌圖示
+    s += `<g transform="translate(278,1084) rotate(-8)"><rect x="0" y="0" width="66" height="44" rx="8" fill="${F.treat.light}" stroke="${F.treat.col}" stroke-width="3"/>${T(33, 30, '公約', 20, F.treat.txt)}</g>`;
+    s += caption(lt, '封面', F.cons.col, [
+      { at: .4, segs: [['保育到底']] },
+      { at: 1.0, segs: [['在'], seg('cons', '保什麼', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 保育定義 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 210, '#ddecf6', F.cons.col, 4, 24);
+    s += T(540, 594, '淺海生態系（魚群、珊瑚礁、海草）', 26, F.cons.txt);
+    s += T(540, 646, '生物之間、生物與環境之間，都會彼此交互作用！', 24, C.ink);
+    s += pill(320, 706, '珊瑚礁＝食物來源', 'cons', 22) + pill(720, 706, '沙灘＝綠蠵龜產卵地', 'treat', 22);
+
+    s += fadeIn(lt, 1.0, card(100, 774, 880, 130, F.cons.light, F.cons.col, 4, 22) +
+      pillL(126, 818, '保育定義', 'cons', 22) +
+      T(290, 826, `人類對自然資源進行${ts('有計畫的管理', F.cons.txt)}，防止破壞與過度利用`, 24, C.ink, 'start') +
+      T(290, 876, `現代趨勢：以維護${ts('生物多樣性', F.cons.txt)}代替只保育單一物種！`, 23, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.4, card(100, 926, 880, 290, '#fff', F.cons.col, 4, 24) +
+      pillL(126, 974, '例子：怎麼保育綠蠵龜？', 'cons', 24) +
+      T(126, 1040, '• 消極：禁止任意捕獵', 24, C.ink, 'start') +
+      T(126, 1094, `• 最好是：維護牠的${ts('整個棲地', F.cons.txt)}！`, 26, C.ink, 'start') +
+      T(148, 1148, '保護珊瑚礁（提供食物）＋ 保護沙灘（產卵地）', 24, F.cons.txt, 'start'));
+
+    s += caption(lt, '保育', F.cons.col, [
+      { at: .6, segs: [['不只保一種']] },
+      { at: 2.0, segs: [['要保'], seg('cons', '整個棲地', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 保護・復育・管理 (10s)
+  { dur: 10, f(lt) {
+    const stations = [
+      ['① 保護', '消極「防禦」', '維持原狀・阻擋破壞', '國家公園・保護區', 'treat', .3],
+      ['② 復育', '積極「重建」', '人工干預使其恢復', '櫻花鉤吻鮭・梅花鹿', 'cons', 1.3],
+      ['③ 管理', '理性「永續利用」', '法律與科學規範', '禁捕季節・限伐', 'ozone', 2.3],
+    ];
+    let s = '';
+    stations.forEach(([hd, sub, d1, ex, kind, at], i) => {
+      const x = 100 + i * 300;
+      s += fadeIn(lt, at, card(x, 540, 280, 326, '#fff', F[kind].col, 4, 24) +
+        pill(x + 140, 592, hd, kind, 24) +
+        T(x + 140, 662, sub, 24, F[kind].txt) +
+        T(x + 140, 718, d1, 20, C.ink) +
+        card(x + 20, 756, 240, 88, F[kind].light, F[kind].col, 3, 16) +
+        T(x + 140, 808, ex, 20, F[kind].txt));
+    });
+
+    s += fadeIn(lt, 3.2, card(100, 888, 880, 108, F.cons.light, F.cons.col, 4, 22) +
+      pill(220, 942, '做好保育', 'cons', 22) + T(320, 950, '→', 26, C.ink) +
+      pill(450, 942, '保障生存(免絕跡)', 'treat', 22) + T(590, 950, '→', 26, C.ink) +
+      pill(770, 942, '終極目標：多樣性', 'cons', 24));
+
+    s += fadeIn(lt, 4.0, card(100, 1018, 880, 198, '#fff', C.ink, 4, 24) +
+      pillL(126, 1064, '科學研究與法規並行', 'treat', 22) +
+      T(126, 1122, '• 科學家研究影響生存的關鍵因素與遺傳差異 → 作為保育依據', 22, C.ink, 'start') +
+      T(126, 1172, '• 制定國內法律與國際公約 → 強化保育的具體方式', 22, C.ink, 'start'));
+
+    s += caption(lt, '保護復育管理', F.cons.col, [
+      { at: .6, segs: [['保護、復育、管理']] },
+      { at: 2.0, segs: [['目標是'], seg('cons', '多樣性', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 兩大公約 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 676, '#fff', F.treat.col, 4, 24);
+    s += pillL(124, 588, '① 生物多樣性公約', 'treat', 22);
+    s += T(124, 680, '• 致力維護全球生物多樣性', 22, C.ink, 'start');
+    s += T(124, 744, `• 促使各國在保育上${ts('互相支援', F.treat.txt)}`, 22, C.ink, 'start');
+    s += T(124, 808, '• 交流學術與保育研究成果', 22, C.ink, 'start');
+
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', F.red.col, 4, 24) +
+      pillL(578, 588, '② 華盛頓公約 (CITES)', 'red', 22) +
+      T(578, 654, '瀕臨絕種野生動植物國際貿易公約', 20, C.mute, 'start') +
+      T(578, 718, `• 管制野生動植物的${ts('國際非法貿易', C.exc)}`, 22, C.ink, 'start') +
+      T(578, 782, '• 「沒有買賣就沒有殺害」', 23, C.exc, 'start') +
+      T(578, 846, '• 臺灣也受此公約限制！', 22, C.ink, 'start') +
+      card(578, 916, 378, 220, F.red.light, F.red.col, 3, 18) +
+      // 水獺剪影與禁止交易條
+      `<g transform="translate(780,982)" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round">
+         <path d="M52 -6 q52 2 76 22 q-42 2 -76 -2 z" fill="#8b5e3c"/>
+         <rect x="-46" y="10" width="14" height="26" rx="6" fill="#7a5032"/>
+         <rect x="-24" y="10" width="14" height="26" rx="6" fill="#7a5032"/>
+         <rect x="18" y="10" width="14" height="26" rx="6" fill="#7a5032"/>
+         <rect x="40" y="10" width="14" height="26" rx="6" fill="#7a5032"/>
+         <ellipse cx="0" cy="0" rx="64" ry="25" fill="#8b5e3c"/>
+         <ellipse cx="-8" cy="10" rx="40" ry="10" fill="#c9a27e" stroke="none"/>
+         <circle cx="-80" cy="-32" r="7" fill="#8b5e3c"/>
+         <circle cx="-56" cy="-32" r="7" fill="#8b5e3c"/>
+         <circle cx="-68" cy="-14" r="23" fill="#8b5e3c"/>
+         <ellipse cx="-80" cy="-6" rx="13" ry="9" fill="#c9a27e"/>
+         <circle cx="-72" cy="-20" r="3.5" fill="${C.ink}" stroke="none"/>
+         <circle cx="-91" cy="-9" r="4.5" fill="${C.ink}" stroke="none"/>
+       </g>` +
+      `<rect x="598" y="1050" width="338" height="60" rx="12" fill="${C.exc}" stroke="${C.ink}" stroke-width="3"/>` +
+      T(767, 1090, '禁止交易', 28, '#fff'));
+
+    s += caption(lt, '兩大公約', F.treat.col, [
+      { at: .6, segs: [['華盛頓公約']] },
+      { at: 2.0, segs: [['管'], seg('treat', '國際貿易', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 IUCN 紅色名錄 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 130, F.red.light, F.red.col, 4, 24);
+    s += pillL(126, 586, 'IUCN（國際自然保育聯盟）', 'red', 22);
+    s += T(444, 594, '制定「瀕危物種紅色名錄」，評估瀕危等級', 23, C.ink, 'start');
+    s += T(540, 646, '評估結果可作為列入公約保護的科學依據！', 22, F.red.txt);
+
+    // 等級階梯
+    s += fadeIn(lt, 1.0, card(100, 692, 880, 240, '#fff', C.ink, 4, 24) +
+      T(540, 738, '紅色名錄等級階梯（由最嚴重到安全）：', 23, C.ink) +
+      pill(200, 804, '絕滅(含野外)', 'grey', 20) + T(306, 812, '→', 24, C.ink) +
+      card(336, 756, 368, 128, F.red.light, F.red.col, 3.5, 18) +
+      T(520, 788, '受威脅', 20, C.exc) +
+      pill(404, 834, '極危 CR', 'red', 20) + pill(520, 834, '瀕危 EN', 'red', 20) + pill(636, 834, '易危 VU', 'red', 20) +
+      T(724, 812, '→', 24, C.ink) +
+      pill(796, 804, '近危', 'ozone', 20) + T(862, 812, '→', 24, C.ink) +
+      pill(920, 804, '無危', 'cons', 20));
+
+    // 兩個例子
+    s += fadeIn(lt, 2.4, card(100, 954, 426, 262, '#fff', F.red.col, 4, 24) +
+      pillL(126, 1002, '例子一：綠蠵龜', 'red', 22) +
+      T(126, 1066, `等級：${ts('瀕危 (EN)', C.exc)}`, 26, C.ink, 'start') +
+      T(126, 1118, '屬於「生存受威脅」的物種', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.2, card(554, 954, 426, 262, '#fff', F.red.col, 4, 24) +
+      pillL(580, 1002, '例子二：食蛇龜', 'red', 22) +
+      T(580, 1066, `等級：${ts('瀕危 (EN)', C.exc)}`, 26, C.ink, 'start') +
+      T(580, 1118, '因市場需求遭大量捕捉（過度捕捉）', 21, C.ink, 'start') +
+      T(580, 1168, '也是「生存受威脅」物種！', 22, C.exc, 'start'));
+
+    s += caption(lt, '紅色名錄', F.red.col, [
+      { at: .6, segs: [seg('red', 'EN 瀕危', .6)] },
+      { at: 2.0, segs: [['屬於受威脅']] }
+    ]);
+    return s;
+  }},
+
+  // P6 拉姆薩公約 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 160, F.treat.light, F.treat.col, 4, 24);
+    s += pillL(126, 586, '拉姆薩公約（1971 年）', 'treat', 22);
+    s += T(410, 594, '特別針對水禽棲地之國際重要溼地公約', 22, F.treat.txt, 'start');
+    s += T(126, 654, `目標：保護與${ts('合理利用溼地', F.treat.txt)}，守護棲息在溼地的生物！`, 24, C.ink, 'start');
+
+    // 黑面琵鷺遷徙地圖
+    s += fadeIn(lt, 1.4, card(100, 722, 880, 340, '#fff', C.ink, 4, 24) +
+      T(540, 770, '為什麼各國要一起保護溼地？看黑面琵鷺！', 26, C.ink) +
+      card(140, 810, 310, 140, F.ozone.light, F.ozone.col, 3.5, 18) +
+      T(295, 868, '夏天：高緯度地區', 23, F.ozone.txt) + T(295, 914, '（繁殖地）', 21, C.ink) +
+      `<path d="M460 880 h160" stroke="${F.treat.col}" stroke-width="5" stroke-dasharray="10 6"/>
+       <polygon points="628,880 608,868 608,892" fill="${F.treat.col}"/>` +
+      T(540, 858, '候鳥遷徙', 20, F.treat.txt) +
+      card(630, 810, 310, 140, F.cons.light, F.cons.col, 3.5, 18) +
+      T(785, 868, '冬天：低緯度溼地', 23, F.cons.txt) + T(785, 914, '（如臺南沿海過冬）', 21, C.ink));
+
+    s += fadeIn(lt, 3.0, card(100, 1084, 880, 132, F.cons.light, F.cons.col, 4, 24) +
+      T(540, 1158, `結論：各國一起保護溼地，候鳥${ts('不同季節的家', F.cons.txt)}都能受到保護！`, 26, C.ink));
+
+    s += caption(lt, '拉姆薩公約', F.treat.col, [
+      { at: .6, segs: [['保護'], seg('treat', '溼地', .6)] },
+      { at: 2.0, segs: [['候鳥四季有家']] }
+    ]);
+    return s;
+  }},
+
+  // P7 五大國際公約配對表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 560, '#fff', C.ink, 4, 24);
+    const cols = [215, 355, 510, 780];
+    s += pill(cols[0], 584, '公約名稱', 'neutral', 20) + pill(cols[1], 584, '年份', 'neutral', 20) +
+         pill(cols[2], 584, '關鍵字', 'treat', 20) + pill(cols[3], 584, '一句話秒解', 'cons', 20);
+    const rows = [
+      ['拉姆薩公約', '1971', '水禽棲地・溼地', '幫候鳥留住珍貴的\n水水俱樂部', .3],
+      ['華盛頓公約(CITES)', '1973', '野生動植物國際貿易', '沒有買賣就沒有殺害', 1.0],
+      ['蒙特婁議定書', '1987', '禁用氟氯碳化物', '幫地球補破網', 1.7],
+      ['生物多樣性公約', '1992', '維持生物多樣性', '讓地球的生命圖鑑\n越豐富越好', 2.4],
+      ['氣候變化綱要公約', '1992', '穩定溫室氣體', '幫發燒的地球降溫', 3.1],
+    ];
+    rows.forEach(([nm, yr, kw, sec, at], i) => {
+      const y = 648 + i * 90;
+      const lines = sec.split('\n');
+      s += fadeIn(lt, at, `<line x1="120" y1="${y - 28}" x2="960" y2="${y - 28}" stroke="#ece4d8" stroke-width="2"/>` +
+        T(cols[0], y + 18, nm, 20, F.treat.txt) + T(cols[1], y + 18, yr, 20, C.ink) +
+        T(cols[2], y + 18, kw, 20, C.exc) +
+        (lines.length === 1 ? T(cols[3], y + 18, lines[0], 20, C.ink) :
+          T(cols[3], y + 4, lines[0], 20, C.ink) + T(cols[3], y + 32, lines[1], 20, C.ink)));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1120, 880, 96, F.treat.light, F.treat.col, 4, 22) +
+      T(540, 1178, `考題秒配：貿易 → ${ts('華盛頓', C.exc)}　｜　溼地 → ${ts('拉姆薩', F.treat.txt)}　｜　臭氧 → ${ts('蒙特婁', F.ozone.txt)}`, 25, C.ink));
+
+    s += caption(lt, '五大公約', F.treat.col, [
+      { at: .6, segs: [['貿易＝'], seg('treat', '華盛頓', .6)] },
+      { at: 2.0, segs: [['溼地＝'], seg('treat', '拉姆薩', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 臭氧層 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 520, '#fff', F.ozone.col, 4, 24);
+    s += shield(320, 810, 110, true);
+    // 太陽紫外線被擋住
+    s += `<circle cx="156" cy="618" r="32" fill="#ffd34d" stroke="${C.ink}" stroke-width="3.5"/>
+          <line x1="184" y1="646" x2="210" y2="672" stroke="#8a5cc2" stroke-width="6" stroke-linecap="round"/>
+          ${T(256, 618, '紫外線被擋住！', 20, '#8a5cc2', 'start')}`;
+
+    const tags = [
+      ['構造名稱', '平流層的臭氧層（O₃）', .6],
+      ['位置', '地球大氣層的防護罩', 1.6],
+      ['核心功能', '阻擋致命的太陽紫外線！', 2.6],
+    ];
+    tags.forEach(([k1, v1, at], i) => {
+      const y = 604 + i * 140;
+      s += fadeIn(lt, at, card(520, y, 430, 116, F.ozone.light, F.ozone.col, 3.5, 18) +
+        pillL(540, y + 58, k1, 'ozone', 20) + T(676, y + 66, v1, 21, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.6, card(100, 1084, 880, 132, C.excL, C.exc, 4, 24) +
+      T(540, 1138, `警告：臭氧層一旦被破壞 → 過量${ts('紫外線', '#8a5cc2')}直射地表`, 25, C.ink) +
+      T(540, 1184, '→ 造成生物病變與生態傷害！', 23, C.exc));
+
+    s += caption(lt, '臭氧層', F.ozone.col, [
+      { at: .6, segs: [['臭氧層']] },
+      { at: 2.0, segs: [['擋住'], seg('ozone', '紫外線', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 臭氧破洞：氯原子連鎖反應 (10s)
+  { dur: 10, f(lt) {
+    const steps = [
+      ['① 釋放 CFCs', '人類使用舊式冷媒、噴霧罐，釋放氟氯碳化物(CFCs)', 'ozone', .3],
+      ['② 分解出氯原子', 'CFCs 飄到高空，被紫外線分解出氯原子(Cl)', 'red', 1.2],
+      ['③ 連鎖破壞反應', '1 個氯原子可破壞約 10 萬個臭氧分子，且氯原子本身不消耗！', 'red', 2.1],
+      ['④ 臭氧層破洞', '臭氧 O₃ 被拆成氧氣 O₂ → 防護罩出現破洞！', 'red', 3.0],
+    ];
+    let s = '';
+    steps.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 130;
+      s += fadeIn(lt, at, card(100, y, 880, 112, '#fff', F[kind].col, 4, 20) +
+        pillL(122, y + 56, k1, kind, 20) + T(336, y + 64, v1, 21, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1068, 880, 68, F.treat.light, F.treat.col, 3.5, 18) +
+      T(540, 1110, `國際解方：1987 年${ts('蒙特婁議定書', F.treat.txt)}禁用氟氯碳化物 (CFCs)`, 23, C.ink));
+    s += fadeIn(lt, 4.4, card(100, 1150, 880, 68, C.excL, C.exc, 3.5, 18) +
+      T(540, 1192, `記住：破壞臭氧層的真兇是 CFCs 分解出來的「${ts('氯原子', C.exc)}」！`, 23, C.ink));
+
+    s += caption(lt, '臭氧破洞', F.red.col, [
+      { at: .6, segs: [['真兇是']] },
+      { at: 2.0, segs: [seg('red', '氯原子', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 保育練習 (10s)
+  { dur: 10, f(lt) {
+    const qs = [
+      ['① 保育主要目的？', '維持生物多樣性、達到\n生態平衡（保護整個生態系）', 'cons', 100, 540, .3],
+      ['② 最適宜的措施？', '保留野生動植物的\n品種和棲地', 'cons', 554, 540, 1.3],
+      ['③ 保育不包括？', '大量繁殖瀕危生物\n當寵物 ✘', 'red', 100, 888, 2.3],
+      ['④ 正確做法？', `教育民眾了解生物都是\n${ts('平等、互相依賴', F.treat.txt)}的；\n經濟和保育衝突時要找${ts('平衡點', F.treat.txt)}；\n保育不只是把瀕危生物收進動物園，\n要${ts('連同棲地', F.treat.txt)}一起保護`, 'treat', 554, 888, 3.3],
+    ];
+    let s = '';
+    qs.forEach(([hd, ans, kind, x, y, at]) => {
+      const ls = ans.split('\n');
+      const body = ls.length === 2
+        ? T(x + 213, y + 188, ls[0], 21, C.ink) + T(x + 213, y + 232, ls[1], 21, F[kind].txt)
+        : ls.map((l, j) => T(x + 213, y + 140 + j * 34, l, 20, C.ink)).join('');
+      s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 24, y + 54, hd, kind, 22) +
+        card(x + 24, y + 104, 378, 194, F[kind].light, F[kind].col, 3, 18) + body);
+    });
+    s += caption(lt, '保育練習', F.cons.col, [
+      { at: .6, segs: [['保育目的']] },
+      { at: 2.0, segs: [['維持'], seg('cons', '生物多樣性', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '松鼠激增危害樹木 → 要適度管理，保育是' + ts('管理', C.exc) + '不是無限保護'],
+      ['陷阱二', '預防登革熱不傷生態 → ' + ts('倒掉容器積水', F.cons.txt) + '，不是大量噴殺蟲劑'],
+      ['陷阱三', '評瀕危等級是 ' + ts('IUCN', C.exc) + '（紅色名錄），管貿易是' + ts('華盛頓公約', F.treat.txt)],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 580 + i * 198;
+      s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
+        pillL(124, y + 81, tag, 'exc', 24) +
+        T(250, y + 89, txt, 20, C.ink, 'start'));
+    });
+    s += explorer(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.2), 878, 960);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['保育是'], ['管理', C.exc, C.excL]] },
+      { at: 2.0, segs: [['不是無限保護']] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 320, 420, '#fff', C.ink, 4, 24);
+    s += shield(260, 750, 86, true);
+    s += explorer(260, 1090, .48, 'happy', lt);
+
+    const items = [
+      ['保育概念', '有計畫管理，保整個棲地，目標是多樣性', 'cons'],
+      ['三種做法', '保護、復育、管理', 'cons'],
+      ['五大公約', '拉姆薩 1971 溼地、華盛頓 1973 貿易、\n蒙特婁 1987 臭氧、生物多樣性 1992、\n氣候變化綱要 1992', 'treat'],
+      ['紅色名錄', 'IUCN 評估瀕危等級（EN 屬受威脅）', 'red'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 540 + i * 158;
+      const lines = v1.split('\n');
+      s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 136, '#fff', F[kind].col, 4, 20) +
+        pillL(464, y + 68, k1, kind, 20) +
+        (lines.length === 1 ? T(592, y + 76, lines[0], 20, C.ink, 'start') :
+          lines.length === 3 ? lines.map((l, j) => T(592, y + 38 + j * 34, l, 20, C.ink, 'start')).join('') :
+          T(592, y + 54, lines[0], 20, C.ink, 'start') + T(592, y + 92, lines[1], 20, C.ink, 'start')));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['保育', F.cons.col], ['公約', F.treat.col], ['名錄', F.red.col], ['臭氧', F.ozone.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 2, 1, 1, 3, 3, 0, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '保育到底', 76, C.ink);
+    s += text(540, 345, '在保什麼？', 76, F.cons.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `保育到底在${ts('保什麼', F.cons.txt)}？`, 58, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.cons.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜5-2 維護生物多樣性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

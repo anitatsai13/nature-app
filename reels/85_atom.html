@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>85 煉金術士，為什麼煉不出黃金？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 85 煉金術士，為什麼煉不出黃金？（6-3 化合物與原子概念的發展，12 頁）— 分鏡見 台詞/85_原子說與原子結構_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  p:   { name: '質子',   col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  n:   { name: '中子',   col: '#6b6b78', txt: '#4f4f5a', light: '#e6e6ea', body: '#b4b4bd', dark: '#4f4f5a' },
+  e:   { name: '電子',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  nuc: { name: '原子核', col: '#e0a800', txt: '#9a7400', light: '#fbf0c8', body: '#f0d26a', dark: '#9a7400' },
+};
+const KEYS = ['p', 'n', 'e', 'nuc'];
+const CHIPS = [['原子說', F.nuc.col], ['電子', F.e.col], ['原子核', F.p.col], ['原子序', F.n.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+const sub = s => `<tspan dy="7" font-size="72%">${s}</tspan><tspan dy="-7">​</tspan>`;
+const sup = s => `<tspan dy="-9" font-size="72%">${s}</tspan><tspan dy="9">​</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function magnifier(x, y, s, mood = 'happy', t = 0) {
+  const mg = `<g transform="translate(${x},${y}) scale(${s})">
+    <circle cx="80" cy="-24" r="34" fill="${F.e.light}" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="80" y1="10" x2="80" y2="62" stroke="#a0703a" stroke-width="10" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + mg;
+}
+
+function timeline(lt, o = {}) {
+  const at = o.at || 1, y = 576;
+  const sts = ['德謨克利特', '1803 道耳頓', '19世紀 湯姆森', '20世紀 拉塞福', '20世紀 查兌克'];
+  let s = card(100, 540, 880, 90, '#fff', F.nuc.col, 3.5, 18);
+  s += `<line x1="170" y1="${y}" x2="910" y2="${y}" stroke="${C.mute}" stroke-width="4"/>`;
+  sts.forEach((nm, i) => {
+    const sx = 170 + i * 185, on = i < at;
+    s += `<circle cx="${sx}" cy="${y}" r="10" fill="${on ? F.nuc.col : '#fff'}" stroke="${F.nuc.col}" stroke-width="3.5"/>`;
+    s += T(sx, y + 36, nm, 20, on ? F.nuc.txt : C.mute);
+  });
+  return s;
+}
+
+// 原子剖面 atom()：o.stage 1 道耳頓／2 湯姆森／3 拉塞福／4 查兌克；o.count {p,n,e} 畫指定粒子數；o.appear 電子一顆顆出現的起始秒
+function atom(lt, o = {}) {
+  const cx = o.cx || 540, cy = o.cy || 800, r = o.r || 120, st = o.stage || 3, cnt = o.count;
+  let s = `<g transform="translate(${cx},${cy})">`;
+  if (st === 1 && !cnt) {
+    s += `<circle r="${r}" fill="${F.n.body}" stroke="${C.ink}" stroke-width="4"/><circle cx="${-r * .35}" cy="${-r * .35}" r="${r * .2}" fill="#fff" opacity=".45"/>`;
+    if (r >= 80) s += T(0, 9, '不可分割', 24, C.ink);
+    return s + `</g>`;
+  }
+  if (st === 2 && !cnt) {
+    s += `<circle r="${r}" fill="${F.e.light}" stroke="${F.e.col}" stroke-width="4" opacity=".9"/>`;
+    [[-50, -40], [45, -55], [-35, 50], [60, 30], [5, -5], [-75, 5], [20, 75]].forEach(([ex, ey], i) => {
+      const q = o.appear != null ? k(lt, o.appear + i * .45, .3) : 1;
+      if (q > 0) s += `<g transform="translate(${ex * r / 140},${ey * r / 140}) scale(${q})"><circle r="15" fill="${F.e.col}" stroke="${C.ink}" stroke-width="2"/><path d="M-7 0 h14" stroke="#fff" stroke-width="4"/></g>`;
+    });
+    return s + `</g>`;
+  }
+  const p = cnt ? cnt.p : 2, n = cnt ? cnt.n : (st === 4 ? 2 : 0), e = cnt ? cnt.e : 2, pr = cnt ? 6.5 : 11;
+  if (cnt) {
+    const radii = [r * .55, r * .8, r], cap = [2, 8, 8];
+    let left = e;
+    radii.forEach((rr, si) => {
+      const m = Math.min(cap[si], left); left -= m;
+      if (m <= 0) return;
+      s += `<circle r="${rr}" fill="none" stroke="${F.e.col}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+      for (let j = 0; j < m; j++) { const a = lt * .8 + j * 2 * Math.PI / m + si; s += `<circle cx="${rr * Math.cos(a)}" cy="${rr * Math.sin(a)}" r="7" fill="${F.e.col}" stroke="${C.ink}" stroke-width="1.5"/>`; }
+    });
+  } else {
+    [26, -26].forEach((rot, oi) => {
+      s += `<ellipse rx="${r}" ry="${r * .42}" transform="rotate(${rot})" fill="none" stroke="${F.e.col}" stroke-width="3"/>`;
+      const a = lt * 1.4 + oi * Math.PI, x = r * Math.cos(a), y = r * .42 * Math.sin(a), c = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180);
+      s += `<circle cx="${x * c - y * sn}" cy="${x * sn + y * c}" r="11" fill="${F.e.col}" stroke="${C.ink}" stroke-width="2"/>`;
+    });
+  }
+  const N = p + n, list = [];
+  for (let i = 0; i < N; i++) list.push(i % 2 === 0 ? (list.filter(v => v === 'p').length < p ? 'p' : 'n') : (list.filter(v => v === 'n').length < n ? 'n' : 'p'));
+  const nr = Math.max(cnt ? 10 : 22, pr * 1.15 * Math.sqrt(N) + pr + 6);
+  s += `<circle r="${nr}" fill="${F.nuc.light}" stroke="${F.nuc.col}" stroke-width="4"/>`;
+  list.forEach((t, i) => { const a = i * 2.4, d = pr * 1.15 * Math.sqrt(i); s += `<circle cx="${d * Math.cos(a)}" cy="${d * Math.sin(a)}" r="${pr}" fill="${t === 'p' ? F.p.col : F.n.col}" stroke="${C.ink}" stroke-width="1.5"/>`; });
+  return s + `</g>`;
+}
+// 同位素標示：質量數在左上、原子序在左下
+const iso = (x, y, A, Z, sym, size, col = C.ink) => T(x - 4, y - size * .52, A, size * .45, col, 'end') + T(x - 4, y + size * .08, Z, size * .45, col, 'end') + T(x, y, sym, size, col, 'start');
+
+const SCENES = [
+  // P1 封面 (4.5s)：煉金鍋裡放鐵塊、冒煙沒有金子，小碳拿放大鏡湊近看
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    [0, 1, 2, 3].forEach(i => { const p = ((lt * .5 + i * .25) % 1); s += `<circle cx="${650 + i * 22}" cy="${990 - p * 200}" r="${18 + p * 24}" fill="#b9b2a8" opacity="${(.8 * (1 - p)).toFixed(2)}"/>`; });
+    s += `<path d="M560 1040 h240 q0 150 -120 150 q-120 0 -120 -150z" fill="#4a4a52" stroke="${C.ink}" stroke-width="5"/><rect x="546" y="1026" width="268" height="24" rx="12" fill="#6b6b75" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="640" y="1000" width="70" height="40" rx="6" fill="#8a8a94" stroke="${C.ink}" stroke-width="4"/>`;
+    s += [600, 680, 760].map(x => `<path d="M${x} 1226 q-14 -20 0 -40 q8 14 12 2 q14 18 0 38z" fill="${F.p.col}"/>`).join('');
+    s += magnifier(360, 1110, .9, 'surprise', lt);
+    s += fadeIn(lt, 1.2, T(360, 970, '?', 80, F.nuc.txt));
+    s += caption(lt, '封面', F.nuc.col, [
+      { at: .4, segs: [['煉金術士']] },
+      { at: 1.0, segs: [seg('nuc', '煉不出黃金', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 德謨克利特、元素與化合物 (9s)
+  { dur: 9, f(lt) {
+    let s = timeline(lt, { at: 1 });
+    s += fadeIn(lt, .4, card(100, 646, 880, 144, F.nuc.light, F.nuc.col, 4, 20) +
+      T(540, 706, `物質由微小粒子組成，叫${ts('原子', F.nuc.txt)}`, 30, C.ink) + T(540, 756, '（「不可分割」），只是哲學推論', 26, C.ink));
+    const icons = `<path d="M160 1186 q-14 -20 0 -40 q8 14 12 2 q14 18 0 38z" fill="${F.p.col}"/>`
+      + `<circle cx="270" cy="1168" r="16" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(j => { const a = j * Math.PI / 4; return `<path d="M${270 + 22 * Math.cos(a)} ${1168 + 22 * Math.sin(a)} l${8 * Math.cos(a)} ${8 * Math.sin(a)}" stroke="${F.nuc.col}" stroke-width="3"/>`; }).join('')
+      + `<rect x="350" y="1152" width="60" height="32" rx="5" fill="#5a5a62" stroke="${C.ink}" stroke-width="3"/><rect x="410" y="1160" width="8" height="16" fill="${C.ink}"/><path d="M376 1156 l-6 12 h10 l-6 12" stroke="#ffd84a" stroke-width="3" fill="none"/>`;
+    s += fadeIn(lt, 1.6, card(100, 806, 426, 424, F.p.light, F.p.col, 4, 22) + pill(313, 846, '化合物', 'p', 28) +
+      T(313, 912, '經加熱、照光或通電', 24, C.ink) + T(313, 958, ts('可以再分解', F.p.txt), 28, C.ink) +
+      `<path d="M190 1010 q-20 30 0 50 q20 -20 0 -50z" fill="#9cc0e6" stroke="${C.ink}" stroke-width="3"/>` + T(250, 1046, '水 → 氫氣＋氧氣', 24, C.ink, 'start') +
+      T(313, 1110, '加熱、照光、通電', 22, C.ink) + icons);
+    s += fadeIn(lt, 3.2, card(554, 806, 426, 424, F.nuc.light, F.nuc.col, 4, 22) + pill(767, 846, '元素', 'nuc', 28) +
+      T(767, 912, '一般化學方法', 24, C.ink) + T(767, 958, ts('無法再分解', F.nuc.txt), 28, C.ink) +
+      `<circle cx="707" cy="1060" r="40" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="827" cy="1060" r="40" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
+      T(707, 1068, '氫氣', 22, C.ink) + T(827, 1068, '氧氣', 22, C.ink));
+    s += caption(lt, '原子說', F.nuc.col, [
+      { at: 1.6, segs: [['能再分解的']] },
+      { at: 1.9, segs: [['是'], seg('nuc', '化合物', 1.9)] }
+    ]);
+    return s;
+  }},
+
+  // P3 道耳頓原子說 (10s)
+  { dur: 10, f(lt) {
+    const N = w => ts(w, F.nuc.txt);
+    let s = timeline(lt, { at: 2 }) + atom(lt, { cx: 240, cy: 870, r: 110, stage: 1 });
+    const pts = [
+      [[`① 物質由${N('原子')}組成、${N('不可再分割')}`], 646, 90, .4],
+      [[`② 同元素原子質量性質${N('相同')}`, `不同元素${N('不同')}`], 750, 120, 1.4],
+      [[`③ 化合物由不同原子以${N('固定比例')}結合`], 884, 90, 2.4],
+      [[`④ 化學反應只是${N('重新結合')}`, `原子${N('種類和數目不變')}`], 988, 120, 3.4],
+    ];
+    pts.forEach(([lines, y, h, at], i) => {
+      s += fadeIn(lt, at, card(380, y, 600, h, '#fff', F.nuc.col, 3.5, 16) + lines.map((L, j) => T(404, y + (lines.length === 1 ? 56 : 48 + j * 42), L, 24, C.ink, 'start')).join('') +
+        (i === 1 ? `<circle cx="880" cy="${y + 60}" r="20" fill="#d9824a" stroke="${C.ink}" stroke-width="3"/><circle cx="932" cy="${y + 60}" r="20" fill="#9a9aa4" stroke="${C.ink}" stroke-width="3"/>` : ''));
+    });
+    s += fadeIn(lt, 4.6, card(100, 1124, 880, 106, F.nuc.light, F.nuc.col, 4, 18) + T(540, 1190, `鐵原子變不成金原子 → ${ts('煉鐵不能成金', F.nuc.txt)}`, 30, C.ink));
+    s += caption(lt, '原子說', F.nuc.col, [
+      { at: 3.4, segs: [['原子只會']] },
+      { at: 3.4, segs: [seg('nuc', '重新組合', 3.4)] }
+    ]);
+    return s;
+  }},
+
+  // P4 原子有多小 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 360, '#fff', F.nuc.col, 4, 22);
+    s += `<circle cx="200" cy="720" r="8" fill="#f0c419" stroke="${C.ink}" stroke-width="2"/>` + T(200, 830, '金原子', 26, C.ink);
+    s += fadeIn(lt, .8, `<path d="M240 720 h130" stroke="${C.ink}" stroke-width="5"/><path d="M370 708 l18 12 l-18 12z" fill="${C.ink}"/>` + T(310, 690, '放大 2 億倍', 22, F.nuc.txt) +
+      `<circle cx="480" cy="720" r="50" fill="#d8e85a" stroke="${C.ink}" stroke-width="4"/><path d="M440 690 q40 30 0 62 M520 690 q-40 30 0 62" stroke="#fff" stroke-width="4" fill="none"/>` + T(480, 830, '網球', 26, C.ink));
+    s += fadeIn(lt, 2.0, `<path d="M545 720 h130" stroke="${C.ink}" stroke-width="5"/><path d="M675 708 l18 12 l-18 12z" fill="${C.ink}"/>` + T(615, 690, '再放大 2 億倍', 22, F.nuc.txt) +
+      `<circle cx="820" cy="720" r="90" fill="#6fb3e0" stroke="${C.ink}" stroke-width="4"/><path d="M770 670 q30 -10 40 20 q-10 30 -40 10z M830 740 q30 -20 50 10 q-20 30 -50 -10z" fill="#6ab04c"/>` + T(820, 856, '地球', 26, C.ink));
+    s += fadeIn(lt, 3.2, card(100, 916, 880, 150, F.nuc.light, F.nuc.col, 4, 20) +
+      `<path d="M160 1036 h80 M200 1036 v-40 M180 996 h40 l-6 -40 h-28z" stroke="${C.ink}" stroke-width="5" fill="#9a9aa4"/>` +
+      T(570, 980, '肉眼看不見，現在能用', 28, C.ink) + T(570, 1030, `${ts('電子顯微鏡', F.nuc.txt)}看到原子`, 28, C.ink));
+    s += fadeIn(lt, 4.6, card(100, 1082, 880, 148, '#fff', C.ink, 4, 20) +
+      `<rect x="130" y="1150" width="140" height="22" rx="4" fill="#c69c6d" stroke="${C.ink}" stroke-width="3"/><path d="M200 1116 l50 30 h-14 l-50 -30z" fill="#9a9aa4" stroke="${C.ink}" stroke-width="2"/>` +
+      T(590, 1144, '木條沒有適當工具沒辦法一直分割', 26, C.ink) + T(590, 1194, `組成物質的最小單元${ts('還沒有定論', F.nuc.txt)}`, 26, C.ink));
+    s += caption(lt, '大小', F.nuc.col, [
+      { at: .8, segs: [['金原子放大']] },
+      { at: .8, segs: [['2 億倍＝'], seg('nuc', '網球', .8)] }
+    ]);
+    return s;
+  }},
+
+  // P5 湯姆森與電子 (10s)
+  { dur: 10, f(lt) {
+    let s = timeline(lt, { at: 3 }) + card(100, 646, 880, 360, '#fff', F.e.col, 4, 22);
+    s += atom(lt, { cx: 540, cy: 826, r: 150, stage: 2, appear: .4 });
+    s += fadeIn(lt, 3.6, card(100, 1022, 880, 126, F.e.light, F.e.col, 4, 20) +
+      T(540, 1072, `${ts('湯姆森', F.e.txt)}發現原子裡有質量很小、`, 27, C.ink) +
+      T(540, 1120, `帶${ts('負電', F.e.txt)}的${ts('電子', F.e.txt)} → 推翻「${ts('不可分割', F.e.txt)}」`, 27, C.ink));
+    s += fadeIn(lt, 5.0, card(100, 1162, 880, 68, '#fff', F.e.col, 3, 16) + T(540, 1206, `電子的發現，要修正的是「原子${ts('不可再分割', F.e.txt)}」`, 25, C.ink));
+    s += caption(lt, '電子', F.e.col, [
+      { at: 3.6, segs: [['電子讓原子']] },
+      { at: 3.6, segs: [seg('e', '可以分割', 3.6)] }
+    ]);
+    return s;
+  }},
+
+  // P6 拉塞福與原子核 (10s)
+  { dur: 10, f(lt) {
+    const N = w => ts(w, F.nuc.txt), P = w => ts(w, F.p.txt);
+    let s = timeline(lt, { at: 4 }) + card(100, 646, 880, 256, '#fff', F.nuc.col, 4, 22);
+    s += atom(lt, { cx: 440, cy: 774, r: 160, stage: 3 });
+    s += `<path d="M470 760 L700 720" stroke="${C.ink}" stroke-width="2.5"/>` + T(710, 712, '實際只有原子的', 22, C.ink, 'start') + T(710, 744, '十萬分之一', 22, C.ink, 'start');
+    const lines = [
+      `${N('拉塞福')}：原子${N('大部分是空的')}`,
+      `中心帶${P('正電')}的${N('原子核')}，質量集中在這裡，裡面有${P('質子')}`,
+      `電子繞核像${ts('行星繞太陽', F.e.txt)}`,
+      `質子、電子${P('電量相等、電性相反、數目相等')} → ${N('電中性')}`,
+    ];
+    s += fadeIn(lt, 1.6, card(100, 918, 880, 206, F.nuc.light, F.nuc.col, 4, 20) + lines.map((L, j) => T(124, 962 + j * 46, L, 23, C.ink, 'start')).join(''));
+    s += fadeIn(lt, 4.0, card(100, 1138, 880, 92, '#fff', C.ink, 3, 16) +
+      `<circle cx="150" cy="1184" r="18" fill="#c9ced6" stroke="${C.ink}" stroke-width="3"/>` + `<path d="M196 1206 l34 -40 l34 40z" fill="#6ab04c" stroke="${C.ink}" stroke-width="3"/>` +
+      T(580, 1196, `原子核＝${N('一元硬幣')}、原子＝${N('棒球場')}（十萬分之一）`, 24, C.ink));
+    s += caption(lt, '原子核', F.nuc.col, [
+      { at: 1.6, segs: [['原子大部分']] },
+      { at: 1.6, segs: [seg('nuc', '是空的', 1.6)] }
+    ]);
+    return s;
+  }},
+
+  // P7 查兌克與粒子表 (10s)
+  { dur: 10, f(lt) {
+    let s = timeline(lt, { at: 5 }) + atom(lt, { cx: 240, cy: 860, r: 110, stage: 4 });
+    const cx = [380, 490, 640, 800, 980];
+    const rows = [
+      ['粒子', '電性', '位置', '質量', null],
+      ['質子', `帶${ts('正', F.p.txt)}電`, '原子核', '約等於中子', 'p'],
+      ['中子', `${ts('不', F.n.txt)}帶電`, '原子核', '約等於質子', 'n'],
+      ['電子', `帶${ts('負', F.e.txt)}電`, `原子核${ts('外', F.e.txt)}`, '很輕', 'e'],
+    ];
+    rows.forEach((r, i) => {
+      const y = i === 0 ? 650 : 710 + (i - 1) * 110, h = i === 0 ? 60 : 110, key = r[4];
+      s += fadeIn(lt, i ? .4 + i * .9 : 0, [0, 1, 2, 3].map(j => `<rect x="${cx[j]}" y="${y}" width="${cx[j + 1] - cx[j]}" height="${h}" fill="${key && j === 0 ? F[key].light : i === 0 ? '#f1eee9' : '#fff'}" stroke="${C.ink}" stroke-width="3"/>` +
+        T((cx[j] + cx[j + 1]) / 2, y + h / 2 + 9, r[j], 24, key && j === 0 ? F[key].txt : C.ink)).join(''));
+    });
+    s += fadeIn(lt, 3.6, T(680, 1090, `質子約是電子的 ${ts('1836', F.e.txt)} 倍`, 26, C.ink));
+    s += fadeIn(lt, 4.6, card(100, 1120, 880, 110, F.nuc.light, F.nuc.col, 4, 18) +
+      T(540, 1164, `${ts('查兌克', F.n.txt)}發現中子`, 26, C.ink) + T(540, 1208, `原子的質量 ≒ ${ts('原子核', F.nuc.txt)}的質量`, 26, C.ink));
+    s += caption(lt, '結構', F.nuc.col, [
+      { at: 1.3, segs: [['質子中子']] },
+      { at: 2.2, segs: [['在'], seg('nuc', '原子核', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P8 原子序與質量數 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 186, F.p.light, F.p.col, 4, 20) +
+      T(540, 594, `質量數＝質子數＋${ts('中子數', F.n.txt)}`, 30, C.ink) +
+      T(540, 646, `${ts('原子序', F.p.txt)}＝${ts('質子數', F.p.txt)}（＝電子數）`, 30, C.ink) +
+      T(540, 698, `${ts('莫斯利', F.p.txt)}等人 → 改用原子序排列；H 質子數 1、He 質子數 2`, 22, C.ink);
+    s += fadeIn(lt, 1.6, card(100, 742, 880, 166, '#fff', C.ink, 4, 20) + iso(500, 866, '9', '4', 'Be', 100) +
+      `<path d="M440 800 L330 784 M440 856 L330 870" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(320, 792, '質量數', 26, C.ink, 'end') + T(320, 878, ts('原子序', F.p.txt), 26, C.ink, 'end'));
+    s += fadeIn(lt, 3.2, card(100, 924, 880, 306, '#fff', F.p.col, 4, 20) +
+      atom(lt, { cx: 250, cy: 1077, r: 130, count: { p: 11, n: 12, e: 11 } }) +
+      iso(560, 1040, '23', '11', 'Na', 80) +
+      T(450, 1116, `質子 ${ts('11', F.p.txt)}、電子 ${ts('11', F.e.txt)}`, 28, C.ink, 'start') +
+      T(450, 1176, `中子 23－11＝${ts('12', F.n.txt)}`, 28, C.ink, 'start'));
+    s += caption(lt, '原子序', F.p.col, [
+      { at: .6, segs: [['原子序＝']] },
+      { at: .6, segs: [seg('p', '質子數', .6)] }
+    ]);
+    return s;
+  }},
+
+  // P9 計算 (10s)
+  { dur: 10, f(lt) {
+    let s = fadeIn(lt, .3, card(100, 540, 880, 190, '#fff', F.p.col, 4, 20) + atom(lt, { cx: 210, cy: 635, r: 80, count: { p: 3, n: 4, e: 3 } }) +
+      T(330, 620, `① 質量數 ${ts('7', F.n.txt)}、原子序 ${ts('3', F.p.txt)}`, 28, C.ink, 'start') + T(330, 690, '→', 30, C.ink, 'start') + iso(400, 700, '7', '3', 'Li', 64, F.p.txt));
+    const cx = [120, 288, 456, 624, 792, 960];
+    const tb = [
+      ['元素', '原子序', '中子數', '電子數', '質量數'],
+      ['F', '9', '19－9＝10', '', '19'],
+      ['Cl', '17', '', '17', ''],
+      ['Br', '80－45＝35', '45', '', '80'],
+      ['I', '', '?', '', ''],
+    ];
+    const ans = { '1,2': 1, '2,3': 1, '3,1': 1 };
+    let g = '';
+    tb.forEach((r, i) => r.forEach((c, j) => {
+      const y = 790 + i * 46, a = ans[`${i},${j}`];
+      g += `<rect x="${cx[j]}" y="${y}" width="${cx[j + 1] - cx[j]}" height="46" fill="${i === 0 ? '#f1eee9' : a ? F.n.light : c === '?' ? '#ececec' : '#fff'}" stroke="${C.ink}" stroke-width="2.5"/>` +
+        T((cx[j] + cx[j + 1]) / 2, y + 32, c, 22, a ? F.n.txt : c === '?' ? '#8a8a8a' : C.ink);
+    }));
+    s += fadeIn(lt, 1.8, card(100, 746, 880, 290, '#fff', F.n.col, 4, 20) + pillL(118, 772, '② F、Cl、Br、I', 'n', 22) + g +
+      T(960, 772, `I 中子${ts('無法得知', '#6f6f6f')}`, 22, C.ink, 'end'));
+    s += fadeIn(lt, 4.4, card(100, 1052, 880, 178, '#fff', F.n.col, 4, 20) +
+      T(540, 1110, `③ As${sub(2)}S${sub(3)} 總質量數 246、S＝16＋16＝32`, 28, C.ink) +
+      T(540, 1176, `→ As＝（246－96）÷2＝${ts('75', F.n.txt)}`, 30, C.ink));
+    s += caption(lt, '計算', F.n.col, [
+      { at: .6, segs: [['質量數＝']] },
+      { at: .6, segs: [['質子＋'], seg('n', '中子', .6)] }
+    ]);
+    return s;
+  }},
+
+  // P10 觀念 2×2 (10s)
+  { dur: 10, f(lt) {
+    const N = w => ts(w, F.nuc.txt);
+    const cards = [
+      ['① 時間軸填空', 'nuc', [`道耳頓 → ${N('原子')}`, `湯姆森 → ${ts('電子', F.e.txt)}`, '拉塞福 →', `${N('原子核')}、${ts('質子', F.p.txt)}`], ''],
+      ['② 電性與位置', 'e', [`不帶電的是${ts('中子', F.n.txt)}`, `${ts('電子', F.e.txt)}在原子核${ts('外', F.e.txt)}`], ''],
+      ['③ 化合物', 'p', ['有固定沸點、加熱分解出', `固體和氣體 → ${N('化合物')}`, '凸透鏡聚光加熱紅色氧化汞', `汞＋氧 → 氧化汞是${N('化合物')}`],
+        `<circle cx="140" cy="0" r="18" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/><ellipse cx="213" cy="0" rx="12" ry="34" fill="#dff0fb" stroke="${C.ink}" stroke-width="3"/><path d="M160 -10 L280 22 M160 10 L280 22" stroke="${F.nuc.col}" stroke-width="2.5"/><ellipse cx="286" cy="28" rx="20" ry="8" fill="${F.p.col}" stroke="${C.ink}" stroke-width="2"/>`],
+      ['④ 質量比較', 'n', [`${ts('電子 ＜ 質子 ＜ 原子', F.n.txt)}`],
+        `<circle cx="140" cy="20" r="8" fill="${F.e.col}" stroke="${C.ink}" stroke-width="2"/><circle cx="213" cy="16" r="20" fill="${F.p.col}" stroke="${C.ink}" stroke-width="2"/><circle cx="300" cy="6" r="44" fill="${F.nuc.light}" stroke="${C.ink}" stroke-width="3"/>` + T(140, 86, '電子', 22, C.ink) + T(213, 86, '質子', 22, C.ink) + T(300, 86, '原子', 22, C.ink)],
+    ];
+    let s = '';
+    cards.forEach(([hd, kind, lines, pic], i) => {
+      const x = i % 2 ? 554 : 100, y = 540 + Math.floor(i / 2) * 350;
+      s += fadeIn(lt, .3 + i * 1.1, card(x, y, 426, 336, F[kind].light, F[kind].col, 4, 20) + pillL(x + 18, y + 36, hd, kind, 24) +
+        (pic ? `<g transform="translate(${x},${y + (i === 2 ? 96 : 110)})">${pic}</g>` : '') +
+        lines.map((L, j) => T(x + 213, y + (i === 2 ? 170 : i === 3 ? 284 : 110) + j * (i === 2 ? 42 : 48), L, 23, C.ink)).join(''));
+    });
+    s += caption(lt, '觀念', F.nuc.col, [
+      { at: 2.5, segs: [['會分解的']] },
+      { at: 2.5, segs: [['是'], seg('nuc', '化合物', 2.5)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const Xm = ` ${ts('✘', C.exc)}`, R = w => ts(w, C.exc);
+    const traps = [
+      ['陷阱一', `原子${R('不可分割')}至今正確${Xm}`, `${R('電子')}推翻`, .2],
+      ['陷阱二', `質量數＝質子＋${R('電子')}${Xm}`, `＋${R('中子')}`, 1.2],
+      ['陷阱三', `中子帶${R('負電')}${Xm}`, R('不帶電'), 2.2],
+      ['陷阱四', `電子在${R('原子核裡')}${Xm}`, `在${R('外')}`, 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, l1, l2, at], i) => {
+      const y = 556 + i * 124;
+      s += fadeIn(lt, at, card(100, y, 720, 112, '#fff', C.exc, 4, 22) + pillL(122, y + 34, hd, 'exc', 22) +
+        T(236, y + 44, l1, 23, C.ink, 'start') + T(122, y + 94, l2, 26, C.ink, 'start'));
+    });
+    const cdots = [[0, 0, '#d9534f'], [16, -10, '#6ab04c'], [-14, 12, '#6ab04c'], [12, 16, '#d9534f'], [-16, -12, '#e0a800'], [2, 22, '#6ab04c'], [22, 4, '#e0a800'], [-22, 2, '#d9534f']];
+    s += fadeIn(lt, 4.4, card(100, 1056, 880, 174, F.nuc.light, F.nuc.col, 4, 20) +
+      `<rect x="138" y="1090" width="14" height="100" rx="7" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="145" cy="1196" r="12" fill="${F.p.col}" stroke="${C.ink}" stroke-width="3"/>` +
+      `<path d="M190 1200 v-100 M190 1110 l30 -8 l-6 18z" stroke="${C.ink}" stroke-width="4" fill="${F.e.col}"/>` +
+      `<circle cx="276" cy="1144" r="38" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + cdots.map(([dx, dy, c]) => `<circle cx="${276 + dx}" cy="${1144 + dy}" r="7" fill="${c}"/>`).join('') +
+      T(334, 1104, `道耳頓：只受幾年教育、${ts('自學', F.nuc.txt)}`, 24, C.ink, 'start') +
+      T(334, 1150, `幾十年做${ts('氣象觀測', F.nuc.txt)}`, 24, C.ink, 'start') +
+      T(334, 1196, `第一位研究${ts('色盲', F.nuc.txt)}的人`, 24, C.ink, 'start'));
+    s += popIn(lt, .6, magnifier(0, 0, .40, 'surprise', lt), 925, 700);
+    s += popIn(lt, .6, warnSign(1.1), 894, 712);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: 1.2, segs: [['質量數不算']] },
+      { at: 1.2, segs: [['電子', C.exc, C.excL, 1.2]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = timeline(lt, { at: 5 }) + atom(lt, { cx: 540, cy: 748, r: 110, stage: 4 });
+    const sum = [
+      ['元素與化合物', ['能不能再分解'], 'nuc', 100, 860, .3],
+      ['道耳頓原子說', ['原子不可分割', '反應只重新組合'], 'nuc', 554, 860, .8],
+      ['原子結構', ['湯姆森電子、拉塞福原子核與質子', '查兌克中子'], 'e', 100, 1012, 1.3],
+      ['數字', ['原子序＝質子數＝電子數', '質量數＝質子＋中子'], 'p', 554, 1012, 1.8],
+    ];
+    sum.forEach(([hd, lines, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 140, F[kind].light, F[kind].col, 3.5, 20) + pillL(x + 18, y + 32, hd, kind, 22) +
+        lines.map((L, j) => T(x + 18, y + (lines.length === 1 ? 100 : 84 + j * 36), L, 21, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, magnifier(0, 0, .3, 'proud', lt), 540, 1200 - Math.max(0, Math.sin(lt * 7)) * 10);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 1, 2, 2, 3, 3, 1, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '煉金術士', 76, C.ink);
+    s += text(540, 345, '為什麼煉不出黃金？', 76, F.nuc.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `煉金術士，為什麼${ts('煉不出黃金', F.nuc.txt)}？`, 48, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.nuc.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-3 化合物與原子概念的發展';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

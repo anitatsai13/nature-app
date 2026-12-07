@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>89 植物細胞，為什麼多了兩樣構造？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 89 植物細胞，為什麼多了兩樣構造？（國一上 1-2 細胞，12 頁）— 分鏡見 台詞/89_細胞構造_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  both:  { name: '動植物都有', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  plant: { name: '植物才有',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  shape: { name: '形狀與功能', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  lab:   { name: '實驗',       col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['both', 'plant', 'shape', 'lab'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：動植物細胞剖面、細胞種類與實驗小圖 ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function leaf(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M0 32 Q-26 0 0 -46 Q26 0 0 32 Z" fill="#4a9a5a" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+    <line x1="0" y1="30" x2="0" y2="-38" stroke="#dff0e2" stroke-width="3" stroke-linecap="round"/>
+  </g>`;
+}
+
+function mito(x, y, col = '#e07a2a', fill = '#fbe6d4', rot = 0) {
+  return `<g transform="translate(${x},${y}) rotate(${rot})"><ellipse rx="20" ry="10" fill="${fill}" stroke="${col}" stroke-width="3"/><path d="M-13 0 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" fill="none" stroke="${col}" stroke-width="2.2"/></g>`;
+}
+
+function cells(lt, o = {}) {
+  const cx = o.x ?? 540, cy = o.y ?? 830, sc = o.s ?? 1;
+  const hl = o.hl || [];
+  const hasHl = hl.length > 0;
+  const on = nm => !hasHl || hl.includes(nm);
+  const fadeFill = (nm, normal) => on(nm) ? normal : '#f3f1ec';
+  const fadeStr = (nm, normal) => on(nm) ? normal : '#cfc9bf';
+
+  let g = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  if (!o.noTitle) {
+    g += T(-210, -148, '動物細胞', 24, o.dimAnimal ? '#aaa' : F.both.txt);
+    g += T(210, -148, '植物細胞', 24, F.plant.txt);
+  }
+  // 動物細胞（中心 -210, 0）
+  const aDim = o.dimAnimal;
+  const aMemC = aDim ? '#ccc' : fadeStr('膜', F.both.col);
+  const aCyto = aDim ? '#f5f5f2' : fadeFill('質', '#fef6e8');
+  g += `<g transform="translate(-210,0)">`;
+  g += `<path d="M-150 -10 C-155 -95 -65 -125 10 -120 C105 -115 158 -70 152 10 C145 95 70 122 -15 118 C-105 115 -148 70 -150 -10 Z" fill="${aCyto}" stroke="${aMemC}" stroke-width="${on('膜') && !aDim ? 6 : 4}"/>`;
+  // 液泡（小）
+  g += `<ellipse cx="74" cy="48" rx="22" ry="16" fill="${aDim ? '#eee' : fadeFill('液泡', '#d8ecfa')}" stroke="${aDim ? '#ccc' : fadeStr('液泡', F.both.col)}" stroke-width="${on('液泡') && !aDim ? 5 : 3}"/>`;
+  // 細胞核
+  g += `<circle cx="-35" cy="-12" r="42" fill="${aDim ? '#e8e8e8' : fadeFill('核', '#d9c8e8')}" stroke="${aDim ? '#ccc' : fadeStr('核', F.lab.col)}" stroke-width="${on('核') && !aDim ? 5 : 3.5}"/>`;
+  g += `<circle cx="-35" cy="-12" r="35" fill="none" stroke="${aDim ? '#ccc' : fadeStr('核', F.lab.col)}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  g += `<circle cx="-26" cy="-18" r="10" fill="${aDim ? '#ccc' : fadeStr('核', '#6a3fa0')}"/>`;
+  // 粒線體
+  const mc = aDim ? '#ccc' : fadeStr('粒線體', '#e07a2a'), mf = aDim ? '#eee' : fadeFill('粒線體', '#fbe6d4');
+  g += mito(-95, 58, mc, mf, -15) + mito(65, -52, mc, mf, 25) + mito(12, 76, mc, mf, 5);
+  g += `</g>`;
+
+  // 植物細胞（中心 +210, 0）
+  g += `<g transform="translate(210,0)">`;
+  // 細胞壁 + 細胞膜
+  g += `<rect x="-156" y="-122" width="312" height="244" rx="34" fill="${fadeFill('壁', '#cde8d1')}" stroke="${fadeStr('壁', F.plant.col)}" stroke-width="${on('壁') ? 9 : 6}"/>`;
+  g += `<rect x="-142" y="-108" width="284" height="216" rx="24" fill="${fadeFill('質', '#f5fbf2')}" stroke="${fadeStr('膜', F.both.col)}" stroke-width="${on('膜') ? 5 : 3}"/>`;
+  // 大液泡
+  g += `<rect x="-46" y="-76" width="136" height="122" rx="38" fill="${fadeFill('液泡', '#d8ecfa')}" stroke="${fadeStr('液泡', F.both.col)}" stroke-width="${on('液泡') ? 5 : 3}"/>`;
+  // 細胞核
+  g += `<circle cx="-86" cy="24" r="34" fill="${fadeFill('核', '#d9c8e8')}" stroke="${fadeStr('核', F.lab.col)}" stroke-width="${on('核') ? 5 : 3.5}"/>`;
+  g += `<circle cx="-80" cy="18" r="8" fill="${fadeStr('核', '#6a3fa0')}"/>`;
+  // 葉綠體 (5個)
+  const cc = fadeStr('葉綠體', F.plant.col), cf = fadeFill('葉綠體', '#63b568');
+  [[-96, -68], [-82, -32], [108, -72], [114, 18], [56, 80]].forEach(([ex, ey], idx) => {
+    g += `<ellipse cx="${ex}" cy="${ey}" rx="17" ry="10" transform="rotate(${idx * 22} ${ex} ${ey})" fill="${cf}" stroke="${cc}" stroke-width="${on('葉綠體') ? 3.5 : 2.5}"/>`;
+  });
+  // 粒線體
+  const pmc = fadeStr('粒線體', '#e07a2a'), pmf = fadeFill('粒線體', '#fbe6d4');
+  g += mito(-26, 78, pmc, pmf, -10) + mito(106, 62, pmc, pmf, 20) + mito(18, -92, pmc, pmf, 0);
+  g += `</g>`;
+
+  // 標註標籤
+  if (o.labels || hasHl) {
+    const show = nm => o.labels || hl.includes(nm), pfs = Math.max(20, Math.ceil(20 / sc));
+    if (show('膜')) g += pill(-385, -90, '細胞膜', 'both', pfs);
+    if (show('核')) g += pill(-245, -102, '細胞核', 'both', pfs);
+    if (show('質')) g += pill(-365, 102, '細胞質', 'both', pfs);
+    if (show('液泡')) g += pill(255, -20, '液泡', 'both', pfs);
+    if (show('粒線體')) g += pill(-175, 118, '粒線體', 'both', pfs);
+    if (show('壁')) g += pill(400, -100, '細胞壁', 'plant', pfs);
+    if (show('葉綠體')) g += pill(400, 96, '葉綠體', 'plant', pfs);
+  }
+  return g + '</g>';
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '植物細胞', 76, C.ink);
+    s += T(540, 725, `為什麼${ts('多了兩樣', F.plant.txt)}構造？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.plant.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    const blink = (lt >= 1.2 && lt <= 2.4) ? ['壁', '葉綠體'] : [];
+    s += cells(lt, { x: 560, y: 1068, s: .72, hl: blink, noTitle: true });
+    s += cellChar({ x: 155, y: 1135, s: .3, t: lt, mood: 'surprise' });
+    s += leaf(195, 1132, .65);
+    s += popIn(lt, .9, bubble(0, 0, '？', F.plant.txt, 32), 155, 1020);
+    s += caption(lt, '封面', F.plant.col, [
+      { at: .2, segs: [['植物細胞']] },
+      { at: .8, segs: [['多了'], seg('plant', '哪兩樣', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 形狀與功能 (9s)
+  { dur: 9, ch: '形狀與功能', f(lt) {
+    let s = T(540, 650, `細胞通常很${ts('小', F.shape.txt)}（μm 比例尺：1 μm ＝ 0.001 mm）`, 22, C.ink);
+    const list = [
+      ['表皮細胞', '扁平、緊密', '保護植物體', 0, 0, .3, (x, y) => `<rect x="${x - 36}" y="${y - 12}" width="34" height="22" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/><rect x="${x + 2}" y="${y - 12}" width="34" height="22" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/>`],
+      ['保衛細胞', '半月形、兩兩成對', '調節氣體進出', 1, 0, .9, (x, y) => `<path d="M${x - 4} ${y - 16} q-18 16 0 32" fill="none" stroke="#4a9a5a" stroke-width="8" stroke-linecap="round"/><path d="M${x + 4} ${y - 16} q18 16 0 32" fill="none" stroke="#4a9a5a" stroke-width="8" stroke-linecap="round"/>`],
+      ['神經細胞', '許多突起', '傳遞訊息', 2, 0, 1.5, (x, y) => `<circle cx="${x - 12}" cy="${y}" r="11" fill="#fbe6d4" stroke="#e07a2a" stroke-width="2.5"/><path d="M${x - 1} ${y} h36 M${x - 22} ${y - 10} l-12 -8 M${x - 22} ${y + 10} l-12 8" stroke="#e07a2a" stroke-width="3" stroke-linecap="round"/>`],
+      ['口腔皮膜細胞', '扁平、緊密', '保護', 0, 1, 2.1, (x, y) => `<path d="M${x - 26} ${y - 8} q24 -14 48 0 q4 20 -24 22 q-28 -4 -24 -22 Z" fill="#ffd9d6" stroke="#d9534f" stroke-width="2.5"/><circle cx="${x}" cy="${y + 2}" r="5" fill="#6a3fa0"/>`],
+      ['紅血球', '雙凹圓盤', '運送氧氣', 1, 1, 2.7, (x, y) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="15" fill="#e0565b" stroke="${C.ink}" stroke-width="2.5"/><ellipse cx="${x}" cy="${y}" rx="9" ry="5" fill="#c0393f"/>`],
+      ['肌肉細胞', '細長（長條、有橫紋）', '收縮、協助運動', 2, 1, 3.3, (x, y) => `<rect x="${x - 38}" y="${y - 9}" width="76" height="18" rx="9" fill="#f2a0a3" stroke="${C.ink}" stroke-width="2.5"/><line x1="${x - 18}" y1="${y - 8}" x2="${x - 18}" y2="${y + 8}" stroke="${C.ink}" stroke-width="2"/><line x1="${x}" y1="${y - 8}" x2="${x}" y2="${y + 8}" stroke="${C.ink}" stroke-width="2"/><line x1="${x + 18}" y1="${y - 8}" x2="${x + 18}" y2="${y + 8}" stroke="${C.ink}" stroke-width="2"/>`],
+    ];
+    list.forEach(([nm, app, fn, col, row, at, draw]) => {
+      const x = 110 + col * 294, y = 676 + row * 282;
+      s += fadeIn(lt, at, card(x, y, 272, 260, '#fff', F.shape.col, 3.5, 20) +
+        draw(x + 136, y + 54) +
+        T(x + 136, y + 114, nm, 22, C.ink) +
+        T(x + 136, y + 158, app, 20, F.shape.txt) +
+        T(x + 136, y + 204, '→ ' + fn, 20, '#555'));
+    });
+    s += caption(lt, '形狀與功能', F.shape.col, [
+      { at: .9, segs: [['形狀不同']] },
+      { at: 2.1, segs: [seg('shape', '工作不同', 2.1)] },
+    ]);
+    return s;
+  }},
+
+  // P3 細胞比一比 (10s)
+  { dur: 10, ch: '形狀與功能', f(lt) {
+    const items = [
+      ['最大的動物細胞', '鴕鳥卵黃', '（鴕鳥蛋）', 0, 0, .4],
+      ['數量最多', '紅血球（約 26 兆個）', '占約 70%（成人約 36.5 兆個）', 1, 0, 1.4],
+      ['最長', '坐骨神經細胞', '從腰到腳趾，可達 1 公尺以上', 0, 1, 2.4],
+      ['總質量最大', '肌肉和脂肪細胞', '數量只占 0.7%，卻占體重約一半', 1, 1, 3.4],
+    ];
+    let s = '';
+    items.forEach(([hd, ans, sub, col, row, at]) => {
+      const x = 110 + col * 442, y = 640 + row * 232;
+      s += fadeIn(lt, at, card(x, y, 418, 212, '#fff', F.shape.col, 3.5, 20) +
+        pillL(x + 16, y + 38, hd, 'shape', 20) +
+        T(x + 209, y + 112, ans, 24, F.shape.txt) +
+        T(x + 209, y + 158, sub, 20, C.ink));
+    });
+    s += fadeIn(lt, 4.6, card(110, 1114, 860, 118, F.shape.light, F.shape.col, 4, 20) +
+      T(540, 1160, '小題：一個肌肉細胞 vs 一個紅血球，誰重？', 24, C.ink) +
+      T(540, 1204, `→ ${ts('肌肉細胞', F.shape.txt)}`, 26, F.shape.txt));
+    s += caption(lt, '細胞比一比', F.shape.col, [
+      { at: 1.4, segs: [['數量最多的是']] },
+      { at: 2.2, segs: [seg('shape', '紅血球', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P4 細胞膜 (10s)
+  { dur: 10, ch: '構造', f(lt) {
+    let s = cells(lt, { hl: ['膜'] });
+    s += fadeIn(lt, .6, card(110, 1020, 860, 210, F.both.light, F.both.col, 4, 24) +
+      pillL(136, 1064, '細胞膜', 'both', 24) +
+      T(540, 1118, `細胞${ts('最外圍', F.both.txt)}的薄膜（植物的在細胞壁內側）`, 23, C.ink) +
+      T(540, 1166, `區隔細胞內外 ｜ ${ts('控制物質進出', F.both.txt)}`, 24, C.ink));
+    s += caption(lt, '細胞膜', F.both.col, [
+      { at: .6, segs: [['細胞膜']] },
+      { at: 1.4, segs: [seg('both', '控制物質進出', 1.4)] },
+    ]);
+    return s;
+  }},
+
+  // P5 細胞核與細胞質 (10s)
+  { dur: 10, ch: '構造', f(lt) {
+    const hl = lt < 5 ? ['核'] : ['質'];
+    let s = cells(lt, { hl });
+    s += fadeIn(lt, .6, card(110, 1020, 415, 214, lt < 5 ? F.both.light : '#fff', F.both.col, 4, 20) +
+      pillL(130, 1058, '細胞核', 'both', 22) +
+      T(318, 1106, '核膜包住、球狀、多數只有一個', 20, C.ink) +
+      T(318, 1142, `含遺傳物質 ${ts('DNA', F.both.txt)}`, 20, C.ink) +
+      T(318, 1180, `${ts('生命中樞', F.both.txt)}（失去會逐漸死亡）`, 20, C.ink));
+    s += fadeIn(lt, 4.8, card(555, 1020, 415, 214, lt >= 5 ? F.both.light : '#fff', F.both.col, 4, 20) +
+      pillL(575, 1058, '細胞質', 'both', 22) +
+      T(762, 1110, '細胞膜和細胞核之間', 20, C.ink) +
+      T(762, 1148, '膠狀溶液＋許多微小構造', 20, C.ink) +
+      T(762, 1188, `${ts('化學反應', F.both.txt)}進行的場所`, 20, C.ink));
+    s += caption(lt, '細胞核', F.both.col, [
+      { at: .6, segs: [['細胞核是']] },
+      { at: 1.6, segs: [seg('both', '生命中樞', 1.6)] },
+    ]);
+    return s;
+  }},
+
+  // P6 液泡與粒線體 (10s)
+  { dur: 10, ch: '構造', f(lt) {
+    const hl = lt < 4 ? ['液泡'] : ['粒線體'];
+    let s = cells(lt, { hl });
+    s += fadeIn(lt, .6, card(110, 1018, 415, 128, lt < 4 ? F.both.light : '#fff', F.both.col, 3.5, 18) +
+      pillL(130, 1052, '液泡', 'both', 20) +
+      T(318, 1094, `含水分，儲存${ts('養分與廢物', F.both.txt)}`, 20, C.ink) +
+      T(318, 1124, `植物細胞的液泡${ts('較大', F.both.txt)}`, 20, C.ink));
+    s += fadeIn(lt, 3.8, card(555, 1018, 415, 128, lt >= 4 ? F.both.light : '#fff', F.both.col, 3.5, 18) +
+      pillL(575, 1052, '粒線體', 'both', 20) +
+      T(762, 1102, `把養分轉化成${ts('能量', F.both.txt)}給細胞用`, 20, C.ink));
+    s += fadeIn(lt, 5.2, card(110, 1158, 860, 76, '#fff', F.both.col, 3.5, 16) +
+      T(540, 1205, `葉肉細胞（細胞核、液泡、粒線體、葉綠體）誰產生能量？→ ${ts('粒線體', F.both.txt)}`, 21, C.ink));
+    s += caption(lt, '粒線體', F.both.col, [
+      { at: 3.8, segs: [['粒線體']] },
+      { at: 4.6, segs: [seg('both', '產生能量', 4.6)] },
+    ]);
+    return s;
+  }},
+
+  // P7 植物才有 (10s)
+  { dur: 10, ch: '構造', f(lt) {
+    let s = cells(lt, { hl: ['壁', '葉綠體'], dimAnimal: true });
+    s += fadeIn(lt, .6, card(110, 1018, 415, 214, F.plant.light, F.plant.col, 4, 20) +
+      pillL(130, 1056, '細胞壁', 'plant', 22) +
+      T(318, 1106, `在細胞膜外，${ts('纖維素', F.plant.txt)}組成`, 20, C.ink) +
+      T(318, 1142, '（葡萄糖構成的醣類：紙、棉花）', 20, '#555') +
+      T(318, 1184, `${ts('保護', F.plant.txt)}細胞、${ts('支持', F.plant.txt)}植物體`, 21, C.ink));
+    s += fadeIn(lt, 2.4, card(555, 1018, 415, 214, F.plant.light, F.plant.col, 4, 20) +
+      pillL(575, 1056, '葉綠體', 'plant', 22) +
+      T(762, 1116, `植物的${ts('綠色', F.plant.txt)}細胞才有`, 22, C.ink) +
+      T(762, 1166, `吸收光能、行${ts('光合作用', F.plant.txt)}`, 22, C.ink));
+    s += caption(lt, '植物才有', F.plant.col, [
+      { at: .6, segs: [['細胞壁、葉綠體']] },
+      { at: 2.4, segs: [seg('plant', '植物才有', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P8 比較 (10s)
+  { dur: 10, ch: '比較', f(lt) {
+    let s = cells(lt, { x: 280, y: 820, s: .46, noTitle: true });
+    s += T(190, 680, '動物', 20, F.both.txt) + T(370, 680, '植物', 20, F.plant.txt);
+    const rows = [
+      ['細胞膜', '✓', '✓', false],
+      ['細胞核', '✓', '✓', false],
+      ['細胞質', '✓', '✓', false],
+      ['液泡', '✓', '✓(較大)', false],
+      ['粒線體', '✓', '✓', false],
+      ['細胞壁', '✗', '✓', true],
+      ['葉綠體', '✗', '✓', true],
+    ];
+    s += card(460, 640, 510, 368, '#fff', C.ink, 3.5, 20);
+    s += T(565, 676, '構造', 20, C.ink) + T(740, 676, '動物', 20, F.both.txt) + T(885, 676, '植物', 20, F.plant.txt);
+    rows.forEach(([nm, a, p, gr], i) => {
+      const y = 690 + i * 44;
+      if (gr) s += `<rect x="466" y="${y}" width="498" height="40" rx="8" fill="${F.plant.light}"/>`;
+      s += T(565, y + 28, nm, 20, gr ? F.plant.txt : C.ink);
+      s += T(740, y + 28, a, 20, a === '✗' ? C.exc : C.ok);
+      s += T(885, y + 28, p, 20, C.ok);
+    });
+    s += fadeIn(lt, 2.2, card(110, 1024, 860, 74, F.both.light, F.both.col, 3.5, 16) +
+      T(540, 1070, `沒有細胞壁和葉綠體 → ${ts('動物細胞', F.both.txt)}`, 24, C.ink));
+    s += fadeIn(lt, 3.6, card(110, 1112, 860, 118, '#fff', F.plant.col, 3.5, 18) +
+      T(540, 1156, '榕樹：只有綠色細胞有葉綠體、幾乎所有細胞都有粒線體', 21, C.ink) +
+      T(540, 1200, `→ 行光合作用的細胞數 ${ts('＜', F.plant.txt)} 行呼吸作用的細胞數`, 22, C.ink));
+    s += caption(lt, '比一比', F.both.col, [
+      { at: 2.2, segs: [['沒細胞壁']] },
+      { at: 3.0, segs: [['就是'], seg('both', '動物細胞', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P9 實驗步驟 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const rowA = [
+      ['1 折斷', '葉背朝下折斷'],
+      ['2 撕表皮', '撕下表皮(保衛多)'],
+      ['3 切小片', '刀片切一小片'],
+      ['4 放玻片', '滴水、放表皮'],
+      ['5 蓋玻片', '蓋玻片、吸水紙'],
+    ];
+    const rowB = [
+      ['1 滴染劑', '滴亞甲藍液'],
+      ['2 輕刮', '攪拌棒刮口腔兩側'],
+      ['3 混勻', '與染劑混勻'],
+      ['4 蓋玻片', '斜45°蓋蓋玻片'],
+      ['5 吸多餘', '吸水紙吸多餘液'],
+    ];
+    let s = fadeIn(lt, .3, pillL(110, 666, '甲 鴨跖草（下表皮）', 'lab', 22));
+    rowA.forEach(([hd, desc], i) => {
+      const x = 110 + i * 175;
+      s += fadeIn(lt, .4 + i * .5, card(x, 696, 162, 170, '#fff', F.lab.col, 3, 16) +
+        T(x + 81, 742, hd, 20, F.lab.txt) + T(x + 81, 804, desc, 20, C.ink));
+    });
+    s += fadeIn(lt, 3.2, pillL(110, 906, '乙 口腔皮膜', 'lab', 22));
+    rowB.forEach(([hd, desc], i) => {
+      const x = 110 + i * 175;
+      s += fadeIn(lt, 3.4 + i * .5, card(x, 936, 162, 170, '#fff', F.lab.col, 3, 16) +
+        T(x + 81, 982, hd, 20, F.lab.txt) + T(x + 81, 1044, desc, 20, C.ink));
+    });
+    s += fadeIn(lt, 6.0, card(110, 1134, 860, 92, F.lab.light, F.lab.col, 4, 18) +
+      T(540, 1190, `染色後可清楚看到${ts('細胞核', F.lab.txt)}`, 26, C.ink));
+    s += caption(lt, '實驗', F.lab.col, [
+      { at: 3.4, segs: [['染色後看清']] },
+      { at: 6.0, segs: [seg('lab', '細胞核', 6.0)] },
+    ]);
+    return s;
+  }},
+
+  // P10 實驗結果 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    // 左視野：鴨跖草下表皮
+    let s = `<g transform="translate(310,750)"><circle r="102" fill="#fff" stroke="${F.plant.col}" stroke-width="5"/>`;
+    s += `<rect x="-66" y="-44" width="60" height="34" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/>`;
+    s += `<rect x="6" y="-44" width="60" height="34" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/>`;
+    s += `<path d="M-8 10 q-18 22 0 44 M8 10 q18 22 0 44" fill="none" stroke="#357a44" stroke-width="10" stroke-linecap="round"/>`;
+    s += `<circle cx="-12" cy="30" r="3" fill="#2a5f96"/><circle cx="12" cy="30" r="3" fill="#2a5f96"/>`;
+    s += T(0, 128, '鴨跖草下表皮（400 倍）', 20, F.plant.txt) + `</g>`;
+    // 右視野：口腔皮膜
+    s += `<g transform="translate(770,750)"><circle r="102" fill="#fff" stroke="${F.lab.col}" stroke-width="5"/>`;
+    s += `<path d="M-48 -24 q30 -18 54 6 q10 34 -28 38 q-38 -6 -26 -44 Z" fill="#ece2f6" stroke="${F.lab.col}" stroke-width="2.5"/><circle cx="-16" cy="-4" r="9" fill="#3a7fc4"/>`;
+    s += `<path d="M8 10 q28 -14 48 10 q6 30 -24 32 q-30 -6 -24 -42 Z" fill="#ece2f6" stroke="${F.lab.col}" stroke-width="2.5"/><circle cx="32" cy="28" r="8" fill="#3a7fc4"/>`;
+    s += T(0, 128, '口腔皮膜（600 倍）', 20, F.lab.txt) + `</g>`;
+    // 比較表
+    s += fadeIn(lt, 2.0, card(110, 916, 860, 200, '#fff', C.ink, 3.5, 20) +
+      T(220, 964, '表皮細胞', 21, C.ink) + T(450, 964, '近長方形', 21, C.ink) + T(670, 964, '無葉綠體', 21, C.exc) + T(865, 964, '有細胞壁', 21, C.ok) +
+      T(220, 1024, '保衛細胞', 21, F.plant.txt) + T(450, 1024, '半月形', 21, C.ink) + T(670, 1024, '有葉綠體', 21, F.plant.txt) + T(865, 1024, '有細胞壁', 21, C.ok) +
+      T(220, 1084, '口腔皮膜', 21, F.lab.txt) + T(450, 1084, '近圓形/不規則', 21, C.ink) + T(670, 1084, '無葉綠體', 21, C.exc) + T(865, 1084, '無細胞壁', 21, C.exc));
+    s += fadeIn(lt, 3.8, card(110, 1134, 860, 96, F.shape.light, F.shape.col, 3.5, 18) +
+      T(540, 1192, `表皮和口腔皮膜都${ts('扁平緊密', F.shape.txt)} → 功能是${ts('保護', F.shape.txt)}`, 24, C.ink));
+    s += caption(lt, '實驗結果', F.plant.col, [
+      { at: 2.0, segs: [['保衛細胞']] },
+      { at: 3.0, segs: [seg('plant', '有葉綠體', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const R = w => ts(w, C.exc), Xm = ` ${ts('✘', C.exc)}`;
+    const traps = [
+      ['陷阱一', `植物細胞${R('都有')}葉綠體${Xm}`, `只有${R('綠色')}細胞有（表皮細胞沒有）`, .4],
+      ['陷阱二', `動物細胞${R('沒有')}液泡${Xm}`, `有，植物的${R('較大')}`, 1.4],
+      ['陷阱三', `保衛細胞${R('排列緊密')}${Xm}`, `是${R('兩兩成對')}`, 2.4],
+      ['陷阱四', `只有動物細胞有粒線體${Xm}`, `動植物${R('都有')}`, 3.4],
+    ];
+    traps.forEach(([hd, l1, l2, at], i) => {
+      const y = 640 + i * 150;
+      s += fadeIn(lt, at, card(110, y, 710, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 44, hd, 'exc', 22) +
+        T(250, y + 54, l1, 25, C.ink, 'start') + T(132, y + 110, l2, 27, C.ink, 'start'));
+    });
+    s += popIn(lt, .6, cellChar({ x: 0, y: 0, s: .18, t: lt, mood: 'surprise' }) + leaf(29, 6, .35), 905, 700);
+    s += popIn(lt, .6, warnSign(.6), 888, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['植物細胞']] },
+      { at: 1.4, segs: [['不一定', C.exc, C.excL, 1.4], ['有葉綠體']] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = cells(lt, { x: 540, y: 785, s: .82, labels: true });
+    const sum = [
+      ['形狀', ['形狀不同、功能不同'], 'shape', 110, 980],
+      ['構造', ['膜控進出、核是中樞、質是反應場所、', '液泡儲存、粒線體產能'], 'both', 555, 980],
+      ['植物才有', ['細胞壁保護支持、', '葉綠體光合作用'], 'plant', 110, 1114],
+      ['實驗', ['鴨跖草下表皮、', '口腔皮膜加亞甲藍'], 'lab', 555, 1114],
+    ];
+    sum.forEach(([hd, lines, kk, x, y], i) => {
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 124, '#fff', F[kk].col, 3.5, 16) + pillL(x + 14, y + 30, hd, kk, 20) +
+        lines.map((L, j) => T(x + 18, y + (lines.length === 1 ? 90 : 72 + j * 32), L, 21, C.ink, 'start')).join(''));
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + leaf(40, 6 - hop, .55), 975, 690);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['形狀與功能', F.shape.col], ['構造', F.both.col], ['比較', F.plant.col], ['實驗', F.lab.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '植物細胞', 76, C.ink) + text(540, 345, '為什麼多了兩樣構造？', 76, F.plant.txt) + dots(i);
+  let s = text(540, 336, `植物細胞，為什麼${ts('多了兩樣', F.plant.txt)}構造？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 160, gap = 14, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 27, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.plant.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜1-2 細胞';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

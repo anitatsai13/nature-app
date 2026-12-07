@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>69 影子和針孔，藏著光的什麼祕密？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 69 影子和針孔，藏著光的什麼祕密？（4-1 光的傳播與光速，12 頁）— 分鏡見 台詞/69_光的直進與光速_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  ray:    { name: '光線',     col: '#e0a800', txt: '#9a7400', light: '#fbf0c8', body: '#f0d26a', dark: '#9a7400' },
+  block:  { name: '不透明物', col: '#6b6b78', txt: '#4f4f5a', light: '#e6e6ea', body: '#b4b4bd', dark: '#4f4f5a' },
+  image:  { name: '像',       col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  medium: { name: '介質',     col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+};
+const KEYS = ['ray', 'block', 'image', 'medium'];
+const CHIPS = [['直進', F.ray.col], ['針孔', F.image.col], ['光速', F.medium.col], ['電磁波', F.ray.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function torch(x, y, s, mood = 'happy', t = 0, beam = true) {
+  const tr = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="64" y="-18" width="44" height="24" rx="6" fill="#6b6b78" stroke="${C.ink}" stroke-width="5"/>
+    <polygon points="108,-22 126,-30 126,18 108,10" fill="#e0a800" stroke="${C.ink}" stroke-width="4"/>
+    ${beam ? `<polygon points="126,-26 240,-70 240,58 126,14" fill="#fbf0c8" opacity=".75"/>` : ''}
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + tr;
+}
+
+function pinhole(lt, o = {}) {
+  const y = o.y != null ? o.y : 760, sc = o.s || 1, xOff = o.x || 0;
+  const dist = o.dist != null ? o.dist : .5;
+  const cx = 210 + dist * 160;
+  const hx = 470, sx = 810;
+  const mag = (sx - hx) / Math.max(80, hx - cx);
+  const fH = 38, imgH = Math.min(84, fH * mag);
+  const sw = Math.sin(lt * 8) * 3;
+  let s = `<g transform="translate(${xOff},${y}) scale(${sc})">`;
+  // 蠟燭
+  s += `<rect x="${cx - 14}" y="12" width="28" height="68" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<path d="M${cx},12 Q${cx - 16},-16 ${cx + sw},${-fH} Q${cx + 16},-16 ${cx},12 Z" fill="${F.ray.col}" stroke="${C.ink}" stroke-width="3"/>`;
+  // 外盒與內盒紙屏
+  s += `<rect x="${hx}" y="-110" width="380" height="220" rx="14" fill="#4f4f5a" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="${sx - 8}" y="-94" width="16" height="188" rx="4" fill="#fffdf8" stroke="${C.ink}" stroke-width="3"/>`;
+  if (o.big) {
+    s += `<circle cx="${hx}" cy="0" r="24" fill="${C.bg}" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<ellipse cx="${sx}" cy="0" rx="14" ry="70" fill="${F.ray.light}" opacity=".9"/>`;
+    s += `<line x1="${cx}" y1="${-fH}" x2="${sx}" y2="60" stroke="${F.ray.col}" stroke-width="3" stroke-dasharray="6,4"/>`;
+    s += `<line x1="${cx}" y1="10" x2="${sx}" y2="-60" stroke="${F.ray.col}" stroke-width="3" stroke-dasharray="6,4"/>`;
+  } else if (o.holes === 3) {
+    [-46, 0, 46].forEach(hy => {
+      s += `<circle cx="${hx}" cy="${hy}" r="6" fill="${F.ray.light}"/>`;
+      const iy = hy + (hy - (-fH / 2)) * .7;
+      s += `<line x1="${cx}" y1="${-fH / 2}" x2="${sx}" y2="${iy.toFixed(1)}" stroke="${F.ray.col}" stroke-width="2.5"/>`;
+      s += `<path d="M${sx - 6},${iy - 10} L${sx - 6},${iy + 18}" stroke="${F.image.col}" stroke-width="8" stroke-linecap="round"/>`;
+    });
+  } else {
+    s += `<circle cx="${hx}" cy="0" r="7" fill="${F.ray.light}"/>`;
+    s += `<line x1="${cx}" y1="${-fH}" x2="${sx}" y2="${imgH.toFixed(1)}" stroke="${F.ray.col}" stroke-width="3.5"/>`;
+    s += `<line x1="${cx}" y1="10" x2="${sx}" y2="${(-10 * mag).toFixed(1)}" stroke="${F.ray.col}" stroke-width="3.5"/>`;
+    s += `<path d="M${sx},${(-10 * mag).toFixed(1)} Q${sx - 14},${(imgH / 2).toFixed(1)} ${sx},${imgH.toFixed(1)} Q${sx + 14},${(imgH / 2).toFixed(1)} ${sx},${(-10 * mag).toFixed(1)} Z" fill="${F.image.col}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  }
+  return s + `</g>`;
+}
+
+function cardsExp(lt, o = {}) {
+  const y = o.y || 740, line = o.line !== false;
+  let s = `<g transform="translate(0,${y})">`;
+  s += `<rect x="140" y="-20" width="60" height="40" rx="8" fill="#6b6b78" stroke="${C.ink}" stroke-width="3"/>`;
+  [0, 1, 2].forEach(idx => {
+    const px = 320 + idx * 170, py = (!line && idx === 1) ? -42 : 0;
+    s += `<rect x="${px}" y="${py - 56}" width="16" height="112" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<circle cx="${px + 8}" cy="${py}" r="8" fill="${F.ray.light}" stroke="${C.ink}" stroke-width="2"/>`;
+  });
+  // 眼睛
+  s += `<path d="M870,-20 Q910,0 870,20 Q850,0 870,-20 Z" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/><circle cx="876" cy="0" r="8" fill="${C.ink}"/>`;
+  if (line) {
+    s += `<line x1="204" y1="0" x2="862" y2="0" stroke="${F.ray.col}" stroke-width="6"/>`;
+  } else {
+    s += `<line x1="204" y1="0" x2="490" y2="0" stroke="${F.ray.col}" stroke-width="6"/>`;
+    s += T(490, -14, '✘', 28, C.exc);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(420, 910, 520, 280, F.ray.light, F.ray.col, 4, 24);
+    s += pinhole(lt, { x: 350, y: 1050, s: .58, dist: .5 });
+    s += T(466, 976, '？', 52, F.ray.txt);
+    s += torch(190, 1110, .52, 'surprise', lt, true);
+    s += caption(lt, '封面', F.ray.col, [
+      { at: .4, segs: [['影子和針孔']] },
+      { at: 1.0, segs: [['藏著光的'], seg('ray', '什麼祕密', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 直進謎題 (9s)
+  { dur: 9, f(lt) {
+    const rows = [
+      ['① 雲層縫隙光柱', '陽光穿過雲縫，射下一條條筆直的光柱', 'ray', .3],
+      ['② 手影遊戲', '手擋住光線，牆上出現烏龜形狀的影子', 'block', 1.2],
+      ['③ 穿過窗戶的陽光', '陽光筆直穿過窗戶，斜斜照在教室地板上', 'ray', 2.1],
+    ];
+    // 右側小圖：雲縫光柱｜手影烏龜｜窗戶陽光
+    const beam = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f5c400" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+    const icons = [
+      y => `<g transform="translate(0,14)">` + beam(800, y + 52, 736, y + 132) + beam(840, y + 52, 796, y + 132) + beam(880, y + 52, 854, y + 132) +
+        `<path d="M730,${y + 58} q-6,-30 26,-30 q10,-24 40,-14 q22,-22 52,-2 q34,-6 34,24 q22,6 10,26 z" fill="#e9eef4" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/></g>`,
+      y => `<circle cx="652" cy="${y + 92}" r="16" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>` +
+        `<path d="M668,${y + 82} L846,${y + 40} M668,${y + 102} L846,${y + 146}" stroke="#f5c400" stroke-width="3" stroke-dasharray="6 5"/>` +
+        `<path d="M730,${y + 102} q-6,-26 18,-30 l6,-12 q8,-4 10,6 l2,14 q20,2 18,22 z" fill="#f2c9a0" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<rect x="846" y="${y + 26}" width="110" height="128" rx="6" fill="#fbf6e6" stroke="${C.ink}" stroke-width="3"/>` +
+        `<g fill="#5b5b5b"><ellipse cx="896" cy="${y + 92}" rx="30" ry="20"/><ellipse cx="934" cy="${y + 86}" rx="11" ry="8"/><rect x="872" y="${y + 104}" width="9" height="16" rx="4"/><rect x="908" y="${y + 104}" width="9" height="16" rx="4"/><path d="M866,${y + 94} l-10,4 l10,4 z"/></g>`,
+      y => `<rect x="690" y="${y + 24}" width="84" height="70" fill="#dff0fb" stroke="${C.ink}" stroke-width="4"/><line x1="732" y1="${y + 24}" x2="732" y2="${y + 94}" stroke="${C.ink}" stroke-width="3"/><line x1="690" y1="${y + 59}" x2="774" y2="${y + 59}" stroke="${C.ink}" stroke-width="3"/>` +
+        `<path d="M690,${y + 94} L774,${y + 24} L940,${y + 140} L856,${y + 140} Z" fill="#f5c400" opacity=".35"/>` +
+        `<line x1="660" y1="${y + 142} " x2="960" y2="${y + 142}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`,
+    ];
+    let s = '';
+    rows.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 184;
+      s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 48, hd, kind, 22) +
+        T(126, y + 114, desc, 24, C.ink, 'start') + icons[i](y));
+    });
+    s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.ray.light, F.ray.col, 4, 22) +
+      T(540, 1178, '這些現象都在說——光是怎麼走的？', 26, F.ray.txt));
+    s += caption(lt, '謎題', F.ray.col, [
+      { at: .6, segs: [['光柱、影子']] },
+      { at: 2.0, segs: [['都是'], seg('ray', '直的', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 光的直進性實驗 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 240, '#fff', F.ray.col, 4, 22);
+    s += pillL(126, 588, '實驗一：三孔排成一直線 → 看得見光', 'ok', 20);
+    s += cardsExp(lt, { y: 690, line: true });
+
+    s += fadeIn(lt, 1.4, card(100, 800, 880, 240, '#fff', C.exc, 4, 22) +
+      pillL(126, 848, '實驗二：移開中間紙卡 → 看不見光', 'exc', 20) +
+      cardsExp(lt, { y: 950, line: false }));
+
+    s += fadeIn(lt, 2.6, card(100, 1060, 880, 170, F.ray.light, F.ray.col, 4, 22) +
+      T(540, 1118, `光在均勻介質中沿「${ts('直線', F.ray.txt)}」前進 ＝ 光的直進性（所以叫光線）`, 24, C.ink) +
+      T(540, 1178, '光就像固執的田徑跑者，在均勻介質裡只跑直線、絕不轉彎！', 22, F.ray.txt));
+
+    s += caption(lt, '直進性', F.ray.col, [
+      { at: .6, segs: [['光只走']] },
+      { at: 2.0, segs: [seg('ray', '直線', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 影子與應用 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.block.col, 4, 24);
+    s += torch(210, 740, .5, 'happy', lt, true);
+    s += `<path d="M452 790 V710 L444 656 Q452 648 462 658 L468 700 L476 652 Q486 648 492 660 L486 710 L504 720 Q512 736 492 750 V790 Z" fill="${F.block.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(472, 622, '不透明手', 20, F.block.txt);
+    s += `<rect x="780" y="590" width="120" height="230" rx="12" fill="#e6e6ea" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<ellipse cx="836" cy="726" rx="28" ry="34" fill="${F.block.col}"/><ellipse cx="826" cy="672" rx="9" ry="28" transform="rotate(-14 826 672)" fill="${F.block.col}"/><ellipse cx="848" cy="672" rx="9" ry="28" transform="rotate(12 848 672)" fill="${F.block.col}"/>`;
+    s += T(840, 790, '兔子影子', 20, F.block.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 880, 880, 106, F.block.light, F.block.col, 4, 20) +
+      T(540, 944, `光被「${ts('不透明物體', F.block.txt)}」擋住，後面照不到光變暗 ＝ ${ts('影子', F.block.txt)}`, 25, C.ink));
+
+    const cards = [
+      ['日晷計時', '利用太陽光影子\n位置計時 → 直進', 'ok', 100, .4],
+      ['鑿壁偷光', '鑿穿牆壁借燭光\n讀書 → 直進', 'ok', 402, 1.2],
+      ['水中倒影', '水面反光形成\n→ 反射 (非直進 ✘)', 'exc', 704, 2.0],
+    ];
+    cards.forEach(([hd, desc, kind, x, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, 2.0 + at * .5, card(x, 1006, 276, 224, '#fff', kind === 'ok' ? F.ray.col : C.exc, 4, 22) +
+        pill(x + 138, 1058, hd, kind, 22) +
+        T(x + 138, 1138, l1, 20, C.ink) +
+        T(x + 138, 1180, l2, 20, kind === 'ok' ? F.ray.txt : C.exc));
+    });
+
+    s += caption(lt, '影子', F.block.col, [
+      { at: .6, segs: [['光被擋住']] },
+      { at: 2.0, segs: [['就有'], seg('block', '影子', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 針孔成像原理與變因 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 350, '#fff', F.image.col, 4, 24);
+    s += pinhole(lt, { y: 710, dist: .5 });
+    s += T(470, 586, '外盒針孔', 20, F.ray.txt) + T(810, 586, '內盒描圖紙屏', 20, F.image.txt);
+
+    const vars = [
+      ['操作變因', '針孔與蠟燭距離', 'ray', 100, 1.2],
+      ['應變變因', '成像的大小', 'image', 402, 2.0],
+      ['控制變因', '蠟燭大小、外盒長', 'medium', 704, 2.8],
+    ];
+    vars.forEach(([hd, desc, kind, x, at]) => {
+      s += fadeIn(lt, at, card(x, 912, 276, 176, F[kind].light, F[kind].col, 3.5, 20) +
+        pill(x + 138, 964, hd, kind, 22) +
+        T(x + 138, 1044, desc, 22, F[kind].txt));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 1108, 880, 122, '#fff', C.ink, 4, 22) +
+      T(540, 1178, '光線必過「針孔中心點」，上下頂點交叉連線就能畫出像！', 24, F.ray.txt));
+
+    s += caption(lt, '針孔成像', F.ray.col, [
+      { at: .6, segs: [['光線交叉']] },
+      { at: 2.0, segs: [['穿過'], seg('ray', '針孔', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 針孔成像三大特性 (10s)
+  { dur: 10, f(lt) {
+    const dist = .3 + (Math.sin(lt * 1.5) * .5 + .5) * .4;
+    let s = card(100, 540, 880, 300, '#fff', F.image.col, 4, 24);
+    s += pinhole(lt, { y: 690, s: .88, dist });
+
+    const props = [
+      ['1. 上下顛倒、左右相反', .8],
+      ['2. 大小按比例：物體越「近」針孔，像越「大」', 1.8],
+      ['3. 像比原燭焰「暗」（只有少數光穿過小孔）', 2.8],
+    ];
+    props.forEach(([txt, at], i) => {
+      const y = 860 + i * 86;
+      s += fadeIn(lt, at, card(100, y, 880, 72, F.image.light, F.image.col, 3.5, 16) +
+        T(130, y + 46, txt, 24, F.image.txt, 'start'));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 1126, 880, 104, '#fff', F.ray.col, 4, 20) +
+      T(540, 1188, `描圖紙屏接得到 → 「${ts('實像', F.image.txt)}」（原因：光的${ts('直進', F.ray.txt)}）`, 25, C.ink));
+
+    s += caption(lt, '三大特性', F.image.col, [
+      { at: .6, segs: [['上下顛倒']] },
+      { at: 2.0, segs: [seg('image', '左右相反', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 針孔大小與個數 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 224, '#fff', C.exc, 4, 22);
+    s += pillL(126, 588, '① 針孔挖大', 'exc', 21);
+    s += pinhole(lt, { x: 110, y: 676, s: .54, big: true });
+    s += T(640, 650, '像「不會」變大，只剩模糊亮區！', 22, C.exc, 'start') + T(640, 700, '「孔越大越清楚」✘ 無法成像', 21, C.ink, 'start');
+
+    s += fadeIn(lt, 1.4, card(100, 782, 880, 224, '#fff', F.image.col, 4, 22) +
+      pillL(126, 830, '② 多個針孔 (3 個孔)', 'image', 21) +
+      pinhole(lt, { x: 110, y: 918, s: .54, holes: 3 }) +
+      T(620, 892, '3 個小孔 → 屏上出現 3 個倒立像！', 20, F.image.txt, 'start') +
+      T(620, 942, '每個孔各自成一個像', 20, C.mute, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1024, 880, 206, F.ray.light, F.ray.col, 4, 22) +
+      pillL(126, 1072, '③ 蠟燭遠離針孔', 'ray', 21) +
+      T(126, 1158, '蠟燭往左遠離針孔 → 光線交叉夾角變小 → 像變「小」！', 24, C.ink, 'start'));
+
+    s += caption(lt, '針孔大小', F.image.col, [
+      { at: .6, segs: [['孔太大']] },
+      { at: 2.0, segs: [seg('image', '無法成像', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 光速與光年 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 166, F.medium.light, F.medium.col, 4, 24);
+    s += T(540, 606, '真空中光速（代號 c）', 24, C.ink);
+    s += T(540, 668, 'c ≒ 3 × 10⁸ m/s（每秒 30 萬公里）', 34, F.medium.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 728, 880, 236, '#fff', F.medium.col, 4, 22) +
+      `<circle cx="280" cy="846" r="76" fill="#9cc0e6" stroke="${C.ink}" stroke-width="4"/>` +
+      `<ellipse cx="280" cy="846" rx="76" ry="20" fill="none" stroke="${F.ray.col}" stroke-width="5" stroke-dasharray="10,6"/>` +
+      `<circle cx="${280 + Math.cos(lt * 5) * 76}" cy="${846 + Math.sin(lt * 5) * 20}" r="10" fill="${F.ray.col}"/>` +
+      T(410, 830, '光跑超快：1 秒鐘可以繞地球赤道', 24, C.ink, 'start') +
+      T(410, 884, '「7 圈半」！！', 30, F.ray.txt, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 986, 880, 244, '#fff', C.exc, 4, 24) +
+      pillL(126, 1038, '什麼是「光年」？', 'exc', 22) +
+      T(126, 1106, '光年 ＝ 光在真空中走一年的「距離」，不是時間單位！', 25, C.exc, 'start') +
+      T(126, 1166, '所以：1 光年 ÷ 1 年 ＝ 光速（約 3 × 10⁸ m/s）', 24, C.ink, 'start'));
+
+    s += caption(lt, '光速', F.medium.col, [
+      { at: .6, segs: [['光年是']] },
+      { at: 2.0, segs: [seg('medium', '距離', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 光在不同介質的速度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.medium.col, 4, 24);
+    const lanes = [
+      ['真空', 1, '3×10⁸ m/s (最快)', '#fbf0c8'],
+      ['空氣', 1, '≒ c', '#eef6fc'],
+      ['水', .75, '≒ ¾c (2.25×10⁸)', '#cde2f6'],
+      ['玻璃', .67, '≒ ⅔c (2×10⁸ 最慢)', '#9cc0e6'],
+    ];
+    lanes.forEach(([nm, ratio, val, bg], i) => {
+      const yy = 576 + i * 74, bw = 420 * ratio;
+      s += T(126, yy + 28, nm, 22, F.medium.txt, 'start') +
+        `<rect x="210" y="${yy}" width="${bw}" height="40" rx="10" fill="${bg}" stroke="${F.medium.col}" stroke-width="2.5"/>` +
+        `<circle cx="${224 + ((lt * 160 * ratio) % (bw - 28))}" cy="${yy + 20}" r="8" fill="${F.ray.col}"/>` +
+        T(210 + bw + 14, yy + 28, val, 20, C.ink, 'start');
+    });
+
+    s += fadeIn(lt, 1.4, card(100, 900, 880, 94, F.ray.light, F.ray.col, 4, 20) +
+      T(540, 958, '光「不需要介質」，能穿過太空真空從太陽來到地球！', 24, F.ray.txt));
+
+    s += fadeIn(lt, 2.4, card(100, 1014, 880, 114, '#fff', F.medium.col, 4, 22) +
+      T(540, 1064, '口訣：介質越「空」，光跑越「快」（真空＞空氣＞水＞玻璃）', 23, F.medium.txt) +
+      T(540, 1106, '和聲音剛好相反！（聲音是固體最快、真空不能傳）', 21, C.mute));
+
+    s += fadeIn(lt, 3.2, card(100, 1144, 880, 86, C.okL, C.ok, 3.5, 18) +
+      T(540, 1196, '✔ 光在空氣中比聲音快得多！（3×10⁸ m/s ＞ 340 m/s）', 23, C.ok));
+
+    s += caption(lt, '介質', F.medium.col, [
+      { at: .6, segs: [['真空最快']] },
+      { at: 2.0, segs: [seg('medium', '玻璃最慢', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 電磁波譜 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 96, F.ray.light, F.ray.col, 4, 20);
+    s += T(540, 598, '馬克士威算出電磁波真空速度 ＝ 光速 → 光也是「電磁波」！', 24, F.ray.txt);
+
+    s += fadeIn(lt, .8, card(100, 652, 880, 130, '#fff', C.ink, 4, 22) +
+      T(130, 690, '← 波長短（頻率高）', 20, C.exc, 'start') + T(950, 690, '波長長（頻率低）→', 20, F.medium.txt, 'end') +
+      `<rect x="120" y="706" width="840" height="54" rx="12" fill="#f5f5f5" stroke="${C.ink}" stroke-width="3"/>` +
+      `<rect x="480" y="708" width="120" height="50" fill="#f0d26a"/>` +
+      T(540, 742, '可見光', 20, C.ink) +
+      T(180, 742, 'γ', 20, C.exc) + T(280, 742, 'X光', 20, C.exc) + T(390, 742, '紫外', 20, '#6a3fa0') +
+      T(670, 742, '紅外', 20, '#b05a14') + T(780, 742, '微波', 20, F.medium.txt) + T(890, 742, '無線電', 20, F.medium.txt));
+
+    const bands = [
+      ['γ 射線', '治癌、防蟲害'],
+      ['X 射線', '醫療顯影、安檢'],
+      ['紫外線', '殺菌、維生素 D'],
+      ['可見光', '紫到紅 (人眼看)'],
+      ['紅外線', '耳溫槍、遙控器'],
+      ['微波', '加熱、雷達衛星'],
+      ['無線電波', '手機、電視廣播'],
+    ];
+    bands.forEach(([nm, use], i) => {
+      const col = i < 4 ? i : i - 4, row = i < 4 ? 0 : 1;
+      const w = row === 0 ? 208 : 280, gx = 100 + col * (w + 16), gy = 800 + row * 170;
+      s += fadeIn(lt, 1.2 + i * .3, card(gx, gy, w, 150, '#fff', F.medium.col, 3.5, 18) +
+        pill(gx + w / 2, gy + 44, nm, 'medium', 20) +
+        T(gx + w / 2, gy + 112, use, 20, C.ink));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 1144, 880, 86, F.ray.light, F.ray.col, 3.5, 18) +
+      T(540, 1196, '可見光在紫外線和紅外線之間；γ 射線波長短、頻率高！', 22, F.ray.txt));
+
+    s += caption(lt, '電磁波', F.ray.col, [
+      { at: .6, segs: [['光也是']] },
+      { at: 2.0, segs: [seg('ray', '電磁波', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '光年是「距離」單位，不是時間單位！', .2],
+      ['陷阱二', '針孔挖大，像不會變大，只會模糊、無法成像', 1.2],
+      ['陷阱三', '針孔成像是「倒立」實像（上下顛倒、左右相反）', 2.2],
+      ['陷阱四', '光過針孔方向不變；透鏡(折射)和鏡子(反射)才變方向', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += torch(905, 700, .40, 'surprise', lt, false);
+    s += popIn(lt, .6, warnSign(1.15), 871, 722);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['光年是']] },
+      { at: 2.0, segs: [['距離', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.ray.col, 4, 24);
+    s += pinhole(lt, { y: 710, s: .9, dist: .5 });
+
+    const sum = [
+      ['直進', '均勻介質走直線；光年＝距離', 'ray', 100, 904, .3],
+      ['針孔', '倒立實像；近大遠小；孔太大無像', 'image', 554, 904, .8],
+      ['光速', '3×10⁸ m/s；真空＞空氣＞水＞玻璃', 'medium', 100, 1064, 1.3],
+      ['電磁波', '真空能傳；可見光在中間', 'block', 554, 1064, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 144, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 48, hd, kind, 22) +
+        T(x + 20, y + 108, desc, 22, C.ink, 'start'));
+    });
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 1, 1, 1, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 198, '影子和針孔', 68, C.ink);
+    s += text(540, 286, '藏著光的', 68, C.ink);
+    s += text(540, 374, '什麼祕密？', 68, F.ray.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `影子和針孔，藏著光的${ts('什麼祕密', F.ray.txt)}？`, 48, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.ray.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-1 光的傳播與光速';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

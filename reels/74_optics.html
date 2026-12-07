@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>74 戴近視眼鏡，眼睛為什麼看起來變小？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 74 戴近視眼鏡，眼睛為什麼看起來變小？（4-4 光學儀器，11 頁）— 分鏡見 台詞/74_光學儀器_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  cvx:   { name: '凸透鏡', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  ccv:   { name: '凹透鏡', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  real:  { name: '實像',   col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  virt:  { name: '虛像',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['cvx', 'ccv', 'real', 'virt'];
+const CHIPS = [['顯微鏡', F.virt.col], ['相機', F.real.col], ['眼睛', F.cvx.col], ['視力', F.ccv.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function cameraAcc(x, y, s, mood = 'happy', t = 0) {
+  const cam = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-32" y="28" width="64" height="44" rx="10" fill="#4f4f5a" stroke="${C.ink}" stroke-width="5"/>
+    <circle cx="0" cy="50" r="16" fill="#9cc0e6" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + cam;
+}
+
+function eye(lt, o = {}) {
+  const y = o.y != null ? o.y : 740, mode = o.mode || 'normal', fix = o.fix || '';
+  const rx = mode === 'myopia' ? 140 : mode === 'hyper' ? 106 : 124;
+  let s = `<g transform="translate(0,${y})">`;
+  // 小樹
+  s += `<rect x="164" y="-10" width="14" height="54" fill="#a0703a"/><circle cx="171" cy="-26" r="28" fill="${F.virt.col}"/>`;
+  // 眼球
+  s += `<ellipse cx="620" cy="0" rx="${rx}" ry="112" fill="#fff" stroke="${C.mute}" stroke-width="6"/>`;
+  s += `<path d="M${620 + rx - 22},-72 A96,96 0 0,1 ${620 + rx - 22},72" fill="none" stroke="${F.real.col}" stroke-width="8" stroke-linecap="round"/>`;
+  // 水晶體
+  s += `<path d="M${620 - rx + 26},-54 Q${620 - rx + 46},0 ${620 - rx + 26},54 Q${620 - rx + 6},0 ${620 - rx + 26},-54 Z" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="4"/>`;
+  // 視神經＋大腦
+  s += `<rect x="${620 + rx}" y="-14" width="76" height="28" fill="#fbe6d4" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<circle cx="${620 + rx + 114}" cy="0" r="46" fill="#ece2f6" stroke="#8a5cc2" stroke-width="4"/>` + T(620 + rx + 114, 12, '大腦', 38, '#6a3fa0');
+  // 矯正鏡片
+  const focusX = fix ? (620 + rx - 22) : mode === 'myopia' ? (620 + rx - 82) : mode === 'hyper' ? (620 + rx + 36) : (620 + rx - 22);
+  if (fix === 'ccv') {
+    s += `<path d="M306,-78 Q326,0 306,78 L346,78 Q326,0 346,-78 Z" fill="${F.ccv.light}" stroke="${F.ccv.col}" stroke-width="5"/>`;
+    [-1, 1].forEach(sg => {
+      s += `<line x1="200" y1="${sg * 16}" x2="326" y2="${sg * 16}" stroke="${F.cvx.col}" stroke-width="5"/>`;
+      s += `<line x1="326" y1="${sg * 16}" x2="${620 - rx + 26}" y2="${sg * 50}" stroke="${F.ccv.col}" stroke-width="5"/>`;
+      s += `<line x1="${620 - rx + 26}" y1="${sg * 50}" x2="${focusX}" y2="0" stroke="${F.real.col}" stroke-width="5"/>`;
+    });
+  } else if (fix === 'cvx') {
+    s += `<path d="M416,-62 Q438,0 416,62 Q394,0 416,-62 Z" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="4"/>`;
+    s += `<line x1="184" y1="-44" x2="416" y2="-44" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="416" y1="-44" x2="${620 - rx + 26}" y2="-22" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="${620 - rx + 26}" y1="-22" x2="${focusX}" y2="10" stroke="${F.real.col}" stroke-width="3.5"/>`;
+    s += `<line x1="184" y1="44" x2="416" y2="44" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="416" y1="44" x2="${620 - rx + 26}" y2="22" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="${620 - rx + 26}" y1="22" x2="${focusX}" y2="10" stroke="${F.real.col}" stroke-width="3.5"/>`;
+  } else {
+    s += `<line x1="184" y1="-44" x2="${620 - rx + 26}" y2="-36" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="${620 - rx + 26}" y1="-36" x2="${focusX}" y2="10" stroke="${F.real.col}" stroke-width="3.5"/>`;
+    s += `<line x1="184" y1="36" x2="${620 - rx + 26}" y2="36" stroke="${F.cvx.col}" stroke-width="3.5"/>`;
+    s += `<line x1="${620 - rx + 26}" y1="36" x2="${focusX}" y2="10" stroke="${F.real.col}" stroke-width="3.5"/>`;
+  }
+  if (o.label) {
+    s += T(620 - rx + 26, -72, '水晶體', 20, F.cvx.txt) + T(620 + rx - 22, -96, '視網膜', 20, F.real.txt) + T(620 + rx + 38, -28, '視神經', 20, C.ink);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(140, 600, 800, 590, F.ccv.light, F.ccv.col, 4, 24);
+    s += `<circle cx="680" cy="910" r="120" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
+    s += `<rect x="590" y="870" width="76" height="50" rx="12" fill="${F.ccv.light}" stroke="${F.ccv.col}" stroke-width="4.5"/>`;
+    s += `<rect x="694" y="870" width="76" height="50" rx="12" fill="${F.ccv.light}" stroke="${F.ccv.col}" stroke-width="4.5"/>`;
+    s += `<circle cx="628" cy="895" r="7" fill="${C.ink}"/><circle cx="732" cy="895" r="7" fill="${C.ink}"/>`;
+    s += T(680, 1090, '鏡片後的眼睛變小了？', 26, F.ccv.txt);
+    s += cameraAcc(270, 1060, .72, 'surprise', lt);
+    s += caption(lt, '封面', F.ccv.col, [
+      { at: .4, segs: [['戴近視眼鏡']] },
+      { at: 1.0, segs: [['眼睛'], seg('ccv', '為什麼變小', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 三大謎題 (9s)
+  { dur: 9, f(lt) {
+    const rows = [
+      ['① 近視眼鏡讓眼睛變小', '同學戴上眼鏡，鏡片後的眼睛看起來小一號？', 'ccv', .3],
+      ['② 顯微鏡影像顛倒', '顯微鏡裡的草履蟲，常跟實際方向上下顛倒、左右相反？', 'virt', 1.2],
+      ['③ 相機進化瞬間拍照', '第一張照片曝光 8 小時，現在手機相機為什麼一秒就拍好？', 'real', 2.1],
+    ];
+    let s = '';
+    rows.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 184;
+      s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 48, hd, kind, 22) +
+        T(126, y + 114, desc, 24, C.ink, 'start'));
+    });
+    s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.cvx.light, F.cvx.col, 4, 22) +
+      T(540, 1178, '這三個日常現象，答案全部都藏在「透鏡成像」裡！', 25, F.cvx.txt));
+    s += caption(lt, '謎題', F.cvx.col, [
+      { at: .6, segs: [['答案都在']] },
+      { at: 2.0, segs: [seg('cvx', '透鏡', 2.0), ['裡']] }
+    ]);
+    return s;
+  }},
+
+  // P3 複式顯微鏡 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 480, '#fff', F.virt.col, 4, 22);
+    s += pill(313, 590, '複式顯微鏡構造', 'virt', 22);
+    const lead = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.mute}" stroke-width="2"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="${C.ink}"/>`;
+    // 鏡臂（在後面）
+    s += `<path d="M268 700 Q344 716 338 820 L338 936" fill="none" stroke="#6b6b78" stroke-width="20" stroke-linecap="round"/>`;
+    // 目鏡、鏡筒、物鏡
+    s += `<rect x="236" y="640" width="36" height="28" rx="5" fill="${F.cvx.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="243" y="668" width="22" height="96" fill="#ececec" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="246" y="764" width="16" height="34" fill="${F.cvx.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    // 載物台＋玻片夾
+    s += `<rect x="196" y="812" width="142" height="14" fill="#4f4f5a" stroke="${C.ink}" stroke-width="2"/>`;
+    s += `<rect x="208" y="804" width="24" height="8" fill="#9aa0aa"/><rect x="282" y="804" width="24" height="8" fill="#9aa0aa"/>`;
+    // 調節輪、光源、鏡座
+    s += `<circle cx="338" cy="850" r="18" fill="#9aa0aa" stroke="${C.ink}" stroke-width="3"/><circle cx="338" cy="892" r="11" fill="#9aa0aa" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<circle cx="254" cy="882" r="13" fill="#ffd24c" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="190" y="936" width="176" height="24" rx="8" fill="#4f4f5a"/>`;
+    // 左側標籤
+    s += T(120, 650, '目鏡', 20, F.cvx.txt, 'start') + T(120, 674, '凸透鏡', 20, F.cvx.txt, 'start') + lead(182, 650, 236, 654);
+    s += T(120, 776, '物鏡', 20, F.cvx.txt, 'start') + T(120, 800, '凸透鏡', 20, F.cvx.txt, 'start') + lead(182, 776, 246, 780);
+    s += T(120, 842, '載物台', 20, C.ink, 'start') + lead(184, 836, 200, 820);
+    s += T(120, 890, '光源', 20, C.ink, 'start') + lead(164, 884, 241, 882);
+    s += T(120, 990, '鏡座', 20, C.ink, 'start') + lead(164, 984, 200, 958);
+    // 右側標籤
+    s += T(384, 712, '鏡臂', 20, C.ink, 'start') + lead(380, 706, 336, 730);
+    s += T(384, 794, '玻片夾', 20, C.ink, 'start') + lead(380, 788, 304, 806);
+    s += T(384, 856, '粗調節輪', 20, C.ink, 'start') + lead(380, 850, 356, 850);
+    s += T(384, 908, '細調節輪', 20, C.ink, 'start') + lead(380, 902, 349, 894);
+
+    s += fadeIn(lt, 1.2, card(554, 540, 426, 480, F.virt.light, F.virt.col, 4, 22) +
+      pill(767, 590, '兩次放大接力', 'virt', 22) +
+      card(580, 646, 374, 150, '#fff', F.real.col, 3, 16) +
+      T(767, 704, '第一棒：物鏡 (凸透鏡)', 22, F.real.txt) +
+      T(767, 754, '成「倒立放大實像」(落目鏡焦內)', 20, C.ink) +
+      card(580, 824, 374, 150, '#fff', F.virt.col, 3, 16) +
+      T(767, 882, '第二棒：目鏡 (凸透鏡)', 22, F.virt.txt) +
+      T(767, 932, '再放大成「倒立放大虛像」', 20, C.ink));
+
+    s += fadeIn(lt, 2.6, card(100, 1044, 880, 186, '#fff', F.virt.col, 4, 22) +
+      T(126, 1112, '看到的像和樣本「上下顛倒、左右相反」', 24, C.ink, 'start') +
+      T(126, 1168, '是「虛像」', 26, F.virt.txt, 'start') +
+      [[740, 0, '樣本'], [890, 180, '看到的']].map(([x, r, l]) => `<g transform="rotate(${r},${x},1120)"><path d="M${x - 56} 1120 Q${x - 50} 1094 ${x - 6} 1098 Q${x + 30} 1100 ${x + 54} 1112 Q${x + 48} 1144 ${x} 1142 Q${x - 52} 1144 ${x - 56} 1120 Z" fill="#cfe8d0" stroke="${C.ink}" stroke-width="3"/>
+        <path d="M${x - 4} 1104 Q${x + 6} 1120 ${x + 26} 1122" fill="none" stroke="${C.ink}" stroke-width="3"/><circle cx="${x - 26}" cy="1118" r="7" fill="#8fb87a"/></g>` + T(x, 1196, l, 20, C.mute)).join(''));
+
+    s += caption(lt, '顯微鏡', F.virt.col, [
+      { at: .6, segs: [['兩次放大']] },
+      { at: 2.0, segs: [['最後是'], seg('virt', '虛像', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 相機原理 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.real.col, 4, 24);
+    const lead = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.mute}" stroke-width="2"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="${C.ink}"/>`;
+    // 樹
+    s += `<rect x="165" y="700" width="14" height="70" fill="#a0703a"/><circle cx="172" cy="684" r="34" fill="${F.virt.col}"/>`;
+    // 機身、鏡筒、鏡頭
+    s += `<rect x="420" y="610" width="290" height="190" rx="20" fill="#e6e6ea" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="384" y="650" width="46" height="100" rx="6" fill="#cfd3da" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<ellipse cx="430" cy="700" rx="16" ry="58" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="4"/>`;
+    // 光圈（兩片葉片）、快門、感光元件
+    s += `<rect x="476" y="626" width="9" height="44" fill="#4f4f5a"/><rect x="476" y="730" width="9" height="44" fill="#4f4f5a"/>`;
+    s += `<line x1="590" y1="630" x2="590" y2="770" stroke="${C.ink}" stroke-width="4" stroke-dasharray="7,6"/>`;
+    s += `<rect x="646" y="626" width="14" height="148" fill="${F.real.col}"/>`;
+    // 光線：樹頂、樹根經鏡心 → 感光元件上倒立的像
+    s += `<line x1="172" y1="650" x2="430" y2="700" stroke="${F.cvx.col}" stroke-width="3.5"/><line x1="430" y1="700" x2="640" y2="741" stroke="${F.real.col}" stroke-width="3.5"/>`;
+    s += `<line x1="172" y1="770" x2="430" y2="700" stroke="${F.cvx.col}" stroke-width="3.5"/><line x1="430" y1="700" x2="640" y2="643" stroke="${F.real.col}" stroke-width="3.5"/>`;
+    s += `<rect x="634" y="643" width="10" height="56" fill="#a0703a"/><circle cx="639" cy="716" r="25" fill="${F.virt.col}" opacity=".9"/>`;
+    // 引線標
+    s += T(330, 600, '鏡頭（凸透鏡）', 20, F.cvx.txt) + lead(330, 608, 420, 652);
+    s += T(450, 836, '光圈', 20, C.ink) + lead(462, 816, 480, 774);
+    s += T(590, 836, '快門', 20, C.ink) + lead(590, 816, 590, 770);
+    s += T(724, 600, '感光元件', 20, F.real.txt) + lead(712, 608, 660, 640);
+    s += T(724, 760, '倒立實像', 20, F.real.txt, 'start') + lead(720, 754, 664, 730);
+
+    s += fadeIn(lt, 1.4, card(100, 902, 880, 140, F.real.light, F.real.col, 4, 22) +
+      T(540, 962, '鏡頭相當於「凸透鏡」，讓光線在感光元件上成「倒立縮小實像」', 24, F.real.txt) +
+      T(540, 1012, '（透過相機鏡頭直接看，其實也看得到倒立實像喔！）', 22, C.ink));
+
+    s += fadeIn(lt, 2.6, card(100, 1064, 880, 166, '#fff', C.ink, 4, 22) +
+      pillL(126, 1114, '老照片故事', 'neutral', 21) +
+      T(126, 1168, '第一張永久性的照片，曝光至少「8 小時」', 24, C.ink, 'start') +
+      T(126, 1206, '而且不太清晰', 22, C.mute, 'start') +
+      `<rect x="790" y="1080" width="160" height="124" rx="6" fill="#e9d8b8" stroke="#8a6a4a" stroke-width="5"/>
+      <path d="M800 1190 V1150 L830 1128 L860 1150 V1130 H900 V1112 L922 1100 L940 1112 V1190 Z" fill="#a8916e" opacity=".8"/>
+      <rect x="800" y="1090" width="140" height="104" fill="#fff" opacity=".25"/>`);
+
+    s += caption(lt, '相機', F.real.col, [
+      { at: .6, segs: [['感光元件上']] },
+      { at: 2.0, segs: [seg('real', '倒立實像', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 眼睛構造 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.cvx.col, 4, 24);
+    s += eye(lt, { y: 700, mode: 'normal', label: true });
+
+    s += fadeIn(lt, 1.4, card(100, 882, 880, 214, F.cvx.light, F.cvx.col, 4, 22) +
+      T(126, 936, '• 水晶體：精巧的「凸透鏡」，可自動調整厚薄改變焦距', 24, F.cvx.txt, 'start') +
+      T(126, 992, '• 視網膜：相當於光屏，上面成「倒立縮小實像」', 24, F.real.txt, 'start') +
+      T(126, 1048, '• 視神經：把影像訊號傳送到大腦 → 大腦自動「轉為正立」！', 24, '#6a3fa0', 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1118, 880, 112, '#fff', C.ink, 4, 20) +
+      T(540, 1184, '小祕密：視網膜上的影像其實一直是倒立的！', 25, C.ink));
+
+    s += caption(lt, '眼睛', F.real.col, [
+      { at: .6, segs: [['視網膜上']] },
+      { at: 2.0, segs: [seg('real', '倒立縮小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 相機 vs 眼睛 雙胞胎 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 350, '#fff', C.ink, 4, 24);
+    s += card(120, 558, 840, 54, '#ececec', C.ink, 2.5, 14) + T(330, 594, '相機 / 手機', 24, F.real.txt) + T(750, 594, '人眼', 24, F.cvx.txt);
+    s += `<rect x="186" y="570" width="56" height="34" rx="6" fill="#d0d4dc" stroke="${C.ink}" stroke-width="3"/><rect x="198" y="564" width="16" height="8" rx="2" fill="#d0d4dc" stroke="${C.ink}" stroke-width="2.5"/><circle cx="214" cy="587" r="11" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="3"/>`;
+    s += `<ellipse cx="670" cy="585" rx="30" ry="20" fill="#fff" stroke="${C.mute}" stroke-width="3"/><ellipse cx="652" cy="585" rx="5" ry="12" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="2.5"/><path d="M690 571 A20 20 0 0 1 690 599" fill="none" stroke="${F.real.col}" stroke-width="4"/>`;
+    const pairs = [
+      ['鏡頭（凸透鏡）', '水晶體（凸透鏡）'],
+      ['感光元件', '視網膜'],
+      ['倒立縮小實像', '倒立縮小實像'],
+      ['前後移動鏡頭調焦距', '調整水晶體厚薄調焦距'],
+    ];
+    pairs.forEach(([a, b], i) => {
+      const yy = 626 + i * 62;
+      s += card(120, yy, 408, 50, F.real.light, F.real.col, 2.5, 12) + T(324, yy + 34, a, 21, F.real.txt);
+      s += T(540, yy + 34, '↔', 22, C.ink);
+      s += card(552, yy, 408, 50, F.cvx.light, F.cvx.col, 2.5, 12) + T(756, yy + 34, b, 21, F.cvx.txt);
+    });
+
+    s += fadeIn(lt, 1.6, card(100, 914, 880, 130, F.virt.light, F.virt.col, 4, 22) +
+      T(540, 968, '正常視力：看遠物或近物，眼睛會自動調整水晶體焦距', 24, C.ink) +
+      T(540, 1016, '讓像剛好「聚焦在視網膜上」才看得清楚！', 24, F.virt.txt));
+
+    s += fadeIn(lt, 2.8, card(100, 1066, 880, 164, '#fff', F.real.col, 4, 22) +
+      T(540, 1126, '相機與手機鏡頭＝凸透鏡（底片/螢幕都是實像）', 23, F.real.txt) +
+      T(540, 1180, '近視眼鏡＝凹透鏡', 24, F.ccv.txt));
+
+    s += caption(lt, '雙胞胎', F.real.col, [
+      { at: .6, segs: [['相機和眼睛']] },
+      { at: 2.0, segs: [['都是'], seg('real', '倒立實像', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 近視與凹透鏡矯正 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 152, '#fff', C.exc, 3.5, 20) +
+      `<g transform="translate(540,616) scale(.56) translate(-540,0)">${eye(lt, { y: 0, mode: 'myopia', fix: '' })}</g>` +
+      pillL(120, 574, '矯正前：像在視網膜前', 'exc', 20);
+    s += fadeIn(lt, 1.4, card(100, 704, 880, 156, '#fff', F.ccv.col, 4, 20) +
+      `<g transform="translate(540,782) scale(.56) translate(-540,0)">${eye(lt, { y: 0, mode: 'myopia', fix: 'ccv' })}</g>` +
+      pillL(120, 738, '戴凹透鏡後：發散→回視網膜', 'ccv', 20));
+
+    s += fadeIn(lt, 1.2, card(100, 882, 880, 146, F.ccv.light, F.ccv.col, 4, 22) +
+      T(540, 940, '近視成因：眼球「太長」或水晶體焦距「太短」→ 像落在視網膜前', 23, C.ink) +
+      T(540, 994, '矯正方法：配戴「凹透鏡」，讓光線先發散再聚到視網膜上！', 24, F.ccv.txt));
+
+    s += fadeIn(lt, 2.4, card(100, 1050, 880, 180, '#fff', F.ccv.col, 4, 22) +
+      pillL(126, 1102, '謎題揭曉！', 'ccv', 22) +
+      T(126, 1168, '近視眼鏡是凹透鏡，透過它看過去是「正立縮小虛像」→ 眼睛看起來變小！', 22, F.ccv.txt, 'start'));
+
+    s += caption(lt, '近視', F.ccv.col, [
+      { at: .6, segs: [['近視戴']] },
+      { at: 2.0, segs: [seg('ccv', '凹透鏡', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 遠視、老花與口訣 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 146, '#fff', C.exc, 3.5, 20) +
+      `<g transform="translate(540,613) scale(.54) translate(-540,0)">${eye(lt, { y: 0, mode: 'hyper', fix: '' })}</g>` +
+      pillL(120, 572, '矯正前：像在視網膜後', 'exc', 20);
+    s += fadeIn(lt, 1.4, card(100, 696, 880, 148, '#fff', F.cvx.col, 4, 20) +
+      `<g transform="translate(540,770) scale(.54) translate(-540,0)">${eye(lt, { y: 0, mode: 'hyper', fix: 'cvx' })}</g>` +
+      pillL(120, 728, '戴凸透鏡後：會聚→回視網膜', 'cvx', 20));
+
+    s += fadeIn(lt, 1.4, card(100, 860, 880, 160, '#fff', F.cvx.col, 4, 22) +
+      pillL(126, 910, '遠視與老花眼', 'cvx', 22) +
+      T(126, 976, '遠視（眼球太短）＆ 老花（水晶體調節衰退）→ 都戴「凸透鏡」！', 23, F.cvx.txt, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 1042, 880, 188, F.cvx.light, F.cvx.col, 4, 24) +
+      pill(540, 1102, '必背口訣：近前凹、遠後凸', 'cvx', 28) +
+      T(540, 1180, '近視像在「前」用凹透鏡　｜　遠視、老花像在「後」用凸透鏡', 23, C.ink));
+
+    s += caption(lt, '遠視老花', F.cvx.col, [
+      { at: .6, segs: [['近前凹']] },
+      { at: 2.0, segs: [seg('cvx', '遠後凸', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 會考題：光具座模擬眼睛 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 蠟燭 ＋ 凸透鏡甲 ＋ 屏幕', '屏幕上成像清晰 → 模擬正常眼睛！', 'virt', .3],
+      ['② 甲換成「凹透鏡乙」想模擬近視？', '✘ 錯誤！凹透鏡無法在屏幕成實像，且水晶體永遠是凸透鏡！', 'exc', 1.4],
+      ['③ 加「凹透鏡丙」矯正', '步驟 ② 應換成焦距比甲「短」的凸透鏡，再加丙才對！', 'ccv', 2.5],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 176, col = kind === 'exc' ? C.exc : F[kind].col;
+      s += fadeIn(lt, at, card(100, y, 880, 156, '#fff', col, 4, 22) +
+        pillL(126, y + 48, hd, kind, 22) +
+        T(126, y + 114, desc, 23, kind === 'exc' ? C.exc : C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.2, card(100, 1080, 880, 150, F.cvx.light, F.cvx.col, 4, 22) +
+      T(540, 1136, '對應：蠟燭＝景物 ｜ 凸透鏡＝水晶體 ｜ 屏幕＝視網膜', 23, C.ink) +
+      T(540, 1190, '記住：水晶體「永遠是凸透鏡」，不會變成凹透鏡！', 24, F.cvx.txt));
+
+    s += caption(lt, '會考題', F.cvx.col, [
+      { at: .6, segs: [['水晶體永遠']] },
+      { at: 2.0, segs: [['是'], seg('cvx', '凸透鏡', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '近視要戴「凹透鏡」發散光線，不是凸透鏡！', .2],
+      ['陷阱二', '顯微鏡最後是「虛像」，和樣本上下顛倒、左右相反', 1.2],
+      ['陷阱三', '相機、眼睛接收的都是「倒立實像」，軟體或大腦轉正', 2.2],
+      ['陷阱四', '老花眼（看近不清）戴的也是「凸透鏡」，不是凹透鏡', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += cameraAcc(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.1), 873, 708);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['近視不是']] },
+      { at: 2.0, segs: [['凸透鏡', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P11 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 310, '#fff', F.cvx.col, 4, 24);
+    s += eye(lt, { y: 695, mode: 'normal', label: true });
+
+    const sum = [
+      ['顯微鏡', ['物鏡、目鏡都是凸透鏡，', '倒立放大虛像'], 'virt', 100, 874, .3],
+      ['相機', ['鏡頭是凸透鏡，', '感光元件上倒立實像'], 'real', 554, 874, .8],
+      ['眼睛', ['水晶體是凸透鏡，視網膜上', '倒立縮小實像，大腦轉正'], 'cvx', 100, 1044, 1.3],
+      ['視力', ['近視像在前戴凹透鏡；', '遠視、老花像在後戴凸透鏡'], 'ccv', 554, 1044, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 40, hd, kind, 22) +
+        desc.map((d, j) => T(x + 20, y + 92 + j * 38, d, 21, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, cameraAcc(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 900, 584);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 1, 2, 2, 3, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 198, '戴近視眼鏡', 68, C.ink);
+    s += text(540, 286, '眼睛為什麼', 68, C.ink);
+    s += text(540, 374, '看起來變小？', 68, F.ccv.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `戴近視眼鏡，眼睛為什麼${ts('看起來變小', F.ccv.txt)}？`, 44, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.ccv.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-4 光學儀器';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

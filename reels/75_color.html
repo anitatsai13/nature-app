@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>75 綠色燈光下，芭樂為什麼更綠？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 75 綠色燈光下，芭樂為什麼更綠？（4-5 光與顏色，12 頁）— 分鏡見 台詞/75_光與顏色_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  r:   { name: '紅光',         col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  g:   { name: '綠光',         col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  b:   { name: '藍光',         col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  abs: { name: '吸收（變黑）', col: '#6b6b78', txt: '#4f4f5a', light: '#e6e6ea', body: '#b4b4bd', dark: '#4f4f5a' },
+};
+const KEYS = ['r', 'g', 'b', 'abs'];
+const CHIPS = [['色散', F.r.col], ['三原色', F.g.col], ['透明', F.b.col], ['不透明', F.abs.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function prismAcc(x, y, s, mood = 'happy', t = 0) {
+  const pr = `<g transform="translate(${x},${y}) scale(${s})">
+    <polygon points="80,-44 48,14 112,14" fill="#dde9f6" stroke="${C.ink}" stroke-width="5"/>
+    <line x1="100" y1="-12" x2="146" y2="-22" stroke="#d9534f" stroke-width="5"/>
+    <line x1="104" y1="-6" x2="146" y2="-8" stroke="#4a9a5a" stroke-width="5"/>
+    <line x1="108" y1="0" x2="146" y2="6" stroke="#3a7fc4" stroke-width="5"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + pr;
+}
+
+function darkbox(lt, o = {}) {
+  const y = o.y != null ? o.y : 720;
+  let light = o.light || 'white';
+  if (o.cycle) light = ['white', 'r', 'g', 'b'][Math.floor(lt / 2) % 4];
+  const bg = light === 'none' ? '#2b2b30' : light === 'white' ? '#fffdf8' : F[light].light;
+  let s = `<g transform="translate(0,${y})">`;
+  s += `<rect x="130" y="-120" width="820" height="260" rx="22" fill="${bg}" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<rect x="460" y="-134" width="160" height="24" rx="6" fill="${light === 'none' ? '#6b6b78' : light === 'white' ? '#fff' : F[light].col}" stroke="${C.ink}" stroke-width="3"/>`;
+  s += T(540, -148, light === 'none' ? '檯燈未開（暗室）' : light === 'white' ? '白光（未加玻璃紙）' : `檯燈＋${F[light].name}玻璃紙`, 21, light === 'none' ? C.mute : light === 'white' ? C.ink : F[light].txt);
+  const papers = [
+    ['紅紙', F.r.col, '#2b2b30', '#2b2b30'],
+    ['綠紙', '#2b2b30', F.g.col, '#2b2b30'],
+    ['藍紙', '#2b2b30', '#2b2b30', F.b.col],
+    ['白紙', F.r.col, F.g.col, F.b.col],
+    ['黑紙', '#2b2b30', '#2b2b30', '#2b2b30'],
+  ];
+  papers.forEach(([nm, rc, gc, bc], i) => {
+    const px = 190 + i * 144;
+    const fill = light === 'none' ? '#3a3a40' : light === 'white' ? [F.r.col, F.g.col, F.b.col, '#fff', '#2b2b30'][i] : light === 'r' ? rc : light === 'g' ? gc : bc;
+    s += `<rect x="${px}" y="30" width="110" height="66" rx="10" fill="${fill}" stroke="${light === 'none' ? '#6b6b78' : C.ink}" stroke-width="3"/>`;
+    s += T(px + 55, 122, nm, 20, light === 'none' ? '#fff' : C.ink);
+  });
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(140, 600, 800, 590, F.g.light, F.g.col, 4, 24);
+    s += `<ellipse cx="680" cy="760" rx="64" ry="22" fill="${F.g.col}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<polygon points="616,780 744,780 840,1040 520,1040" fill="#9fd0a8" opacity=".45"/>`;
+    s += `<circle cx="625" cy="1000" r="46" fill="${F.g.col}" stroke="${C.ink}" stroke-width="4.5"/>`;
+    s += `<circle cx="735" cy="1000" r="46" fill="${F.g.col}" stroke="${C.ink}" stroke-width="4.5"/>`;
+    s += T(680, 1110, '看起來特別鮮綠！', 28, F.g.txt);
+    s += prismAcc(270, 1060, .72, 'surprise', lt);
+    s += caption(lt, '封面', F.g.col, [
+      { at: .4, segs: [['綠色燈光下']] },
+      { at: 1.0, segs: [['芭樂'], seg('g', '更綠', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 三大謎題 (9s)
+  { dur: 9, f(lt) {
+    const rows = [
+      ['① 綠燈照芭樂更綠？', '水果攤為什麼偏偏要用綠色燈光照射芭樂？', 'g', .3],
+      ['② 雨後彩虹哪來的？', '晴空無雲時沒有顏色，下過雨陽光一照就出現彩虹？', 'r', 1.2],
+      ['③ 手機螢幕上千萬色？', '放大看只有微小格子，怎麼能顯示出上千萬種顏色？', 'b', 2.1],
+    ];
+    let s = '';
+    rows.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 184;
+      s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 48, hd, kind, 22) +
+        T(126, y + 114, desc, 24, C.ink, 'start'));
+    });
+    s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.r.light, F.r.col, 4, 22) +
+      T(540, 1178, '顏色的祕密都藏在「光」裡', 25, F.r.txt));
+    s += caption(lt, '謎題', F.r.col, [
+      { at: .6, segs: [['顏色藏在']] },
+      { at: 2.0, segs: [seg('r', '光', 2.0), ['裡']] }
+    ]);
+    return s;
+  }},
+
+  // P3 色散與彩虹 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.r.col, 4, 24);
+    s += T(540, 588, '牛頓實驗：白光通過三稜鏡 → 紅、橙、黃、綠、藍、靛、紫（可見光譜）', 22, C.ink);
+    s += `<polygon points="440,620 350,790 530,790" fill="${F.b.light}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<line x1="150" y1="710" x2="392" y2="710" stroke="#e0a800" stroke-width="8"/>`;
+    const cols = ['#d9534f', '#e07a2a', '#e0a800', '#4a9a5a', '#3a7fc4', '#4b5cc4', '#8a5cc2'];
+    cols.forEach((col, i) => {
+      s += `<line x1="484" y1="704" x2="860" y2="${640 + i * 24}" stroke="${col}" stroke-width="6"/>`;
+    });
+    s += T(880, 718, '七色光帶', 20, C.ink, 'start');
+
+    s += fadeIn(lt, 1.4, card(100, 884, 880, 196, F.b.light, F.b.col, 4, 22) +
+      pillL(126, 936, '雨後為什麼會出現彩虹？', 'b', 22) +
+      T(126, 1004, '雨後空氣中的小水滴就像無數個小三稜鏡，把陽光色散分開！', 24, C.ink, 'start') +
+      T(126, 1052, '（彩虹常見順序：外紅內紫）', 21, F.b.txt, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1102, 880, 128, '#fff', F.g.col, 4, 22) +
+      T(540, 1176, '七種色光再重新混合在一起 → 又會變回原來的「白光」！', 25, F.g.txt));
+
+    s += caption(lt, '色散', F.r.col, [
+      { at: .6, segs: [['白光拆成']] },
+      { at: 2.0, segs: [seg('r', '七種色光', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 光的三原色 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#23302b', C.ink, 5, 24);
+    // 色光相加：用 screen 混色 → 紅＋綠＝黃、綠＋藍＝青、紅＋藍＝洋紅、三色＝白
+    s += `<g style="isolation:isolate">` +
+      [[480, 670, '#ff3b30', .3], [600, 670, '#2fd158', .9], [540, 760, '#2f6bff', 1.5]].map(([cx, cy, col, at]) => { const q = k(lt, at, .4); return q > 0 ? `<circle cx="${cx}" cy="${cy}" r="${(88 * q).toFixed(1)}" fill="${col}" style="mix-blend-mode:screen"/>` : ''; }).join('') + `</g>`;
+    s += fadeIn(lt, 2.0, `<circle cx="540" cy="704" r="30" fill="#fff"/>` + T(540, 714, '白', 26, C.ink));
+    s += T(340, 640, '紅 (R)', 24, '#ff8a80') + T(740, 640, '綠 (G)', 24, '#8fe3a5') + T(700, 820, '藍 (B)', 24, '#9cc0ff', 'start');
+
+    s += fadeIn(lt, 1.4, card(100, 882, 880, 198, '#fff', F.g.col, 4, 22) +
+      pillL(126, 932, '手機螢幕顯色原理', 'g', 22) +
+      T(126, 998, '每個像素由「紅、綠、藍」三個小格組成，用不同亮度比例混合', 23, C.ink, 'start') +
+      T(126, 1048, '人眼能分辨約「一千萬種」不同的顏色！', 24, F.g.txt, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1102, 880, 128, F.g.light, F.g.col, 4, 22) +
+      T(540, 1176, '注意：顏料混在一起會越來越暗，但「色光三原色」混在一起是白光！', 23, F.g.txt));
+
+    s += caption(lt, '三原色', F.g.col, [
+      { at: .6, segs: [['紅綠藍']] },
+      { at: 2.0, segs: [['疊起來是'], seg('g', '白', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 透明物體顏色 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.b.col, 4, 24);
+    s += `<rect x="500" y="576" width="38" height="218" rx="8" fill="${F.b.light}" stroke="${F.b.col}" stroke-width="4"/>`;
+    s += T(519, 820, '藍色壓克力', 20, F.b.txt);
+    s += `<line x1="180" y1="636" x2="500" y2="636" stroke="${F.r.col}" stroke-width="6"/>` + T(560, 644, '✘ 紅光被吸收', 20, F.abs.txt, 'start');
+    s += `<line x1="180" y1="686" x2="500" y2="686" stroke="${F.g.col}" stroke-width="6"/>` + T(560, 694, '✘ 綠光被吸收', 20, F.abs.txt, 'start');
+    s += `<line x1="180" y1="736" x2="880" y2="736" stroke="${F.b.col}" stroke-width="6"/>` + T(760, 718, '✔ 只有藍光穿透！', 20, F.b.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 852, 880, 176, F.b.light, F.b.col, 4, 22) +
+      T(540, 916, '透明物體只讓「同色」的光通過，其他色光全被吸收！', 25, F.b.txt) +
+      T(540, 976, '（就像門口警衛，只放跟自己衣服同色的人進去）', 22, C.ink));
+
+    s += fadeIn(lt, 2.8, card(100, 1050, 880, 180, '#2b2b30', C.ink, 4, 22) +
+      T(540, 1126, '紅、綠、藍三張玻璃紙「疊在一起」看日光燈：', 24, '#fff') +
+      T(540, 1180, '沒有任何色光能通過 → 眼前一片全黑！', 24, '#ec9f9d'));
+
+    s += caption(lt, '透明', F.b.col, [
+      { at: .6, segs: [['透明物體']] },
+      { at: 2.0, segs: [seg('b', '透過同色光', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 透明物體練習 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 透過紅色玻璃看新娘婚紗', '婚紗看起來是紅色 → 它真正的顏色可能是「紅色或白色」！', 'r', .4],
+      ['② 花燈玻璃紙 vs 路燈紅布條', '花燈上的紅玻璃紙→「讓紅光穿透」｜路燈下的紅布條→「反射紅光」', 'g', 1.6],
+      ['③ 皮影戲用紅光照皮偶', '只有「紅色和白色」部分能透出紅光，其他顏色吸收後接近黑色！', 'abs', 2.8],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 24) +
+        T(126, y + 128, desc, 22, C.ink, 'start'));
+    });
+    s += caption(lt, '練習', F.r.col, [
+      { at: .6, segs: [['紅色看出去']] },
+      { at: 2.0, segs: [seg('r', '紅或白', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 暗箱實驗 (10s)
+  { dur: 10, f(lt) {
+    const step2 = lt > 3.5;
+    let s = darkbox(lt, { y: 690, light: step2 ? 'white' : 'none' });
+
+    s += fadeIn(lt, 1.2, card(100, 864, 880, 146, '#fff', F.abs.col, 4, 22) +
+      T(126, 920, '• 上蓋洞 15×15 cm、側面觀察孔 3×3 cm、箱內貼白紙、五張色紙', 22, C.ink, 'start') +
+      T(126, 974, '• 檯燈＋玻璃紙做色光，在「暗室」進行實驗', 22, F.abs.txt, 'start'));
+
+    s += fadeIn(lt, 2.4, card(100, 1032, 426, 198, '#2b2b30', C.ink, 4, 22) +
+      pill(313, 1084, '① 不開燈', 'abs', 22) +
+      T(313, 1152, '沒有光反射進眼睛', 22, '#fff') +
+      T(313, 1196, '→ 色紙什麼都看不見！', 22, '#ec9f9d') +
+      card(554, 1032, 426, 198, '#fff', F.g.col, 4, 22) +
+      pill(767, 1084, '② 開白燈', 'g', 22) +
+      T(767, 1152, '五張色紙呈現原本顏色', 22, C.ink) +
+      T(767, 1196, '（紅、綠、藍、白、黑）', 22, F.g.txt));
+
+    s += caption(lt, '實驗', F.abs.col, [
+      { at: .6, segs: [['沒有光']] },
+      { at: 2.0, segs: [seg('abs', '什麼都看不見', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 暗箱色紙結果表 (10s)
+  { dur: 10, f(lt) {
+    let s = darkbox(lt, { y: 680, cycle: true });
+
+    s += card(100, 840, 880, 316, '#fff', C.ink, 4, 22);
+    s += T(200, 882, '色紙', 21, C.ink) + T(400, 882, '紅光下', 21, F.r.txt) + T(620, 882, '綠光下', 21, F.g.txt) + T(840, 882, '藍光下', 21, F.b.txt);
+    const tbl = [
+      ['紅紙', ['紅', F.r.col], ['黑', '#2b2b30'], ['黑', '#2b2b30']],
+      ['綠紙', ['黑', '#2b2b30'], ['綠', F.g.col], ['黑', '#2b2b30']],
+      ['藍紙', ['黑', '#2b2b30'], ['黑', '#2b2b30'], ['藍', F.b.col]],
+      ['白紙', ['紅', F.r.col], ['綠', F.g.col], ['藍', F.b.col]],
+      ['黑紙', ['黑', '#2b2b30'], ['黑', '#2b2b30'], ['黑', '#2b2b30']],
+    ];
+    tbl.forEach(([nm, r1, g1, b1], i) => {
+      const yy = 900 + i * 48;
+      s += T(200, yy + 30, nm, 20, C.ink);
+      [r1, g1, b1].forEach(([lb, bg], j) => {
+        const bx = 330 + j * 220;
+        s += `<rect x="${bx}" y="${yy}" width="140" height="40" rx="10" fill="${bg}"/>` + T(bx + 70, yy + 28, lb, 20, '#fff');
+      });
+    });
+
+    s += fadeIn(lt, 2.8, card(100, 1168, 880, 64, F.abs.light, F.abs.col, 3, 14) +
+      T(540, 1208, '紅紙只有在「白光或紅光」下才是紅色，在綠光或藍光下都變黑色！', 22, F.abs.txt));
+
+    s += caption(lt, '結果表', F.abs.col, [
+      { at: .6, segs: [['紅紙在綠光下']] },
+      { at: 2.0, segs: [seg('abs', '變黑色', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 不透明物體反射口訣與芭樂解答 (10s)
+  { dur: 10, f(lt) {
+    const top = [
+      ['紅紙：反射紅光', '吸收其他色光', 'r', 100, .3],
+      ['白紙：反射全部', '夏天穿白衣比較涼！', 'g', 402, .9],
+      ['黑紙：吸收全部', '黑衣吸熱比較熱！', 'abs', 704, 1.5],
+    ];
+    let s = '';
+    top.forEach(([hd, desc, kind, x, at]) => {
+      s += fadeIn(lt, at, card(x, 540, 276, 174, F[kind].light, F[kind].col, 4, 20) +
+        pill(x + 138, 594, hd, kind, 20) + T(x + 138, 672, desc, 21, F[kind].txt));
+    });
+
+    s += fadeIn(lt, 2.0, card(100, 738, 880, 270, '#fff', F.g.col, 4, 22) +
+      pillL(126, 788, '顏色判斷四口訣', 'g', 22) +
+      T(126, 850, '• 白色物體 → 照什麼光就變什麼顏色（全部反射）', 23, C.ink, 'start') +
+      T(126, 902, '• 黑色物體 → 永遠呈現黑色（全部吸收）', 23, F.abs.txt, 'start') +
+      T(126, 954, '• 有色物體：同色光 → 呈現該色 ｜ 不同色光 → 變黑色！', 23, F.g.txt, 'start'));
+
+    s += fadeIn(lt, 3.0, card(100, 1032, 880, 198, F.g.light, F.g.col, 4, 24) +
+      pillL(126, 1084, '開頭謎題揭曉！', 'g', 22) +
+      T(126, 1148, '• 綠光照紅蘋果 → 紅蘋果吸收綠光 → 變黑色！', 23, F.abs.txt, 'start') +
+      T(126, 1196, '• 綠光照綠芭樂 → 只反射滿滿綠光 → 芭樂看起來更鮮綠！', 23, F.g.txt, 'start'));
+
+    s += caption(lt, '不透明', F.g.col, [
+      { at: .6, segs: [['不透明物體']] },
+      { at: 2.0, segs: [seg('g', '反射同色光', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 三顆球在紅光下紅紅黑', '紅球可能是紅或白；黑的可能是\n黑、綠、藍 → 最多「2 顆白球」', 'r', 100, 540, .3],
+      ['② 白光反射紅光→改藍光', '白光反射紅光＝紅卡；改用藍光照\n→ 紅卡「吸收藍光」變黑', 'b', 554, 540, 1.2],
+      ['③ 白光反射綠光→改紅光', '白光反射綠光＝綠卡；改用紅光照\n→ 「吸收紅光」看起來黑色', 'g', 100, 892, 2.1],
+      ['④ 綠光下的海報圖案', '海報上的綠、白圖案呈現「綠色」\n紅、藍、黑圖案接近黑色！', 'abs', 554, 892, 3.0],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 22, y + 54, hd, kind, 20) +
+        card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
+        T(x + 213, y + 184, l1, 20, C.ink) +
+        T(x + 213, y + 236, l2, 20, F[kind].txt));
+    });
+    s += caption(lt, '會考題', F.abs.col, [
+      { at: .6, segs: [['先猜顏色']] },
+      { at: 2.0, segs: [['再看'], seg('abs', '吸收', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '色光三原色紅、綠、藍混合是「白光」，不是顏料的暗色', .2],
+      ['陷阱二', '紅紙在綠光下是「黑色」，不是綠色！', 1.2],
+      ['陷阱三', '透明物體看「穿透」、不透明物體看「反射」', 2.2],
+      ['陷阱四', '紅光下看到紅色，原物可能是「紅或白」', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 550 + i * 142;
+      s += fadeIn(lt, at, card(100, y, 690, 126, '#fff', C.exc, 4, 20) +
+        pillL(122, y + 63, hd, 'exc', 21) +
+        T(260, y + 71, desc, 21, C.ink, 'start'));
+    });
+    s += prismAcc(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.1), 873, 708);
+
+    s += fadeIn(lt, 3.6, card(100, 1126, 880, 104, F.b.light, F.b.col, 4, 20) +
+      T(540, 1188, '舞臺聚光燈用玻璃紙做出色光：藍光營造夜晚悲傷、紅光營造危險！', 22, F.b.txt));
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['紅紙在綠光下']] },
+      { at: 2.0, segs: [['是'], ['黑色', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = darkbox(lt, { y: 670, light: 'white' });
+
+    const sum = [
+      ['色散', ['白光經三稜鏡分成七色，', '彩虹'], 'r', 100, 844, .3],
+      ['三原色', ['紅綠藍混合成白光，', '螢幕靠它顯色'], 'g', 554, 844, .8],
+      ['透明物體', ['透過同色光，其他吸收'], 'b', 100, 1024, 1.3],
+      ['不透明物體', ['反射同色光；白反射全部、', '黑吸收全部；不同色變黑'], 'abs', 554, 1024, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 164, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 44, hd, kind, 22) +
+        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 100 + j * 40 : 118), d, 21, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, prismAcc(0, -Math.max(0, Math.sin(lt * 7)) * 8, .28, 'proud', lt), 900, 650);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 1, 2, 2, 3, 3, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '綠色燈光下', 76, C.ink);
+    s += text(540, 345, '芭樂為什麼更綠？', 76, F.g.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `綠色燈光下，芭樂為什麼${ts('更綠', F.g.txt)}？`, 50, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.g.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-5 光與顏色';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

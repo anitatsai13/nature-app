@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>66 太空中為什麼聽不到爆炸聲？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 66 太空中為什麼聽不到爆炸聲？（3-2 聲波的產生與傳播，11 頁）— 分鏡見 台詞/66_聲音的產生與傳播_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  src:    { name: '聲源', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  solid:  { name: '固體', col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+  liquid: { name: '液體', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  gas:    { name: '氣體', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['src', 'solid', 'liquid', 'gas'];
+const CHIPS = [['發聲', F.src.col], ['傳播', F.gas.col], ['介質', F.liquid.col], ['聲速', F.solid.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function fork(x, y, s, mood = 'happy', t = 0) {
+  const tf = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M58,-68 L58,-8 Q58,10 74,10 L74,64 M90,-68 L90,-8 Q90,10 74,10" fill="none" stroke="${F.src.col}" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="110" cy="-32" r="14" fill="${C.ink}"/><line x1="110" y1="-18" x2="110" y2="30" stroke="${C.ink}" stroke-width="6"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + tf;
+}
+
+// 小圖：音叉（原點＝圖中心）；st：'still'｜'vib'｜'water'｜'hand'
+function tfIcon(x, y, st, t = 0) {
+  const w = st === 'vib' || st === 'water' ? Math.sin(t * 50) * 2.5 : 0;
+  let s = `<g transform="translate(${x},${y})">`;
+  if (st === 'water') s += `<path d="M-46 0 L-40 70 L40 70 L46 0" fill="#dcefff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-42" y="14" width="84" height="54" fill="#a9d4f5"/><path d="M-46 0 L-40 70 L40 70 L46 0" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`
+    + [[-30, -6, 6], [-22, -22, 5], [28, -10, 6], [20, -26, 5], [0, -18, 4]].map(([dx, dy, r]) => `<circle cx="${dx}" cy="${dy}" r="${r}" fill="#a9d4f5" stroke="${F.liquid ? F.liquid.col : '#3a7fc4'}" stroke-width="2"/>`).join('');
+  const oy = st === 'water' ? 30 : 0;
+  s += `<g transform="translate(0,${oy})"><path d="M${-14 - w},-70 L${-14 - w},-8 Q-14,8 0,8 Q14,8 ${14 + w},-8 L${14 + w},-70" fill="none" stroke="#8a8f98" stroke-width="9" stroke-linecap="round"/><line x1="0" y1="8" x2="0" y2="${st === 'water' ? 8 : 56}" stroke="#8a8f98" stroke-width="10" stroke-linecap="round"/></g>`;
+  if (st === 'vib') s += [0, 1].map(i => `<path d="M${34 + i * 14},${-58 - i * 8} q${12 + i * 4},${20 + i * 8} 0,${40 + i * 16}" fill="none" stroke="${F.src.col}" stroke-width="4" stroke-linecap="round"/><path d="M${-34 - i * 14},${-58 - i * 8} q${-12 - i * 4},${20 + i * 8} 0,${40 + i * 16}" fill="none" stroke="${F.src.col}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  if (st === 'hand') s += `<ellipse cx="0" cy="-40" rx="34" ry="26" fill="#f2c9a0" stroke="${C.ink}" stroke-width="4"/><path d="M-20 -52 L20 -52 M-22 -40 L22 -40 M-20 -28 L20 -28" stroke="#c99a70" stroke-width="3" stroke-linecap="round"/>`;
+  return s + '</g>';
+}
+// 小圖：鼓（原點＝鼓面中心）；press＝手按住
+function drumIcon(x, y, press, t = 0) {
+  let s = `<g transform="translate(${x},${y})"><path d="M-48 0 L-48 52 A48 13 0 0 0 48 52 L48 0" fill="#e07a5a" stroke="${C.ink}" stroke-width="4"/><ellipse cx="0" cy="0" rx="48" ry="13" fill="#f7eedc" stroke="${C.ink}" stroke-width="4"/>`;
+  s += [[-26, 0], [-6, 1], [14, -1], [30, 0]].map(([dx], i) => { const h = press ? 0 : 16 + 10 * Math.abs(Math.sin(t * 6 + i * 1.3)); return `<ellipse cx="${dx}" cy="${-4 - h}" rx="5" ry="3" fill="#fff" stroke="${C.ink}" stroke-width="2"/>`; }).join('');
+  if (press) s += `<ellipse cx="6" cy="-14" rx="30" ry="16" fill="#f2c9a0" stroke="${C.ink}" stroke-width="4"/>`;
+  else s += `<path d="M58 -30 q10 14 0 28 M70 -36 q14 20 0 40" fill="none" stroke="${F.src.col}" stroke-width="4" stroke-linecap="round"/>`;
+  return s + '</g>';
+}
+// 小圖：蚊子
+function mosqIcon(x, y, t = 0) {
+  const f = Math.sin(t * 60) * 6;
+  return `<g transform="translate(${x},${y})"><ellipse cx="-10" cy="${-14 - f}" rx="16" ry="7" fill="#e4eef7" stroke="${C.ink}" stroke-width="2.5" transform="rotate(-30 -10 -14)"/><ellipse cx="8" cy="${-14 + f}" rx="16" ry="7" fill="#e4eef7" stroke="${C.ink}" stroke-width="2.5" transform="rotate(30 8 -14)"/>`
+    + `<ellipse cx="0" cy="0" rx="22" ry="6" fill="#5a4a3a" stroke="${C.ink}" stroke-width="2"/><circle cx="-24" cy="-1" r="6" fill="#5a4a3a" stroke="${C.ink}" stroke-width="2"/><line x1="-29" y1="1" x2="-44" y2="6" stroke="${C.ink}" stroke-width="2"/>`
+    + `<path d="M-6 5 l-8 14 M4 5 l2 16 M14 4 l10 13" stroke="${C.ink}" stroke-width="2" fill="none"/><path d="M34 -22 q8 10 0 20 M44 -28 q12 16 0 32" fill="none" stroke="${F.src.col}" stroke-width="3" stroke-linecap="round"/></g>`;
+}
+
+function path(lt, o = {}) {
+  const med = o.medium || 'gas', y = o.y || 780, sc = o.s || 1, p = o.p || 0;
+  let s = `<g transform="translate(0,${y}) scale(${sc})">`;
+  const vib = Math.sin(lt * 22) * 4;
+  // 音叉
+  s += `<path d="M${156 + vib},-60 L${156 + vib},6 Q176,24 196,6 L${196 - vib},-60 M176,16 L176,84" fill="none" stroke="${F.src.col}" stroke-width="8" stroke-linecap="round"/>`;
+  if (med === 'vacuum') {
+    const op = Math.max(.08, 1 - p);
+    s += `<path d="M360,72 L360,-30 Q360,-92 490,-92 Q620,-92 620,-30 L620,72 Z" fill="#eef6fc" fill-opacity="${(.25 + .45 * (1 - p)).toFixed(2)}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="340" y="72" width="300" height="18" rx="6" fill="#c7b9a6" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<circle cx="490" cy="-20" r="22" fill="${F.src.light}" stroke="${F.src.col}" stroke-width="4"/>`;
+    s += `<path d="M530,-44 Q550,-20 530,4 M550,-56 Q576,-20 550,16" fill="none" stroke="${F.src.col}" stroke-width="4" opacity="${op.toFixed(2)}"/>`;
+    for (let i = 0; i < 16; i++) {
+      if (i / 16 < p) continue;
+      const px = 390 + (i % 4) * 62, py = -52 + Math.floor(i / 4) * 28;
+      s += `<circle cx="${px}" cy="${py}" r="4.5" fill="${F.gas.col}"/>`;
+    }
+  } else {
+    const col = F[med].col;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 22; c++) {
+        const bx = 270 + c * 24, by = -44 + r * 22;
+        const dx = Math.sin((bx - 270) / 140 * Math.PI * 2 - lt * 4) * 7;
+        const isRed = o.dot && r === 2 && c === 10;
+        s += `<circle cx="${(bx + dx).toFixed(1)}" cy="${by}" r="${isRed ? 7 : 4.5}" fill="${isRed ? C.exc : col}"/>`;
+      }
+    }
+  }
+  // 耳朵
+  s += `<path d="M840,-40 Q884,-56 894,-10 Q900,36 860,46 Q840,50 842,20" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<line x1="862" y1="-12" x2="862" y2="16" stroke="${F.src.col}" stroke-width="5"/>`;
+  s += `<path d="M864,2 Q900,2 930,-10" fill="none" stroke="${F.gas.col}" stroke-width="4"/>`;
+  s += `<circle cx="944" cy="-12" r="18" fill="${F.gas.light}" stroke="${F.gas.col}" stroke-width="3.5"/>`;
+  if (o.labels) {
+    const lfs = Math.max(20, Math.ceil(20 / sc));
+    s += T(390, -76, '密部', lfs, F.gas.txt) + T(520, -76, '疏部', lfs, C.mute);
+    s += T(862, 74, '耳膜', lfs, F.src.txt) + T(914, -42, '神經→大腦', lfs, F.gas.txt);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(290, 900, 640, 290, '#1e2c4a', C.ink, 4, 24);
+    s += `<circle cx="480" cy="1045" r="46" fill="#ff9f43"/><circle cx="480" cy="1045" r="24" fill="#ffeaa7"/>`;
+    s += T(610, 1065, '？', 76, '#ffeaa7');
+    s += `<polygon points="730,1025 765,1025 795,1000 795,1090 765,1065 730,1065" fill="#fff"/>`;
+    s += `<line x1="715" y1="995" x2="825" y2="1095" stroke="${C.exc}" stroke-width="8" stroke-linecap="round"/>`;
+    s += fork(190, 1110, .52, 'surprise', lt);
+    s += caption(lt, '封面', F.gas.col, [
+      { at: .4, segs: [['太空中為什麼']] },
+      { at: 1.0, segs: [seg('gas', '聽不到', 1.0), ['爆炸聲？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 發聲：音叉四格 (9s)
+  { dur: 9, f(lt) {
+    const boxes = [
+      ['① 沒敲', '沒有聲音', 100, 540, .3, 'still'],
+      ['② 敲一下', '音叉抖動\n發出聲音', 554, 540, 1.0, 'vib'],
+      ['③ 放進水杯', '濺起水花', 100, 790, 1.7, 'water'],
+      ['④ 用手握住', '聲音停止\n手麻麻的', 554, 790, 2.4, 'hand'],
+    ];
+    let s = '';
+    boxes.forEach(([hd, desc, x, y, at, st]) => {
+      const L = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 228, '#fff', F.src.col, 4, 22) +
+        pillL(x + 22, y + 52, hd, 'src', 22) +
+        tfIcon(x + 150, y + (st === 'water' ? 128 : 158), st, lt) +
+        L.map((ln, j) => T(x + 300, y + 150 + (j - (L.length - 1) / 2) * 38, ln, 24, C.ink)).join(''));
+    });
+    s += fadeIn(lt, 3.0, card(100, 1040, 880, 102, F.src.light, F.src.col, 4, 20) +
+      T(540, 1102, `聲音由物體「${ts('振動', F.src.txt)}」產生；發聲的物體 ＝ ${ts('聲源', F.src.txt)}`, 26, C.ink));
+    s += fadeIn(lt, 3.5, card(100, 1158, 880, 74, '#fff', C.ink, 3, 18) +
+      mosqIcon(230, 1200, lt) + T(560, 1204, `蚊子嗡嗡聲來自${ts('翅膀', F.src.txt)}振動`, 24, C.ink));
+    s += caption(lt, '發聲', F.src.col, [
+      { at: .6, segs: [['聲音來自']] },
+      { at: 2.0, segs: [['物體'], seg('src', '振動', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 鼓面米粒 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 音叉與標準音', '1711 年英國蕭耳發明音叉；頻率 440 Hz 的 La 是樂器調音標準音', 'src', .4],
+      ['② 鼓面撒米粒', '敲鼓時米粒跳動 → 鼓面正在「振動」', 'solid', 1.6],
+      ['③ 停止振動', '停止振動，聲音也就停止', 'gas', 2.8],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 22) +
+        T(126, y + 128, desc, 23, C.ink, 'start') +
+        (i === 0 ? tfIcon(900, y + 110, 'vib', lt) : drumIcon(890, y + 110, i === 2, lt)));
+    });
+    s += caption(lt, '發聲', F.src.col, [
+      { at: .6, segs: [['米粒跳動']] },
+      { at: 2.0, segs: [['鼓面在'], seg('src', '振動', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 傳播與縱波 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 380, '#fff', F.gas.col, 4, 24);
+    s += path(lt, { labels: true, dot: true, y: 720 });
+    s += fadeIn(lt, 1.4, card(100, 944, 880, 118, F.gas.light, F.gas.col, 4, 22) +
+      T(540, 992, '音叉振動 → 空氣疏密往右傳 → 耳膜振動 → 聽覺神經 → 大腦', 22, C.ink) +
+      T(540, 1038, '空氣中的聲波是「縱波（疏密波）」', 24, F.gas.txt));
+    s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, '#fff', C.exc, 4, 22) +
+      pillL(126, 1134, '紅色空氣粒子', 'exc', 21) +
+      T(126, 1192, '只在「原處」前後振動，不會從音叉跑到耳朵！', 24, C.exc, 'start'));
+    s += caption(lt, '傳播', F.gas.col, [
+      { at: .6, segs: [['聲音在空氣中']] },
+      { at: 2.0, segs: [['是'], seg('gas', '縱波', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 真空不能傳聲 (10s)
+  { dur: 10, f(lt) {
+    const p = Math.min(1, Math.max(0, (lt - .5) / 3));
+    let s = card(100, 540, 880, 380, '#fff', C.exc, 4, 24);
+    s += path(lt, { medium: 'vacuum', p, y: 740 });
+    s += T(540, 880, p > .7 ? '抽成真空 → 幾乎聽不見鈴聲！' : '鐘罩內有空氣 → 聽見電鈴響', 24, p > .7 ? C.exc : F.gas.txt);
+
+    s += fadeIn(lt, 1.8, card(100, 944, 880, 134, C.excL, C.exc, 4, 22) +
+      T(540, 998, '聲音傳播需要「介質」，真空中無法傳聲', 25, C.exc) +
+      T(540, 1048, '→ 所以聲波屬於「力學波」', 24, C.ink));
+
+    s += fadeIn(lt, 3.0, card(100, 1100, 880, 130, '#1e2c4a', C.ink, 4, 22) +
+      T(540, 1174, '太空接近真空 → 聽不到爆炸聲', 24, '#ffeaa7'));
+
+    s += caption(lt, '真空', C.exc, [
+      { at: .6, segs: [['沒有介質']] },
+      { at: 2.0, segs: [['聽不到', C.exc, C.excL, 2.0], ['聲音']] }
+    ]);
+    return s;
+  }},
+
+  // P6 固體液體氣體都能傳聲 (10s)
+  { dur: 10, f(lt) {
+    const rows = [
+      ['固體傳聲', '耳朵貼在木桌面，能聽見另一端輕敲桌面的聲音', 'solid', .4],
+      ['液體傳聲', '鯨魚在水中用聲音溝通；水下麥克風可錄到水聲', 'liquid', 1.6],
+      ['氣體傳聲', '平常人與人對話的聲音，大多是經由空氣傳來的', 'gas', 2.8],
+    ];
+    let s = '';
+    rows.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 24) +
+        T(126, y + 128, desc, 24, C.ink, 'start'));
+    });
+    s += caption(lt, '介質', F.liquid.col, [
+      { at: .6, segs: [['固體液體氣體']] },
+      { at: 2.0, segs: [['都能'], seg('liquid', '傳聲', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 聲速與溫度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 310, '#fff', F.solid.col, 4, 24);
+    s += T(540, 594, '20℃ 時不同介質的聲速比較', 24, C.ink);
+    const bars = [
+      ['鋼鐵 (固體)', 740, '5200 m/s', 'solid'],
+      ['水 (液體)', 280, '1482 m/s', 'liquid'],
+      ['空氣 (氣體)', 110, '343 m/s', 'gas'],
+    ];
+    bars.forEach(([nm, w, val, kind], i) => {
+      const yy = 636 + i * 68;
+      s += T(126, yy + 28, nm, 21, F[kind].txt, 'start') +
+        `<rect x="290" y="${yy}" width="${w * .72}" height="38" rx="10" fill="${F[kind].col}"/>` +
+        T(290 + w * .72 + 14, yy + 28, val, 20, F[kind].txt, 'start');
+    });
+
+    s += fadeIn(lt, 1.4, card(100, 870, 880, 90, F.solid.light, F.solid.col, 4, 20) +
+      T(540, 926, `聲速大小：${ts('固體', F.solid.txt)} ＞ ${ts('液體', F.liquid.txt)} ＞ ${ts('氣體', F.gas.txt)}`, 28, C.ink));
+
+    s += fadeIn(lt, 2.4, card(100, 980, 880, 146, '#fff', F.gas.col, 4, 22) +
+      T(540, 1030, '同一介質，溫度越高 → 聲速越快！', 23, C.ink) +
+      T(540, 1082, '空氣聲速 v ＝ 331 ＋ 0.6 T（20℃ 時 ＝ 343 m/s）', 25, F.gas.txt));
+
+    s += fadeIn(lt, 3.2, card(100, 1144, 880, 86, '#fff', C.ink, 3.5, 18) +
+      T(540, 1196, '高鐵最高時速 300 km/h ≒ 83.33 m/s → 聲速約是它的 4 倍！', 22, C.ink));
+
+    s += caption(lt, '聲速', F.gas.col, [
+      { at: .6, segs: [['固體＞液體']] },
+      { at: 2.0, segs: [['＞'], seg('gas', '氣體', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 聲速計算 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 106, F.solid.light, F.solid.col, 4, 22);
+    s += T(540, 608, '距離 ＝ 聲速 × 時間', 38, F.solid.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 668, 880, 260, '#fff', F.gas.col, 4, 22) +
+      pillL(126, 718, '① 遠方教堂鐘聲', 'gas', 22) +
+      T(126, 782, '遠方教堂鐘聲響起，4 秒後田裡兩人聽到（空氣聲速 340 m/s）', 22, C.ink, 'start') +
+      pill(540, 856, '距離 ＝ 340 × 4 ＝ 1360 m', 'gas', 24));
+
+    s += fadeIn(lt, 2.4, card(100, 950, 880, 280, '#fff', F.liquid.col, 4, 22) +
+      pillL(126, 1000, '② 垃圾車與三站距離', 'liquid', 22) +
+      `<line x1="150" y1="1068" x2="930" y2="1068" stroke="${C.ink}" stroke-width="4"/>` +
+      `<circle cx="160" cy="1068" r="10" fill="${F.src.col}"/><circle cx="440" cy="1068" r="10" fill="${F.liquid.col}"/><circle cx="920" cy="1068" r="10" fill="${F.liquid.col}"/>` +
+      T(160, 1106, '第 1 站(車)', 20, F.src.txt) + T(300, 1054, '170 m', 20, C.ink) + T(440, 1106, '第 2 站', 20, F.liquid.txt) + T(680, 1054, '340 m（距第 1 站 510 m）', 20, C.ink) + T(920, 1106, '第 3 站', 20, F.liquid.txt) +
+      T(540, 1164, '170÷340＝0.5 秒 ｜ 510÷340＝1.5 秒 → 相差 1.0 秒', 22, F.liquid.txt));
+
+    s += caption(lt, '計算', F.solid.col, [
+      { at: .6, segs: [['距離＝']] },
+      { at: 2.0, segs: [seg('solid', '聲速 × 時間', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 測鐵管聲速 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 280, '#fff', F.solid.col, 4, 24);
+    s += T(540, 594, '一根長 510 m 的鐵管：左端敲一下，右端聽到兩聲「咚…咚」', 23, C.ink);
+    s += `<rect x="200" y="656" width="680" height="36" rx="8" fill="${F.solid.body}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += T(540, 682, '鐵管 510 m（第一聲先到）', 20, '#fff');
+    s += `<path d="M220,730 Q300,750 380,730 T540,730 T700,730 T860,730" fill="none" stroke="${F.gas.col}" stroke-width="4" stroke-dasharray="8,6"/>`;
+    s += T(540, 774, '空氣（第二聲後到）', 20, F.gas.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 844, 880, 150, F.solid.light, F.solid.col, 4, 22) +
+      T(540, 902, '① 第一聲經由「鐵管」傳來', 24, F.solid.txt) +
+      T(540, 956, '② 第二聲經由「空氣」傳來', 24, F.gas.txt));
+
+    s += fadeIn(lt, 2.6, card(100, 1016, 880, 214, '#fff', C.ink, 4, 22) +
+      T(130, 1072, '空氣時間 ＝ 510 ÷ 340 ＝ 1.5 秒', 24, F.gas.txt, 'start') +
+      T(130, 1124, '兩聲相差 1.4 秒 → 鐵管時間 ＝ 1.5 − 1.4 ＝ 0.1 秒', 24, C.ink, 'start') +
+      pill(540, 1184, '鐵管聲速 ＝ 510 ÷ 0.1 ＝ 5100 m/s', 'solid', 24));
+
+    s += caption(lt, '測聲速', F.solid.col, [
+      { at: .6, segs: [['先聽到的']] },
+      { at: 2.0, segs: [['是'], seg('solid', '鐵管', 2.0), ['傳的']] }
+    ]);
+    return s;
+  }},
+
+  // P10 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '真空不能傳聲！聲波是力學波，需要介質', .2],
+      ['陷阱二', '聲速是固體最快，不是空氣', 1.2],
+      ['陷阱三', '空氣粒子只在原處前後振動，不會跑進耳朵裡', 2.2],
+      ['陷阱四', '同一介質，溫度越高，聲速越快', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += fork(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.15), 871, 722);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['真空中']] },
+      { at: 2.0, segs: [['不能', C.exc, C.excL, 2.0], ['傳聲']] }
+    ]);
+    return s;
+  }},
+
+  // P11 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 380, '#fff', F.gas.col, 4, 24);
+    s += path(lt, { labels: true, y: 730, s: .95 });
+
+    const sum = [
+      ['發聲', '物體振動產生聲音', 'src', 100, 944, .3],
+      ['傳播', '空氣是縱波→耳膜→神經→大腦', 'gas', 554, 944, .8],
+      ['介質', '固液氣都行，真空不行', 'liquid', 100, 1094, 1.3],
+      ['聲速', '固＞液＞氣；v＝331＋0.6T', 'solid', 554, 1094, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 134, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 46, hd, kind, 22) +
+        T(x + 20, y + 104, desc, 21, C.ink, 'start'));
+    });
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 1, 2, 2, 3, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '太空中為什麼', 76, C.ink);
+    s += text(540, 345, '聽不到爆炸聲？', 76, F.gas.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `太空中為什麼${ts('聽不到', F.gas.txt)}爆炸聲？`, 52, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.gas.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-2 聲波的產生與傳播';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

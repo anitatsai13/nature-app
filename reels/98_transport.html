@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>98 芹菜插紅水，哪裡會變紅？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 98 芹菜插紅水，哪裡會變紅？（國一上 3-2 植物體內物質的運輸，12 頁）— 分鏡見 台詞/98_植物體內的運輸_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  water: { name: '水分（木質部）', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  food:  { name: '養分（韌皮部）', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  trans: { name: '蒸散作用',       col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  dye:   { name: '紅色溶液',       col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+};
+const KEYS = ['water', 'food', 'trans', 'dye'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：植物運輸 plant()、氣孔 stoma() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function celery(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-8 36 L-5 -24 H5 L8 36 Z" fill="#a8d88a" stroke="${C.ink}" stroke-width="3"/>
+    <circle cx="-8" cy="-32" r="10" fill="#63b568" stroke="${C.ink}" stroke-width="2.5"/>
+    <circle cx="8" cy="-32" r="10" fill="#63b568" stroke="${C.ink}" stroke-width="2.5"/>
+    <circle cx="0" cy="-42" r="11" fill="#4a9a5a" stroke="${C.ink}" stroke-width="2.5"/>
+  </g>`;
+}
+
+function plant(lt, o = {}) {
+  const x = o.x ?? 110, y = o.y ?? 640, w = o.w ?? 860, h = o.h ?? 350;
+  let s = card(x, y, w, h, '#fff', C.ink, 4, 22);
+  const cx = x + (o.water && o.food ? w * .24 : w * .34), sy = y + h * .72;
+  // 土壤線＋根
+  s += `<line x1="${x + 24}" y1="${sy}" x2="${x + w * (o.root ? .48 : o.water && o.food ? .42 : .62)}" y2="${sy}" stroke="#8a623a" stroke-width="4"/>`;
+  s += `<path d="M${cx} ${sy} q-24 28 -44 44 M${cx} ${sy} v52 M${cx} ${sy} q24 28 44 44" fill="none" stroke="#8a623a" stroke-width="5" stroke-linecap="round"/>`;
+  // 莖（藍木質部＋橘韌皮部）+ 葉 + 花
+  s += `<rect x="${cx - 12}" y="${y + 64}" width="24" height="${sy - (y + 64)}" rx="6" fill="#dff0e2" stroke="${F.trans.col}" stroke-width="3"/>`;
+  s += `<line x1="${cx - 4}" y1="${sy + 20}" x2="${cx - 4}" y2="${y + 70}" stroke="${F.water.col}" stroke-width="5"/>`;
+  s += `<line x1="${cx + 4}" y1="${sy + 20}" x2="${cx + 4}" y2="${y + 70}" stroke="${F.food.col}" stroke-width="5"/>`;
+  s += `<ellipse cx="${cx - 48}" cy="${y + 135}" rx="34" ry="16" transform="rotate(-18 ${cx - 48} ${y + 135})" fill="#9fd0a8" stroke="${F.trans.col}" stroke-width="3"/>`;
+  s += `<ellipse cx="${cx + 48}" cy="${y + 115}" rx="34" ry="16" transform="rotate(18 ${cx + 48} ${y + 115})" fill="#9fd0a8" stroke="${F.trans.col}" stroke-width="3"/>`;
+  s += `<circle cx="${cx}" cy="${y + 52}" r="18" fill="#f7b2c4" stroke="${C.ink}" stroke-width="3"/>`;
+
+  if (o.water) {
+    s += `<path d="M${cx - 20} ${sy - 20} v-120 m-8 14 l8 -14 l8 14" fill="none" stroke="${F.water.col}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path d="M${cx + 58} ${y + 92} q8 -14 0 -24 M${cx + 72} ${y + 92} q8 -14 0 -24" fill="none" stroke="${F.trans.col}" stroke-width="3.5" stroke-linecap="round"/>`;
+    const tx = o.food ? x + w * .48 : x + w * .72, anc = o.food ? 'start' : 'middle';
+    s += T(tx, y + 95, '木質部＝充滿水的細管', 20, F.water.txt, anc);
+    s += T(tx, y + 140, '水只由下往上單向流動', 20, C.ink, anc);
+    s += T(tx, y + 185, '葉片氣孔散失水蒸氣', 20, F.trans.txt, anc);
+  }
+  if (o.food) {
+    const dir = o.food === 'down' ? '往下存到根（夏天）' : o.food === 'up' ? '往上去開花、長葉（春天）' : '可上可下（雙向）';
+    const fy = o.water ? y + 232 : y + 120, tx = o.water ? x + w * .48 : x + w * .72, anc = o.water ? 'start' : 'middle';
+    s += T(tx, fy, '韌皮部運輸養分：', 20, F.food.txt, anc);
+    s += T(tx, fy + 34, dir, 20, C.ink, anc);
+  }
+  if (o.root) {
+    s += card(x + w * .52, y + 36, w * .44, h - 72, F.water.light, F.water.col, 3.5, 18);
+    s += T(x + w * .74, y + 82, '根毛放大', 22, F.water.txt);
+    s += `<path d="M${x + w * .58} ${y + 130} h60 q28 0 28 16 q0 16 -28 16 h-60 Z" fill="#fff" stroke="${F.trans.col}" stroke-width="3.5"/>`;
+    s += `<circle cx="${x + w * .78}" cy="${y + 146}" r="7" fill="${F.water.col}"/><circle cx="${x + w * .84}" cy="${y + 146}" r="7" fill="${F.water.col}"/>`;
+    s += T(x + w * .74, y + 215, '表皮細胞向外突出＝根毛', 20, C.ink);
+    s += T(x + w * .74, y + 250, '增加吸收面積（滲透作用吸水）', 20, F.water.txt);
+  }
+  return s;
+}
+
+function stoma(lt, o = {}) {
+  const cx = o.x ?? 310, cy = o.y ?? 800, open = !!o.open, sc = o.s ?? 1;
+  let g = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  if (open) {
+    g += `<path d="M-14 -72 Q-76 0 -14 72 Q-38 0 -14 -72 Z" fill="#9fd0a8" stroke="${F.trans.col}" stroke-width="5"/>`;
+    g += `<path d="M14 -72 Q76 0 14 72 Q38 0 14 -72 Z" fill="#9fd0a8" stroke="${F.trans.col}" stroke-width="5"/>`;
+    g += `<ellipse cx="0" cy="0" rx="14" ry="42" fill="#e8f4fc" stroke="${F.trans.col}" stroke-width="2.5"/>`;
+  } else {
+    g += `<path d="M-4 -72 Q-56 0 -4 72 Z" fill="#c3d9c6" stroke="${F.trans.col}" stroke-width="5"/>`;
+    g += `<path d="M4 -72 Q56 0 4 72 Z" fill="#c3d9c6" stroke="${F.trans.col}" stroke-width="5"/>`;
+  }
+  return g + '</g>';
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '芹菜插紅水', 76, C.ink);
+    s += T(540, 725, `${ts('哪裡', F.dye.txt)}會變紅？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.dye.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    // 量筒裝紅水 + 芹菜 + 橫切問號圓
+    s += `<rect x="350" y="990" width="60" height="170" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="4"/><rect x="354" y="1060" width="52" height="96" rx="6" fill="${F.dye.col}" opacity=".75"/>`;
+    s += celery(380, 1020, 1.4);
+    s += arrowR(445, 1075, 65);
+    s += `<circle cx="585" cy="1075" r="56" fill="#fff" stroke="${F.dye.col}" stroke-width="4"/>` + T(585, 1094, '？', 48, F.dye.txt);
+    s += cellChar({ x: 760, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += celery(804, 1122, .65);
+    s += caption(lt, '封面', F.dye.col, [
+      { at: .2, segs: [['芹菜插紅水']] },
+      { at: .8, segs: [seg('dye', '哪裡', .8), ['會變紅？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 養分雙向運輸 (9s)
+  { dur: 9, ch: '養分', f(lt) {
+    const trees = [['秋冬：落光葉子', '#b9ab9c'], ['初春：先開花', '#e07a2a'], ['開花後：長綠葉', '#4a9a5a']];
+    let s = '';
+    trees.forEach(([nm, col], i) => {
+      const x = 110 + i * 294;
+      s += fadeIn(lt, .3 + i * .4, card(x, 640, 272, 162, '#fff', col, 3.5, 18) +
+        `<rect x="${x + 128}" y="706" width="16" height="54" fill="#8a5a2b"/><circle cx="${x + 136}" cy="692" r="28" fill="${col}" opacity=".6"/>` +
+        T(x + 136, 786, nm, 20, C.ink));
+    });
+    const dir = lt < 4.8 ? 'down' : 'up';
+    s += plant(lt, { y: 822, h: 310, food: dir });
+    s += fadeIn(lt, 2.2, card(110, 1148, 860, 82, F.food.light, F.food.col, 3.5, 18) +
+      T(540, 1198, `木棉：夏天養分${ts('往下存到根', F.food.txt)}；春天養分${ts('往上開花長葉', F.food.txt)}`, 22, C.ink));
+    s += caption(lt, '養分運輸', F.food.col, [
+      { at: 1.4, segs: [['養分可上'], seg('food', '可下', 1.4)] },
+      { at: 2.8, segs: [['走韌皮部']] },
+    ]);
+    return s;
+  }},
+
+  // P3 吸水與根毛 (10s)
+  { dur: 10, ch: '水分', f(lt) {
+    let s = plant(lt, { y: 640, h: 350, root: true });
+    s += fadeIn(lt, 2.2, card(110, 1010, 860, 220, F.dye.light, F.dye.col, 4, 22) +
+      pillL(136, 1052, '金魚草插紅水', 'dye', 22) +
+      T(540, 1122, '把金魚草插進紅色溶液 → 葉、莖、花都出現紅色！', 23, C.ink) +
+      T(540, 1180, `水從根毛進入，沿著${ts('木質部', F.water.txt)}一路送到葉與花`, 23, F.water.txt));
+    s += caption(lt, '吸水', F.water.col, [
+      { at: 1.0, segs: [['根毛增加']] },
+      { at: 2.2, segs: [seg('water', '吸收面積', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P4 蒸散作用 (10s)
+  { dur: 10, ch: '水分', f(lt) {
+    let s = plant(lt, { y: 640, h: 350, water: true });
+    s += fadeIn(lt, 1.4, card(110, 1010, 860, 120, F.trans.light, F.trans.col, 4, 20) +
+      `<circle cx="195" cy="1070" r="42" fill="${F.trans.body}" stroke="${F.trans.col}" stroke-width="3"/><path d="M195 1070 L195 1028 A42 42 0 0 1 224 1040 Z" fill="${F.water.col}" stroke="${C.ink}" stroke-width="2"/>` +
+      T(255, 1054, `植物吸收的水分：${ts('大部分', F.trans.txt)} → 水蒸氣由氣孔散失（${ts('蒸散作用', F.trans.txt)}）`, 21, C.ink, 'start') +
+      T(255, 1098, '只有小部分留給細胞使用（如光合作用）', 20, '#555', 'start'));
+    s += fadeIn(lt, 2.8, card(110, 1146, 860, 84, '#fff', F.trans.col, 3.5, 18) +
+      T(540, 1196, `再高的樹，${ts('蒸散作用', F.trans.txt)}都是水往上的${ts('主要動力', F.trans.txt)}！`, 24, C.ink));
+    s += caption(lt, '蒸散作用', F.trans.col, [
+      { at: 1.4, segs: [['蒸散是水往上的']] },
+      { at: 2.8, segs: [seg('trans', '主要動力', 2.8)] },
+    ]);
+    return s;
+  }},
+
+  // P5 氣孔開關 (10s)
+  { dur: 10, ch: '氣孔', f(lt) {
+    let s = fadeIn(lt, .4, card(110, 640, 415, 340, F.trans.light, F.trans.col, 4, 22) +
+      pill(318, 682, '通常白天（太陽）', 'trans', 22) +
+      stoma(lt, { x: 318, y: 800, open: true, s: .85 }) +
+      T(318, 910, '保衛細胞吸水→膨脹彎曲', 20, F.trans.txt) +
+      T(318, 948, '氣孔張開（蒸散旺盛）', 21, C.ink));
+    s += fadeIn(lt, 1.6, card(555, 640, 415, 340, '#fff', '#9a9a9a', 4, 22) +
+      pill(762, 682, '通常晚上（月亮）', 'grey', 22) +
+      stoma(lt, { x: 762, y: 800, open: false, s: .85 }) +
+      T(762, 910, '水分移出→保衛細胞萎縮', 20, '#666') +
+      T(762, 948, '氣孔關閉', 21, C.ink));
+    s += fadeIn(lt, 2.8, card(110, 1002, 860, 118, '#fff', F.trans.col, 3.5, 20) +
+      T(540, 1068, `提醒：${ts('乾燥缺水', C.exc)}時，氣孔在${ts('白天也會關閉', C.exc)} → 減少水分散失`, 23, C.ink));
+    s += fadeIn(lt, 4.0, card(110, 1136, 860, 94, F.trans.light, F.trans.col, 3.5, 18) +
+      T(540, 1192, `氣孔也是${ts('氧氣、二氧化碳', F.trans.txt)}進出葉片的通道`, 24, C.ink));
+    s += caption(lt, '氣孔', F.trans.col, [
+      { at: .8, segs: [['保衛細胞吸水']] },
+      { at: 1.6, segs: [['氣孔'], seg('trans', '張開', 1.6)] },
+    ]);
+    return s;
+  }},
+
+  // P6 比較表 (10s)
+  { dur: 10, ch: '氣孔', f(lt) {
+    let s = card(110, 640, 860, 340, '#fff', C.ink, 4, 22);
+    s += T(220, 696, '項目', 24, C.ink) + T(500, 696, '韌皮部', 26, F.food.txt) + T(800, 696, '木質部', 26, F.water.txt);
+    s += `<line x1="110" y1="720" x2="970" y2="720" stroke="#ddd" stroke-width="2"/>`;
+    s += T(220, 776, '運輸物質', 22, C.ink) + T(500, 776, '光合作用製造的養分', 21, F.food.txt) + T(800, 776, '水分、礦物質', 22, F.water.txt);
+    s += `<line x1="110" y1="812" x2="970" y2="812" stroke="#ddd" stroke-width="2"/>`;
+    s += T(220, 864, '運輸部位', 22, C.ink) + T(500, 864, '韌皮部', 22, F.food.txt) + T(800, 864, '木質部', 22, F.water.txt);
+    s += `<line x1="110" y1="896" x2="970" y2="896" stroke="#ddd" stroke-width="2"/>`;
+    s += T(220, 946, '運輸方向', 22, C.ink) + T(500, 946, '上下都可以（雙向）', 22, F.food.txt) + T(800, 946, '由下往上（單向）', 22, F.water.txt);
+    s += fadeIn(lt, 2.4, card(110, 1004, 860, 226, F.food.light, F.food.col, 4, 22) +
+      pillL(136, 1048, '生活中的維管束', 'food', 22) +
+      // [AI協助 Claude] 於 2026-12-08 補剖開的果實小圖（橘子剖面＋蒂頭白絲）
+      `<circle cx="250" cy="1150" r="62" fill="#f5a623" stroke="${C.ink}" stroke-width="4"/><circle cx="250" cy="1150" r="50" fill="#ffd27a" stroke="#e08a12" stroke-width="2.5"/>` +
+      [0, 1, 2, 3, 4, 5, 6, 7].map(j => { const an = j * Math.PI / 4; return `<line x1="250" y1="1150" x2="${250 + 48 * Math.cos(an)}" y2="${1150 + 48 * Math.sin(an)}" stroke="#e08a12" stroke-width="2.5"/>`; }).join('') +
+      `<path d="M250 1150 q-30 -30 -14 -56 M250 1150 q6 -34 30 -50 M250 1150 q36 -6 44 -34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="250" cy="1150" r="9" fill="#5a8f3e" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(620, 1120, '果實蒂頭連著的白色絲', 23, C.ink) +
+      T(620, 1174, `＝ 果實裡的${ts('維管束', F.food.txt)}！`, 25, F.food.txt));
+    s += caption(lt, '比較表', F.water.col, [
+      { at: 1.0, segs: [['水分'], seg('water', '單向', 1.0)] },
+      { at: 2.0, segs: [['養分'], seg('food', '雙向', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P7 實驗步驟 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const steps = [
+      ['① 量筒裝紅水', '量筒加 5 mL 紅色溶液', '膠帶固定在桌面', 0, 0, .3],
+      ['② 水中切取葉柄', '在水中切約 25 cm 葉柄', '避免空氣進入維管束', 1, 0, 1.3],
+      ['③ 靜置 30 分鐘', '葉柄插進量筒', '葉柄與葉片出現紅色', 0, 1, 2.3],
+      ['④ 切面觀察', '刀片橫切、縱切葉柄', '用放大鏡觀察', 1, 1, 3.3],
+    ];
+    let s = '';
+    steps.forEach(([hd, l1, l2, col, row, at]) => {
+      const x = 110 + col * 442, y = 640 + row * 210;
+      s += fadeIn(lt, at, card(x, y, 418, 190, '#fff', F.dye.col, 3.5, 20) +
+        pillL(x + 16, y + 36, hd, 'dye', 20) +
+        T(x + 209, y + 104, l1, 21, C.ink) +
+        T(x + 209, y + 148, l2, 20, col === 1 && row === 0 ? F.dye.txt : '#555'));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1068, 860, 162, F.water.light, F.water.col, 4, 20) +
+      T(540, 1122, '結果：橫切面看到一圈紅點、縱切面看到紅色直線', 23, C.ink) +
+      T(540, 1178, `→ 變紅的部位是${ts('木質部', F.water.txt)}！`, 26, F.water.txt));
+    s += caption(lt, '實驗', F.water.col, [
+      { at: 3.3, segs: [['變紅的是']] },
+      { at: 4.4, segs: [seg('water', '木質部', 4.4)] },
+    ]);
+    return s;
+  }},
+
+  // P8 白膠題 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    const tubes = [
+      ['甲 不塗', 1.0, .3],
+      ['乙 塗上表皮', .85, 1.1],
+      ['丙 塗下表皮', .22, 1.9],
+      ['丁 上下都塗', .08, 2.7],
+    ];
+    let s = card(110, 640, 860, 460, '#fff', F.trans.col, 4, 22);
+    s += T(540, 686, '四支相同枝條插量筒 → 測散失水量（長條高低）', 22, C.ink);
+    tubes.forEach(([nm, frac, at], i) => {
+      const cx = 218 + i * 214;
+      const bh = frac * 220;
+      s += fadeIn(lt, at, `<rect x="${cx - 32}" y="${960 - bh}" width="64" height="${bh}" rx="10" fill="${i >= 2 ? F.trans.col : F.water.col}"/>` +
+        T(cx, 1004, nm, 20, C.ink) +
+        T(cx, 946 - bh, ['最多', '次之', '很少', '最少'][i], 20, i === 2 ? F.trans.txt : C.ink));
+    });
+    s += fadeIn(lt, 3.6, card(110, 1118, 860, 112, F.trans.light, F.trans.col, 4, 20) +
+      T(540, 1164, '塗下表皮（丙）散失水量少很多', 22, C.ink) +
+      T(540, 1204, `→ 氣孔主要分布在葉片${ts('下表皮', F.trans.txt)}！`, 24, F.trans.txt));
+    s += caption(lt, '會考題', F.trans.col, [
+      { at: 2.0, segs: [['氣孔主要在']] },
+      { at: 3.6, segs: [['葉片'], seg('trans', '下表皮', 3.6)] },
+    ]);
+    return s;
+  }},
+
+  // P9 會考題 4 格 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    const qs = [
+      ['① 白天蒸散旺盛', '水往上、氣孔張開', 'water', 0, 0, .3],
+      ['② 箭頭可上可下的物質', '醣類（在韌皮部）', 'food', 1, 0, 1.3],
+      ['③ 竹子送給竹筍的產物', '醣類（走韌皮部）', 'food', 0, 1, 2.3],
+      ['④ 甲＋CO₂ → O₂＋葡萄糖＋水', '甲＝水（走木質部）', 'water', 1, 1, 3.3],
+    ];
+    let s = '';
+    qs.forEach(([hd, ans, kk, col, row, at]) => {
+      const x = 110 + col * 442, y = 640 + row * 238;
+      s += fadeIn(lt, at, card(x, y, 418, 218, '#fff', F[kk].col, 3.5, 20) +
+        pillL(x + 16, y + 40, hd, kk, 20) +
+        T(x + 209, y + 144, ans, 22, F[kk].txt));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1126, 860, 104, F.water.light, F.water.col, 4, 20) +
+      T(540, 1188, `想測植物蒸散速率 → 觀察${ts('木質部', F.water.txt)}的水分運輸！`, 24, C.ink));
+    s += caption(lt, '會考題', F.food.col, [
+      { at: 1.3, segs: [['上下都能走的']] },
+      { at: 2.3, segs: [['是'], seg('food', '醣類', 2.3)] },
+    ]);
+    return s;
+  }},
+
+  // P10 移植樹木 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    const rows = [
+      ['夜晚移植', '減少蒸散', '✓', true, .3],
+      ['剪掉部分枝葉', '幫水上升 ✗ → 改成「減少蒸散」', '✗→改', false, 1.3],
+      ['保留完整的根', '好吸水和礦物質', '✓', true, 2.3],
+      ['土球不要弄散', '保護根', '✓', true, 3.3],
+    ];
+    let s = card(110, 640, 860, 340, '#fff', F.trans.col, 4, 22);
+    s += T(240, 686, '移植建議', 22, C.ink) + T(580, 686, '原因', 22, C.ink) + T(870, 686, '判斷', 22, C.ink);
+    rows.forEach(([sug, rsn, mk, ok, at], i) => {
+      const y = 740 + i * 62;
+      s += fadeIn(lt, at, T(240, y, sug, 20, C.ink) + T(580, y, rsn, 20, ok ? C.ink : C.exc) + T(870, y, mk, 20, ok ? C.ok : C.exc));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1004, 860, 226, F.food.light, F.food.col, 4, 22) +
+      pillL(136, 1048, '木棉題', 'food', 22) +
+      T(540, 1118, '木棉秋冬落葉、春天沒葉子卻能先開花', 23, C.ink) +
+      T(540, 1176, `→ 養分來自${ts('根在夏天儲存', F.food.txt)}的（經韌皮部往上送）`, 24, F.food.txt));
+    s += caption(lt, '移植樹木', F.trans.col, [
+      { at: 1.3, segs: [['剪枝葉是為了']] },
+      { at: 2.3, segs: [seg('trans', '減少蒸散', 2.3)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '蒸散作用靠韌皮部 ✘ 水走木質部', .4],
+      ['陷阱二', '水分可以往下運輸 ✘ 只能由下往上', 1.4],
+      ['陷阱三', '氣孔白天一定張開 ✘ 缺水時白天也會關', 2.4],
+      ['陷阱四', '吸進的水大部分給細胞用 ✘ 大部分被蒸散掉', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += celery(934, 706, .35);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['吸進的水']] },
+      { at: 1.4, segs: [['大部分'], ['蒸散掉', C.exc, C.excL, 1.4]] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = plant(lt, { x: 110, y: 630, w: 580, h: 295, water: true, food: 'both' });
+    s += card(710, 630, 260, 295, '#fff', F.trans.col, 3.5, 22) + stoma(lt, { x: 840, y: 760, open: true, s: .8 }) + T(840, 886, '氣孔（白天開）', 20, F.trans.txt);
+    const sum = [
+      ['水分', '根毛→木質部→氣孔，單向往上', 'water', 110, 945],
+      ['動力', '蒸散作用拉水；大部分被蒸散', 'trans', 555, 945],
+      ['養分', '韌皮部，可上可下（木棉/竹筍）', 'food', 110, 1056],
+      ['氣孔', '保衛細胞吸水張開；\n白天開，晚上和缺水時關', 'trans', 555, 1056],
+    ];
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      if (desc.includes('\n')) {
+        const [l1, l2] = desc.split('\n'), pw = pillW(hd, 20), tx = x + 18 + pw;
+        s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+          pillL(x + 12, y + 47, hd, kk, 20) + T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start'));
+        return;
+      }
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 12, y + 47, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + celery(42, 8 - hop, .55), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['養分', F.food.col], ['水分', F.water.col], ['氣孔', F.trans.col], ['實驗', F.dye.col], ['考題', '#6b6b78'], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '芹菜插紅水', 76, C.ink) + text(540, 345, '哪裡會變紅？', 76, F.dye.txt) + dots(i);
+  let s = text(540, 336, `芹菜插紅水，${ts('哪裡', F.dye.txt)}會變紅？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 136, gap = 12, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 25, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.dye.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜3-2 植物體內物質的運輸';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

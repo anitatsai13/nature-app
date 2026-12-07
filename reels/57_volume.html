@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>57 形狀奇怪的東西，體積怎麼量？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 57 形狀奇怪的東西，體積怎麼量？（1-1 長度與體積的測量，10 頁）— 分鏡見 台詞/57_體積測量_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  water: { name: '原來的水', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  obj:   { name: '待測物',   col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  disp:  { name: '排開的水', col: '#2aa5a0', txt: '#1d7a76', light: '#d8f0ee', body: '#8fd3cf', dark: '#1d7a76' },
+  gap:   { name: '空隙',     col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['water', 'obj', 'disp', 'gap'];
+const ROUTE = ['①讀水位', '②放物體', '③再讀', '④相減'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbLab(x, y, s, mood = 'happy', t = 0) {
+  const gog = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-46" y="-22" width="38" height="24" rx="8" fill="#d9eefb" stroke="${C.ink}" stroke-width="4"/>
+    <rect x="8" y="-22" width="38" height="24" rx="8" fill="#d9eefb" stroke="${C.ink}" stroke-width="4"/>
+    <line x1="-8" y1="-10" x2="8" y2="-10" stroke="${C.ink}" stroke-width="4"/>
+    <rect x="64" y="-32" width="28" height="68" rx="6" fill="#eef7fb" stroke="${C.ink}" stroke-width="4"/>
+    <rect x="67" y="4" width="22" height="29" rx="3" fill="${F.disp.body}"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + gog;
+}
+
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.disp.light : '#f5f1ea'}" stroke="${on ? F.disp.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 24, on ? F.disp.txt : '#a89c8e');
+  });
+  return s;
+}
+
+function cyl(x, y, w, h, loFrac, hiFrac, obj = 'nut', loLbl = '', hiLbl = '') {
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<rect x="${-w / 2}" y="0" width="${w}" height="${h}" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="${-w / 2 - 12}" y="${h}" width="${w + 24}" height="14" rx="6" fill="#d9cfc2" stroke="${C.ink}" stroke-width="3.5"/>`;
+  const loH = h * loFrac, hiH = h * hiFrac;
+  if (obj !== 'dry_sand') {
+    s += `<rect x="${-w / 2 + 3}" y="${h - loH}" width="${w - 6}" height="${loH - 2}" fill="${F.water.body}"/>`;
+    if (hiFrac > loFrac) {
+      s += `<rect x="${-w / 2 + 3}" y="${h - hiH}" width="${w - 6}" height="${hiH - loH}" fill="${F.disp.body}"/>`;
+    }
+  }
+  // 刻度線
+  for (let i = 1; i <= 5; i++) {
+    const ty = h - (h * i) / 6;
+    s += `<line x1="${-w / 2}" y1="${ty}" x2="${-w / 2 + 16}" y2="${ty}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  }
+  if (obj === 'nut') {
+    s += `<polygon points="-14,${h - 16} 14,${h - 16} 20,${h - 34} 0,${h - 46} -20,${h - 34}" fill="${F.obj.col}" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (obj === 'float_ball') {
+    s += `<circle cx="0" cy="${h - loH}" r="16" fill="#ff9f43" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (obj === 'ball_nut') {
+    s += `<line x1="0" y1="${h - 44}" x2="0" y2="${h - 86}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<circle cx="0" cy="${h - 94}" r="16" fill="#ff9f43" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<circle cx="0" cy="${h - 28}" r="14" fill="#8b96a3" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (obj === 'nut_only') {
+    s += `<line x1="0" y1="${h - 42}" x2="0" y2="${h - 70}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<circle cx="0" cy="${h - 28}" r="14" fill="#8b96a3" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (obj === 'beans') {
+    for (let i = 0; i < 6; i++) s += `<circle cx="${-22 + (i % 3) * 22}" cy="${h - 20 - Math.floor(i / 3) * 20}" r="9" fill="#5da65d" stroke="${C.ink}" stroke-width="2.5"/>`;
+  } else if (obj === 'sand' || obj === 'dry_sand') {
+    s += `<rect x="${-w / 2 + 6}" y="${h - loH * .7}" width="${w - 12}" height="${loH * .7 - 4}" rx="4" fill="#d9b478"/>`;
+  }
+  if (loLbl) s += T(w / 2 + 12, h - loH + 6, loLbl, 20, F.water.txt, 'start');
+  if (hiLbl) s += T(w / 2 + 12, h - hiH + 6, hiLbl, 20, F.disp.txt, 'start');
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += T(540, 608, '不規則的小零件，放進量筒就現形！', 28, C.ink);
+    const drop = lt > .8;
+    s += cyl(520, 680, 120, 320, .48, drop ? .64 : .48, drop ? 'nut' : 'none', '20.0', drop ? '23.0' : '');
+    s += `<polygon points="736,884 824,884 854,858 766,858" fill="#edd3ad" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="736" y="884" width="88" height="86" fill="#d9b47e" stroke="${C.ink}" stroke-width="3.5"/>
+          <polygon points="824,884 854,858 854,944 824,970" fill="#c2985e" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+          ${T(795, 1006, '方木塊', 24, C.ink)}`;
+    s += carbLab(220, 1080, .45, 'surprise', lt);
+    s += caption(lt, '封面', F.disp.col, [
+      { at: .4, segs: [['形狀奇怪的東西']] },
+      { at: 1.0, segs: [['體積'], seg('disp', '怎麼量', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 公式法 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 110, F.obj.light, F.obj.col, 4, 22);
+    s += T(540, 606, `體積 ＝ 物體${ts('所占空間的大小', F.obj.txt)}`, 30, C.ink);
+
+    // 大木塊立體圖
+    s += fadeIn(lt, .8, card(100, 674, 880, 340, '#fff', C.ink, 4, 24) +
+      `<polygon points="340,770 640,770 720,710 420,710" fill="#edd3ad" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+       <rect x="340" y="770" width="300" height="170" fill="#d9b47e" stroke="${C.ink}" stroke-width="4"/>
+       <polygon points="640,770 720,710 720,880 640,940" fill="#c2985e" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>` +
+      T(490, 978, '長 10.0 cm', 24, F.obj.txt) +
+      T(744, 868, '寬 7.0 cm', 24, F.obj.txt, 'start') +
+      T(250, 864, '高 5.0 cm', 24, F.obj.txt));
+
+    s += fadeIn(lt, 2.2, card(100, 1038, 880, 178, F.obj.light, F.obj.col, 4, 24) +
+      pillL(126, 1086, '規則物體公式', 'obj', 22) +
+      T(540, 1140, `體積 ＝ ${ts('長 × 寬 × 高', F.obj.txt)}`, 32, C.ink) +
+      T(540, 1190, '＝ 10.0 × 7.0 × 5.0 ＝ 350 cm³', 28, F.obj.txt));
+
+    s += caption(lt, '公式法', F.obj.col, [
+      { at: .6, segs: [['形狀規則']] },
+      { at: 2.0, segs: [seg('obj', '長×寬×高', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 排水法 (10s)
+  { dur: 10, f(lt) {
+    const act = lt < 1.3 ? [0] : lt < 2.3 ? [0, 1] : lt < 3.3 ? [0, 1, 2] : [0, 1, 2, 3];
+    let s = routeStrip(act);
+    s += card(100, 614, 340, 440, '#fff', F.disp.col, 4, 24);
+    s += cyl(240, 660, 110, 340, .5, lt >= 1.3 ? .66 : .5, lt >= 1.3 ? 'nut' : 'none', '20.0', lt >= 2.3 ? '23.0' : '');
+
+    const steps = [
+      ['① 讀原水位', '20.0 mL', 'water', .3],
+      ['② 零件完全浸入', '水面上升', 'obj', 1.3],
+      ['③ 再讀水位', '23.0 mL', 'disp', 2.3],
+      ['④ 相減算體積', '23.0 − 20.0 ＝ 3.0 mL ＝ 3.0 cm³', 'disp', 3.3],
+    ];
+    steps.forEach(([k1, v1, kind, at], i) => {
+      const y = 614 + i * 112;
+      s += fadeIn(lt, at, card(464, y, 516, 96, F[kind].light, F[kind].col, 3.5, 18) +
+        pillL(484, y + 48, k1, kind, 20) + T(672, y + 56, v1, 20, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 4.0, card(100, 1074, 880, 142, '#fff', C.ink, 4, 22) +
+      T(540, 1118, `適用條件：形狀${ts('不規則', F.obj.txt)}、${ts('不溶於水', F.water.txt)}、能${ts('完全沒入', F.disp.txt)}水中`, 24, C.ink) +
+      T(540, 1172, '操作注意：視線和液面中央等高　｜　量筒傾斜、緩緩滑入物體', 22, C.mute));
+
+    s += caption(lt, '排水法', F.disp.col, [
+      { at: .6, segs: [['排開水的體積']] },
+      { at: 2.0, segs: [['＝'], seg('disp', '物體體積', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 排水法不適用：會溶於水 (9s)
+  { dur: 9, f(lt) {
+    let s = routeStrip('all');
+    // 左：綠豆可排水
+    s += card(100, 616, 426, 600, '#fff', F.disp.col, 4, 24);
+    s += pillL(124, 662, '可以 ✔ 綠豆不溶於水', 'disp', 22);
+    s += cyl(290, 710, 90, 260, .48, .66, 'beans', '30.0', '40.0');
+    s += T(313, 1044, '空量筒放綠豆＋30.0 mL 水', 22, C.ink);
+    s += T(313, 1088, '水面上升到 40.0 mL', 22, F.disp.txt);
+    s += pill(313, 1152, '體積＝40.0−30.0＝10.0 cm³', 'disp', 22);
+
+    // 右：砂糖食鹽不能
+    s += fadeIn(lt, 1.4, card(554, 616, 426, 600, '#fff', C.exc, 4, 24) +
+      pillL(578, 662, '不可 ✘ 會溶於水', 'exc', 22) +
+      card(596, 730, 154, 150, C.excL, C.exc, 3.5, 18) +
+      `<rect x="638" y="752" width="70" height="72" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M648 752 l8 -12 h30 l8 12" fill="#f5e6c8" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(673, 856, '砂糖袋', 22, C.exc) +
+      card(784, 730, 154, 150, C.excL, C.exc, 3.5, 18) +
+      `<rect x="836" y="756" width="50" height="68" rx="8" fill="#eef6fb" stroke="${C.ink}" stroke-width="3"/><rect x="832" y="746" width="58" height="12" rx="4" fill="#8a8a8a" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(861, 856, '食鹽罐', 22, C.exc) +
+      cross(767, 804, 1.1) +
+      T(767, 960, '砂糖、食鹽這類物質', 24, C.ink) +
+      T(767, 1012, `會${ts('溶於水', C.exc)}或和水反應`, 25, C.ink) +
+      pill(767, 1120, '不適合用排水法！', 'exc', 24));
+
+    s += caption(lt, '不適用', C.exc, [
+      { at: .6, segs: [['會溶於水的']] },
+      { at: 2.0, segs: [['不能', C.exc, C.excL], ['用排水法']] }
+    ]);
+    return s;
+  }},
+
+  // P5 會浮的物體 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip('all');
+    s += card(100, 614, 880, 108, F.obj.light, F.obj.col, 4, 22);
+    s += T(540, 660, `桌球會浮在水面 → 下方${ts('綁一個重物', F.obj.txt)}一起沉下去 → 再扣掉重物體積！`, 24, C.ink);
+
+    const tubes = [
+      ['一 只裝水', 'X1', .35, 'none', .4],
+      ['二 球浮著', 'X2', .42, 'float_ball', 1.2],
+      ['三 球＋重物沉下', 'X3', .76, 'ball_nut', 2.0],
+      ['四 取出塑膠球\n只剩細繩＋金屬球', 'X4', .55, 'nut_only', 2.8],
+    ];
+    tubes.forEach(([lbl, rd, lv, ob, at], i) => {
+      const x = 210 + i * 220;
+      const lns = lbl.split('\n');
+      s += fadeIn(lt, at, cyl(x, 744, 76, 250, lv, lv, ob, '', rd) +
+        (lns.length === 1 ? T(x, 1044, lns[0], 20, C.ink) : T(x, 1034, lns[0], 20, C.ink) + T(x, 1062, lns[1], 20, C.ink)) +
+        pill(x, 1104, rd, i === 2 || i === 3 ? 'disp' : 'water', 20));
+    });
+
+    s += fadeIn(lt, 3.6, card(100, 1142, 880, 78, F.disp.light, F.disp.col, 4, 18) +
+      T(540, 1190, `塑膠球體積 ＝ ${ts('X3 － X4', F.disp.txt)}`, 28, C.ink));
+
+    s += caption(lt, '會浮的', F.obj.col, [
+      { at: .6, segs: [['會浮的']] },
+      { at: 2.0, segs: [['綁'], seg('obj', '重物', 2.0), ['再扣掉']] }
+    ]);
+    return s;
+  }},
+
+  // P6 體積單位 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 210, '#fff', C.ink, 4, 24);
+    const cols = [220, 440, 660, 870];
+    s += T(cols[0], 592, '體積單位', 21, C.ink) + T(cols[1], 592, '立方公尺 m³', 21, F.water.txt) +
+         T(cols[2], 592, '立方公寸 dm³', 21, F.water.txt) + T(cols[3], 592, '立方公分 cm³', 21, F.water.txt);
+    s += `<line x1="120" y1="614" x2="960" y2="614" stroke="#ece4d8" stroke-width="2"/>`;
+    s += T(cols[0], 660, '流體體積單位', 21, F.disp.txt) + T(cols[1], 660, '—', 21, C.mute) +
+         T(cols[2], 660, '公升 L', 22, F.disp.txt) + T(cols[3], 660, '毫升 mL', 22, F.disp.txt);
+    s += T(540, 718, '（流體體積單位常用在液體和氣體）', 20, C.mute);
+
+    s += fadeIn(lt, 1.0, card(100, 770, 880, 94, F.water.light, F.water.col, 4, 22) +
+      T(540, 828, `重點換算：1 dm³ ＝ 1 L ＝ ${ts('10³ cm³ ＝ 10³ mL', F.water.txt)}`, 28, C.ink));
+
+    const cards = [
+      ['容積', '容器內部空間的體積', '燒杯 500 mL 是容積\n裝水體積 500 cm³', 100, 1.8],
+      ['自來水 1 度', '1 度 ＝ 1 立方公尺(m³)', '水費計算常用', 405, 2.6],
+      ['口語 cc', 'cubic centimeter', '不是正式單位代號！\n(1 cc＝1 cm³＝1 mL)', 710, 3.4],
+    ];
+    cards.forEach(([hd, l1, l2, x, at]) => {
+      const [b1, b2] = l2.split('\n');
+      s += fadeIn(lt, at, card(x, 886, 270, 328, '#fff', F.water.col, 4, 22) +
+        pill(x + 135, 938, hd, 'water', 22) +
+        T(x + 135, 1020, l1, 20, F.water.txt) +
+        T(x + 135, 1086, b1, 20, C.ink) +
+        (b2 ? T(x + 135, 1122, b2, 20, C.exc) : ''));
+    });
+
+    s += caption(lt, '體積單位', F.water.col, [
+      { at: .6, segs: [['1 L＝']] },
+      { at: 2.0, segs: [seg('water', '1000', 2.0), [' cm³']] }
+    ]);
+    return s;
+  }},
+
+  // P7 沙子的空隙 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip('all');
+    s += card(100, 616, 400, 440, '#fff', F.gap.col, 4, 24);
+    s += cyl(204, 660, 96, 330, .48, .48, 'dry_sand', '乾沙', '');
+    s += cyl(370, 660, 96, 330, .48, .76, 'sand', '100.0', '190.0');
+    s += T(300, 1034, '水把沙粒間的空隙填滿了！', 20, F.gap.txt);
+
+    s += fadeIn(lt, 1.4, card(524, 616, 456, 440, F.gap.light, F.gap.col, 4, 24) +
+      pillL(548, 666, '求有空隙物質的實際體積', 'gap', 22) +
+      T(548, 738, '① 量筒先放 144 g 乾沙（內有空隙）', 22, C.ink, 'start') +
+      T(548, 796, '② 倒入 100.0 mL 水、攪拌靜置', 22, C.ink, 'start') +
+      T(548, 854, `③ 總體積讀數 ＝ ${ts('190.0 mL', F.disp.txt)}`, 23, C.ink, 'start') +
+      card(548, 900, 408, 126, '#fff', F.gap.col, 3, 18) +
+      T(752, 952, '沙子實際體積 ＝ 190.0 − 100.0', 22, C.ink) +
+      T(752, 998, `＝ ${ts('90.0 cm³', F.gap.txt)}`, 28, F.gap.txt));
+
+    s += fadeIn(lt, 3.0, card(100, 1078, 880, 138, '#fff', F.gap.col, 4, 22) +
+      T(540, 1154, `沙子之間有${ts('空隙', F.gap.txt)}，必須用排水法（水填滿空隙）才能求出${ts('實際體積', F.gap.txt)}！`, 24, C.ink));
+
+    s += caption(lt, '有空隙', F.gap.col, [
+      { at: .6, segs: [['有空隙的']] },
+      { at: 2.0, segs: [['要量'], seg('gap', '實際體積', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 米與木盒 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 160, '#fff', F.gap.col, 4, 24);
+    s += pillL(126, 586, '傳統木盒量器', 'gap', 22);
+    s += pill(440, 586, '1 斗 ＝ 10 升 ＝ 100 合', 'neutral', 22);
+    // 合、升、斗由小到大三個木盒＋木棍刮平
+    s += `<rect x="638" y="578" width="40" height="36" fill="#d9b47e" stroke="${C.ink}" stroke-width="3"/>${T(658, 642, '合', 24, C.ink)}`;
+    s += `<rect x="702" y="568" width="52" height="46" fill="#d9b47e" stroke="${C.ink}" stroke-width="3"/>${T(728, 642, '升', 24, C.ink)}`;
+    s += `<polygon points="782,566 846,566 866,554 802,554" fill="#edd3ad" stroke="${C.ink}" stroke-width="2.5"/><rect x="782" y="566" width="64" height="48" fill="#d9b47e" stroke="${C.ink}" stroke-width="2.5"/><polygon points="846,566 866,554 866,602 846,614" fill="#c2985e" stroke="${C.ink}" stroke-width="2.5"/><line x1="774" y1="564" x2="862" y2="556" stroke="#7a5a2a" stroke-width="5" stroke-linecap="round"/>${T(814, 642, '斗', 24, C.ink)}`;
+    s += T(360, 666, '裝滿後用木棍刮平，但米粒間有空隙！', 21, C.ink);
+
+    const qa = [
+      ['① 米的總體積 ＜ 木盒容積', '因為米粒之間有空隙', .8],
+      ['② 左右搖晃木盒後', '米往下沉、空隙變小 → 體積變小、質量不變 → 密度變大！', 1.8],
+      ['③ 想買到比較重的米？', '搖晃木盒讓空隙變小，空出空間再裝更多米', 2.8],
+    ];
+    qa.forEach(([q, a, at], i) => {
+      const y = 720 + i * 130;
+      s += fadeIn(lt, at, card(100, y, 880, 112, F.gap.light, F.gap.col, 3.5, 18) +
+        T(126, y + 46, q, 23, F.gap.txt, 'start') + T(126, y + 86, a, 21, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1124, 880, 92, '#fff', C.ink, 4, 20) +
+      T(540, 1178, `為了精確測量，現在改成直接量${ts('重量或質量', F.obj.txt)}！`, 25, C.ink));
+
+    s += caption(lt, '米與木盒', F.gap.col, [
+      { at: .6, segs: [['搖一搖']] },
+      { at: 2.0, segs: [seg('gap', '裝得更多', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '砂糖、食鹽會溶於水，' + ts('不能', C.exc) + '用排水法量體積'],
+      ['陷阱二', '會浮的塑膠球，體積是 ' + ts('X3 − X4', F.disp.txt) + '（不是 X3−X4−X1 或 X2−X1）'],
+      ['陷阱三', '1 cc＝1 cm³＝1 mL；' + ts('cc 不是正式單位代號', C.exc)],
+      ['陷阱四', '燒杯上的 500 mL 是' + ts('容積', F.water.txt) + '，不是燒杯本身的體積'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166;
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) + T(246, y + 78, txt, 20, C.ink, 'start'));
+    });
+    s += carbLab(950, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, `<g transform="rotate(-10) scale(1.2)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`, 908, 962);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['會溶的']] },
+      { at: 2.0, segs: [['不能', C.exc, C.excL], ['排水']] }
+    ]);
+    return s;
+  }},
+
+  // P10 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = routeStrip('all');
+    s += card(100, 616, 880, 260, '#fff', C.ink, 4, 24);
+    s += cyl(300, 636, 96, 200, .48, .68, 'nut', '20.0', '23.0');
+    s += T(620, 718, '規則物體：長 × 寬 × 高', 25, F.obj.txt) +
+         T(620, 774, '不規則物體：排水法（排開水的體積）', 25, F.disp.txt);
+    s += carbLab(880, 750, .44, 'happy', lt);
+
+    const items = [
+      ['公式法', '規則形狀：長 × 寬 × 高', 'obj', 100, 898],
+      ['排水法', '排開水的體積；會浮綁重物', 'disp', 554, 898],
+      ['體積單位', '1 L＝1 dm³＝1000 cm³；容積・度・cc', 'water', 100, 1066],
+      ['空隙問題', '沙子・米粒要量實際體積', 'gap', 554, 1066],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 148, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 48, k1, kind, 22) +
+        T(x + 22, y + 108, v1, 21, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['公式', F.obj.col], ['排水法', F.disp.col], ['單位', F.water.col], ['空隙', F.gap.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 1, 1, 1, 2, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '形狀奇怪的東西', 70, C.ink);
+    s += text(540, 345, '體積怎麼量？', 74, F.disp.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `形狀奇怪的東西，體積${ts('怎麼量', F.disp.txt)}？`, 52, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.disp.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-1 長度與體積的測量';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>55 我能為生物多樣性做什麼？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 55 我能為生物多樣性做什麼？（5-2 維護生物多樣性，10 頁）— 分鏡見 台詞/55_保育行動_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  civ:  { name: '公民參與', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  sus:  { name: '永續發展', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  life: { name: '生活行動', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  foot: { name: '生態足跡', col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+};
+const KEYS = ['civ', 'sus', 'life', 'foot'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function explorer(x, y, s, mood = 'happy', t = 0, hasCup = false, hasTongs = false) {
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="-64" rx="76" ry="16" fill="#d9b26f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -64 c6 -38 90 -38 96 0 z" fill="#c79a52" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-46" y="-76" width="92" height="12" rx="4" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/>
+    ${hasTongs ? `<path d="M52 24 l32 -36 M56 28 l36 -28" stroke="#8a8a8a" stroke-width="7" stroke-linecap="round"/>` : `<circle cx="52" cy="18" r="22" fill="#d9eefb" stroke="${C.ink}" stroke-width="6"/><line x1="68" y1="34" x2="86" y2="52" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>`}
+    ${hasCup ? `<g transform="translate(-88,20)"><polygon points="-14,-22 14,-22 10,20 -10,20" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/><rect x="-16" y="-28" width="32" height="8" rx="3" fill="#fff" stroke="${C.ink}" stroke-width="3"/></g>` : ''}
+  </g>`;
+  return chara({ ...CAST.cell, x, y, s, mood, t }) + hat;
+}
+
+function factory(x, y, w, h, btnAct = 'all', stAct = 'all') {
+  let s = card(x, y, w, h, '#fff', C.ink, 4, 24);
+  // 5R 按鈕
+  const btns = [['Refuse', '拒絕'], ['Reduce', '減量'], ['Reuse', '重複用'], ['Recycle', '回收'], ['Recovery', '再生']];
+  btns.forEach(([en, zh], i) => {
+    const bx = x + 36 + i * ((w - 72) / 5) + ((w - 72) / 10);
+    const on = btnAct === 'all' || btnAct === i;
+    s += `<rect x="${bx - 64}" y="${y + 24}" width="128" height="72" rx="16" fill="${on ? F.life.col : F.life.light}" stroke="${F.life.col}" stroke-width="3.5"/>`;
+    s += T(bx, y + 54, en, 20, on ? '#fff' : F.life.txt) + T(bx, y + 82, zh, 20, on ? '#fff' : C.ink);
+  });
+  // 輸送帶與地球出口
+  s += `<rect x="${x + 40}" y="${y + 130}" width="${w - 80}" height="106" rx="18" fill="#f5f1ea" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += pill(x + 150, y + 183, '日常消耗品', 'foot', 20) + T(x + 280, y + 191, '→', 26, C.ink) +
+       pill(x + w / 2, y + 183, '綠色行動工廠', 'life', 22) + T(x + w - 280, y + 191, '→', 26, C.ink) +
+       pill(x + w - 150, y + 183, '永續地球', 'sus', 20);
+  // 3 行動站
+  const st = ['修法（請願）', '公民科學（拍照）', '友善雞舍（平衡）'];
+  st.forEach((nm, i) => {
+    const sx = x + 36 + i * ((w - 72) / 3) + ((w - 72) / 6);
+    const on = stAct === 'all' || stAct === i;
+    s += pill(sx, y + h - 26, nm, on ? (i < 2 ? 'civ' : 'sus') : 'neutral', 20);
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += factory(140, 620, 800, 290, 'all', 'all');
+    // 工廠與丟瓶子圖示
+    s += `<rect x="460" y="1020" width="96" height="80" rx="8" fill="#c4b5a3" stroke="${C.ink}" stroke-width="3.5"/><rect x="476" y="990" width="22" height="32" fill="#8a8a8a" stroke="${C.ink}" stroke-width="3"/><circle cx="492" cy="974" r="10" fill="#b8b8b8"/>`;
+    // 出口：發芽的地球
+    s += popIn(lt, 1.2, `<line x1="0" y1="-32" x2="0" y2="-56" stroke="#4a9a5a" stroke-width="5" stroke-linecap="round"/>` +
+      `<ellipse cx="-14" cy="-60" rx="15" ry="8" transform="rotate(-28 -14 -60)" fill="#6cc070" stroke="${C.ink}" stroke-width="3"/>` +
+      `<ellipse cx="14" cy="-62" rx="15" ry="8" transform="rotate(28 14 -62)" fill="#6cc070" stroke="${C.ink}" stroke-width="3"/>` +
+      `<circle cx="0" cy="0" r="36" fill="#5fa8d3" stroke="${C.ink}" stroke-width="4"/>` +
+      `<path d="M-24 -10 q10 -14 24 -6 q8 10 -4 18 q-14 4 -20 -12 z M8 14 q12 -6 18 4 q-6 12 -18 6 z" fill="#65b874" stroke="${C.ink}" stroke-width="2.5"/>`, 674, 1086);
+    s += `<path d="M270 1054 Q340 1006 410 1044" fill="none" stroke="${F.life.col}" stroke-width="4" stroke-dasharray="6 4"/><rect x="410" y="1032" width="16" height="28" rx="4" fill="#d9eefb" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += explorer(210, 1110, .44, 'surprise', lt, true);
+    s += caption(lt, '封面', F.life.col, [
+      { at: .4, segs: [['我能為生物多樣性']] },
+      { at: 1.0, segs: [seg('life', '做什麼', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 修法 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 140, F.civ.light, F.civ.col, 4, 24);
+    s += pillL(126, 586, '公民參與權利與義務', 'civ', 22);
+    s += T(126, 646, '維護生物多樣性不只是科學家的工作，所有民眾都有權利和義務參與！', 23, C.ink, 'start');
+
+    s += fadeIn(lt, 1.0, card(100, 702, 880, 190, '#fff', F.civ.col, 4, 24) +
+      pill(220, 768, '請願', 'civ', 26) + pill(410, 768, '連署', 'civ', 26) + pill(600, 768, '遊行', 'civ', 26) +
+      T(710, 776, '→', 28, C.ink) + pill(836, 768, '促使政府修法', 'sus', 24));
+
+    s += fadeIn(lt, 2.4, card(100, 914, 880, 302, F.sus.light, F.sus.col, 4, 24) +
+      pillL(126, 962, '真實成功例子：黑面琵鷺', 'sus', 24) +
+      T(126, 1026, '• 黑面琵鷺的保育受到環保團體高度重視', 23, C.ink, 'start') +
+      T(126, 1080, `• 催生了臺灣的《${ts('濕地保育法', F.civ.txt)}》`, 24, C.ink, 'start') +
+      T(126, 1134, `• ${ts('曾文溪口、四草溼地', F.sus.txt)}被指定為國際級溼地加以保護！`, 24, C.ink, 'start'));
+
+    s += caption(lt, '修法', F.civ.col, [
+      { at: .6, segs: [['請願、連署、遊行']] },
+      { at: 2.0, segs: [['促成'], seg('civ', '立法', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 公民科學 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 310, '#fff', F.civ.col, 4, 24);
+    s += pillL(126, 588, '公民科學：路殺社（臺灣動物路死觀察網）', 'civ', 22);
+    s += pill(230, 676, '民眾手機拍照紀錄', 'civ', 22) + T(366, 684, '→', 26, C.ink) +
+         pill(520, 676, '回報路死動物資料', 'civ', 22) + T(676, 684, '→', 26, C.ink) +
+         pill(820, 676, '政府改善道路', 'sus', 22);
+    s += T(540, 776, `由農業部發起，彙整資料改善道路安全，${ts('減緩野生動物威脅', F.sus.txt)}！`, 24, C.ink);
+
+    s += fadeIn(lt, 1.6, card(100, 874, 880, 210, F.civ.light, F.civ.col, 4, 24) +
+      pillL(126, 920, '加入民間保育組織當志工', 'civ', 22) +
+      T(126, 980, '• 加入野鳥協會、蝶會、生態基金會等組織', 23, C.ink, 'start') +
+      T(126, 1032, `• 幫忙調查生物種類與數量、協助${ts('通報外來物種', C.exc)}`, 23, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1108, 880, 108, F.sus.light, F.sus.col, 4, 22) +
+      T(540, 1172, `人人都能當${ts('公民科學調查員', F.civ.txt)}，個人就能參與保育活動！`, 26, C.ink));
+
+    s += caption(lt, '公民科學', F.civ.col, [
+      { at: .6, segs: [['人人都能當']] },
+      { at: 2.0, segs: [seg('civ', '調查員', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 友善雞舍 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 210, C.excL, C.exc, 4, 24);
+    s += pillL(126, 586, '經濟 vs 保育的兩難衝突', 'exc', 22);
+    s += pill(290, 668, '石虎闖進雞舍吃雞(農民損失)', 'exc', 21) + T(506, 676, '⚡', 28, C.exc) +
+         pill(730, 668, '石虎瀕臨絕種・不得獵捕', 'sus', 21);
+
+    s += fadeIn(lt, 1.2, card(100, 774, 880, 116, '#fff', C.ink, 4, 22) +
+      T(200, 840, '參與對象：', 22, C.ink) +
+      pill(400, 832, '政府部門', 'civ', 22) + pill(580, 832, '科學家', 'foot', 22) + pill(760, 832, '當地農民', 'sus', 22));
+
+    s += fadeIn(lt, 2.4, card(100, 912, 880, 174, F.sus.light, F.sus.col, 4, 24) +
+      pillL(126, 958, '解方：友善雞舍（2018 年起推廣）', 'sus', 22) +
+      T(126, 1018, `台灣石虎保育協會已協助改善超過 ${ts('200 戶', F.sus.txt)} 雞舍！`, 24, C.ink, 'start') +
+      T(126, 1062, '5 年來有效降低人與石虎的衝突', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.6, card(100, 1108, 880, 108, '#fff', F.sus.col, 4, 22) +
+      T(540, 1172, `結論：保育與經濟發展衝突時，要找到平衡點 ＝ ${ts('永續發展', F.sus.txt)}！`, 25, C.ink));
+
+    s += caption(lt, '友善雞舍', F.sus.col, [
+      { at: .6, segs: [['兼顧經濟與保育']] },
+      { at: 2.0, segs: [seg('sus', '永續發展', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 生活行動 (10s)
+  { dur: 10, f(lt) {
+    const acts = [
+      '① 不任意棄養或放生',
+      '② 選購有認證的永續農林業產品',
+      '③ 多利用大眾運輸或腳踏車',
+      '④ 減少免洗餐具與塑膠製品（循環杯外帶飲料，用完歸還回收點）',
+      '⑤ 通報濫墾盜伐・拒買保育類製品',
+    ];
+    let s = '';
+    acts.forEach((hd, i) => {
+      const y = 540 + i * 106;
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 880, 90, '#fff', F.life.col, 3.5, 18) +
+        pillL(124, y + 45, hd, 'life', 22));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1084, 880, 132, C.excL, C.exc, 4, 22) +
+      pillL(124, 1126, '錯誤觀念 ✘', 'exc', 20) +
+      T(290, 1134, '「砍伐森林，用木材取代所有房屋建材」不是環保觀念！', 21, C.exc, 'start') +
+      T(124, 1184, '→ 應多用永續林業產品，避免過度利用森林資源', 22, C.ink, 'start'));
+
+    s += caption(lt, '生活行動', F.life.col, [
+      { at: .6, segs: [['小小行動']] },
+      { at: 2.0, segs: [seg('life', '大大不同', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 5R (10s)
+  { dur: 10, f(lt) {
+    const step = lt < 1.2 ? 0 : lt < 2.2 ? 1 : lt < 3.2 ? 2 : lt < 4.2 ? 3 : lt < 5.2 ? 4 : 'all';
+    let s = factory(100, 540, 880, 290, step, 'all');
+
+    const r5 = [
+      ['Refuse 拒絕', '拒用無環保產品\n(塑膠吸管)'],
+      ['Reduce 減量', '源頭減垃圾\n(少過度包裝)'],
+      ['Reuse 重複用', '自備環保餐具\n與環保袋'],
+      ['Recycle 回收', '玻璃變節能磚\n(改型態材質)'],
+      ['Recovery 再生', '廢油變生質能\n輪胎做燃料'],
+    ];
+    r5.forEach(([nm, desc], i) => {
+      const x = 104 + i * 176, [l1, l2] = desc.split('\n');
+      const lit = step === 'all' || step === i;
+      s += fadeIn(lt, .4 + i * .8, card(x, 856, 164, 250, lit ? F.life.light : '#fff', lit ? F.life.col : '#d9cdbd', 3.5, 18) +
+        T(x + 82, 910, nm.split(' ')[0], 20, F.life.txt) +
+        T(x + 82, 946, nm.split(' ')[1], 22, C.ink) +
+        T(x + 82, 1004, l1, 20, C.ink) +
+        T(x + 82, 1036, l2, 20, F.life.txt));
+    });
+
+    s += fadeIn(lt, 4.4, card(100, 1130, 880, 86, F.life.light, F.life.col, 4, 20) +
+      T(540, 1182, `考試最常考：Reuse＝原樣再用；${ts('改變型態或材質', C.exc)}才是 ${ts('Recycle', F.life.txt)}！`, 24, C.ink));
+
+    s += caption(lt, '5R', F.life.col, [
+      { at: .6, segs: [['改變型態材質']] },
+      { at: 2.0, segs: [['才是 '], seg('life', 'Recycle', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 生態足跡與碳足跡 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.foot.col, 4, 24);
+    s += pillL(126, 586, '生態足跡（評估環境負荷壓力）', 'foot', 22);
+    s += T(126, 646, `足跡${ts('越大', C.exc)} ＝ 對環境傷害越大（消耗資源＋處理廢棄物所需土地面積）`, 22, C.ink, 'start');
+    s += T(126, 694, '換算成「六大類生產土地」：', 21, F.foot.txt, 'start');
+    s += pill(190, 756, '森林', 'sus', 20) + pill(320, 756, '牧地', 'sus', 20) + pill(460, 756, '可耕地', 'foot', 20) +
+         pill(610, 756, '建築用地', 'foot', 20) + pill(740, 756, '水域', 'civ', 20) + pill(884, 756, '化石能源地', 'life', 20);
+
+    s += fadeIn(lt, 1.4, card(100, 852, 880, 130, F.civ.light, F.civ.col, 4, 22) +
+      pillL(126, 898, '碳足跡', 'civ', 22) +
+      T(256, 906, `產品從出生到死亡（生命週期）直接或間接產生的${ts('二氧化碳排放量', F.civ.txt)}`, 22, C.ink, 'start') +
+      T(126, 956, '搭大眾運輸、吃當地當季食物都能有效降低碳足跡！', 22, F.sus.txt, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, C.excL, C.exc, 4, 24) +
+      // 地球＋大小腳印圖示
+      `<g transform="translate(540,1152)">
+         <circle cx="-120" cy="-2" r="34" fill="#5fa8d3" stroke="${C.ink}" stroke-width="3"/><path d="M-136 -14 q14 -8 24 6 t10 14 q-14 8 -24 2 z" fill="#65b874"/>
+         <ellipse cx="-66" cy="2" rx="22" ry="30" fill="${C.exc}" opacity=".85"/>
+         <circle cx="-80" cy="-34" r="5" fill="${C.exc}"/><circle cx="-66" cy="-38" r="5" fill="${C.exc}"/><circle cx="-52" cy="-34" r="5" fill="${C.exc}"/>
+         <ellipse cx="90" cy="6" rx="14" ry="18" fill="${F.sus.col}" opacity=".85"/>
+         <circle cx="81" cy="-16" r="3.5" fill="${F.sus.col}"/><circle cx="90" cy="-19" r="3.5" fill="${F.sus.col}"/><circle cx="99" cy="-16" r="3.5" fill="${F.sus.col}"/>
+       </g>` +
+      T(540, 1072, `生態足跡 ＞ 地球能提供的資源面積 → ${ts('生態負債（地球超載）', C.exc)}`, 26, C.ink));
+
+    s += caption(lt, '生態足跡', F.foot.col, [
+      { at: .6, segs: [['足跡'], seg('foot', '越小', .6)] },
+      { at: 2.0, segs: [['地球越輕鬆']] }
+    ]);
+    return s;
+  }},
+
+  // P8 淨灘與森林骨牌 (10s)
+  { dur: 10, f(lt) {
+    // 左：淨灘準備
+    let s = card(100, 540, 426, 676, '#fff', F.civ.col, 4, 24);
+    s += pillL(124, 586, '淨灘行動指南', 'civ', 22);
+    s += explorer(210, 704, .34, 'happy', lt, false, true);
+    s += T(380, 676, '先記錄一天垃圾', 20, C.ink) + T(380, 710, '（早餐、飲料、外帶）', 20, F.life.txt);
+    s += card(124, 790, 378, 396, F.civ.light, F.civ.col, 3, 18);
+    s += T(146, 840, '淨灘行前準備：', 23, F.civ.txt, 'start');
+    s += T(146, 896, '① 分組行動', 21, C.ink, 'start');
+    s += T(146, 948, '② 選安全熟悉的地點', 21, C.ink, 'start');
+    s += T(146, 1000, `③ 確認${ts('退潮時間', F.civ.txt)}與天氣`, 21, C.ink, 'start');
+    s += T(146, 1052, `④ ${ts('颱風天嚴禁', C.exc)}前往海邊`, 21, C.ink, 'start');
+    s += T(146, 1104, '⑤ 先聯繫環保局確認垃圾放哪', 20, C.ink, 'start');
+
+    // 右：砍樹骨牌
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', F.foot.col, 4, 24) +
+      pillL(578, 586, '森林是生態之母', 'foot', 22) +
+      `<g transform="translate(918,586)"><rect x="-14" y="4" width="28" height="10" rx="3" fill="#8b5e3c" stroke="${C.ink}" stroke-width="2"/><line x1="-22" y1="0" x2="18" y2="-14" stroke="#65b874" stroke-width="6" stroke-linecap="round"/></g>` +
+      T(767, 646, '亂砍樹的連鎖骨牌：', 22, C.exc) +
+      card(578, 680, 378, 140, C.excL, C.exc, 3, 16) +
+      T(767, 734, '① 群集複雜性下降', 23, C.exc) + T(767, 778, '生物死亡或被迫搬走', 20, C.ink) +
+      card(578, 846, 378, 140, F.foot.light, F.foot.col, 3, 16) +
+      T(767, 900, '② 固著土壤能力變差', 23, F.foot.txt) + T(767, 944, '引發土石流', 20, C.ink) +
+      card(578, 1012, 378, 140, F.civ.light, F.civ.col, 3, 16) +
+      T(767, 1084, '③ 涵養水源・淨化空氣減弱', 21, F.civ.txt));
+
+    s += caption(lt, '淨灘與森林', F.foot.col, [
+      { at: .6, segs: [['砍一棵樹']] },
+      { at: 2.0, segs: [seg('foot', '牽動整片山', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', 'Reuse＝' + ts('原樣重複使用', F.life.txt) + '(環保袋)；\nRecycle＝' + ts('改型態材質', C.exc) + '(玻璃變磚)'],
+      ['陷阱二', '生態足跡越小越好；碳足跡算' + ts('二氧化碳', F.civ.txt) + '，生態足跡算' + ts('土地面積', F.foot.txt)],
+      ['陷阱三', '保育要具備知識、了解法規、集合眾人之力，' + ts('不是只靠科學家', C.exc)],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 580 + i * 198;
+      const lines = txt.split('\n');
+      s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
+        pillL(124, y + 81, tag, 'exc', 24) +
+        (lines.length === 1 ? T(250, y + 89, lines[0], 20, C.ink, 'start') :
+          T(250, y + 68, lines[0], 20, C.ink, 'start') + T(250, y + 104, lines[1], 20, C.ink, 'start')));
+    });
+    s += explorer(939, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.2), 895, 962);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['原樣再用＝'], ['Reuse', C.exc, C.excL]] },
+      { at: 2.0, segs: [['改型態＝Recycle']] }
+    ]);
+    return s;
+  }},
+
+  // P10 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = factory(100, 540, 880, 290, 'all', 'all');
+    const items = [
+      ['公民參與', '請願連署促修法(濕地保育法)\n路殺社、志工', 'civ', 100, 856, 380],
+      ['永續發展', '友善雞舍，找經濟與保育的平衡點', 'sus', 500, 856, 360],
+      ['生活行動', '不棄養放生、買認證、搭大眾運輸、\n少塑、通報濫墾盜伐、5R', 'life', 100, 1020, 380],
+      ['生態足跡', '足跡越小越好；碳足跡看二氧化碳', 'foot', 500, 1020, 360],
+    ];
+    items.forEach(([k1, v1, kind, x, y, cw], i) => {
+      const lines = v1.split('\n');
+      s += fadeIn(lt, .3 + i * .4, card(x, y, cw, 144, '#fff', F[kind].col, 4, 20) +
+        pillL(x + 20, y + 44, k1, kind, 20) +
+        (lines.length === 1 ? T(x + 18, y + 104, lines[0], 20, C.ink, 'start') :
+          T(x + 18, y + 92, lines[0], 20, C.ink, 'start') + T(x + 18, y + 124, lines[1], 20, C.ink, 'start')));
+    });
+    s += explorer(934, 1140, .42, 'happy', lt, true);
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['公民', F.civ.col], ['永續', F.sus.col], ['生活', F.life.col], ['足跡', F.foot.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 2, 2, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '我能為生物多樣性', 72, C.ink);
+    s += text(540, 345, '做什麼？', 76, F.life.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `我能為生物多樣性${ts('做什麼', F.life.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.life.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜5-2 維護生物多樣性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

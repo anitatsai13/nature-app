@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>73 放大鏡為什麼能放大？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 73 放大鏡為什麼能放大？（4-3 光的折射與透鏡，12 頁）— 分鏡見 台詞/73_透鏡_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  cvx:   { name: '凸透鏡', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  ccv:   { name: '凹透鏡', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  real:  { name: '實像',   col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  virt:  { name: '虛像',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['cvx', 'ccv', 'real', 'virt'];
+const CHIPS = [['透鏡', F.cvx.col], ['凸透鏡', F.cvx.col], ['凹透鏡', F.ccv.col], ['成像', F.real.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function magnifier(x, y, s, mood = 'happy', t = 0) {
+  const mg = `<g transform="translate(${x},${y}) scale(${s})">
+    <circle cx="80" cy="-24" r="34" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="80" y1="10" x2="80" y2="62" stroke="#a0703a" stroke-width="10" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + mg;
+}
+
+// 光線箭頭：在線段 f 位置畫一個指向 (x2,y2) 的三角形
+const arrowHead = (x1, y1, x2, y2, col, f = .55, sz = 13) => {
+  const px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f, a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return `<polygon points="${sz},0 ${-sz * .8},${-sz * .75} ${-sz * .8},${sz * .75}" fill="${col}" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+};
+const ray = (x1, y1, x2, y2, col, w = 5, f = .55, sz = 13) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` + arrowHead(x1, y1, x2, y2, col, f, sz);
+const dash = (x1, y1, x2, y2, col, w = 3) => `<line x1="${x1.toFixed ? x1.toFixed(1) : x1}" y1="${y1.toFixed ? y1.toFixed(1) : y1}" x2="${x2.toFixed ? x2.toFixed(1) : x2}" y2="${y2.toFixed ? y2.toFixed(1) : y2}" stroke="${col}" stroke-width="${w}" stroke-dasharray="6,5"/>`;
+
+// 光學作圖：薄透鏡公式算像的位置和大小（f＝130，物高 56），光線照三條特殊光線畫
+function bench(lt, o = {}) {
+  const y = o.y != null ? o.y : 720, sc = o.s || 1, xOff = o.x || 0, lens = o.lens || 'cvx', f = 130, L = 540, H = 56;
+  let s = `<g transform="translate(${xOff},${y}) scale(${sc})">`;
+  s += `<line x1="120" y1="0" x2="960" y2="0" stroke="${C.mute}" stroke-width="3" stroke-dasharray="6,5"/>`;
+  [L - 2 * f, L - f, L + f, L + 2 * f].forEach((fx, idx) => {
+    s += `<circle cx="${fx}" cy="0" r="5" fill="${C.ink}"/>` + T(fx, 28, ['2F', 'F', 'F', '2F'][idx], 24, '#8a7f73');
+  });
+  // 透鏡
+  if (lens === 'cvx') {
+    s += `<path d="M540,-106 Q564,0 540,106 Q516,0 540,-106 Z" fill="${F.cvx.light}" stroke="${F.cvx.col}" stroke-width="4"/>`;
+  } else {
+    s += `<path d="M524,-106 Q538,0 524,106 L556,106 Q542,0 556,-106 Z" fill="${F.ccv.light}" stroke="${F.ccv.col}" stroke-width="4"/>`;
+  }
+  if (o.parallel) {
+    [-54, 0, 54].forEach(ry => {
+      s += ray(160, ry, L, ry, F.real.col, 4, .5, 11);
+      if (lens === 'cvx') {
+        // 折射後通過另一側焦點 (L+f, 0)
+        s += ray(L, ry, L + f * 1.4, ry === 0 ? 0 : -ry * .4, F.cvx.col, 4, .5, 11);
+      } else {
+        // 折射後偏離主軸，反向延長通過同側焦點 (L−f, 0)
+        const ex = 740, ey = ry * (1 + (ex - L) / f);
+        s += ray(L, ry, ex, ey, F.ccv.col, 4, .5, 11);
+        if (ry !== 0) s += dash(L - f, 0, L, ry, F.ccv.col);
+      }
+    });
+    return s + `</g>`;
+  }
+  const obj = o.obj || 'out2f';
+  const U = { out2f: 2.3 * f, at2f: 2 * f, f2f: 1.6 * f, inf_f: .5 * f }[obj] || 2.3 * f;
+  const ox = L - U;
+  // 物體（直立箭頭，尖端在 −H）
+  s += `<line x1="${ox}" y1="0" x2="${ox}" y2="${-H + 14}" stroke="${C.ink}" stroke-width="6"/><polygon points="${ox - 10},${-H + 14} ${ox + 10},${-H + 14} ${ox},${-H}" fill="${C.ink}"/>`;
+  const R1 = F.real.col, R2 = F.virt.col, R3 = F.ccv.col;
+  // 光線延伸到 x 760 或 |y| 到 100 為止（不超出卡片）
+  const clipRay = (x0, y0, sl, col, w, fa) => { let x1 = 760, y1 = y0 + sl * (x1 - x0); if (Math.abs(y1) > 100) { y1 = Math.sign(y1) * 100; x1 = x0 + (y1 - y0) / sl; } return ray(x0, y0, +x1.toFixed(1), +y1.toFixed(1), col, w, fa, 10); };
+  const vArrow = (ix, ih) => `<line x1="${ix.toFixed(1)}" y1="0" x2="${ix.toFixed(1)}" y2="${(-ih + 12).toFixed(1)}" stroke="${F.virt.col}" stroke-width="5" stroke-dasharray="6,4"/><polygon points="${(ix - 9).toFixed(1)},${(-ih + 12).toFixed(1)} ${(ix + 9).toFixed(1)},${(-ih + 12).toFixed(1)} ${ix.toFixed(1)},${(-ih).toFixed(1)}" fill="${F.virt.col}"/>`;
+  if (lens === 'ccv') {
+    const v = U * f / (U + f), ix = L - v, ih = H * v / U;   // 鏡前正立縮小虛像
+    // ① 平行主軸 → 偏離，反向延長過同側焦點
+    s += ray(ox, -H, L, -H, R1, 3.5, .5, 10);
+    s += clipRay(L, -H, -H / f, R1, 3.5, .5) + dash(L - f, 0, L, -H, R1, 2.5);
+    // ② 過鏡心不偏折
+    s += ray(ox, -H, L, 0, R2, 3.5, .5, 10) + clipRay(L, 0, H / U, R2, 3.5, .5);
+    // 虛像
+    s += vArrow(ix, ih);
+    return s + `</g>`;
+  }
+  const v = U * f / (U - f);            // >0 實像（鏡後）、<0 虛像（鏡前）
+  if (v > 0) {
+    const ix = L + v, ih = H * v / U;   // 倒立實像
+    s += ray(ox, -H, L, -H, R1, 3.5, .5, 10) + ray(L, -H, ix, ih, R1, 3.5, .5, 10);              // ① 平行 → 過另一側焦點
+    s += ray(ox, -H, ix, ih, R2, 3.5, .3, 10);                                                       // ② 過鏡心
+    if (o.rays !== 2) s += ray(ox, -H, L, ih, R3, 3, .5, 10) + ray(L, ih, ix, ih, R3, 3, .5, 10);    // ③ 過焦點 → 平行
+    s += `<line x1="${ix.toFixed(1)}" y1="0" x2="${ix.toFixed(1)}" y2="${(ih - 14).toFixed(1)}" stroke="${F.real.col}" stroke-width="6"/><polygon points="${(ix - 10).toFixed(1)},${(ih - 14).toFixed(1)} ${(ix + 10).toFixed(1)},${(ih - 14).toFixed(1)} ${ix.toFixed(1)},${ih.toFixed(1)}" fill="${F.real.col}"/>`;
+  } else {
+    const ix = L + v, ih = H * (-v) / U;  // 鏡前正立放大虛像
+    // ① 平行主軸 → 折射後過另一側焦點；反向延長（虛線）
+    s += ray(ox, -H, L, -H, R1, 3.5, .5, 10) + clipRay(L, -H, H / f, R1, 3.5, .5) + dash(L, -H, ix, -ih, R1, 2.5);
+    // ② 過鏡心不偏折；反向延長（虛線）
+    s += clipRay(ox, -H, H / U, R2, 3.5, .5) + dash(ox, -H, ix, -ih, R2, 2.5);
+    s += vArrow(ix, ih);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(140, 600, 800, 590, F.cvx.light, F.cvx.col, 4, 24);
+    s += `<circle cx="560" cy="900" r="95" fill="#fff" stroke="${F.cvx.col}" stroke-width="8"/>` + T(560, 926, '字', 76, F.cvx.txt);
+    // 近視眼鏡：兩片圓鏡片＋鼻橋＋鏡腳，鏡片裡的字變小
+    s += `<path d="M793,890 Q800,878 807,890" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
+         `<line x1="697" y1="890" x2="672" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><line x1="903" y1="890" x2="928" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
+         [745, 855].map(cx => `<circle cx="${cx}" cy="900" r="48" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="7"/>` + T(cx, 909, '字', 24, F.ccv.txt)).join('');
+    s += T(560, 1045, '放大鏡（凸透鏡）', 24, F.cvx.txt) + T(800, 1045, '近視眼鏡（凹透鏡）', 24, F.ccv.txt);
+    s += magnifier(270, 1060, .72, 'surprise', lt);
+    s += caption(lt, '封面', F.cvx.col, [
+      { at: .4, segs: [['放大鏡為什麼']] },
+      { at: 1.0, segs: [seg('cvx', '能放大', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 透鏡分類 (9s)
+  { dur: 9, f(lt) {
+    const top = [
+      ['平面玻璃', '字一樣大', 'neutral', 100, .3],
+      ['放大鏡', '字變「放大」', 'cvx', 402, .9],
+      ['近視眼鏡', '字變「縮小」', 'ccv', 704, 1.5],
+    ];
+    let s = '';
+    top.forEach(([hd, desc, kind, x, at]) => {
+      const col = kind === 'neutral' ? C.ink : F[kind].col, txt = kind === 'neutral' ? C.ink : F[kind].txt;
+      s += fadeIn(lt, at, card(x, 540, 276, 174, '#fff', col, 4, 20) + pill(x + 138, 594, hd, kind, 22) + T(x + 138, 672, desc, 25, txt));
+    });
+
+    s += fadeIn(lt, 2.0, card(100, 738, 880, 150, '#fff', C.ink, 4, 22) +
+      T(540, 796, '表面是「曲面」的透明鏡片 ＝ 透鏡（使光線發生「折射」）', 25, C.ink) +
+      T(540, 848, '透明玻璃或塑膠做成，表面光滑、多為球面', 23, C.ink));
+
+    s += fadeIn(lt, 2.8, card(100, 912, 426, 318, F.cvx.light, F.cvx.col, 4, 22) +
+      pill(313, 968, '凸透鏡（中間厚、邊緣薄）', 'cvx', 22) +
+      `<path d="M196 1006 Q216 1038 196 1070 Q176 1038 196 1006 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
+      `<path d="M306 1006 H316 Q332 1038 316 1070 H306 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
+      `<path d="M416 1006 Q436 1038 416 1070 H428 Q442 1038 428 1006 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
+      T(313, 1110, '雙凸 ｜ 平凸 ｜ 凹凸透鏡', 22, F.cvx.txt) +
+      T(313, 1172, '會使平行光「會聚」', 25, C.ink) +
+      card(554, 912, 426, 318, F.ccv.light, F.ccv.col, 4, 22) +
+      pill(767, 968, '凹透鏡（中間薄、邊緣厚）', 'ccv', 22) +
+      `<path d="M640 1006 Q652 1038 640 1070 H670 Q658 1038 670 1006 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
+      `<path d="M758 1006 H782 Q768 1038 782 1070 H758 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
+      `<path d="M862 1006 Q880 1038 862 1070 H882 Q892 1038 882 1006 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
+      T(767, 1110, '雙凹 ｜ 平凹 ｜ 凸凹透鏡', 22, F.ccv.txt) +
+      T(767, 1172, '會使平行光「發散」', 25, C.ink));
+
+    s += caption(lt, '透鏡', F.ccv.col, [
+      { at: .6, segs: [['中間厚＝凸']] },
+      { at: 2.0, segs: [['中間薄＝'], seg('ccv', '凹', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 三稜鏡原理 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', F.cvx.col, 4, 24);
+    s += `<polygon points="540,584 440,760 640,760" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<polyline points="200,680 484,680 596,698 860,746" fill="none" stroke="${F.real.col}" stroke-width="5"/>`;
+    s += T(540, 788, '雷射光進出三稜鏡兩次折射，都往「厚度大（底部）」的方向偏折！', 22, F.cvx.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 822, 426, 254, F.cvx.light, F.cvx.col, 4, 22) +
+      pill(313, 874, '底對底 ＝ 凸透鏡', 'cvx', 22) +
+      T(313, 954, '中間較厚 → 光往中間彎', 23, C.ink) +
+      T(313, 1012, '平行光「會聚」在一起！', 24, F.cvx.txt) +
+      card(554, 822, 426, 254, F.ccv.light, F.ccv.col, 4, 22) +
+      pill(767, 874, '尖對尖 ＝ 凹透鏡', 'ccv', 22) +
+      T(767, 954, '邊緣較厚 → 光往外邊彎', 23, C.ink) +
+      T(767, 1012, '平行光「發散」開來！', 24, F.ccv.txt));
+
+    s += fadeIn(lt, 2.8, card(100, 1098, 880, 132, '#fff', F.cvx.col, 4, 22) +
+      T(540, 1174, '必背口訣：光穿過透鏡，永遠往「比較厚」的那一邊彎！', 26, F.cvx.txt));
+
+    s += caption(lt, '三稜鏡', F.cvx.col, [
+      { at: .6, segs: [['光往']] },
+      { at: 2.0, segs: [seg('cvx', '厚的那邊', 2.0), ['彎']] }
+    ]);
+    return s;
+  }},
+
+  // P4 凸透鏡焦點 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.cvx.col, 4, 24);
+    s += bench(lt, { y: 700, lens: 'cvx', parallel: true });
+
+    s += fadeIn(lt, 1.4, card(100, 882, 880, 156, F.cvx.light, F.cvx.col, 4, 22) +
+      T(126, 938, '• 穿過「鏡心」的光不偏折', 23, C.ink, 'start') +
+      T(126, 994, '• 平行光會聚交會於「焦點 (F)」＝ 實焦點（焦點到鏡心 ＝ 焦距 f）', 23, F.cvx.txt, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 1060, 880, 170, '#fff', F.real.col, 4, 22) +
+      pillL(126, 1110, '正午陽光聚光點火', 'real', 22) +
+      T(126, 1178, '正午拿鏡片對準太陽，火柴棒燃燒 → 鏡片是「凸透鏡」，火柴在「焦點」上！', 22, C.ink, 'start'));
+
+    s += caption(lt, '凸透鏡', F.cvx.col, [
+      { at: .6, segs: [['平行光']] },
+      { at: 2.0, segs: [seg('cvx', '會聚焦點', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 凹透鏡焦點 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.ccv.col, 4, 24);
+    s += bench(lt, { y: 710, lens: 'ccv', parallel: true });
+
+    s += fadeIn(lt, 1.4, card(100, 902, 880, 160, F.ccv.light, F.ccv.col, 4, 22) +
+      T(126, 960, '• 穿過鏡心的光一樣「不偏折」', 24, C.ink, 'start') +
+      T(126, 1018, '• 平行光折射後偏離主軸（發散），反向延伸虛線交在同側焦點 F', 23, F.ccv.txt, 'start'));
+
+    s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, '#fff', F.virt.col, 4, 22) +
+      T(540, 1166, '這個焦點和光源在同一側，不是實際光線會聚 → 稱為「虛焦點」', 24, F.virt.txt));
+
+    s += caption(lt, '凹透鏡', F.ccv.col, [
+      { at: .6, segs: [['平行光']] },
+      { at: 2.0, segs: [seg('ccv', '發散', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 實驗步驟與代用透鏡 (10s)
+  { dur: 10, f(lt) {
+    const steps = [
+      ['步驟 1：量焦距', '凸透鏡對準太陽（平行光），紙上最小最亮的點就是焦點', 'cvx', 540, 142, .3],
+      ['步驟 2：找成像', '物距＝光源到鏡心、像距＝紙屏到鏡心；找不到像就透過透鏡用眼看', 'real', 700, 168, 1.2],
+      ['步驟 3：變因', '操作變因＝物距｜應變變因＝像的性質與像距（凹透鏡重複測試）', 'ccv', 886, 150, 2.1],
+      ['代用放大鏡', '玻璃珠、裝水圓柱玻璃杯、裝水寶特瓶都能放大（杯後向右的魚變向左！）', 'virt', 1054, 176, 3.0],
+    ];
+    let s = '';
+    steps.forEach(([hd, desc, kind, y, h, at]) => {
+      s += fadeIn(lt, at, card(100, y, 880, h, '#fff', F[kind].col, 4, 20) +
+        pillL(126, y + 46, hd, kind, 21) +
+        T(126, y + 110, desc, 21, C.ink, 'start'));
+    });
+    s += caption(lt, '實驗', F.real.col, [
+      { at: .6, segs: [['改變']] },
+      { at: 2.0, segs: [seg('real', '物距', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 成像作圖三條特殊光線 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.cvx.col, 4, 24);
+    s += bench(lt, { y: 700, lens: 'cvx', obj: 'out2f' });
+
+    s += fadeIn(lt, 1.4, card(100, 880, 880, 196, F.cvx.light, F.cvx.col, 4, 22) +
+      pillL(126, 930, '三條特殊光線（任兩條交點＝像）', 'cvx', 21) +
+      T(126, 988, '① 平行主軸 → 折射通過「另一側焦點」（紅）', 22, F.real.txt, 'start') +
+      T(126, 1038, '② 通過「鏡心」→ 方向不變（綠）　③ 通過焦點 → 折射平行主軸', 21, F.virt.txt, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1094, 880, 136, F.ccv.light, F.ccv.col, 4, 22) +
+      T(126, 1148, '凹透鏡作圖：① 平行主軸→反向延伸過同側焦點 ② 過鏡心不變', 22, F.ccv.txt, 'start') +
+      T(126, 1196, '③ 指向另一側焦點→折射後平行主軸（延長線交於同側虛像）', 21, C.ink, 'start'));
+
+    s += caption(lt, '作圖', F.real.col, [
+      { at: .6, segs: [['兩條光線']] },
+      { at: 2.0, segs: [['交點＝'], seg('real', '像', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 凸透鏡成像總表 (10s)
+  { dur: 10, f(lt) {
+    const seq = ['out2f', 'at2f', 'f2f', 'inf_f'];
+    const idx = Math.min(3, Math.floor(lt / 2.2));
+    let s = card(100, 540, 880, 260, '#fff', F.cvx.col, 4, 24);
+    s += bench(lt, { y: 670, s: .86, x: 70, lens: 'cvx', obj: seq[idx] });
+
+    const rows = [
+      ['無窮遠', '另一側焦點上', '聚成一點', 'cvx'],
+      ['2f 外', '鏡後 f～2f', '倒立縮小實像', 'real'],
+      ['2f 上', '鏡後 2f', '倒立等大實像', 'real'],
+      ['f～2f', '鏡後 2f 外', '倒立放大實像', 'real'],
+      ['f 上', '—', '無法成像 (平行光)', 'neutral'],
+      ['f 內', '鏡前同側', '正立放大虛像 (放大鏡)', 'virt'],
+    ];
+    s += T(210, 836, '物體位置', 21, C.mute) + T(450, 836, '成像位置', 21, C.mute) + T(760, 836, '像的性質', 21, C.mute);
+    rows.forEach(([a, b, c, kind], i) => {
+      const yy = 848 + i * 51;
+      const col = kind === 'neutral' ? C.mute : F[kind].col, bg = kind === 'neutral' ? '#f5f5f5' : F[kind].light, txt = kind === 'neutral' ? C.ink : F[kind].txt;
+      s += fadeIn(lt, .6 + i * .35, card(100, yy, 880, 45, bg, col, 2.5, 12) +
+        T(210, yy + 31, a, 21, txt) + T(450, yy + 31, b, 21, C.ink) + T(760, yy + 31, c, 21, txt));
+    });
+    // 蠟燭移到哪，表格就亮哪一列
+    const hy = 848 + [1, 2, 3, 5][idx] * 51;
+    s += `<rect x="102" y="${hy - 1}" width="876" height="47" rx="12" fill="none" stroke="#f0b52a" stroke-width="6"/>`;
+    s += fadeIn(lt, 3.0, card(100, 1160, 880, 70, '#fff', F.real.col, 3, 14) +
+      T(540, 1204, '成實像時，物體越靠近透鏡，像越「遠」、越「大」', 22, F.real.txt));
+
+    s += caption(lt, '凸透鏡成像', F.virt.col, [
+      { at: .6, segs: [['焦距內']] },
+      { at: 2.0, segs: [seg('virt', '正立放大', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 凹透鏡成像與比較 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.ccv.col, 4, 24);
+    s += bench(lt, { y: 690, lens: 'ccv', obj: 'out2f' });
+
+    s += fadeIn(lt, 1.4, card(100, 854, 426, 250, F.cvx.light, F.cvx.col, 4, 22) +
+      pill(313, 906, '凸透鏡（會聚）', 'cvx', 22) +
+      T(313, 976, '實像、虛像都有', 23, C.ink) +
+      T(313, 1024, '放大、縮小、等大都有', 22, F.cvx.txt) +
+      T(313, 1072, '例：放大鏡、老花眼鏡', 21, C.mute) +
+      card(554, 854, 426, 250, F.ccv.light, F.ccv.col, 4, 22) +
+      pill(767, 906, '凹透鏡（發散）', 'ccv', 22) +
+      T(767, 976, '「只有虛像」', 24, F.ccv.txt) +
+      T(767, 1024, '「永遠正立縮小」', 24, F.ccv.txt) +
+      T(767, 1072, '例：近視眼鏡', 21, C.mute));
+
+    s += fadeIn(lt, 2.8, card(100, 1126, 880, 104, '#fff', C.ink, 4, 20) +
+      T(540, 1188, '凸透鏡的實像「上下顛倒、左右相反」；所有的虛像都是正立！', 23, C.ink));
+
+    s += caption(lt, '凹透鏡成像', F.ccv.col, [
+      { at: .6, segs: [['凹透鏡永遠']] },
+      { at: 2.0, segs: [seg('ccv', '正立縮小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 焦點內移紙屏找不到？', '正立放大虛像，紙屏接不到 →\n移除紙屏，從另一側用「眼睛」看', 'virt', 100, 540, .3],
+      ['② 6 cm 與 13 cm 都正立縮小', '6 cm 處紙屏找不到、眼睛看到\n正立縮小 → 凹透鏡；移到 13 cm\n還是正立縮小', 'ccv', 554, 540, 1.2],
+      ['③ 焦點射出變平行光', '從主軸上焦點射出的光經凸透鏡\n後平行主軸 → 焦距 10 cm 的那一個', 'cvx', 100, 892, 2.1],
+      ['④ 2f 外改換凹透鏡', '2f 外 → 倒立縮小；換凹透鏡要站\n在透鏡「另一側」看；放大鏡、\n三稜鏡都會改變光的方向', 'real', 554, 892, 3.0],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const ls = desc.split('\n'), y0 = y + 203 - (ls.length - 1) * 23;
+      s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 22, y + 54, hd, kind, 20) +
+        card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
+        ls.map((l, j) => T(x + 213, y0 + j * 46 + 8, l, 20, j === ls.length - 1 ? F[kind].txt : C.ink)).join(''));
+    });
+    s += caption(lt, '會考題', F.virt.col, [
+      { at: .6, segs: [['虛像要用']] },
+      { at: 2.0, segs: [seg('virt', '眼睛看', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '虛像不是看不見！只是紙屏接不到，眼睛透過透鏡看得到', .2],
+      ['陷阱二', '物體放在凸透鏡「焦點上」→ 光平行射出，無法成像', 1.2],
+      ['陷阱三', '透鏡上半部塗黑 → 仍是「完整」的像，只是亮度變暗', 2.2],
+      ['陷阱四', '凹透鏡不管放哪裡，永遠都是正立、縮小、虛像！', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += magnifier(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.1), 873, 708);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['虛像']] },
+      { at: 2.0, segs: [['看得見', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.cvx.col, 4, 24);
+    s += bench(lt, { y: 700, lens: 'cvx', obj: 'f2f' });
+    s += popIn(lt, 2.0, magnifier(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 890, 612);
+
+    const sum = [
+      ['透鏡', '中間厚凸會聚、中間薄凹發散\n往厚的那邊彎', 'cvx', 100, 884, .3],
+      ['凸透鏡', '2f 外倒縮、2f 上倒等、f～2f 倒放\nf 上無像、f 內正放虛', 'real', 554, 884, .8],
+      ['凹透鏡', '永遠正立縮小虛像', 'ccv', 100, 1054, 1.3],
+      ['實像虛像', '實像倒立紙屏接得到\n虛像正立用眼睛看', 'virt', 554, 1054, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 44, hd, kind, 22) +
+        T(x + 20, y + 98, l1, 20, C.ink, 'start') +
+        (l2 ? T(x + 20, y + 130, l2, 20, C.ink, 'start') : ''));
+    });
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 1, 2, 3, 3, 1, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '放大鏡為什麼', 76, C.ink);
+    s += text(540, 345, '能放大？', 76, F.cvx.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `放大鏡為什麼${ts('能放大', F.cvx.txt)}？`, 56, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.cvx.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-3 光的折射與透鏡';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

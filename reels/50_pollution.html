@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>50 毒素怎麼回到餐桌上？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 50 毒素怎麼回到餐桌上？（5-1 生物多樣性，12 頁）— 分鏡見 台詞/50_汙染與生物放大_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  air: { name: '空氣汙染', col: '#7a7a7a', txt: '#525252', light: '#ececec', body: '#c4c4c4' },
+  wat: { name: '水汙染',   col: '#a0703a', txt: '#7a5122', light: '#f4e6d4', body: '#d8b48a' },
+  eut: { name: '優養化',   col: '#6aa84f', txt: '#467a30', light: '#e4f2dc', body: '#b0d89e' },
+  bio: { name: '毒素累積', col: '#d9534f', txt: '#b33834', light: '#ffd9d6', body: '#f29f9d' },
+};
+const KEYS = ['air', 'wat', 'eut', 'bio'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function cellMask(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="-64" rx="76" ry="16" fill="#d9b26f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -64 c6 -38 90 -38 96 0 z" fill="#c79a52" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-46" y="-76" width="92" height="12" rx="4" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/>
+    ${o.mask === false ? '' : `<rect x="-32" y="2" width="64" height="36" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`}
+    <circle cx="52" cy="18" r="22" fill="#d9eefb" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="68" y1="34" x2="86" y2="52" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>
+    ${o.pinch ? `<path d="M-78 44 Q-56 16 -26 14" fill="none" stroke="${C.ink}" stroke-width="20" stroke-linecap="round"/>
+      <path d="M-78 44 Q-56 16 -26 14" fill="none" stroke="#ffc9d3" stroke-width="11" stroke-linecap="round"/>
+      <ellipse cx="-12" cy="14" rx="17" ry="12" fill="#ffc9d3" stroke="${C.ink}" stroke-width="5"/>
+      <ellipse cx="5" cy="1" rx="9" ry="5" fill="#ffc9d3" stroke="${C.ink}" stroke-width="4"/>
+      <ellipse cx="5" cy="9" rx="9" ry="5" fill="#ffc9d3" stroke="${C.ink}" stroke-width="4"/>
+      <path d="M20 -8 l8 -6 M22 5 l10 0 M20 16 l8 6" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>` : ''}
+  </g>`;
+  return chara({ ...CAST.cell, ...o }) + hat;
+}
+
+function town(x, y, w, h, hl = 'all', showChain = true) {
+  const on = nm => hl === 'all' || hl === nm;
+  let s = `<g transform="translate(${x},${y})">`;
+  // 天空
+  s += `<rect x="0" y="0" width="${w}" height="${h * .46}" rx="18" fill="${on('air') ? F.air.light : '#f5f2ec'}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  // 工廠煙囪（冒煙，置於框內避免超出 y=540）
+  s += `<rect x="24" y="48" width="58" height="62" rx="6" fill="#c4b5a3" stroke="${C.ink}" stroke-width="3"/>
+        <rect x="34" y="26" width="16" height="24" fill="#8a8a8a" stroke="${C.ink}" stroke-width="3"/>
+        <circle cx="46" cy="14" r="9" fill="#b8b8b8" stroke="${C.ink}" stroke-width="2.5"/>
+        <circle cx="66" cy="12" r="12" fill="#b8b8b8" stroke="${C.ink}" stroke-width="2.5" opacity=".8"/>
+        <circle cx="90" cy="16" r="15" fill="#c8c8c8" stroke="${C.ink}" stroke-width="2" opacity=".6"/>`;
+  s += T(Math.max(110, w * .62), h * .24, '馬路・農田・住家', w < 450 ? 20 : 22, C.ink);
+  // 池塘
+  s += `<rect x="0" y="${h * .5}" width="${w}" height="${h * .5}" rx="18" fill="${on('eut') ? F.eut.light : '#ddecf6'}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  if (showChain) {
+    s += T(w * .5, h * .68, '排水管流進池塘', 20, on('wat') ? F.wat.txt : C.mute, 'middle', 700);
+    s += T(w * .5, h * .84, '→ 食物鏈累積', 20, on('bio') ? F.bio.txt : C.mute, 'middle', 700);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += town(140, 590, 800, 310, 'all', false);
+    // 綠色池塘與一盤魚插畫
+    s += `<ellipse cx="360" cy="822" rx="140" ry="44" fill="#a8d88e" stroke="${C.ink}" stroke-width="3"/>
+          <circle cx="310" cy="818" r="12" fill="#5da65d"/><circle cx="380" cy="828" r="15" fill="#5da65d"/>`;
+    s += `<ellipse cx="720" cy="824" rx="88" ry="34" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>
+          <ellipse cx="712" cy="822" rx="44" ry="18" fill="${F.bio.body}" stroke="${C.ink}" stroke-width="3"/>
+          <polygon points="756,822 778,808 778,836" fill="${F.bio.body}" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<path d="M210 730 C250 770 280 790 320 806" fill="none" stroke="${C.exc}" stroke-width="6" stroke-dasharray="10 8"/>`;
+    s += T(540, 948, '排水管流進池塘 → 食物鏈累積', 22, F.wat.txt);
+    s += pill(210, 1020, '排水管', 'wat', 24) + T(302, 1028, '→', 26, C.exc) +
+         pill(400, 1020, '藻類', 'eut', 24) + T(484, 1028, '→', 26, C.exc) +
+         pill(582, 1020, '大魚', 'bio', 24) + T(666, 1028, '→', 26, C.exc) +
+         pill(794, 1020, '餐桌上的魚', 'bio', 24);
+    s += cellMask({ x: 540, y: 1142, s: .42, mood: 'surprise', pinch: true, mask: false, t: lt });
+    s += caption(lt, '封面', F.bio.col, [
+      { at: .4, segs: [['毒素怎麼']] },
+      { at: 1.0, segs: [['回到'], seg('bio', '餐桌', 1.0), ['上？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 四大汙染總覽 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 224, '#fff', C.ink, 4, 24);
+    s += T(540, 588, '工業、農業、日常生活不當行為 → 四大感染區', 26, C.ink);
+    const zones = [
+      ['空氣', '天空廢氣', 'air'],
+      ['水', '池塘廢水', 'wat'],
+      ['固體廢棄物', '路邊垃圾堆', 'grey'],
+      ['土壤', '農田累積', 'wat'],
+    ];
+    zones.forEach(([k1, v1, kind], i) => {
+      const x = 122 + i * 214;
+      s += fadeIn(lt, .4 + i * .35, card(x, 622, 198, 118, kind === 'grey' ? '#ececec' : F[kind].light, kind === 'grey' ? '#8a8a8a' : F[kind].col, 3.5, 16) +
+        T(x + 99, 672, k1, 24, kind === 'grey' ? '#525252' : F[kind].txt) +
+        T(x + 99, 712, v1, 20, C.ink));
+    });
+
+    // 警示牌
+    s += fadeIn(lt, 2.0, card(100, 790, 880, 180, C.excL, C.exc, 4, 24) +
+      T(540, 858, `警示：全球每年約 ${ts('900 萬人', C.exc)} 死於汙染`, 32, C.ink) +
+      T(540, 916, '空氣、水、垃圾、土壤的汙染彼此互相連動！', 24, C.exc));
+
+    s += fadeIn(lt, 3.2, card(100, 996, 880, 220, F.wat.light, F.wat.col, 4, 24) +
+      pillL(126, 1044, '小提醒', 'wat', 22) +
+      T(126, 1118, '垃圾沒處理好 → 滲出毒物 → 最後也會變成土壤汙染和水汙染！', 24, C.ink, 'start'));
+
+    s += caption(lt, '四大汙染', F.air.col, [
+      { at: .6, segs: [['空氣、水、垃圾、土壤']] },
+      { at: 2.0, segs: [['汙染會'], seg('bio', '連動', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 空氣汙染 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 128, F.air.light, F.air.col, 4, 24);
+    s += pillL(126, 586, '空氣汙染來源', 'air', 22);
+    s += T(346, 594, '工廠・汽機車廢氣・燃燒塑膠／廢電纜', 24, C.ink, 'start');
+    s += T(540, 644, '廢氣飄散到天空，帶來三大危害：', 21, F.air.txt);
+
+    const eff = [
+      ['① 酸雨', '汙染物溶進雨水', '損壞建築、植物枯死', F.wat],
+      ['② 破壞臭氧層', '紫外線過量照射', '造成動植物病變', F.bio],
+      ['③ PM2.5', '細懸浮微粒吸進肺', '甚至穿過微血管進血液', F.air],
+    ];
+    eff.forEach(([k1, l1, l2, fk], i) => {
+      const x = 100 + i * 300;
+      s += fadeIn(lt, .8 + i * .8, card(x, 692, 280, 310, '#fff', fk.col, 4, 24) +
+        pill(x + 140, 744, k1, i === 0 ? 'wat' : i === 1 ? 'bio' : 'air', 24) +
+        T(x + 140, 826, l1, 22, C.ink) +
+        card(x + 20, 874, 240, 102, fk.light, fk.col, 3, 16) +
+        T(x + 140, 932, l2, 21, fk.txt));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 1026, 880, 190, F.bio.light, F.bio.col, 4, 24) +
+      pillL(126, 1072, '誰更容易受害？', 'bio', 22) +
+      T(126, 1134, '兩生類的卵與胚胎、昆蟲幼蟲、浮游生物、魚卵', 24, C.ink, 'start') +
+      T(126, 1180, `→ 外層保護較差，${ts('更容易', C.exc)}受到汙染傷害！`, 24, C.ink, 'start'));
+
+    s += caption(lt, '空氣汙染', F.air.col, [
+      { at: .6, segs: [['酸雨、臭氧層破洞']] },
+      { at: 2.0, segs: [seg('air', 'PM2.5', 2.0), [' 進入血液']] }
+    ]);
+    return s;
+  }},
+
+  // P4 水、土壤、垃圾 (10s)
+  { dur: 10, f(lt) {
+    // 左：水汙染三來源與三類毒物
+    let s = card(100, 540, 480, 676, '#fff', F.wat.col, 4, 24);
+    s += pillL(124, 586, '水汙染三大來源', 'wat', 22);
+    s += pill(204, 650, '生活汙水', 'wat', 20) + pill(346, 650, '農畜廢水', 'eut', 20) + pill(488, 650, '工業廢水', 'air', 20);
+    const items = [
+      ['重金屬(汞・鎘・鉛)', '造成生物中毒', F.bio],
+      ['殺蟲劑・農藥', '堆積在動物內臟與脂肪', F.wat],
+      ['排泄物・肥料', '加速水域優養化', F.eut],
+    ];
+    items.forEach(([k1, v1, fk], i) => {
+      const y = 708 + i * 140;
+      s += fadeIn(lt, .6 + i * .7, card(124, y, 432, 116, fk.light, fk.col, 3, 18) +
+        T(146, y + 48, k1, 23, fk.txt, 'start') +
+        T(146, y + 90, `→ ${v1}`, 22, C.ink, 'start'));
+    });
+    s += T(340, 1172, `指標：${ts('優養化程度', F.eut.txt)}可當水汙染指標`, 23, C.ink);
+
+    // 右：垃圾與土壤
+    s += fadeIn(lt, 2.0, card(604, 540, 376, 300, '#fff', '#8a8a8a', 4, 24) +
+      pillL(628, 586, '固體廢棄物', 'grey', 22) +
+      T(628, 656, '垃圾堆置、亂丟：', 23, C.ink, 'start') +
+      T(628, 706, '• 滋生病菌、蚊蠅', 23, C.exc, 'start') +
+      T(628, 756, '• 滲出水汙染土壤與水源', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.0, card(604, 864, 376, 352, F.wat.light, F.wat.col, 4, 24) +
+      pillL(628, 910, '土壤汙染', 'wat', 22) +
+      T(628, 976, '農藥、重金屬廢水進土壤：', 22, C.ink, 'start') +
+      T(628, 1028, `① 被${ts('農作物吸收', F.wat.txt)}`, 24, C.ink, 'start') +
+      T(628, 1078, '② 滲進地下水', 24, C.ink, 'start') +
+      T(628, 1136, '→ 嚴重影響飲食安全！', 24, C.exc, 'start'));
+
+    s += caption(lt, '水和土壤', F.wat.col, [
+      { at: .6, segs: [['廢水進池塘']] },
+      { at: 2.0, segs: [['毒物進'], seg('wat', '作物', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 優養化 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 120, F.eut.light, F.eut.col, 4, 24);
+    s += T(540, 594, `優養化：水域中所含養分${ts('隨時間逐漸增加', F.eut.txt)}的過程`, 27, C.ink);
+    s += T(540, 638, '池塘優養化四步曲：', 22, C.mute);
+
+    const steps = [
+      ['① 氮、磷流入', '含氮、磷的清潔劑、廚餘、肥料、排泄物流進水裡', F.eut],
+      ['② 藻類暴增遮光', '藻類與藍綠菌大量繁殖，蓋滿水面、遮住陽光', F.eut],
+      ['③ 細菌分解耗氧', '水底植物無法行光合作用，藻類死後細菌分解耗光氧氣', F.wat],
+      ['④ 魚蝦缺氧死亡', '魚蝦缺氧死亡再被分解 → 越來越缺氧 → 水體混濁發臭', F.bio],
+    ];
+    steps.forEach(([k1, v1, fk], i) => {
+      const y = 682 + i * 136;
+      const pondFill = ['#cce8f7', '#a8d88e', '#7aa374', '#7a6f5d'][i];
+      const pondDeco = i === 0 ? `<circle cx="905" cy="${y + 44}" r="7" fill="${F.eut.col}"/><circle cx="924" cy="${y + 52}" r="6" fill="${F.eut.col}"/>` :
+                       i === 1 ? `<ellipse cx="905" cy="${y + 44}" rx="34" ry="10" fill="#4f9d4a"/>` :
+                       i === 2 ? `<path d="M876 ${y + 72} q10 -18 20 0 q10 -14 20 0" fill="none" stroke="#4f6340" stroke-width="4"/>` :
+                       `<ellipse cx="905" cy="${y + 58}" rx="18" ry="9" fill="#d9b26f" stroke="${C.ink}" stroke-width="2"/><line x1="896" y1="${y + 54}" x2="914" y2="${y + 62}" stroke="${C.exc}" stroke-width="3"/>`;
+      s += fadeIn(lt, .6 + i * .8, card(100, y, 880, 116, '#fff', fk.col, 4, 22) +
+        pillL(120, y + 58, k1, i < 2 ? 'eut' : i === 2 ? 'wat' : 'bio', 21) +
+        T(324, y + 66, v1, 20, C.ink, 'start') +
+        `<rect x="854" y="${y + 16}" width="106" height="84" rx="14" fill="${pondFill}" stroke="${C.ink}" stroke-width="2.5"/>` + pondDeco);
+    });
+
+    s += caption(lt, '優養化', F.eut.col, [
+      { at: .6, segs: [['養分太多']] },
+      { at: 2.0, segs: [['藻類暴增、'], seg('eut', '缺氧', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 優養化現場調查與練習 (9s)
+  { dur: 9, f(lt) {
+    // 上：調查流程與觀察勾勾
+    let s = card(100, 540, 880, 260, '#fff', F.eut.col, 4, 24);
+    s += pillL(126, 586, '現場調查步驟', 'eut', 22);
+    s += pill(220, 650, '排水溝', 'wat', 22) + T(310, 658, '→', 26, C.ink) +
+         pill(410, 650, '找汙染源', 'wat', 22) + T(508, 658, '→', 26, C.ink) +
+         pill(610, 650, '觀察水質', 'eut', 22) + T(710, 658, '→', 26, C.ink) +
+         pill(820, 650, '拯救方案', 'ok', 22);
+    s += T(540, 728, '三個觀察指標：✔ 氣味惡臭？　✔ 水面大量氣泡？　✔ 到處綠色藻類？', 23, F.eut.txt);
+
+    // 下兩題練習
+    s += fadeIn(lt, 1.4, card(100, 824, 880, 184, F.eut.light, F.eut.col, 4, 24) +
+      pillL(126, 870, '練習一', 'eut', 22) +
+      T(126, 926, '鄉鎮汙水排進水庫，導致藻類過度滋生，主要是水中什麼增加？', 23, C.ink, 'start') +
+      T(126, 976, `答案：${ts('磷化物增加', F.eut.txt)}（氮、磷是藻類養分！）`, 25, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1032, 880, 184, F.bio.light, F.bio.col, 4, 24) +
+      pillL(126, 1078, '練習二', 'bio', 22) +
+      T(126, 1134, '水域優養化嚴重時，水質會發生什麼變化？', 23, C.ink, 'start') +
+      T(126, 1184, `答案：藻類大增、水中${ts('溶氧量大減', C.exc)}、魚蝦大量死亡！`, 25, C.ink, 'start'));
+
+    s += caption(lt, '優養化練習', F.eut.col, [
+      { at: .6, segs: [['藻類滋生']] },
+      { at: 2.0, segs: [['是'], seg('eut', '磷', 2.0), ['太多']] }
+    ]);
+    return s;
+  }},
+
+  // P7 生物放大作用 (10s)
+  { dur: 10, f(lt) {
+    // 左：金字塔與 ppm 跳出
+    let s = card(100, 540, 480, 676, '#fff', F.bio.col, 4, 24);
+    s += T(340, 588, '食物鏈毒素累積（ppm）', 26, F.bio.txt);
+    const lv = [
+      ['三級消費者', '25 ppm', 160, F.bio],
+      ['次級消費者', '5 ppm', 240, F.bio],
+      ['初級消費者', '0.2 ppm', 320, F.wat],
+      ['生產者', '0.000003 ppm', 400, F.eut],
+    ];
+    lv.forEach(([nm, ppm, w, fk], i) => {
+      const y = 636 + i * 124;
+      s += fadeIn(lt, .4 + (3 - i) * .6,
+        card(340 - w / 2, y, w, 98, fk.light, fk.col, 3.5, 18) +
+        T(340, y + 40, nm, 22, C.ink) +
+        T(340, y + 78, ppm, 22, fk.txt));
+    });
+    s += T(340, 1172, '口訣：階級越高，毒性越飆！', 24, C.exc);
+
+    // 右：定義牌 + 能量 vs 毒素對照
+    s += fadeIn(lt, 1.4, card(604, 540, 376, 360, F.bio.light, F.bio.col, 4, 24) +
+      pillL(628, 586, '生物放大作用', 'bio', 22) +
+      T(628, 650, '農藥、殺蟲劑、重金屬', 23, C.ink, 'start') +
+      T(628, 696, `進入生物體後${ts('難以被代謝排出', F.bio.txt)}`, 23, C.ink, 'start') +
+      T(628, 746, '隨食物鏈不斷累積 →', 22, C.ink, 'start') +
+      T(628, 798, `食物鏈${ts('層級越高，累積越多', C.exc)}！`, 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.8, card(604, 924, 376, 292, '#fff', C.ink, 4, 24) +
+      pillL(628, 970, '方向相反別搞混！', 'neutral', 22) +
+      T(628, 1044, `• 能量沿食物鏈：${ts('越傳越少 ↓', F.eut.txt)}`, 24, C.ink, 'start') +
+      T(628, 1106, `• 毒素沿食物鏈：${ts('越疊越多 ↑', C.exc)}`, 24, C.ink, 'start'));
+
+    s += caption(lt, '生物放大', F.bio.col, [
+      { at: .6, segs: [['層級越高']] },
+      { at: 2.0, segs: [['毒素'], seg('bio', '越多', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 水俁症 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 296, '#fff', F.bio.col, 4, 24);
+    s += pillL(126, 586, '真實悲劇：日本水俁症', 'bio', 24);
+    s += pill(190, 668, '含汞廢水', 'wat', 22) + T(282, 676, '→', 26, C.ink) +
+         pill(380, 668, '甲基汞', 'bio', 22) + T(470, 676, '→', 26, C.ink) +
+         pill(564, 668, '藻類', 'eut', 22) + T(642, 676, '→', 26, C.ink) +
+         pill(736, 668, '魚貝類', 'wat', 22) + T(826, 676, '→', 26, C.ink) +
+         pill(896, 668, '人', 'bio', 22);
+    s += T(540, 748, '工廠排放含汞廢水到海裡，經微生物轉成有毒「甲基汞」', 23, C.ink);
+    s += T(540, 796, '沿著食物鏈一路累積，20 多年後居民出現怪病！', 23, F.bio.txt);
+
+    s += fadeIn(lt, 1.8, card(100, 862, 880, 174, C.excL, C.exc, 4, 24) +
+      pillL(126, 908, '中毒症狀', 'exc', 22) +
+      T(126, 964, '• 輕微：手腳麻痺、語言與智能障礙', 24, C.ink, 'start') +
+      T(126, 1008, '• 嚴重：全身痙攣甚至死亡', 24, C.exc, 'start'));
+
+    s += fadeIn(lt, 3.2, card(100, 1060, 880, 156, F.bio.light, F.bio.col, 4, 24) +
+      T(540, 1126, `結論：吃魚貝越多的人，體內甲基汞越多，`, 26, C.ink) +
+      T(540, 1174, `中毒症狀${ts('越嚴重', C.exc)}！`, 28, C.ink));
+
+    s += caption(lt, '水俁症', F.bio.col, [
+      { at: .6, segs: [['汞沿著食物鏈']] },
+      { at: 2.0, segs: [['回到'], seg('bio', '人', 2.0), ['身上']] }
+    ]);
+    return s;
+  }},
+
+  // P9 DDT 練習 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.bio.col, 4, 24);
+    s += pillL(126, 586, 'DDT 濃度表（難以代謝）', 'bio', 22);
+    const data = [['甲', '2.0 ppm'], ['乙', '0.2 ppm'], ['丙', '20 ppm'], ['丁', '0.04 ppm']];
+    data.forEach(([nm, val], i) => {
+      const x = 140 + i * 204;
+      s += card(x, 628, 184, 90, '#fff', C.ink, 3, 14) + T(x + 92, 666, nm, 24, C.ink) + T(x + 92, 702, val, 22, F.bio.txt);
+    });
+    s += fadeIn(lt, 1.4, T(540, 764, '由低到高排隊：丁 (0.04) → 乙 (0.2) → 甲 (2.0) → 丙 (20)', 23, C.ink) +
+      T(540, 804, `食性關係：${ts('丁(生產者) → 乙 → 甲 → 丙(最高級消費者)', F.bio.txt)}`, 24, C.ink));
+
+    // 延伸三個關鍵觀念
+    s += fadeIn(lt, 2.8, card(100, 856, 880, 360, F.wat.light, F.wat.col, 4, 24) +
+      pillL(126, 902, '延伸判斷關鍵', 'wat', 22) +
+      T(126, 964, `• 濃度${ts('最低', F.eut.txt)}的（丁）是生產者；濃度${ts('最高', C.exc)}的（丙）是最高級消費者`, 23, C.ink, 'start') +
+      T(126, 1022, '• 人若長期吃甲、丙 → 體內累積濃度會超過 2 ppm', 23, C.ink, 'start') +
+      T(126, 1080, `• DDT 易累積在內臟和脂肪 → ${ts('少吃內臟、脂肪', F.wat.txt)}可減少累積`, 23, C.ink, 'start') +
+      T(126, 1138, '• 毒物主要累積在高級消費者體內，不是生產者！', 23, C.exc, 'start'));
+
+    s += caption(lt, 'DDT 練習', F.bio.col, [
+      { at: .6, segs: [['濃度最低的']] },
+      { at: 2.0, segs: [['是'], seg('eut', '生產者', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 毒物比一比 (10s)
+  { dur: 10, f(lt) {
+    const cols = [
+      ['戴奧辛', '燃燒塑膠・廢電纜', '飄入空氣沉入水土', '積在脂肪難排出', '致癌・畸胎', F.air, .3],
+      ['重金屬(鎘・汞)', '工廠未處理廢水', '直接排入水體土壤', '無法代謝會放大', '毒害高級消費者', F.bio, 1.4],
+      ['含氮・磷廢水', '清潔劑・農業肥料', '管線排進溪流湖泊', '富含植物營養鹽', '優養化缺氧發臭', F.eut, 2.5],
+    ];
+    let s = '';
+    cols.forEach(([nm, src, path, feat, res, fk, at], i) => {
+      const x = 100 + i * 300;
+      s += fadeIn(lt, at, card(x, 540, 280, 446, '#fff', fk.col, 4, 24) +
+        pill(x + 140, 588, nm, i === 0 ? 'air' : i === 1 ? 'bio' : 'eut', 22) +
+        T(x + 140, 650, '來源：', 20, C.mute) + T(x + 140, 680, src, 20, C.ink) +
+        T(x + 140, 730, '路徑：', 20, C.mute) + T(x + 140, 760, path, 20, C.ink) +
+        T(x + 140, 810, '特性：', 20, C.mute) + T(x + 140, 840, feat, 20, C.ink) +
+        card(x + 18, 880, 244, 84, fk.light, fk.col, 3, 16) +
+        T(x + 140, 930, res, 21, fk.txt));
+    });
+
+    s += fadeIn(lt, 3.6, card(100, 1008, 880, 208, F.bio.light, F.bio.col, 4, 24) +
+      pillL(126, 1054, '秒選口訣', 'bio', 22) +
+      T(126, 1110, `• 燃燒塑膠 → ${ts('戴奧辛', F.air.txt)}　｜　清潔劑、肥料 → ${ts('優養化', F.eut.txt)}`, 23, C.ink, 'start') +
+      T(126, 1164, `• 食物鏈高層毒素多 → ${ts('生物放大', C.exc)}（重金屬・農藥）`, 23, C.ink, 'start'));
+
+    s += caption(lt, '毒物比一比', F.wat.col, [
+      { at: .6, segs: [['看到'], seg('wat', '關鍵字', .6)] },
+      { at: 2.0, segs: [['秒選答案']] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '優養化是養分' + ts('太多', F.eut.txt) + '（不是太少），藻類變多、溶氧' + ts('變少', C.exc)],
+      ['陷阱二', '生物放大的毒素累積在' + ts('高級消費者', C.exc) + '體內，生產者最少'],
+      ['陷阱三', '能量沿食物鏈' + ts('越傳越少', F.eut.txt) + '，毒素卻' + ts('越積越多', C.exc) + '，方向相反別搞混'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 580 + i * 198;
+      s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
+        pillL(124, y + 81, tag, 'exc', 24) +
+        T(250, y + 89, txt, 21, C.ink, 'start'));
+    });
+    s += cellMask({ x: 924, y: 940, s: .54, mood: 'surprise', t: lt });
+    s += popIn(lt, .6, warnSign(1.2), 878, 960);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['能量越來越少']] },
+      { at: 2.0, segs: [['毒素'], seg('bio', '越來越多', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = town(100, 540, 340, 460, 'all');
+    s += cellMask({ x: 270, y: 1110, s: .48, mood: 'happy', mask: false, t: lt });
+
+    const items = [
+      ['空氣汙染', '酸雨、臭氧層、PM2.5', 'air'],
+      ['水與土壤', '重金屬、農藥、氮磷廢水', 'wat'],
+      ['優養化', '藻類暴增遮光 → 缺氧發臭', 'eut'],
+      ['生物放大', '難代謝 → 層級越高越毒', 'bio'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 540 + i * 168;
+      s += fadeIn(lt, .3 + i * .5, card(464, y, 516, 146, '#fff', F[kind].col, 4, 22) +
+        pillL(488, y + 73, k1, kind, 24) +
+        T(660, y + 81, v1, 22, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', F.bio.col, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [seg('bio', '考前再看一遍', 1.2), ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['汙染', F.air.col], ['優養化', F.eut.col], ['生物放大', F.bio.col], ['比一比', F.wat.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 0, 1, 1, 2, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '毒素怎麼回到', 72, C.ink);
+    s += text(540, 345, '餐桌上？', 74, F.bio.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `毒素怎麼回到${ts('餐桌', F.bio.txt)}上？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.bio.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜5-1 生物多樣性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

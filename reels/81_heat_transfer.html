@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>81 冷氣裝高，暖爐為什麼放低？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 81 冷氣裝高，暖爐為什麼放低？（5-4 熱的傳播方式，12 頁）— 分鏡見 台詞/81_熱的傳播_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  cond: { name: '傳導', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  conv: { name: '對流', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  rad:  { name: '輻射', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  ins:  { name: '隔熱', col: '#6b6b78', txt: '#4f4f5a', light: '#e6e6ea', body: '#b4b4bd', dark: '#4f4f5a' },
+};
+const KEYS = ['cond', 'conv', 'rad', 'ins'];
+const CHIPS = [['傳導', F.cond.col], ['對流', F.conv.col], ['輻射', F.rad.col], ['保溫', F.ins.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function flask2(x, y, s, mood = 'happy', t = 0) {
+  const fl = `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="52" y="-26" width="44" height="72" rx="10" fill="#d0d4dc" stroke="${C.ink}" stroke-width="5"/>
+    <rect x="56" y="-40" width="36" height="16" rx="4" fill="#2b2b30" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + fl;
+}
+
+// 三區房間 room()：本地座標 840×260，三區各寬 280（傳導｜對流｜輻射）。o.hl 亮哪區；o.x/o.y/o.sc 位置與縮放；o.mini＝左上縮圖（字放大以免縮太小）
+const ZONE = {
+  cond: zx => `<rect x="${zx + 50}" y="214" width="160" height="36" rx="6" fill="#5a5a62" stroke="${C.ink}" stroke-width="4"/>`
+    + [0, 1, 2].map(i => `<path d="M${zx + 96 + i * 34} 214 l8 -16 l8 16z" fill="${F.cond.col}"/>`).join('')
+    + `<path d="M${zx + 60} 132 h150 v54 q0 16 -16 16 h-118 q-16 0 -16 -16z" fill="#b8bcc4" stroke="${C.ink}" stroke-width="5"/>`
+    + `<rect x="${zx + 210}" y="140" width="58" height="16" rx="7" fill="#2b2b30" stroke="${C.ink}" stroke-width="3"/>`
+    + `<path d="M${zx + 82} 186 H${zx + 180}" stroke="${F.cond.col}" stroke-width="6" stroke-linecap="round"/><path d="M${zx + 180} 178 l12 8 l-12 8z" fill="${F.cond.col}"/>`
+    + `<path d="M${zx + 196} 176 V${zx * 0 + 150}" stroke="${F.cond.col}" stroke-width="6" stroke-linecap="round"/><path d="M${zx + 188} 152 l8 -12 l8 12z" fill="${F.cond.col}"/>`,
+  conv: (zx, lt) => `<rect x="${zx + 18}" y="96" width="96" height="30" rx="8" fill="#fff" stroke="${F.conv.col}" stroke-width="4"/>`
+    + `<path d="M${zx + 40} 106 h52 M${zx + 40} 116 h52" stroke="${F.conv.col}" stroke-width="2.5"/>`
+    + `<path d="M${zx + 66} 132 q4 44 30 66" fill="none" stroke="${F.conv.col}" stroke-width="5" stroke-linecap="round"/><path d="M${zx + 88} 202 l14 0 l-4 -14z" fill="${F.conv.col}"/>`
+    + `<rect x="${zx + 206}" y="190" width="58" height="60" rx="8" fill="${F.rad.light}" stroke="${F.rad.col}" stroke-width="4"/>`
+    + `<path d="M${zx + 218} 204 v32 M${zx + 235} 204 v32 M${zx + 252} 204 v32" stroke="${F.rad.col}" stroke-width="3"/>`
+    + `<path d="M${zx + 234} 182 q-4 -44 -30 -66" fill="none" stroke="${F.rad.col}" stroke-width="5" stroke-linecap="round"/><path d="M${zx + 196} 120 l10 -10 l2 14z" fill="${F.rad.col}"/>`
+    + `<path d="M${zx + 116} 176 h10 M${zx + 186} 176 h-10" stroke="${C.ink}" stroke-width="4"/>`
+    + `<path d="M${zx + 120} 192 h62 v34 q0 8 -8 8 h-46 q-8 0 -8 -8z" fill="${F.conv.light}"/>`
+    + `<path d="M${zx + 120} 174 v52 q0 8 8 8 h46 q8 0 8 -8 v-52" fill="none" stroke="${C.ink}" stroke-width="4"/>`
+    + `<ellipse cx="${zx + 151}" cy="212" rx="18" ry="13" fill="none" stroke="${F.conv.col}" stroke-width="3" stroke-dasharray="5 4"/>`
+    + [0, 1, 2].map(i => { const a = (lt || 0) * 1.6 + i * 2.1; return `<circle cx="${zx + 151 + 18 * Math.cos(a)}" cy="${212 + 13 * Math.sin(a)}" r="3.5" fill="${C.ink}"/>`; }).join('')
+    + `<path d="M${zx + 128} 252 l7 -14 l7 14z" fill="${F.rad.col}"/>`,
+  rad: zx => `<rect x="${zx + 18}" y="92" width="100" height="92" rx="6" fill="#dff0fb" stroke="${C.ink}" stroke-width="4"/>`
+    + `<circle cx="${zx + 62}" cy="132" r="22" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>`
+    + `<path d="M${zx + 68} 92 v92 M${zx + 18} 138 h100" stroke="${C.ink}" stroke-width="3" opacity=".35"/>`
+    + [0, 1].map(i => `<path d="M${zx + 126} ${128 + i * 34} q8 -10 16 0 t16 0 t16 0" fill="none" stroke="${F.rad.col}" stroke-width="4" stroke-linecap="round"/>`).join('')
+    + [[196, '#2b2b30'], [246, '#fff']].map(([x, cl]) => `<rect x="${zx + x - 6}" y="110" width="12" height="110" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="${zx + x - 3}" y="170" width="6" height="50" fill="${F.rad.col}"/><rect x="${zx + x - 16}" y="212" width="32" height="34" rx="8" fill="${cl}" stroke="${C.ink}" stroke-width="3"/>`).join(''),
+};
+function room(lt, o = {}) {
+  const hl = o.hl || 'all', sc = o.sc || 1, x0 = o.x != null ? o.x : 120, y0 = o.y != null ? o.y : 540, ps = o.mini ? 48 : 30;
+  const zones = [['cond', '傳導'], ['conv', '對流'], ['rad', '輻射']];
+  let s = `<g transform="translate(${x0},${y0}) scale(${sc})">`;
+  zones.forEach(([key, nm], i) => {
+    const zx = i * 280, on = hl === 'all' || hl === key;
+    s += `<rect x="${zx + 4}" y="0" width="272" height="260" rx="16" fill="${on ? F[key].light : '#f1eee9'}" stroke="${on ? F[key].col : '#c8c0b4'}" stroke-width="5"/>`;
+    s += ZONE[key](zx, lt);
+    if (!on) s += `<rect x="${zx + 4}" y="0" width="272" height="260" rx="16" fill="#f1eee9" opacity=".72"/>`;
+    s += pill(zx + 140, o.mini ? 46 : 36, nm, on ? key : 'grey', ps);
+  });
+  return s + `</g>`;
+}
+const mini = (lt, hl) => room(lt, { x: 110, y: 540, sc: .42, mini: true, hl });
+
+// 保溫瓶剖面：本地座標 0～200 × 0～280
+function thermos(lt, o = {}) {
+  const sc = o.sc || 1;
+  let s = `<g transform="translate(${o.x || 0},${o.y || 0}) scale(${sc})">`;
+  s += `<rect x="0" y="30" width="200" height="250" rx="28" fill="#e6e6ea" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<rect x="16" y="46" width="168" height="220" rx="20" fill="#fff" stroke="#c8c8d0" stroke-width="3" stroke-dasharray="8 6"/>`;
+  s += `<rect x="62" y="46" width="76" height="206" rx="14" fill="#d6dbe3" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<path d="M72 120 l40 -40 M72 160 l56 -56 M80 214 l48 -48" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<rect x="48" y="0" width="104" height="38" rx="8" fill="#2b2b30" stroke="${C.ink}" stroke-width="4"/>`;
+  if (!o.mini) {
+    s += T(39, 150, '真', 20, F.ins.txt) + T(39, 174, '空', 20, F.ins.txt);
+    s += `<path d="M84 200 q6 -8 12 0 t12 0" fill="none" stroke="${F.rad.col}" stroke-width="4"/><path d="M118 196 l12 4 l-10 8z" fill="${F.rad.col}"/>`;
+    s += `<path d="M116 226 q-6 8 -12 0 t-12 0" fill="none" stroke="${F.rad.col}" stroke-width="4"/><path d="M84 224 l-6 8 l10 2z" fill="${F.rad.col}"/>`;
+  }
+  return s + `</g>`;
+}
+const X = (x, y) => `<path d="M${x - 9} ${y - 9} l18 18 M${x + 9} ${y - 9} l-18 18" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/>`;
+const hdr = (lt, at, l1, l2, kind) => fadeIn(lt, at, card(480, 540, 490, 109, F[kind].light, F[kind].col, 3.5, 18) +
+  T(725, l2 ? 584 : 604, l1, 24, C.ink) + (l2 ? T(725, 626, l2, 24, C.ink) : ''));
+
+const SCENES = [
+  // P1 封面 (4.5s)：冷氣在高處、電暖器在地上，小碳抱保溫瓶抬頭看
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += `<line x1="130" y1="1200" x2="950" y2="1200" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="600" y="610" width="280" height="80" rx="16" fill="#fff" stroke="${F.conv.col}" stroke-width="5"/><path d="M630 640 h220 M630 660 h220" stroke="${F.conv.col}" stroke-width="3"/>`;
+    [0, 1, 2].forEach(i => { const q = k(lt, .5 + i * .3, .5); if (q > 0) s += `<g opacity="${q}"><path d="M${650 + i * 90} 700 q10 ${50 * q} -10 ${90 * q}" fill="none" stroke="${F.conv.col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/></g>`; });
+    s += `<rect x="700" y="1060" width="150" height="140" rx="14" fill="${F.rad.light}" stroke="${F.rad.col}" stroke-width="5"/><path d="M725 1085 v90 M760 1085 v90 M795 1085 v90 M830 1085 v0" stroke="${F.rad.col}" stroke-width="5"/>`;
+    [0, 1, 2].forEach(i => { const q = k(lt, .8 + i * .3, .5); if (q > 0) s += `<g opacity="${q}"><path d="M${730 + i * 45} 1050 q-10 ${-40 * q} 10 ${-80 * q}" fill="none" stroke="${F.rad.col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/></g>`; });
+    s += flask2(400, 1110, .9, 'surprise', lt);
+    s += fadeIn(lt, 1.2, T(400, 960, '?', 80, F.conv.txt));
+    s += caption(lt, '封面', F.conv.col, [
+      { at: .4, segs: [['冷氣裝高']] },
+      { at: 1.0, segs: [['暖爐'], seg('conv', '為什麼放低', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 三大謎題與三區房間 (9s)
+  { dur: 9, f(lt) {
+    const rows = [
+      [`① ${ts('機車坐墊', F.rad.txt)}曬到燙人，樹蔭下比較涼？`, 'rad', .3],
+      [`② 烤肉插${ts('金屬籤', F.cond.txt)}，大塊肉更快熟？`, 'cond', 1.0],
+      [`③ 冷氣裝${ts('天花板', F.conv.txt)}，電暖器放${ts('地上', F.conv.txt)}？`, 'conv', 1.7],
+    ];
+    let s = '';
+    rows.forEach(([str, kind, at], i) => {
+      const y = 540 + i * 114;
+      s += fadeIn(lt, at, card(100, y, 880, 100, '#fff', F[kind].col, 3.5, 18) + T(540, y + 62, str, 30, C.ink));
+    });
+    s += fadeIn(lt, 2.3, room(lt, { x: 162, y: 888, sc: .9, hl: 'all' }));
+    s += fadeIn(lt, 3.0, card(100, 1132, 880, 100, '#fff', C.ink, 3, 16) +
+      T(540, 1172, `熱從${ts('高溫 → 低溫', F.rad.txt)}`, 24, C.ink) +
+      T(540, 1214, `傳導、對流${ts('需要介質', F.cond.txt)}，輻射${ts('不需介質', F.rad.txt)}`, 24, C.ink));
+    s += caption(lt, '謎題', F.cond.col, [
+      { at: .6, segs: [['熱的傳播']] },
+      { at: 2.3, segs: [['有'], seg('cond', '三種', 2.3)] }
+    ]);
+    return s;
+  }},
+
+  // P3 傳導 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'cond') + hdr(lt, .3, `傳導＝熱透過物質間${ts('直接接觸', F.cond.txt)}傳播`, `${ts('固體', F.cond.txt)}傳熱的主要方式`, 'cond');
+    s += card(100, 666, 880, 196, '#fff', F.cond.col, 4, 22);
+    s += `<rect x="220" y="756" width="600" height="22" rx="8" fill="#b8bcc4" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<path d="M232 792 h40 l8 50 h-56z" fill="#cfe4f6" stroke="${C.ink}" stroke-width="4"/><path d="M252 788 q-12 -14 0 -30 q12 16 0 30z" fill="${F.cond.col}"/>`;
+    const melt = k(lt, 1.2, 4);
+    s += `<rect x="770" y="${732 + 22 * melt}" width="40" height="${24 - 22 * melt}" rx="4" fill="#f0d26a" stroke="${C.ink}" stroke-width="3"/>`;
+    if (melt > .2) s += `<path d="M778 778 q4 ${12 * melt} 0 ${22 * melt}" stroke="#f0d26a" stroke-width="6" stroke-linecap="round"/>`;
+    [0, 1, 2, 3, 4].forEach(i => { const q = k(lt, .8 + i * .35, .3); if (q > 0) s += `<g opacity="${q}"><path d="M${300 + i * 92} 740 h50" stroke="${F.cond.col}" stroke-width="6" stroke-linecap="round"/><path d="M${350 + i * 92} 732 l12 8 l-12 8z" fill="${F.cond.col}"/></g>`; });
+    s += T(252, 718, '酒精燈', 22, C.ink) + T(790, 718, '奶油熔化', 22, F.cond.txt);
+    s += fadeIn(lt, 2.4, card(100, 878, 426, 170, '#fff', F.cond.col, 4, 22) +
+      pill(313, 924, '良導體', 'cond', 24) + T(313, 1004, '金屬（鍋子）', 26, C.ink));
+    s += fadeIn(lt, 3.2, card(554, 878, 426, 170, '#fff', F.ins.col, 4, 22) +
+      pill(767, 924, '不良導體', 'ins', 24) + T(767, 990, '木頭、軟木塞、塑膠、保麗龍', 22, C.ink) + T(767, 1026, '（把手）', 22, F.ins.txt));
+    s += fadeIn(lt, 4.2, card(100, 1064, 880, 166, F.cond.light, F.cond.col, 3.5, 18) +
+      T(540, 1134, `解謎：金屬籤把熱${ts('傳導', F.cond.txt)}到肉的內部`, 28, C.ink) +
+      T(540, 1186, '→ 更快熟', 28, C.ink));
+    s += caption(lt, '傳導', F.cond.col, [
+      { at: .6, segs: [['直接接觸']] },
+      { at: 1.4, segs: [seg('cond', '接力賽', 1.4)] }
+    ]);
+    return s;
+  }},
+
+  // P4 隔熱 2×2 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'cond') + hdr(lt, 3.4, `鋁箔紙包玉米 → 鋁箔${ts('易導熱', F.cond.txt)}`, '均勻傳導加熱', 'cond');
+    const pics = [
+      (x, y) => `<path d="M${x - 80} ${y + 60} a80 70 0 0 1 160 0z" fill="#eef6fb" stroke="${C.ink}" stroke-width="4"/><path d="M${x - 72} ${y + 30} h144 M${x - 50} ${y + 5} h100 M${x - 30} ${y - 10} v15 M${x + 20} ${y - 10} v15 M${x - 40} ${y + 5} v25 M${x + 40} ${y + 5} v25" stroke="${F.conv.body}" stroke-width="3"/><path d="M${x - 22} ${y + 60} v-24 a22 22 0 0 1 44 0 v24z" fill="#3b2f2a"/>`,
+      (x, y) => `<path d="M${x - 110} ${y + 50} q0 -60 20 -60 q10 -10 20 0 q10 -10 20 0 q10 -10 20 0 q10 -10 20 0 q20 0 20 60z" fill="#fff4c2" stroke="${C.ink}" stroke-width="4"/><path d="M${x + 50} ${y - 10} l20 -6 l20 6 l6 60 h-52z" fill="#ffd9a8" stroke="${C.ink}" stroke-width="4"/><path d="M${x + 56} ${y + 10} h44 M${x + 56} ${y + 30} h44" stroke="${C.ink}" stroke-width="2.5"/>`,
+      (x, y) => `<path d="M${x - 50} ${y - 20} l10 80 h80 l10 -80z" fill="#eef6fb" stroke="${C.ink}" stroke-width="4"/><path d="M${x - 36} ${y - 20} l8 68 h56 l8 -68" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M${x - 26} ${y} l6 44 h40 l6 -44z" fill="#a0632a" opacity=".75"/>`,
+      (x, y) => `<path d="M${x - 40} ${y - 24} l8 84 h64 l8 -84z" fill="#fff" stroke="${C.ink}" stroke-width="4"/><path d="M${x - 37} ${y + 4} l4 34 h66 l4 -34z" fill="#c69c6d" stroke="${C.ink}" stroke-width="3"/><path d="M${x - 22} ${y - 34} q6 -10 0 -20 M${x} ${y - 34} q6 -10 0 -20" stroke="${C.mute}" stroke-width="4" fill="none"/>`,
+    ];
+    const cards = [
+      ['① 冰屋', [`冰是${ts('不良導體', F.ins.txt)}`], 100, 666, .3],
+      ['② 蓬鬆棉被', [`${ts('蓬鬆', F.ins.txt)}棉被比硬實暖`, '空氣越多越不易散熱'], 554, 666, 1.1],
+      ['③ 雙層玻璃杯', [`${ts('空氣層', F.ins.txt)}隔熱`], 100, 950, 1.9],
+      ['④ 紙杯咖啡', [`${ts('厚紙板套', F.ins.txt)} → 減少${ts('傳導', F.cond.txt)}`], 554, 950, 2.7],
+    ];
+    cards.forEach(([hd, lines, x, y, at], i) => {
+      s += fadeIn(lt, at, card(x, y, 426, 270, '#fff', F.ins.col, 4, 22) +
+        pillL(x + 20, y + 40, hd, 'ins', 24) + pics[i](x + 213, y + 120) +
+        lines.map((L, j) => T(x + 213, y + (lines.length === 1 ? 236 : 220 + j * 34), L, 23, C.ink)).join(''));
+    });
+    s += caption(lt, '隔熱', F.ins.col, [
+      { at: .6, segs: [['不流動的空氣']] },
+      { at: 1.1, segs: [seg('ins', '隔熱墊', 1.1)] }
+    ]);
+    return s;
+  }},
+
+  // P5 對流：燒杯胡椒粒 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'conv') + hdr(lt, 3.4, `對流＝熱經由${ts('液體或氣體流動', F.conv.txt)}`, '而傳播', 'conv');
+    s += card(100, 666, 880, 344, '#fff', F.conv.col, 4, 22);
+    s += `<path d="M400 690 h14 M680 690 h-14" stroke="${C.ink}" stroke-width="5"/>`;
+    s += `<path d="M414 760 h252 v160 q0 14 -14 14 h-224 q-14 0 -14 -14z" fill="${F.conv.light}"/>`;
+    s += `<path d="M414 690 v230 q0 14 14 14 h224 q14 0 14 -14 v-230" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
+    s += T(630, 730, '250 mL', 22, C.mute);
+    s += `<ellipse cx="540" cy="852" rx="90" ry="60" fill="none" stroke="${F.conv.col}" stroke-width="4" stroke-dasharray="10 8"/>`;
+    s += `<path d="M454 858 l-6 -16 l14 4z" fill="${F.conv.col}"/><path d="M626 846 l6 16 l-14 -4z" fill="${F.conv.col}"/>`;
+    for (let i = 0; i < 8; i++) { const a = lt * 1.3 + i * Math.PI / 4; s += `<circle cx="${540 + 90 * Math.cos(a)}" cy="${852 + 60 * Math.sin(a)}" r="6" fill="${C.ink}"/>`; }
+    s += `<path d="M450 1000 h56 l-8 -44 h-40z" fill="#cfe4f6" stroke="${C.ink}" stroke-width="4"/><path d="M478 952 q-14 -14 0 -30 q14 16 0 30z" fill="${F.cond.col}"/>`;
+    s += T(126, 706, '胡椒順時鐘循環', 22, F.conv.txt, 'start');
+    s += fadeIn(lt, 1.2, T(250, 820, '受熱', 24, F.rad.txt) + T(250, 860, `密度${ts('變小', F.rad.txt)}`, 24, C.ink) + T(250, 900, '上升 ↑', 26, F.rad.txt));
+    s += fadeIn(lt, 2.2, T(830, 820, '冷水', 24, F.conv.txt) + T(830, 860, `密度${ts('大', F.conv.txt)}`, 24, C.ink) + T(830, 900, '下沉 ↓', 26, F.conv.txt));
+    s += fadeIn(lt, 4.4, card(100, 1026, 880, 204, '#fff', C.ink, 4, 22) +
+      T(540, 1106, `操作變因＝${ts('加熱位置', F.conv.txt)}`, 30, C.ink) +
+      T(540, 1174, `應變變因＝${ts('流動方向', F.conv.txt)}`, 30, C.ink));
+    s += caption(lt, '對流', F.conv.col, [
+      { at: .6, segs: [['對流口訣']] },
+      { at: 1.2, segs: [seg('conv', '熱升冷降', 1.2)] }
+    ]);
+    return s;
+  }},
+
+  // P6 冷氣裝高、暖爐放低 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'conv') + hdr(lt, .3, `電暖器放${ts('地上', F.conv.txt)}，熱空氣上升 → 整間暖`, `冷氣裝${ts('高處', F.conv.txt)}，冷空氣下沉 → 整間涼`, 'conv');
+    s += fadeIn(lt, 1.4, card(100, 666, 880, 104, F.conv.light, F.conv.col, 3.5, 18) +
+      T(540, 706, `湯鍋從${ts('鍋底', F.conv.txt)}加熱`, 24, C.ink) +
+      T(540, 750, `口訣：加熱從${ts('底部', F.conv.txt)}、冷卻從${ts('頂部', F.conv.txt)}`, 26, C.ink));
+    // ① 兩支試管
+    const tube = (x, lampY, lab) => `<path d="M${x - 18} 880 v130 a18 18 0 0 0 36 0 v-150" fill="${F.conv.light}" stroke="${C.ink}" stroke-width="4"/>`
+      + T(x, 870, lab, 24, C.ink)
+      + `<path d="M${x - 70} ${lampY + 14} h36 l-6 34 h-24z" fill="#cfe4f6" stroke="${C.ink}" stroke-width="3"/><path d="M${x - 52} ${lampY + 12} q-10 -12 0 -26 q10 14 0 26z" fill="${F.cond.col}"/>`;
+    s += fadeIn(lt, 2.4, card(100, 786, 426, 444, '#fff', F.conv.col, 4, 22) +
+      pillL(120, 826, '① 兩支試管', 'conv', 24) +
+      tube(250, 884, 'A') + tube(420, 976, 'B') +
+      T(313, 1088, 'A 加熱頸部：只能靠傳導', 22, C.ink) +
+      T(313, 1128, `B 加熱底部：有${ts('對流', F.conv.txt)}`, 22, C.ink) +
+      T(313, 1184, `→ ${ts('B 較快', F.conv.txt)}`, 26, C.ink));
+    // ② 熱水爐
+    s += fadeIn(lt, 3.4, card(554, 786, 426, 444, '#fff', F.rad.col, 4, 22) +
+      pillL(574, 826, '② 熱水爐', 'rad', 24) +
+      `<rect x="710" y="870" width="120" height="180" rx="20" fill="#f1eee9" stroke="${C.ink}" stroke-width="4"/>` +
+      `<rect x="714" y="874" width="112" height="60" rx="16" fill="${F.rad.light}"/><rect x="714" y="990" width="112" height="56" rx="16" fill="${F.conv.light}"/>` +
+      `<path d="M830 896 h60" stroke="${F.rad.col}" stroke-width="7"/><path d="M890 886 l14 10 l-14 10z" fill="${F.rad.col}"/>` +
+      `<path d="M650 1020 h60" stroke="${F.conv.col}" stroke-width="7"/><path d="M710 1010 l14 10 l-14 10z" fill="${F.conv.col}"/>` +
+      `<path d="M752 1070 q-8 -10 0 -20 q8 10 0 20z M788 1070 q-8 -10 0 -20 q8 10 0 20z" fill="${F.cond.col}"/>` +
+      T(767, 1132, `熱水在${ts('上方', F.rad.txt)}`, 24, C.ink) +
+      T(767, 1176, '出水口在上', 24, C.ink));
+    s += caption(lt, '冷暖氣', F.conv.col, [
+      { at: .6, segs: [['暖爐放低']] },
+      { at: 1.0, segs: [['冷氣'], seg('conv', '裝高', 1.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 海陸風與湖泊 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'conv') + hdr(lt, 2.4, '比熱 陸地＜海水', `白天陸地${ts('較熱', F.rad.txt)}、夜晚海水${ts('較暖', F.rad.txt)}`, 'conv');
+    const panel = (x, night, at) => {
+      let p = card(x, 666, 426, 300, night ? '#2e3f66' : '#eaf4fc', F.conv.col, 4, 22);
+      p += night ? `<path d="M${x + 370} 720 a26 26 0 1 1 -20 -30 a20 20 0 0 0 20 30z" fill="#ffeaa7"/>` : `<circle cx="${x + 360}" cy="716" r="28" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>`;
+      p += `<path d="M${x + 4} 880 h200 v68 q0 14 -14 14 h-172 q-14 0 -14 -14z" fill="${night ? '#a88a5e' : '#f3dfa6'}"/><rect x="${x + 204}" y="900" width="218" height="62" rx="12" fill="${night ? '#2a5f96' : '#9cc0e6'}"/>`;
+      const upX = night ? x + 313 : x + 104, upY = night ? 890 : 870;
+      p += `<path d="M${upX} ${upY} v-90" stroke="${F.rad.col}" stroke-width="7" stroke-linecap="round"/><path d="M${upX - 12} ${upY - 86} l12 -18 l12 18z" fill="${F.rad.col}"/>`;
+      p += night ? `<path d="M${x + 150} 858 h120" stroke="${F.conv.col}" stroke-width="8" stroke-linecap="round"/><path d="M${x + 270} 846 l18 12 l-18 12z" fill="${F.conv.col}"/>`
+        : `<path d="M${x + 280} 858 h-120" stroke="${F.conv.col}" stroke-width="8" stroke-linecap="round"/><path d="M${x + 160} 846 l-18 12 l18 12z" fill="${F.conv.col}"/>`;
+      p += pill(x + 160, 712, night ? '夜晚' : '白天', 'conv', 24);
+      p += T(x + 215, 826, night ? '陸風' : '海風', 30, night ? '#fff' : F.conv.txt);
+      return fadeIn(lt, at, p);
+    };
+    s += panel(100, false, .3) + panel(554, true, 1.2);
+    // 湖泊
+    s += fadeIn(lt, 3.4, card(100, 982, 880, 248, '#fff', C.ok, 4, 22) +
+      `<path d="M140 1030 h320 l-30 170 h-260z" fill="#9cc0e6" stroke="${C.ink}" stroke-width="4"/><rect x="140" y="1030" width="320" height="22" fill="#eef6fb" stroke="${C.ink}" stroke-width="3"/>` +
+      `<path d="M270 1140 q20 -16 40 0 q-20 16 -40 0z M310 1140 l12 -10 v20z" fill="#f2b483" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(300, 1186, '4℃', 24, F.conv.txt) +
+      T(700, 1090, `冬天湖底約 ${ts('4℃', F.conv.txt)}`, 30, C.ink) +
+      T(700, 1150, '不對流，魚能過冬', 28, C.ink));
+    s += caption(lt, '海陸風', F.conv.col, [
+      { at: .6, segs: [['白天海風']] },
+      { at: 1.2, segs: [['夜晚'], seg('conv', '陸風', 1.2)] }
+    ]);
+    return s;
+  }},
+
+  // P8 輻射 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'rad');
+    s += card(480, 540, 490, 109, F.rad.light, F.rad.col, 3.5, 18) +
+      `<circle cx="530" cy="594" r="30" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/><circle cx="920" cy="594" r="24" fill="#6fb3e0" stroke="${C.ink}" stroke-width="3"/>` +
+      `<path d="M570 616 q8 -10 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="${F.rad.col}" stroke-width="4"/>` +
+      T(725, 594, `幾乎${ts('沒有介質', F.rad.txt)}`, 24, C.ink);
+    // 黑布、白布溫度計
+    s += card(100, 666, 880, 210, '#fff', F.rad.col, 4, 22);
+    s += `<circle cx="200" cy="770" r="40" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>`;
+    [0, 1, 2].forEach(i => s += `<path d="M256 ${740 + i * 30} q8 -10 16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="${F.rad.col}" stroke-width="4"/>`);
+    [[480, '#2b2b30', '黑布', '38℃', F.rad.txt, 'rgba(0,0,0,0)'], [720, '#fff', '白布', '32℃', F.conv.txt]].forEach(([x, cl, nm, v, vc]) => {
+      s += `<rect x="${x - 9}" y="690" width="18" height="140" rx="9" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="${x - 4}" y="${nm === '黑布' ? 730 : 760}" width="8" height="${nm === '黑布' ? 90 : 60}" fill="${F.rad.col}"/>`;
+      s += `<rect x="${x - 26}" y="806" width="52" height="50" rx="12" fill="${cl}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += T(x + 40, 770, v, 32, vc, 'start') + T(x + 40, 836, nm, 24, C.ink, 'start');
+    });
+    s += fadeIn(lt, 2.0, card(100, 892, 426, 130, '#fff', F.rad.col, 3.5, 18) +
+      T(313, 944, '暖爐旁感覺到', 24, C.ink) + T(313, 990, ts('輻射熱', F.rad.txt), 26, C.ink) +
+      card(554, 892, 426, 130, '#fff', F.rad.col, 3.5, 18) +
+      T(767, 944, `深色${ts('容易吸收、放出', F.rad.txt)}`, 24, C.ink) + T(767, 990, '淺色不容易', 24, C.ink));
+    s += fadeIn(lt, 3.2, card(100, 1038, 880, 86, '#fff', F.ins.col, 3.5, 18) +
+      T(540, 1094, `瓦斯、醫院${ts('儲氣槽', F.ins.txt)}漆白色｜夏天穿${ts('淺色', F.ins.txt)}衣服`, 25, C.ink));
+    s += fadeIn(lt, 4.2, card(100, 1140, 880, 90, F.rad.light, F.rad.col, 3.5, 18) +
+      T(540, 1178, `機車坐墊曬太陽吸${ts('輻射', F.rad.txt)}熱`, 24, C.ink) + T(540, 1214, '樹蔭擋住輻射', 24, C.ink));
+    s += caption(lt, '輻射', F.rad.col, [
+      { at: .6, segs: [['不需要介質']] },
+      { at: 2.0, segs: [seg('rad', '深色吸熱', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 太陽能熱水器 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'rad') + hdr(lt, 4.0, `自然循環靠${ts('對流', F.conv.txt)}`, '不用馬達', 'conv');
+    s += card(100, 666, 880, 310, '#fff', F.rad.col, 4, 22);
+    s += `<circle cx="170" cy="726" r="36" fill="#f5c400" stroke="${C.ink}" stroke-width="3"/>`;
+    [0, 1].forEach(i => s += `<path d="M216 ${756 + i * 34} q8 -10 16 0 t16 0 t16 0 t16 0" fill="none" stroke="${F.rad.col}" stroke-width="4"/>`);
+    s += `<path d="M260 930 L520 830 L536 856 L276 956z" fill="#2b2b30" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<path d="M300 925 l210 -80 M310 940 l210 -80" stroke="#6b6b75" stroke-width="2"/>`;
+    s += `<rect x="580" y="700" width="260" height="90" rx="45" fill="${F.conv.light}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<path d="M528 838 L610 790" stroke="${F.rad.col}" stroke-width="8" stroke-linecap="round"/><path d="M600 782 l18 4 l-8 16z" fill="${F.rad.col}"/>`;
+    s += `<path d="M810 790 V950 H290 V944" fill="none" stroke="${F.conv.col}" stroke-width="8" stroke-linejoin="round"/><path d="M460 940 l-16 10 l16 10z" fill="${F.conv.col}"/>`;
+    const num = (x, y, n, col) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff" stroke="${col}" stroke-width="4"/>` + T(x, y + 9, n, 24, col);
+    s += num(400, 846, '1', F.rad.col) + num(560, 760, '2', F.rad.col) + num(860, 880, '3', F.conv.col);
+    const steps = [
+      [`① 集熱板${ts('深色', F.rad.txt)}吸收${ts('輻射', F.rad.txt)}熱`, 'rad', 992, 1.0],
+      [`② 熱水密度小 → ${ts('上升', F.conv.txt)}流進儲水桶`, 'conv', 1072, 2.0],
+      [`③ 桶底冷水密度大 → ${ts('下沉', F.conv.txt)}回集熱板`, 'conv', 1152, 3.0],
+    ];
+    steps.forEach(([txt, kind, y, at]) => {
+      s += fadeIn(lt, at, card(100, y, 880, 70, F[kind].light, F[kind].col, 3.5, 16) + T(130, y + 46, txt, 26, C.ink, 'start'));
+    });
+    s += caption(lt, '熱水器', F.conv.col, [
+      { at: 1.0, segs: [['輻射吸熱']] },
+      { at: 2.0, segs: [['＋'], seg('conv', '對流', 2.0), ['循環']] }
+    ]);
+    return s;
+  }},
+
+  // P10 保溫瓶與窯烤披薩 (10s)
+  { dur: 10, f(lt) {
+    let s = mini(lt, 'all') + hdr(lt, 3.6, `也能${ts('保冰', F.ins.txt)}`, '（冰桶、悶燒鍋同理）', 'ins');
+    s += card(100, 666, 880, 316, '#fff', F.ins.col, 4, 22);
+    s += thermos(lt, { x: 150, y: 686, sc: 1 });
+    const rows = [
+      ['塑膠瓶蓋', '減少傳導、阻隔對流', 700, 304, 704, .6],
+      ['真空夾層', `沒有介質，防止${ts('傳導和對流', F.ins.txt)}`, 800, 336, 850, 1.4],
+      ['光滑鏡面', `減少${ts('輻射', F.rad.txt)}`, 900, 278, 920, 2.2],
+    ];
+    rows.forEach(([nm, desc, y, px, py, at]) => {
+      s += fadeIn(lt, at, `<path d="M${px} ${py} L420 ${y}" stroke="${C.ink}" stroke-width="2.5"/>` + X(px, py) +
+        pillL(424, y, nm, 'ins', 24) + T(424, y + 50, desc, 24, C.ink, 'start'));
+    });
+    s += fadeIn(lt, 4.6, card(100, 998, 880, 232, F.cond.light, F.cond.col, 4, 22) +
+      pillL(120, 1036, '窯烤披薩', 'cond', 24) +
+      `<path d="M140 1210 v-60 a90 80 0 0 1 180 0 v60z" fill="#d9925a" stroke="${C.ink}" stroke-width="4"/><rect x="276" y="1066" width="22" height="50" fill="#a86a3a" stroke="${C.ink}" stroke-width="3"/>` +
+      `<path d="M190 1210 v-34 a40 36 0 0 1 80 0 v34z" fill="#3b2f2a"/><path d="M216 1206 q-8 -14 4 -26 q6 12 10 4 q10 12 2 22z" fill="${F.cond.col}"/>` +
+      T(360, 1086, `煙囪通風＝${ts('對流', F.conv.txt)}`, 24, C.ink, 'start') +
+      T(360, 1130, `柴火和窯壁＝${ts('輻射', F.rad.txt)}`, 24, C.ink, 'start') +
+      T(360, 1174, `窯底烤餅皮＝${ts('傳導', F.cond.txt)}`, 24, C.ink, 'start') +
+      T(360, 1216, `手持非接觸溫度計＝${ts('輻射', F.rad.txt)}`, 24, C.ink, 'start'));
+    s += caption(lt, '保溫瓶', F.ins.col, [
+      { at: .6, segs: [['擋住傳導對流']] },
+      { at: 2.2, segs: [seg('ins', '和輻射', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const Xm = ` ${ts('✘', C.exc)}`, R = w => ts(w, C.exc);
+    const traps = [
+      ['陷阱一', `輻射${R('只在真空')}中發生${Xm}`, `只是${R('不需要')}介質，空氣中也會`, .2],
+      ['陷阱二', `太陽的熱靠${R('對流')}到地球${Xm}`, `靠${R('輻射')}`, 1.2],
+      ['陷阱三', `暖氣裝${R('天花板')}比較好${Xm}`, `暖爐要${R('放低')}`, 2.2],
+      ['陷阱四', `白衣服涼是${R('吸收冷氣')}${Xm}`, `淺色${R('反射')}輻射熱`, 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, l1, l2, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 40, hd, 'exc', 24) +
+        T(242, y + 50, l1, 24, C.ink, 'start') +
+        T(122, y + 112, l2, 26, C.ink, 'start'));
+    });
+    s += popIn(lt, .6, flask2(0, 0, .40, 'surprise', lt), 925, 700);
+    s += popIn(lt, .6, warnSign(1.1), 894, 712);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['太陽的熱']] },
+      { at: 1.2, segs: [['靠'], ['輻射', C.exc, C.excL, 1.2]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = room(lt, { x: 110, y: 548, sc: .8, hl: 'all' });
+    s += thermos(lt, { x: 820, y: 556, sc: .7, mini: true });
+    const rows = [
+      ['方式', '特性', '介質', null],
+      ['傳導', '物質間直接接觸', '主要為固體', 'cond'],
+      ['對流', '物質流動', '主要為液體和氣體', 'conv'],
+      ['輻射', '不需介質', '真空也能', 'rad'],
+    ];
+    const cx = [100, 280, 600, 980];
+    rows.forEach(([a, b, c, key], i) => {
+      const y = 776 + i * 82, fill = key ? F[key].light : '#fff';
+      s += fadeIn(lt, .3 + i * .4, [0, 1, 2].map(j => `<rect x="${cx[j]}" y="${y}" width="${cx[j + 1] - cx[j]}" height="82" fill="${fill}" stroke="${C.ink}" stroke-width="3"/>`).join('') +
+        T((cx[0] + cx[1]) / 2, y + 52, a, 28, key ? F[key].txt : C.ink) + T((cx[1] + cx[2]) / 2, y + 52, b, 26, C.ink) + T((cx[2] + cx[3]) / 2, y + 52, c, 26, C.ink));
+    });
+    s += popIn(lt, 2.0, flask2(0, 0, .3, 'proud', lt), 540, 1190 - Math.max(0, Math.sin(lt * 7)) * 10);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 1, 1, 1, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '冷氣裝高', 76, C.ink);
+    s += text(540, 345, '暖爐為什麼放低？', 76, F.conv.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `冷氣裝高，暖爐${ts('為什麼放低', F.conv.txt)}？`, 50, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.conv.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜5-4 熱的傳播方式';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

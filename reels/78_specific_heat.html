@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>78 夏天沙灘燙腳，海水為什麼涼？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 78 夏天沙灘燙腳，海水為什麼涼？（5-2 熱量與比熱，12 頁）— 分鏡見 台詞/78_比熱_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  small: { name: '比熱小',      col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  big:   { name: '比熱大',      col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  m:     { name: '質量 M',      col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  dt:    { name: '溫度變化 ΔT', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+};
+const KEYS = ['small', 'big', 'm', 'dt'];
+const CHIPS = [['比熱', F.small.col], ['公式', F.m.col], ['應用', F.big.col], ['海陸', F.dt.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function strawhat(x, y, s, mood = 'happy', t = 0, hop = 0) {
+  const sh = `<g transform="translate(${x},${y - hop}) scale(${s})">
+    <ellipse cx="0" cy="-68" rx="82" ry="18" fill="#f3dfa6" stroke="${C.ink}" stroke-width="5"/>
+    <path d="M-42,-72 Q0,-116 42,-72 Z" fill="#f3dfa6" stroke="${C.ink}" stroke-width="5"/>
+    <rect x="-40" y="-80" width="80" height="10" fill="${F.small.col}"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t, hop }) + sh;
+}
+
+function beach(lt, o = {}) {
+  const y = o.y != null ? o.y : 720, xOff = o.x || 0, sc = o.s || 1, time = o.time || 'day';
+  const sky = time === 'night' ? '#2e3f66' : '#dde9f6';
+  const sandH = time === 'night' ? 32 : time === 'rise' ? Math.min(92, 30 + lt * 12) : 92;
+  const seaH = time === 'night' ? 56 : time === 'rise' ? Math.min(54, 30 + lt * 4) : 48;
+  const fs = Math.max(22, Math.ceil(20 / sc));
+  let s = `<g transform="translate(${xOff},${y}) scale(${sc})">`;
+  s += `<rect x="130" y="-110" width="820" height="220" rx="22" fill="${sky}" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<circle cx="860" cy="-64" r="24" fill="${time === 'night' ? '#ffeaa7' : '#f0d26a'}"/>`;
+  s += `<rect x="132" y="10" width="410" height="98" rx="12" fill="#f3dfa6"/>`;
+  s += `<rect x="540" y="10" width="408" height="98" rx="12" fill="${F.big.light}"/>`;
+  s += T(310, 86, '沙灘 (比熱小)', fs, F.small.txt) + T(740, 86, '海水 (比熱大)', fs, F.big.txt);
+  s += `<rect x="296" y="-86" width="16" height="100" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="300" y="${14 - sandH}" width="8" height="${sandH}" fill="${F.small.col}"/>`;
+  s += `<rect x="726" y="-86" width="16" height="100" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="730" y="${14 - seaH}" width="8" height="${seaH}" fill="${F.big.col}"/>`;
+  return s + `</g>`;
+}
+
+function formula(lt, o = {}) {
+  if (o.big) {
+    let s = card(180, 560, 720, 180, '#fff', F.m.col, 5, 24);
+    s += T(540, 646, `H ＝ ${ts('M', F.m.txt)} × ${ts('S', F.big.txt)} × ${ts('ΔT', F.dt.txt)}`, 52, C.ink);
+    s += T(540, 706, '熱量 ＝ 質量 × 比熱 × 溫度變化', 24, C.mute);
+    return s;
+  }
+  return card(660, 544, 320, 72, '#fff', F.m.col, 3.5, 16) +
+    T(820, 590, `H ＝ ${ts('M', F.m.txt)} × ${ts('S', F.big.txt)} × ${ts('ΔT', F.dt.txt)}`, 28, C.ink);
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += `<defs><clipPath id="p1clip"><rect x="140" y="600" width="800" height="590" rx="24"/></clipPath></defs>`;
+    s += `<g clip-path="url(#p1clip)">`;
+    s += `<rect x="140" y="600" width="800" height="590" fill="#f2f7fc"/>`;
+    // 烈日
+    const rot = lt * 20;
+    s += `<g transform="translate(830,700) rotate(${rot.toFixed(1)})">${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="-62" x2="0" y2="-84" stroke="#f0b52a" stroke-width="6" stroke-linecap="round" transform="rotate(${i * 30})"/>`).join('')}</g>`;
+    s += `<circle cx="830" cy="700" r="48" fill="#ffd24c" stroke="${C.ink}" stroke-width="4"/>`;
+    // 海（右）：會動的浪
+    s += `<path d="M600 900 L940 860 L940 1190 L660 1190 Z" fill="#a9cdee"/>`;
+    [0, 1, 2, 3].forEach(i => {
+      const yy = 930 + i * 60, ph = Math.sin(lt * 3 + i) * 14, x0 = 640 + i * 14 + ph;
+      s += `<path d="M${x0} ${yy} q25 -18 50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="${F.big.col}" stroke-width="5" stroke-linecap="round"/>`;
+    });
+    // 沙灘（左）
+    s += `<path d="M140 960 Q340 920 600 900 L660 1190 L140 1190 Z" fill="#f3dfa6"/>`;
+    s += `<path d="M140 960 Q340 920 600 900 L660 1190" fill="none" stroke="#d9b86a" stroke-width="4"/>`;
+    // 沙上冒熱線
+    const wob = Math.sin(lt * 5) * 5;
+    [210, 300, 520, 580].forEach((x, i) => {
+      const y0 = 1090 + (i % 2) * 30;
+      s += `<path d="M${x} ${y0} q${-10 + wob} -20 0 -40 q${10 - wob} -20 0 -40" fill="none" stroke="${F.small.col}" stroke-width="5" stroke-linecap="round"/>`;
+    });
+    s += `</g>`;
+    // 小碳戴草帽、赤腳在沙上跳，腳下熱線
+    const hop = Math.abs(Math.sin(lt * 6)) * 40;
+    s += `<path d="M380 1132 q-8 -16 0 -32 M420 1136 q-8 -16 0 -32 M460 1132 q-8 -16 0 -32" fill="none" stroke="${F.small.col}" stroke-width="5" stroke-linecap="round"/>`;
+    s += strawhat(420, 1110, .75, 'surprise', lt, hop);
+    s += caption(lt, '封面', F.big.col, [
+      { at: .4, segs: [['沙灘燙腳']] },
+      { at: 1.0, segs: [['海水'], seg('big', '為什麼涼', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 謎題 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 426, 210, '#fff', F.m.col, 4, 22);
+    s += pill(313, 594, '① 滿壺 vs 半壺水', 'm', 22) + T(313, 668, '一壺滿滿的水要很久才沸騰', 22, C.ink) + T(313, 714, '半壺水卻很快？', 22, F.m.txt);
+
+    s += fadeIn(lt, .8, card(554, 540, 426, 210, '#fff', F.big.col, 4, 22) +
+      pill(767, 594, '② 沙灘 vs 海水', 'big', 22) +
+      T(767, 668, '沙灘晒到燙腳', 22, F.small.txt) + T(767, 714, '海水卻依然涼涼的？', 22, F.big.txt));
+
+    s += fadeIn(lt, 1.4, beach(lt, { y: 884, time: 'rise' }));
+
+    s += fadeIn(lt, 2.8, card(100, 1016, 880, 214, F.big.light, F.big.col, 4, 22) +
+      T(540, 1094, '答案一個看「質量」（水越多越難升溫）', 25, F.m.txt) +
+      T(540, 1154, '另一個就看物質天生的「比熱」大小！', 26, F.big.txt));
+
+    s += caption(lt, '謎題', F.big.col, [
+      { at: .6, segs: [['一個看質量']] },
+      { at: 2.0, segs: [['一個看'], seg('big', '比熱', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 比熱定義與小杯vs大桶 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 560, 230, '#fff', F.small.col, 4, 22);
+    s += pillL(122, 588, '什麼是比熱 (S)？', 'small', 21);
+    s += T(122, 650, '使 1 公克物質上升或下降 1℃', 23, C.ink, 'start');
+    s += T(122, 694, '所需吸收或放出的熱量！', 23, F.small.txt, 'start');
+    s += T(122, 740, '單位：cal / (g·℃)', 22, C.mute, 'start');
+    s += formula(lt);
+
+    s += fadeIn(lt, 1.6, card(100, 794, 426, 436, F.small.light, F.small.col, 4, 24) +
+      pill(313, 854, '比熱小（小杯子）', 'small', 24) +
+      T(313, 960, '裝一點熱量溫度就飆升', 24, C.ink) +
+      T(313, 1020, '易升易降、脾氣暴躁！', 24, F.small.txt) +
+      T(313, 1110, '代表：沙、鐵、銅', 22, C.mute) +
+      card(554, 794, 426, 436, F.big.light, F.big.col, 4, 24) +
+      pill(767, 854, '比熱大（大水桶）', 'big', 24) +
+      T(767, 960, '要裝很多熱量才升一點點', 24, C.ink) +
+      T(767, 1020, '難升難降、脾氣溫和！', 24, F.big.txt) +
+      T(767, 1110, '代表：水 (比熱 1.0)', 22, C.mute));
+
+    s += caption(lt, '比熱', F.small.col, [
+      { at: .6, segs: [['1 g 升 1℃']] },
+      { at: 2.0, segs: [['要的'], seg('small', '熱量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 H=MSΔT 公式解析 (10s)
+  { dur: 10, f(lt) {
+    let s = formula(lt, { big: true });
+    s += fadeIn(lt, 1.2, card(100, 764, 880, 110, F.dt.light, F.dt.col, 4, 20) +
+      T(540, 828, '注意：ΔT 是「溫度變化量」（高溫 − 低溫），不是原來的溫度！', 24, F.dt.txt));
+
+    s += fadeIn(lt, 2.2, card(100, 896, 426, 334, '#fff', F.m.col, 4, 22) +
+      pill(313, 954, '同物質（比熱 S 相同）', 'm', 22) +
+      T(313, 1044, '熱量相同時：', 23, C.ink) +
+      T(313, 1104, '質量 (M) 越大 → ΔT 越小', 24, F.m.txt) +
+      T(313, 1164, '（滿壺比半壺難煮滾）', 21, C.mute) +
+      card(554, 896, 426, 334, '#fff', F.big.col, 4, 22) +
+      pill(767, 954, '同質量 (M 相同)', 'big', 22) +
+      T(767, 1044, '熱量相同時：', 23, C.ink) +
+      T(767, 1104, '比熱 (S) 越大 → ΔT 越小', 24, F.big.txt) +
+      T(767, 1164, '（海水比沙難升溫）', 21, C.mute));
+
+    s += caption(lt, '公式', F.dt.col, [
+      { at: .6, segs: [['H＝M×S']] },
+      { at: 2.0, segs: [seg('dt', '×ΔT', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 折線斜率判讀例題 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.big.col, 4, 24);
+    s += `<line x1="220" y1="810" x2="860" y2="810" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<line x1="220" y1="580" x2="220" y2="810" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<line x1="220" y1="810" x2="620" y2="600" stroke="${F.small.col}" stroke-width="5"/>` + T(636, 610, 'A (陡)', 22, F.small.txt, 'start');
+    s += `<line x1="220" y1="810" x2="780" y2="710" stroke="${F.big.col}" stroke-width="5"/>` + T(796, 718, 'B (緩)', 22, F.big.txt, 'start');
+    s += T(540, 842, '橫軸：加熱時間（提供熱量）｜ 縱軸：上升溫度', 20, C.mute);
+
+    s += fadeIn(lt, 1.4, card(100, 882, 426, 200, F.m.light, F.m.col, 4, 22) +
+      pill(313, 932, '① 若 A、B 都是水', 'm', 21) +
+      T(313, 1004, '升溫較少的 B', 23, C.ink) + T(313, 1048, '代表「質量比較大」！', 23, F.m.txt) +
+      card(554, 882, 426, 200, F.big.light, F.big.col, 4, 22) +
+      pill(767, 932, '② 若 A、B 質量相同', 'big', 21) +
+      T(767, 1004, '升溫較少的 B', 23, C.ink) + T(767, 1048, '代表「比熱比較大」！', 23, F.big.txt));
+
+    s += fadeIn(lt, 2.8, card(100, 1104, 880, 126, '#fff', C.ink, 4, 22) +
+      T(540, 1176, '口訣：同一加熱時間，斜線越陡 → 升溫快 → 比熱越小（或質量越小）！', 23, F.small.txt));
+
+    s += caption(lt, '例題', F.big.col, [
+      { at: .6, segs: [['升溫少的']] },
+      { at: 2.0, segs: [seg('big', '比熱大', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 常見物質比熱表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.big.col, 4, 24);
+    s += T(540, 594, '常見物質比熱表 [單位：cal / (g·℃)]', 24, C.ink);
+    const tbl = [['鐵', '0.107', 'small'], ['沙', '≒0.2', 'small'], ['玻璃', '0.2', 'neutral'], ['甘油', '0.58', 'neutral'], ['海水', '0.93', 'big'], ['水', '1.0', 'big']];
+    tbl.forEach(([nm, v, kind], i) => {
+      const bx = 122 + i * 140;
+      const bg = kind === 'neutral' ? '#f5f5f5' : F[kind].light, col = kind === 'neutral' ? C.ink : F[kind].col, txt = kind === 'neutral' ? C.ink : F[kind].txt;
+      s += card(bx, 624, 128, 174, bg, col, 3, 14) + T(bx + 64, 684, nm, 24, C.ink) + T(bx + 64, 750, v, 24, txt);
+    });
+
+    s += fadeIn(lt, 1.4, card(100, 852, 880, 140, F.big.light, F.big.col, 4, 22) +
+      T(540, 908, '水的比熱 (1.0) 比大多數物質都大！', 25, F.big.txt) +
+      T(540, 958, '吸收同樣熱量升溫少；放出同樣熱量降溫也少！', 23, C.ink));
+
+    s += fadeIn(lt, 2.6, card(100, 1014, 426, 216, '#fff', F.small.col, 4, 22) +
+      pill(313, 1068, '比熱小（易升易降）', 'small', 22) +
+      T(313, 1144, '沙、金屬、溫度計液體', 23, C.ink) + T(313, 1190, '溫度反應超靈敏！', 22, F.small.txt) +
+      card(554, 1014, 426, 216, '#fff', F.big.col, 4, 22) +
+      pill(767, 1068, '比熱大（難升難降）', 'big', 22) +
+      T(767, 1144, '水 (1.0)、海水 (0.93)', 23, C.ink) + T(767, 1190, '最穩定的保溫與冷卻劑！', 22, F.big.txt));
+
+    s += caption(lt, '比熱表', F.big.col, [
+      { at: .6, segs: [['水的比熱']] },
+      { at: 2.0, segs: [seg('big', '1.0 最大', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 生活中的比熱應用 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 汽車水箱與工廠冷卻', '利用「水比熱大」吸收大量熱能卻不會升溫太快，保護引擎與機械！', 'big', .4],
+      ['② 自助餐保溫臺熱水層', '菜盤底下裝「熱水」，因為水比熱大、降溫慢，可以長時間保溫！', 'big', 1.6],
+      ['③ 糖炒栗子加「小石子」', '石子「比熱小」，溫度容易升高，翻炒時緊緊包住栗子讓它受熱均勻！', 'small', 2.8],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 24) +
+        T(126, y + 128, desc, 22, C.ink, 'start'));
+    });
+    s += caption(lt, '應用', F.big.col, [
+      { at: .6, segs: [['冷卻保暖']] },
+      { at: 2.0, segs: [['都靠'], seg('big', '水', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 海洋調節氣候：沿海 vs 內陸 (10s)
+  { dur: 10, f(lt) {
+    let s = beach(lt, { y: 650, x: 36, s: .5, time: 'day' }) + beach(lt, { y: 650, x: 504, s: .5, time: 'night' });
+    s += T(313, 570, '白天：沙熱水涼', 21, F.small.txt) + T(767, 570, '夜晚：沙冷、水比沙暖', 21, F.big.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 740, 880, 102, F.big.light, F.big.col, 4, 20) +
+      T(540, 800, '海洋約占地表 70%！海水比熱大調節氣溫 → 沿海溫差比內陸小', 24, F.big.txt));
+
+    s += fadeIn(lt, 2.2, card(100, 862, 880, 244, '#fff', C.ink, 4, 22) +
+      T(540, 912, '澳洲城市年均溫比較（1 月夏 vs 7 月冬）', 22, C.ink) +
+      card(130, 938, 820, 68, F.big.light, F.big.col, 2.5, 14) + T(540, 982, '洛坎普頓（沿海）：1月 27.2℃ ｜ 7月 16.6℃ → 溫差僅 10.6℃', 22, F.big.txt) +
+      card(130, 1020, 820, 68, F.small.light, F.small.col, 2.5, 14) + T(540, 1064, '愛麗絲泉（內陸）：1月 29.1℃ ｜ 7月 12.0℃ → 溫差高達 17.1℃', 22, F.small.txt));
+
+    s += fadeIn(lt, 3.0, card(100, 1126, 880, 104, F.small.light, F.small.col, 3.5, 20) +
+      T(540, 1188, '沙漠日夜溫差極大 → 正是因為沙子「比熱小」（白天爆熱、晚上爆冷）！', 23, F.small.txt));
+
+    s += caption(lt, '海陸', F.big.col, [
+      { at: .6, segs: [['沿海溫差']] },
+      { at: 2.0, segs: [['比內陸'], seg('big', '小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 比例計算題四題 (10s)
+  { dur: 10, f(lt) {
+    let s = formula(lt);
+    const cards = [
+      ['① 甲 100 g 升 20℃ 要 120 秒', '乙 300 g 升 10℃ → 120×3×(1/2) ＝ 180 秒', 'm', 626, .4],
+      ['② 甲 200 g 升 30℃ 要 100 秒', '乙 400 g 加熱 300 秒 → 30×3÷2 ＝ 45℃', 'dt', 782, 1.3],
+      ['③ 三鋁塊 −10/10/30℃→50℃', '吸熱相同 ΔT＝60:40:20 → 質量比 2：3：6', 'm', 938, 2.2],
+      ['④ 三杯水同時間 ΔT 1:2:3', 'M 比＝6：3：2；B 每分升 2.5℃，25→100℃ 要 30 分', 'big', 1094, 3.1],
+    ];
+    cards.forEach(([hd, desc, kind, y, at]) => {
+      s += fadeIn(lt, at, card(100, y, 880, 138, '#fff', F[kind].col, 3.5, 18) +
+        pillL(122, y + 42, hd, kind, 20) +
+        T(122, y + 104, desc, 21, C.ink, 'start'));
+    });
+
+    s += caption(lt, '計算', F.m.col, [
+      { at: .6, segs: [['熱量相同']] },
+      { at: 2.0, segs: [['M 和 ΔT '], seg('m', '反比', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 觀念比較四題 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 比較鋁和銅的比熱', '必須加熱「相同質量」，升溫較快的比熱較小！（與體積、熔點無關）', 'small', .3],
+      ['② 比較兩液體比熱實驗', '「不需要體積相同」！只需質量、加熱方法、環境條件相同', 'm', 1.2],
+      ['③ 甲:乙 質量 3:2', '加熱同時間 ΔT 甲:乙＝2:3（甲線較平緩）；加熱到 40℃ 甲吸熱多', 'big', 2.1],
+      ['④ 同質量吸同熱量', 'A 升溫比玻璃 (0.2) 少 → 比熱大於 0.2，可能是鋁 (0.217)！', 'big', 3.0],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 172;
+      s += fadeIn(lt, at, card(100, y, 880, 152, '#fff', F[kind].col, 3.5, 20) +
+        pillL(122, y + 44, hd, kind, 21) +
+        T(122, y + 110, desc, 21, C.ink, 'start'));
+    });
+
+    s += caption(lt, '觀念', F.dt.col, [
+      { at: .6, segs: [['比熱和']] },
+      { at: 2.0, segs: [seg('dt', '體積無關', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱與過熱水蒸氣 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', ['ΔT 代入「原來的溫度」✘', '要用變化量'], .2],
+      ['陷阱二', ['比熱大就「吸熱多」✘ 吸多少看加熱多久；', '比熱大只代表溫度變化小'], 1.2],
+      ['陷阱三', ['加熱很久溫度一定很高 ✘', '還要看質量和比熱'], 2.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 62, desc[0], 20, C.ink, 'start') + T(264, y + 108, desc[1], 20, F.big.txt, 'start'));
+    });
+    s += strawhat(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.1), 873, 708);
+
+    s += fadeIn(lt, 3.2, card(100, 1064, 880, 166, F.dt.light, F.dt.col, 4, 22) +
+      pillL(126, 1112, '烘烤爐：過熱水蒸氣', 'dt', 21) +
+      T(126, 1166, '水蒸氣比熱 0.48 ＞ 空氣 0.17，300℃ 烤得更快且帶走鹽分', 22, C.ink, 'start') +
+      T(126, 1208, '100 g 從 300℃ 降到 100℃ 放出 ＝ 100×0.48×200 ＝ 9600 卡！', 21, F.dt.txt, 'start'));
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['比熱大']] },
+      { at: 2.0, segs: [['不等於', C.exc, C.excL, 2.0], ['吸熱多']] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = beach(lt, { y: 720, x: 10, s: .66, time: 'day' }) + formula(lt);
+
+    const sum = [
+      ['比熱', ['1 g 升 1℃ 的熱量，', 'cal／(g．℃)'], 'small', 100, 864, .3],
+      ['公式', ['H＝M×S×ΔT，', 'ΔT 是變化量'], 'm', 554, 864, .8],
+      ['水比熱大', ['1.0，冷卻、保溫、', '沿海溫差小'], 'big', 100, 1044, 1.3],
+      ['比熱小', ['沙、金屬、石子：', '易升易降'], 'dt', 554, 1044, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 164, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 44, hd, kind, 22) +
+        desc.map((d, j) => T(x + 20, y + 100 + j * 40, d, 21, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, strawhat(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 900, 760);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 1, 1, 2, 2, 3, 1, 1, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '夏天沙灘燙腳', 76, C.ink);
+    s += text(540, 345, '海水為什麼涼？', 76, F.big.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `夏天沙灘燙腳，海水${ts('為什麼涼', F.big.txt)}？`, 50, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.big.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜5-2 熱量與比熱';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

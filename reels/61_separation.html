@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>61 混在一起，怎麼分開？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 61 混在一起，怎麼分開？（2-1 認識物質，12 頁）— 分鏡見 台詞/61_混合物分離_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  salt:  { name: '食鹽', col: '#9a9aa6', txt: '#5f5f6b', light: '#efeff3', body: '#ffffff', dark: '#5f5f6b' },
+  sand:  { name: '沙子', col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+  water: { name: '水',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  dye:   { name: '色素', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['salt', 'sand', 'water', 'dye'];
+const ROUTE = ['①溶解', '②過濾', '③蒸發', '④結晶'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function funnelHat(x, y, s, mood = 'happy', t = 0) {
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <polygon points="-58,-56 58,-56 12,-96 -12,-96" fill="#e5eef7" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="-8" y="-120" width="16" height="24" rx="4" fill="#e5eef7" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + hat;
+}
+
+function routeStrip(act) {
+  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  ROUTE.forEach((nm, j) => {
+    const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
+    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.water.light : '#f5f1ea'}" stroke="${on ? F.water.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 574, nm, 26, on ? F.water.txt : '#a89c8e');
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(320, 740, 440, 260, '#f7f1e6', F.sand.col, 4, 24);
+    for (let i = 0; i < 12; i++) {
+      s += `<circle cx="${380 + (i % 4) * 80}" cy="${820 + Math.floor(i / 4) * 52}" r="14" fill="#fff" stroke="${F.salt.col}" stroke-width="3"/>`;
+      s += `<circle cx="${418 + (i % 4) * 76}" cy="${836 + Math.floor(i / 4) * 48}" r="14" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3"/>`;
+    }
+    s += T(540, 710, '？', 68, F.sand.txt);
+    s += funnelHat(200, 1100, .44, 'surprise', lt);
+    s += caption(lt, '封面', F.sand.col, [
+      { at: .4, segs: [['混在一起']] },
+      { at: 1.0, segs: [seg('sand', '怎麼分開', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 純物質 vs 混合物 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 426, 676, '#fff', '#4a9a5a', 4, 24);
+    s += pill(313, 592, '純物質', 'ok', 26);
+    s += T(313, 660, '只由「一種」物質組成', 25, '#357a44');
+    [['乾冰', '固態二氧化碳', 760], ['純水', '蒸餾水', 900], ['銀', '純金屬銀', 1040]].forEach(([nm, sub, y], i) => {
+      s += fadeIn(lt, .4 + i * .5, card(134, y, 358, 116, '#dff0e2', '#4a9a5a', 3.5, 18) +
+        T(313, y + 48, nm, 26, '#357a44') + T(313, y + 90, sub, 21, C.ink));
+    });
+
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', '#e07a2a', 4, 24) +
+      pill(767, 592, '混合物', 'sand', 26) +
+      T(767, 660, '由「兩種以上」純物質混合', 24, '#b05a14'));
+    [['生理食鹽水', '食鹽 ＋ 水', 780], ['柳橙汁', '醣類・多種礦物質・水', 950]].forEach(([nm, sub, y], i) => {
+      s += fadeIn(lt, 1.8 + i * .5, card(588, y, 358, 136, '#fbe6d4', '#e07a2a', 3.5, 18) +
+        T(767, y + 54, nm, 25, '#b05a14') + T(767, y + 98, sub, 20, C.ink));
+    });
+
+    s += caption(lt, '分類', '#4a9a5a', [
+      { at: .6, segs: [['一種＝純物質']] },
+      { at: 2.0, segs: [['兩種以上＝'], ['混合物', '#b05a14', '#fbe6d4']] }
+    ]);
+    return s;
+  }},
+
+  // P3 沸點與混合物性質 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', C.ink, 4, 24);
+    s += T(540, 582, '一大氣壓下加熱比較沸點：', 24, C.ink);
+    const cups = [
+      ['純水', '100℃', 'water', 240, .3],
+      ['食鹽 × 2', '約 101℃', 'salt', 540, 1.1],
+      ['食鹽 × 4', '約 102℃', 'salt', 840, 1.9],
+    ];
+    cups.forEach(([nm, temp, kind, x, at]) => {
+      s += fadeIn(lt, at, card(x - 110, 616, 220, 214, F[kind].light, F[kind].col, 3.5, 18) +
+        T(x, 680, nm, 24, C.ink) + pill(x, 760, temp, kind, 22));
+    });
+
+    s += fadeIn(lt, 2.6, card(100, 882, 880, 140, '#fbe6d4', '#e07a2a', 4, 22) +
+      T(540, 938, `純物質有${ts('一定的特性', '#357a44')}`, 26, C.ink) +
+      T(540, 988, `混合物的性質會隨${ts('混合比例', '#b05a14')}而改變！`, 26, C.ink));
+
+    s += fadeIn(lt, 3.6, card(100, 1044, 880, 172, '#fff', C.ink, 4, 22) +
+      pillL(126, 1094, '常見分類練習', 'neutral', 22) +
+      T(126, 1152, `• 純物質：${ts('蒸餾水', F.water.txt)}　｜　混合物：空氣、醬油、氣泡水、糖水、${ts('沙子', F.sand.txt)}`, 22, C.ink, 'start'));
+
+    s += caption(lt, '沸點', F.water.col, [
+      { at: .6, segs: [['混合物的性質']] },
+      { at: 2.0, segs: [['隨'], ['比例', '#b05a14', '#fbe6d4'], ['改變']] }
+    ]);
+    return s;
+  }},
+
+  // P4 濾紙原理與摺法 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 270, '#fff', F.sand.col, 4, 24);
+    s += pillL(126, 586, '濾紙過濾原理（纖維孔隙放大）', 'sand', 22);
+    s += `<line x1="500" y1="620" x2="500" y2="790" stroke="${F.sand.col}" stroke-width="8" stroke-dasharray="18 14"/>`;
+    s += `<circle cx="330" cy="690" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>
+          <circle cx="380" cy="740" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>`;
+    s += T(220, 720, '大顆粒(沙子)', 22, F.sand.txt) + T(220, 756, '卡在孔外！', 22, C.exc);
+    s += `<circle cx="620" cy="700" r="10" fill="${F.water.body}" stroke="${F.water.col}" stroke-width="2.5"/>
+          <circle cx="670" cy="730" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
+    s += T(790, 720, '小顆粒(水・食鹽)', 22, F.water.txt) + T(790, 756, '順利穿過！', 22, C.ok);
+
+    // 摺濾紙四格
+    s += fadeIn(lt, 1.4, card(100, 834, 880, 382, '#fff', F.water.col, 4, 24) +
+      pillL(126, 880, '濾紙摺法與裝法四步驟', 'water', 22));
+    const fold = [
+      ['① 對摺', '先摺成\n半圓形'],
+      ['② 再對摺', '摺成\n四分之一扇形'],
+      ['③ 外層撕一角', '讓濾紙貼\n更緊密'],
+      ['④ 滴蒸餾水潤溼', '讓濾紙貼緊\n漏斗內壁'],
+    ];
+    fold.forEach(([k1, v1], i) => {
+      const x = 124 + i * 214, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, 1.8 + i * .5, card(x, 932, 198, 250, F.water.light, F.water.col, 3, 16) +
+        pill(x + 99, 986, k1, 'water', 20) +
+        T(x + 99, 1076, l1, 20, C.ink) +
+        T(x + 99, 1116, l2, 20, F.water.txt));
+    });
+
+    s += caption(lt, '濾紙', F.sand.col, [
+      { at: .6, segs: [['小顆粒過得去']] },
+      { at: 2.0, segs: [seg('sand', '大顆粒', 2.0), ['留下']] }
+    ]);
+    return s;
+  }},
+
+  // P5 溶解與過濾 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip([0, 1]);
+    // 左：溶解
+    s += card(100, 616, 360, 440, '#fff', F.water.col, 4, 24);
+    s += pillL(124, 662, '① 溶解', 'water', 22);
+    s += `<rect x="190" y="720" width="180" height="190" rx="12" fill="${F.water.light}" stroke="${C.ink}" stroke-width="4"/>`;
+    if (lt < 2.2) s += `<circle cx="250" cy="870" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
+    s += `<circle cx="290" cy="876" r="12" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="2.5"/>`;
+    s += T(280, 964, lt < 2.2 ? '食鹽慢慢溶解中...' : '食鹽溶解看不見了！', 22, F.water.txt);
+
+    // 右：過濾三重點
+    s += fadeIn(lt, 1.2, card(484, 616, 496, 440, '#fff', F.sand.col, 4, 24) +
+      pillL(508, 662, '② 過濾操作三重點', 'sand', 22) +
+      card(508, 706, 448, 96, F.sand.light, F.sand.col, 3, 16) +
+      T(528, 762, `• 漏斗頸下端${ts('緊貼燒杯內壁', F.sand.txt)}（免濺起）`, 21, C.ink, 'start') +
+      card(508, 822, 448, 96, F.water.light, F.water.col, 3, 16) +
+      T(528, 878, '• 沿著玻璃棒慢慢倒入過濾液', 21, C.ink, 'start') +
+      card(508, 938, 448, 96, C.excL, C.exc, 3, 16) +
+      T(528, 994, `• 液面${ts('不超過', C.exc)}濾紙高度`, 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.0, card(100, 1078, 880, 138, F.sand.light, F.sand.col, 4, 22) +
+      T(540, 1132, '結果：沙子留在濾紙上、食鹽水通過濾紙', 25, F.sand.txt) +
+      T(540, 1178, `原理：靠物質的「${ts('顆粒大小', F.sand.txt)}」不同來分離！`, 24, C.ink));
+
+    s += caption(lt, '溶解過濾', F.sand.col, [
+      { at: .6, segs: [['過濾靠']] },
+      { at: 2.0, segs: [seg('sand', '顆粒大小', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 蒸發結晶 (10s)
+  { dur: 10, f(lt) {
+    let s = routeStrip([2, 3]);
+    s += card(100, 616, 880, 440, '#fff', F.water.col, 4, 24);
+    s += pillL(126, 662, '③ 蒸發結晶操作重點', 'water', 22);
+    const tips = [
+      ['蓋上漏斗或錶玻璃', '防止食鹽晶體噴濺', 'exc', .4],
+      ['水分蒸乾就熄火', '免得乾燒', 'water', 1.4],
+      ['降溫後才取下', '留下白色粉末＝食鹽晶體！', 'salt', 2.4],
+    ];
+    tips.forEach(([hd, desc, kind, at], i) => {
+      const y = 706 + i * 110;
+      s += fadeIn(lt, at, card(126, y, 828, 92, kind === 'exc' ? C.excL : F[kind].light, kind === 'exc' ? C.exc : F[kind].col, 3.5, 16) +
+        pillL(146, y + 46, hd, kind, 20) + T(400, y + 54, desc, 22, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.4, card(100, 1078, 880, 138, F.water.light, F.water.col, 4, 22) +
+      T(540, 1132, `原理：蒸發結晶靠物質的「${ts('沸點不同', F.water.txt)}」`, 24, C.ink) +
+      T(540, 1178, '補充：濾紙 vs 紗布 → 紗布孔大濾液較髒；濾紙孔徑較小效果較好', 21, C.mute));
+
+    s += caption(lt, '蒸發結晶', F.water.col, [
+      { at: .6, segs: [['蒸發結晶靠']] },
+      { at: 2.0, segs: [seg('water', '沸點不同', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 瓦盤晒鹽 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 140, F.water.light, F.water.col, 4, 24);
+    s += pillL(126, 586, '臺灣傳統瓦盤鹽田', 'water', 22);
+    s += T(540, 646, '最上層薄薄的結晶叫「鹽花」', 22, F.salt.txt);
+
+    const cards = [
+      ['① 17世紀引進日晒製鹽', '陳永華從福建引進：\n海水引進鹽田經日晒結晶', 100, 700, .4],
+      ['② 瓦盤 vs 土盤', '碎瓦片鋪底→食用鹽、吸熱快\n土盤→產工業用鹽', 554, 700, 1.4],
+      ['③ 約三週製程', '海水→大蒸發池→小蒸發池\n→結晶池（下雨用帆布蓋）', 100, 964, 2.4],
+      ['④ 轉型觀光鹽田', '2002 年結束 338 年晒鹽業\n轉型觀光文化', 554, 964, 3.4],
+    ];
+    cards.forEach(([hd, desc, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 244, '#fff', F.salt.col, 4, 22) +
+        pillL(x + 20, y + 48, hd, 'salt', 20) +
+        T(x + 213, y + 124, l1, 20, C.ink) +
+        T(x + 213, y + 168, l2, 20, F.water.txt));
+    });
+
+    s += caption(lt, '晒鹽', F.water.col, [
+      { at: .6, segs: [['晒鹽就是']] },
+      { at: 2.0, segs: [seg('water', '蒸發結晶', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 色層分析 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 190, '#fff', F.dye.col, 4, 24);
+    s += pillL(126, 584, '色層分析實驗步驟', 'dye', 22);
+    s += pill(226, 666, '① 濾紙畫棕色弧', 'dye', 20) + T(334, 674, '→', 24, C.ink) +
+         pill(474, 666, '② 剪開往背面摺90°', 'dye', 20) + T(614, 674, '→', 24, C.ink) +
+         pill(790, 666, '③ 浸入 0.5 cm 水中', 'water', 20);
+
+    // 濾紙分離圖
+    s += fadeIn(lt, 1.2, card(100, 752, 880, 260, F.dye.light, F.dye.col, 4, 24) +
+      T(540, 798, '水往上爬 → 棕色墨水慢慢分離成多條色帶！', 24, F.dye.txt) +
+      `<rect x="200" y="836" width="680" height="44" rx="10" fill="#e6b83c" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 866, '黃色帶', 20, C.ink) +
+      `<rect x="200" y="886" width="680" height="44" rx="10" fill="#e06666" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 916, '紅色帶', 20, '#fff') +
+      `<rect x="200" y="936" width="680" height="44" rx="10" fill="#6fa8dc" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 966, '藍色帶', 20, '#fff'));
+
+    s += fadeIn(lt, 2.8, card(100, 1034, 880, 182, '#fff', F.dye.col, 4, 24) +
+      T(126, 1084, `• 結論：水性色筆顏料是「${ts('混合物', F.dye.txt)}」`, 23, C.ink, 'start') +
+      T(126, 1134, `• 原理：不同色素和濾紙的${ts('吸附能力', F.dye.txt)}、和水的${ts('作用力', F.water.txt)}不同`, 22, C.ink, 'start') +
+      T(126, 1180, '• 補充：植物葉綠素含多種色素，也常用色層分析研究', 20, C.mute, 'start', 700));
+
+    s += caption(lt, '色層分析', F.dye.col, [
+      { at: .6, segs: [['一種顏色其實是']] },
+      { at: 2.0, segs: [seg('dye', '好幾種', 2.0), ['色素']] }
+    ]);
+    return s;
+  }},
+
+  // P9 生活中的分離與珍珠題 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 400, '#fff', F.sand.col, 4, 24);
+    s += pillL(124, 586, '① 過濾（顆粒大小）', 'sand', 22);
+    ['濾布分離豆渣與豆漿', '冷氣濾網擋灰塵', '水槽濾網擋食物殘渣', '撈網撈水餃', '咖啡濾紙'].forEach((t1, i) => {
+      s += fadeIn(lt, .4 + i * .35, T(140, 650 + i * 56, `• ${t1}`, 22, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 400, '#fff', F.water.col, 4, 24) +
+      pillL(578, 586, '② 其他物理性質差異', 'water', 22) +
+      T(578, 666, `• 磁鐵分開鐵粉與細沙 → ${ts('磁性', F.dye.txt)}`, 21, C.ink, 'start') +
+      T(578, 738, `• 海水曝晒得粗鹽 → ${ts('蒸發(沸點)', F.water.txt)}`, 21, C.ink, 'start') +
+      T(578, 810, `• 保麗龍球與彈珠 → 電風扇(${ts('輕重', F.sand.txt)})`, 21, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 962, 880, 254, F.sand.light, F.sand.col, 4, 24) +
+      pillL(126, 1008, '練習：大珍珠 1 cm、小珍珠 0.5 cm 怎麼分？', 'sand', 22) +
+      pill(240, 1086, '0.2 cm 濾網 ✘', 'exc', 21) +
+      pill(540, 1086, '1 cm 漏斗 ✘', 'exc', 21) +
+      pill(820, 1086, '0.7 cm 漏勺 ✔', 'ok', 22) +
+      T(540, 1164, '小珍珠(0.5 cm)漏下、大珍珠(1 cm)留在漏勺上！', 23, F.sand.txt));
+
+    s += caption(lt, '配對', F.sand.col, [
+      { at: .6, segs: [['看性質差異']] },
+      { at: 2.0, segs: [['選'], seg('sand', '分離方法', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題：甲乙丙分離 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 210, '#fff', C.ink, 4, 24);
+    const cols = [240, 480, 680, 880];
+    s += pill(cols[0], 584, '物質', 'neutral', 20) + pill(cols[1], 584, '甲', 'salt', 20) +
+         pill(cols[2], 584, '乙', 'water', 20) + pill(cols[3], 584, '丙', 'sand', 20);
+    s += T(cols[0], 644, '對水溶解情形', 20, C.ink) + T(cols[1], 644, '可溶', 21, F.water.txt) +
+         T(cols[2], 644, '可溶', 21, F.water.txt) + T(cols[3], 644, '難溶', 21, F.sand.txt);
+    s += `<line x1="120" y1="670" x2="960" y2="670" stroke="#ece4d8" stroke-width="2"/>`;
+    s += T(cols[0], 714, '沸點', 20, C.ink) + T(cols[1], 714, '1465℃', 21, C.ink) +
+         T(cols[2], 714, '238℃', 21, F.water.txt) + T(cols[3], 714, '340℃', 21, C.ink);
+
+    s += fadeIn(lt, 1.4, card(100, 772, 880, 240, F.water.light, F.water.col, 4, 24) +
+      pillL(126, 818, '分離流程兩步驟', 'water', 22) +
+      pill(210, 896, '甲乙丙混合物', 'neutral', 20) + T(320, 904, '→', 24, C.ink) +
+      pill(440, 896, '① 加水過濾', 'sand', 20) + T(550, 904, '→', 24, C.ink) +
+      pill(646, 896, '分出丙', 'sand', 20) +
+      T(540, 968, `② 加熱濾液（高於 238℃、低於 1465℃）→ ${ts('乙汽化飛走，留下甲', F.water.txt)}！`, 23, C.ink));
+
+    s += fadeIn(lt, 3.0, card(100, 1034, 880, 182, '#fff', F.sand.col, 4, 24) +
+      pill(200, 1090, '食鹽＋沙子', 'neutral', 22) + T(304, 1098, '→', 24, C.ink) +
+      pill(400, 1090, '加水過濾', 'sand', 22) + T(496, 1098, '→', 24, C.ink) +
+      pill(590, 1090, '分出沙子', 'sand', 22) + T(686, 1098, '→', 24, C.ink) +
+      pill(790, 1090, '蒸發得鹽', 'water', 22) +
+      T(540, 1170, `${ts('過濾', F.sand.txt)}分出沙子、${ts('蒸發結晶', F.water.txt)}分出食鹽`, 26, C.ink));
+
+    s += caption(lt, '會考題', F.water.col, [
+      { at: .6, segs: [['先過濾']] },
+      { at: 2.0, segs: [['再'], seg('water', '加熱', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '沙子是' + ts('混合物', C.exc) + '，不是純物質'],
+      ['陷阱二', '過濾、蒸發都' + ts('沒有', C.exc) + '產生新物質，全都是' + ts('物理變化', F.water.txt)],
+      ['陷阱三', '過濾靠顆粒大小、蒸發結晶靠' + ts('沸點', F.water.txt) + '、磁鐵靠磁性，別配錯'],
+      ['陷阱四', '加熱濾液要' + ts('蓋錶玻璃', C.exc) + '、' + ts('蒸乾就熄火', F.water.txt)],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166;
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) + T(246, y + 78, txt, 20, C.ink, 'start'));
+    });
+    s += funnelHat(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['過濾、蒸發']] },
+      { at: 2.0, segs: [['都是'], ['物理變化', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = routeStrip('all');
+    s += card(100, 616, 880, 180, '#fff', C.ink, 4, 24);
+    s += pill(200, 706, '食鹽＋沙子', 'neutral', 22) + T(304, 714, '→', 24, C.ink) +
+         pill(400, 706, '加水過濾', 'sand', 22) + T(496, 714, '→', 24, C.ink) +
+         pill(590, 706, '分出沙子', 'sand', 22) + T(686, 714, '→', 24, C.ink) +
+         pill(790, 706, '蒸發得鹽', 'water', 22);
+    s += funnelHat(930, 710, .38, 'happy', lt);
+
+    const items = [
+      ['物質分類', '純物質性質一定；混合物隨比例變', 'ok', 100, 824],
+      ['過濾分離', '靠顆粒大小；濾紙比紗布孔小效果好', 'sand', 554, 824],
+      ['蒸發結晶', '靠沸點不同；臺灣傳統瓦盤晒鹽', 'water', 100, 1020],
+      ['色層分析', '吸附與作用力不同，分出多種色素', 'dye', 554, 1020],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', kind === 'ok' ? C.ok : F[kind].col, 4, 22) +
+        pillL(x + 22, y + 52, k1, kind, 22) +
+        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['分類', '#4a9a5a'], ['過濾', F.sand.col], ['蒸發', F.water.col], ['色層', F.dye.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 2, 2, 3, 1, 2, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '混在一起', 76, C.ink);
+    s += text(540, 345, '怎麼分開？', 76, F.sand.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `混在一起，${ts('怎麼分開', F.sand.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.sand.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-1 認識物質';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

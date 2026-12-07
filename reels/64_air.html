@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>64 空氣裡到底有什麼？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 64 空氣裡到底有什麼？（2-3 空氣的組成，12 頁）— 分鏡見 台詞/64_空氣的組成_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  n2:  { name: '氮氣',     col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  o2:  { name: '氧氣',     col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  ar:  { name: '氬氣',     col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  co2: { name: '二氧化碳', col: '#6b6b75', txt: '#45454d', light: '#e8e8ec', body: '#b4b4bc', dark: '#45454d' },
+};
+const KEYS = ['n2', 'o2', 'ar', 'co2'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbIncense(x, y, s, mood = 'happy', t = 0) {
+  const inc = `<g transform="translate(${x},${y}) scale(${s})">
+    <line x1="66" y1="24" x2="96" y2="-32" stroke="#b07d4f" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="98" cy="-35" r="7" fill="#ff6b35"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + inc;
+}
+
+function pie(cx, cy, r, pop = null) {
+  const slices = [
+    ['n2', .78, -90, 190.8],
+    ['o2', .21, 190.8, 266.4],
+    ['ar', .009, 266.4, 269.6],
+    ['co2', .001, 269.6, 270],
+  ];
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${F.n2.body}" stroke="${C.ink}" stroke-width="4"/>`;
+  // 氧氣 21% 扇形（約從 -90 順時針 280.8 度到 270，或直接從 -90 到 -14.4 度）
+  const rad1 = (-90) * Math.PI / 180, rad2 = (-14.4) * Math.PI / 180;
+  const x1 = cx + Math.cos(rad1) * r, y1 = cy + Math.sin(rad1) * r;
+  const x2 = cx + Math.cos(rad2) * r, y2 = cy + Math.sin(rad2) * r;
+  const off = pop === 'o2' ? 14 : 0;
+  s += `<path d="M${cx + off} ${cy - off} L${x1 + off} ${y1 - off} A${r} ${r} 0 0 1 ${x2 + off} ${y2 - off} Z" fill="${F.o2.body}" stroke="${C.ink}" stroke-width="${pop === 'o2' ? 5 : 3.5}"/>`;
+  // 氬氣 0.9% 與其他 0.1% 細扇形＋引線標籤
+  const arRad = (-93.24) * Math.PI / 180, arX = cx + Math.cos(arRad) * r, arY = cy + Math.sin(arRad) * r;
+  s += `<path d="M${cx} ${cy} L${arX} ${arY} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${F.ar.col}" stroke="${C.ink}" stroke-width="2"/>`;
+  s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r}" stroke="${F.co2.col}" stroke-width="3"/>`;
+  s += T(cx - r * .35, cy + 16, '氮 78%', 24, F.n2.txt);
+  s += T(cx + r * .42, cy - r * .34, '氧 21%', 22, F.o2.txt);
+  if (r >= 140) {
+    s += `<polyline points="${arX},${arY} ${cx - 48},${cy - r - 24} ${cx - 110},${cy - r - 24}" fill="none" stroke="${F.ar.col}" stroke-width="2.5"/>` +
+      T(cx - 116, cy - r - 18, '氬 0.9%', 20, F.ar.txt, 'end');
+    s += `<polyline points="${cx},${cy - r} ${cx + 26},${cy - r - 24} ${cx + 80},${cy - r - 24}" fill="none" stroke="${F.co2.col}" stroke-width="2.5"/>` +
+      T(cx + 86, cy - r - 18, '其他 0.1%', 20, F.co2.txt, 'start');
+  }
+  return s;
+}
+
+function rig(x, y, sc = 1, drip = 'h2o2', collect = .6, hoseOut = false) {
+  let s = `<g transform="translate(${x},${y}) scale(${sc})">`;
+  // 吸濾瓶
+  s += `<polygon points="-140,120 -60,120 -80,20 -120,20" fill="#eef7fb" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="-132" y="88" width="64" height="30" fill="#4a4a4a"/>`; // 二氧化錳＋水
+  // 薊頭漏斗（長管沒入液面下）
+  s += `<line x1="-100" y1="-44" x2="-100" y2="106" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<polygon points="-124,-64 -76,-64 -92,-38 -108,-38" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  // 水槽與倒立廣口瓶（瓶口朝下沒入水中）
+  s += `<rect x="40" y="50" width="220" height="86" rx="10" fill="#d9eefb" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<path d="M110 100 V-4 Q110 -14 122 -14 H178 Q190 -14 190 -4 V100" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  const gasH = collect * 72;
+  s += `<rect x="114" y="${-10 + gasH}" width="72" height="${112 - gasH}" fill="#9cc0e6"/>`;
+  // 橡皮管伸進倒立瓶口下方（文字放管旁加引線，字級確保 >=20px）
+  const hy = hoseOut ? 26 : 112;
+  const fs = Math.ceil(20 / sc);
+  s += `<path d="M-74 42 Q-10 42 40 ${hy} T146 ${hy}" fill="none" stroke="#555" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<line x1="10" y1="62" x2="-20" y2="124" stroke="${C.mute}" stroke-width="2.5"/>` + T(-20, 146, '橡皮管', fs, C.ink);
+  if (drip === 'h2o2') {
+    s += `<circle cx="-110" cy="72" r="5" fill="${F.o2.col}"/><circle cx="-90" cy="64" r="5" fill="${F.o2.col}"/>`;
+  }
+  return s + `</g>`;
+}
+
+// 小圖：0＝錐形瓶裡大理石＋稀鹽酸冒泡｜1＝廣口瓶中線香熄滅冒煙｜2＝澄清石灰水通入氣體變白濁
+function co2Icon(x, y, k, t = 0) {
+  let s = `<g transform="translate(${x},${y})">`;
+  if (k === 0) {
+    s += `<path d="M-12,-62 L-12,-26 L-46,50 L46,50 L12,-26 L12,-62 Z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`
+      + `<path d="M-30,14 L30,14 L46,50 L-46,50 Z" fill="#dcefff"/>`
+      + [[-24, 40, 10], [-4, 42, 9], [18, 40, 11]].map(([dx, dy, r]) => `<circle cx="${dx}" cy="${dy}" r="${r}" fill="#b9b9b9" stroke="${C.ink}" stroke-width="2.5"/>`).join('')
+      + [[-10, 22], [6, 6], [-2, -12], [10, -34]].map(([dx, dy], i) => `<circle cx="${dx}" cy="${dy - (t * 30 + i * 8) % 12}" r="4" fill="#fff" stroke="${F.co2.col}" stroke-width="2"/>`).join('')
+      + `<path d="M-30,14 L30,14 L46,50 L-46,50 Z" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  } else if (k === 1) {
+    s += `<rect x="-38" y="-40" width="76" height="92" rx="10" fill="#eef2f5" stroke="${C.ink}" stroke-width="4"/><rect x="-44" y="-50" width="88" height="12" rx="4" fill="#cfd6de" stroke="${C.ink}" stroke-width="3"/>`
+      + `<line x1="20" y1="-74" x2="-6" y2="30" stroke="#8a6a3a" stroke-width="5" stroke-linecap="round"/><circle cx="-6" cy="30" r="5" fill="#5b5b5b"/>`
+      + `<path d="M-6,24 q-10,-10 0,-20 q10,-10 0,-22" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>`;
+  } else {
+    s += `<rect x="-18" y="-58" width="36" height="108" rx="18" fill="#fbfbfb" stroke="${C.ink}" stroke-width="4"/>`
+      + `<rect x="-14" y="-10" width="28" height="56" rx="12" fill="#e9e9e9"/>`
+      + [[-6, 10], [6, 22], [-4, 32]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="4" fill="#fff" stroke="#bdbdbd" stroke-width="2"/>`).join('')
+      + `<line x1="6" y1="-78" x2="6" y2="30" stroke="${F.co2.col}" stroke-width="5" stroke-linecap="round"/><path d="M6,-78 q0,-8 30,-8" fill="none" stroke="${F.co2.col}" stroke-width="5" stroke-linecap="round"/>`
+      + `<rect x="-18" y="-58" width="36" height="108" rx="18" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
+  }
+  return s + '</g>';
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += `<ellipse cx="560" cy="840" rx="280" ry="150" fill="#eef6fb" stroke="${F.n2.col}" stroke-width="4" stroke-dasharray="10 6"/>`;
+    // 氮多、氧次之、氬與二氧化碳各幾顆
+    for (let i = 0; i < 14; i++) s += `<circle cx="${360 + (i % 5) * 90}" cy="${760 + Math.floor(i / 5) * 62}" r="14" fill="${F.n2.body}" stroke="${F.n2.col}" stroke-width="2.5"/>`;
+    for (let i = 0; i < 5; i++) s += `<circle cx="${400 + i * 76}" cy="${820 + (i % 2) * 56}" r="14" fill="${F.o2.body}" stroke="${F.o2.col}" stroke-width="2.5"/>`;
+    s += `<circle cx="520" cy="790" r="13" fill="${F.ar.body}" stroke="${F.ar.col}" stroke-width="2.5"/>`;
+    s += `<circle cx="620" cy="890" r="13" fill="${F.co2.body}" stroke="${F.co2.col}" stroke-width="2.5"/>`;
+    s += carbIncense(200, 1080, .44, 'surprise', lt);
+    s += caption(lt, '封面', F.n2.col, [
+      { at: .4, segs: [['空氣裡']] },
+      { at: 1.0, segs: [seg('n2', '到底有什麼', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 空氣組成圓餅圖 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 540, '#fff', C.ink, 4, 24);
+    s += T(540, 586, '乾燥空氣的體積組成（不含水氣）', 26, C.ink);
+    s += pie(360, 810, 170);
+    const items = [
+      ['氮氣 N₂', '約 78%（78.1%）', 'n2', .4],
+      ['氧氣 O₂', '約 21%（20.9%）', 'o2', 1.0],
+      ['氬氣 Ar', '約 0.9%', 'ar', 1.6],
+      ['其他氣體', '約 0.1%', 'co2', 2.2],
+    ];
+    items.forEach(([k1, v1, kind, at], i) => {
+      const y = 636 + i * 98;
+      s += fadeIn(lt, at, card(584, y, 366, 80, F[kind].light, F[kind].col, 3.5, 16) +
+        pillL(598, y + 40, k1, kind, 20) + T(730, y + 48, v1, 20, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.0, card(100, 1102, 880, 114, F.n2.light, F.n2.col, 4, 22) +
+      T(540, 1152, `空氣裡最多的是${ts('氮氣 (78%)', F.n2.txt)}，其次是${ts('氧氣 (21%)', F.o2.txt)}！`, 26, C.ink) +
+      T(540, 1196, '（二氧化碳含量約 0.04%，會隨時間與地點改變）', 21, C.mute));
+
+    s += caption(lt, '空氣組成', F.n2.col, [
+      { at: .6, segs: [['最多的是']] },
+      { at: 2.0, segs: [seg('n2', '氮氣', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 氮氣性質與用途 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 320, 320, '#fff', F.n2.col, 4, 24);
+    s += pie(260, 700, 110, 'n2');
+
+    s += fadeIn(lt, .8, card(444, 540, 536, 320, F.n2.light, F.n2.col, 4, 24) +
+      pillL(468, 588, '氮氣 (N₂) 約 78%', 'n2', 24) +
+      T(468, 654, `① 空氣中含量${ts('最多', F.n2.txt)}`, 24, C.ink, 'start') +
+      T(468, 708, `② ${ts('不可燃、也不助燃', F.n2.txt)}`, 24, C.ink, 'start') +
+      T(468, 762, '③ 室溫下幾乎不與其他物質反應', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.0, card(100, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
+      pillL(126, 932, '用途一：零食充氮包裝', 'n2', 22) +
+      T(126, 1004, '零食袋裡充入氮氣，看起來鼓鼓的', 21, C.ink, 'start') +
+      T(126, 1062, `→ 隔絕氧氣、${ts('防止食品氧化變質', F.n2.txt)}！`, 23, C.ink, 'start') +
+      T(126, 1122, '', 21, C.mute, 'start', 700));
+
+    s += fadeIn(lt, 3.0, card(554, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
+      pillL(580, 932, '用途二：液態氮冷凍劑', 'n2', 22) +
+      T(580, 1004, '液態氮會冒白煙，溫度極低', 22, C.ink, 'start') +
+      T(580, 1062, `約 ${ts('−196℃ 以下', F.n2.txt)}！`, 26, C.ink, 'start') +
+      T(580, 1122, '常當作超低溫冷凍劑使用', 22, C.ink, 'start'));
+
+    s += caption(lt, '氮氣', F.n2.col, [
+      { at: .6, segs: [['充氮包裝']] },
+      { at: 2.0, segs: [seg('n2', '防變質', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 氧氣與氬氣 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 676, '#fff', F.o2.col, 4, 24);
+    s += pillL(124, 588, '氧氣 (O₂) 約 21%', 'o2', 24);
+    s += T(124, 658, '• 含量次多、無色無味', 23, C.ink, 'start');
+    s += T(124, 712, `• ${ts('不易溶於水', F.n2.txt)}`, 24, C.ink, 'start');
+    s += T(124, 766, `• ${ts('不可燃', C.exc)}，但具有${ts('助燃性', F.o2.txt)}！`, 24, C.ink, 'start');
+    s += T(124, 826, '• 供生物呼吸（潛水氣瓶）', 22, C.ink, 'start');
+    s += T(124, 880, '• 活潑、易起化學變化（如鐵生鏽）', 22, C.ink, 'start');
+
+    s += fadeIn(lt, 1.8, card(554, 540, 426, 676, '#fff', F.ar.col, 4, 24) +
+      pillL(578, 588, '氬氣 (Ar) 約 0.9%', 'ar', 24) +
+      T(578, 658, '• 含量第三多', 23, C.ink, 'start') +
+      T(578, 712, '• 不可燃、也不助燃', 23, C.ink, 'start') +
+      T(578, 766, `• 化學性質${ts('極不易反應', F.ar.txt)}！`, 24, C.ink, 'start') +
+      card(578, 840, 378, 340, F.ar.light, F.ar.col, 3, 18) +
+      T(767, 940, '重要用途：焊接保護氣體', 24, F.ar.txt) +
+      T(767, 1004, '焊槍噴出氬氣，', 22, C.ink) +
+      T(767, 1054, '隔絕高溫金屬與氧氣接觸，', 22, C.ink) +
+      T(767, 1104, '避免金屬氧化生鏽！', 22, F.ar.txt));
+
+    s += caption(lt, '氧與氬', F.o2.col, [
+      { at: .6, segs: [['氧氣助燃']] },
+      { at: 2.0, segs: [['但'], seg('o2', '不可燃', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 二氧化碳 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.co2.col, 4, 24);
+    s += pie(240, 685, 100);
+    s += pillL(380, 586, '二氧化碳 (CO₂) 約 0.04%', 'co2', 22);
+    s += T(380, 652, '• 無色無味，會隨時間、地點改變含量', 22, C.ink, 'start');
+    s += T(380, 702, `• ${ts('微溶於水', F.n2.txt)}、不可燃、不助燃`, 22, C.ink, 'start');
+    s += T(380, 754, `• ${ts('比空氣重', F.co2.txt)} → ${ts('可以滅火', C.exc)}！`, 23, C.ink, 'start');
+
+    const cards = [
+      ['乾冰', '固態二氧化碳', '低溫保存食物\n與疫苗', 100, 1.2],
+      ['舞臺白煙', '其實是小水滴！', '水蒸氣遇冷凝結', 405, 2.2],
+      ['跳跳糖', '二氧化碳', '混進糖果\n形成小氣泡', 710, 3.2],
+    ];
+    cards.forEach(([hd, l1, l2, x, at]) => {
+      const [b1, b2] = l2.split('\n');
+      s += fadeIn(lt, at, card(x, 854, 270, 362, F.co2.light, F.co2.col, 4, 22) +
+        pill(x + 135, 908, hd, 'co2', 24) +
+        T(x + 135, 996, l1, 23, F.co2.txt) +
+        card(x + 20, 1044, 230, 140, '#fff', F.co2.col, 3, 16) +
+        T(x + 135, 1118, b1, 20, C.ink) +
+        (b2 ? T(x + 135, 1152, b2, 20, F.co2.txt) : ''));
+    });
+
+    s += caption(lt, '二氧化碳', F.co2.col, [
+      { at: .6, segs: [['比空氣重']] },
+      { at: 2.0, segs: [['可以'], seg('co2', '滅火', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 製氧原理與裝置 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 120, '#dff0e2', '#4a9a5a', 4, 22);
+    s += T(540, 592, `原理：雙氧水溶質在室溫會慢慢分解成「${ts('氧氣和水', F.o2.txt)}」`, 26, C.ink);
+    s += T(540, 636, `加入少量${ts('二氧化錳 (MnO₂)', '#357a44')} 可以「加速」分解！`, 24, '#357a44');
+
+    s += card(100, 680, 880, 420, '#fff', C.ink, 4, 24);
+    s += rig(460, 860, 1.15, lt > 2.2 ? 'h2o2' : 'water', .4, false);
+    s += fadeIn(lt, .6, `<line x1="340" y1="788" x2="280" y2="752" stroke="${C.ink}" stroke-width="2.5"/>` + pill(252, 730, '薊頭漏斗(長管沒入液面下)', 'neutral', 20));
+    s += fadeIn(lt, 1.2, `<line x1="340" y1="960" x2="260" y2="1008" stroke="${C.ink}" stroke-width="2.5"/>` + pill(220, 1030, '吸濾瓶(二氧化錳＋水)', 'neutral', 20));
+    s += fadeIn(lt, 1.8, `<line x1="630" y1="840" x2="720" y2="762" stroke="${F.n2.col}" stroke-width="2.5"/>` + pill(760, 740, '廣口瓶＋水槽(排水集氣)', 'n2', 20));
+
+    s += fadeIn(lt, 2.4, card(100, 1120, 880, 96, '#fff', '#4a9a5a', 4, 20) +
+      T(540, 1178, '對照操作：先滴 2 mL 純水 → 沒反應；再滴雙氧水 → 冒出大量氧氣氣泡！', 23, '#357a44'));
+
+    s += caption(lt, '製氧', '#4a9a5a', [
+      { at: .6, segs: [['雙氧水＋']] },
+      { at: 2.0, segs: [['二氧化錳', '#357a44', '#dff0e2']] }
+    ]);
+    return s;
+  }},
+
+  // P7 排水集氣注意事項 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.n2.col, 4, 24);
+    s += rig(460, 680, .95, 'h2o2', .75, lt > 3.0);
+
+    const qs = [
+      ['① 為什麼用排水集氣法？', '氧氣不易溶於水 → 排水法收到的氣體最純！', 'n2', 100, 852, .5],
+      ['② 剛產生的氣泡不收集？', '那是吸濾瓶和橡皮管裡原本的空氣！', 'exc', 554, 852, 1.4],
+      ['③ 氣泡太快快噴出怎麼辦？', '把橡皮管移出水面（雙氧水會傷皮膚！）', 'exc', 100, 1044, 2.3],
+      ['④ 快排完水時怎麼收？', '在水下蓋玻璃片，拿出瓶口向上放！', 'o2', 554, 1044, 3.2],
+    ];
+    qs.forEach(([k1, v1, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 170, kind === 'exc' ? C.excL : F[kind].light, kind === 'exc' ? C.exc : F[kind].col, 3.5, 18) +
+        pillL(x + 20, y + 46, k1, kind, 20) +
+        T(x + 20, y + 114, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '排水集氣', C.exc, [
+      { at: .6, segs: [['剛冒的氣泡']] },
+      { at: 2.0, segs: [['不收集', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P8 檢驗氧氣 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 440, '#fff', C.ink, 4, 24);
+    s += pill(313, 590, 'A 空氣瓶（對照組）', 'neutral', 22);
+    s += `<rect x="233" y="650" width="160" height="220" rx="12" fill="#eef6fb" stroke="${C.ink}" stroke-width="4"/>
+          <rect x="237" y="844" width="152" height="22" fill="${F.n2.body}"/>
+          <line x1="313" y1="620" x2="313" y2="780" stroke="#b07d4f" stroke-width="6"/>
+          <circle cx="313" cy="780" r="8" fill="#ff6b35"/>`;
+    s += T(313, 924, '線香呈紅熱、燃燒不劇烈', 22, C.ink);
+
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 440, F.o2.light, F.o2.col, 4, 24) +
+      pill(767, 590, 'B 氧氣瓶', 'o2', 22) +
+      `<rect x="687" y="650" width="160" height="220" rx="12" fill="#fff" stroke="${F.o2.col}" stroke-width="4"/>
+       <rect x="691" y="844" width="152" height="22" fill="${F.n2.body}"/>
+       <line x1="767" y1="620" x2="767" y2="780" stroke="#b07d4f" stroke-width="6"/>
+       <circle cx="767" cy="780" r="24" fill="#ff9f43" opacity=".6"/>
+       <circle cx="767" cy="780" r="14" fill="#ff6b35"/>` +
+      T(767, 924, '線香燃燒劇烈、冒火花！', 23, F.o2.txt));
+
+    s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, '#fff', F.o2.col, 4, 24) +
+      T(540, 1064, `結論：氧氣有${ts('助燃性', F.o2.txt)}，氧氣瓶的氧濃度比空氣高`, 25, C.ink) +
+      T(540, 1118, '安全提醒：瓶底留少量水 → 避免突然升溫讓玻璃瓶破裂！', 22, F.n2.txt) +
+      T(540, 1166, '（觀察時眼睛不要太靠近瓶口）', 20, C.mute));
+
+    s += caption(lt, '檢驗氧氣', F.o2.col, [
+      { at: .6, segs: [['線香更旺']] },
+      { at: 2.0, segs: [['就是'], seg('o2', '氧氣', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 二氧化碳製備與檢驗 (10s)（小圖：錐形瓶大理石＋鹽酸｜瓶中線香熄滅｜石灰水試管）
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 製備二氧化碳', '大理石 ＋ 稀鹽酸', '微溶於水\n排水集氣法最理想', 100, .3],
+      ['② 放入點燃線香', '線香立刻熄滅！', '不助燃\n（只冒一縷煙）', 405, 1.4],
+      ['③ 通入澄清石灰水', '變白濁(白色沉澱)', '吸管吹氣也一樣\n（呼氣含 CO₂）', 710, 2.5],
+    ];
+    let s = '';
+    cards.forEach(([hd, l1, l2, x, at]) => {
+      const [b1, b2] = l2.split('\n');
+      s += fadeIn(lt, at, card(x, 540, 270, 410, '#fff', F.co2.col, 4, 22) +
+        pill(x + 135, 592, hd, 'co2', 20) +
+        card(x + 20, 626, 230, 196, F.co2.light, F.co2.col, 3, 16) +
+        co2Icon(x + 135, 712, x === 100 ? 0 : x === 405 ? 1 : 2, lt) +
+        T(x + 135, 806, l1, 20, F.co2.txt) +
+        T(x + 135, 868, b1, 20, C.ink) +
+        T(x + 135, 904, b2 || '', 20, C.ink));
+    });
+
+    // 石灰水試管前後對比
+    s += fadeIn(lt, 3.6, card(100, 974, 880, 242, F.co2.light, F.co2.col, 4, 24) +
+      `<rect x="230" y="1020" width="44" height="120" rx="22" fill="#eef6fb" stroke="${C.ink}" stroke-width="3.5"/>${T(252, 1178, '通入前：透明', 20, F.n2.txt)}` +
+      T(480, 1094, '通入 CO₂ →', 24, C.ink) +
+      `<rect x="690" y="1020" width="44" height="120" rx="22" fill="#fbfbfb" stroke="${C.ink}" stroke-width="3.5"/>${[[702,1050],[720,1064],[706,1080],[718,1096],[700,1108]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="5" fill="#d2d2d2"/>`).join('')}<path d="M692 1118 L732 1118 L732 1118 A20 20 0 0 1 692 1118 Z" fill="#fff" stroke="#bdbdbd" stroke-width="2"/><rect x="694" y="1114" width="36" height="14" rx="6" fill="#e2e2e2"/>${T(712, 1178, '通入後：變白濁', 20, F.co2.txt)}`);
+
+    s += caption(lt, '二氧化碳', F.co2.col, [
+      { at: .6, segs: [['石灰水變'], seg('co2', '白濁', .6)] },
+      { at: 2.0, segs: [['就是二氧化碳']] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題三張卡 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 蘋果保鮮環境', '蘋果熟化會消耗氧氣、產生二氧化碳\n→ 存放環境要「降低氧氣比例(原21%)、提高 CO₂」延長保鮮！', 'n2', .3],
+      ['② 空氣中誰跟線香反應？', '空氣中能和點燃線香反應、幫助燃燒的只有「氧氣」\n→ 佔乾燥空氣約 20.9%！', 'o2', 1.6],
+      ['③ 用途配對總點名', '食品包裝→氮氣｜焊接隔絕氧→氬氣｜線香燒更旺→氧氣\n（氮、氧、氬是純物質，空氣是混合物！）', 'ar', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 22) +
+        T(124, y + 114, l1, 20, C.ink, 'start') +
+        T(124, y + 158, l2, 20, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '會考題', F.o2.col, [
+      { at: .6, segs: [['能助燃的']] },
+      { at: 2.0, segs: [['只有'], seg('o2', '氧氣', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '氧氣' + ts('有助燃性', F.o2.txt) + '，但自己' + ts('不可燃', C.exc) + ''],
+      ['陷阱二', '二氧化錳只是' + ts('加速', '#357a44') + '分解，氧氣是' + ts('雙氧水', F.o2.txt) + '分解來的'],
+      ['陷阱三', '一開始冒出的氣泡' + ts('不收集', C.exc) + '（那是吸濾瓶和橡皮管原本的空氣）'],
+      ['陷阱四', '乾冰的白煙是' + ts('小水滴', F.n2.txt) + '，不是二氧化碳氣體'],
+      ['陷阱五', '二氧化碳' + ts('不可燃、不助燃', F.co2.txt) + '，密度比空氣大'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 540 + i * 136;
+      s += fadeIn(lt, .3 + i * .55, card(100, y, 720, 116, '#fff', C.exc, 4, 20) +
+        pillL(122, y + 58, tag, 'exc', 22) + T(246, y + 66, txt, 20, C.ink, 'start'));
+    });
+    s += carbIncense(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['氧氣助燃']] },
+      { at: 2.0, segs: [['不可燃', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 340, 260, '#fff', C.ink, 4, 24);
+    s += pie(270, 670, 100);
+    s += card(464, 540, 516, 260, '#fff', '#4a9a5a', 4, 24);
+    s += rig(670, 670, .75, 'h2o2', .6, false);
+    s += carbIncense(910, 700, .4, 'happy', lt);
+
+    const items = [
+      ['空氣組成', '氮 78%、氧 21%、氬 0.9%、其他 0.1%', 'n2', 100, 824],
+      ['氮・氧・氬', '氮包裝／液態氮；氧助燃；氬焊接', 'ar', 554, 824],
+      ['二氧化碳', '滅火、乾冰；使石灰水變白濁', 'co2', 100, 1020],
+      ['製備檢驗', '雙氧水＋MnO₂；排水集氣；線香旺', 'o2', 554, 1020],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 52, k1, kind, 22) +
+        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['組成', F.n2.col], ['氮氧氬', F.o2.col], ['二氧化碳', F.co2.col], ['製備', '#4a9a5a'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 1, 1, 2, 3, 3, 3, 2, 0, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '空氣裡', 76, C.ink);
+    s += text(540, 345, '到底有什麼？', 76, F.n2.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `空氣裡${ts('到底有什麼', F.n2.txt)}？`, 58, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 26 + 40), gap = 12;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="26" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.n2.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-3 空氣的組成';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

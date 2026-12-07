@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>99 心臟怎麼把血送到全身？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 99 心臟怎麼把血送到全身？（國一上 3-3 人體內物質的運輸，12 頁）— 分鏡見 台詞/99_心臟與血管_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  art:   { name: '動脈',   col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  vein:  { name: '靜脈',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  cap:   { name: '微血管', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  valve: { name: '瓣膜',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['art', 'vein', 'cap', 'valve'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：心臟四腔室 heart()、三種血管 vessels() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function steth(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-24 -22 v24 q24 22 48 0 v-24" fill="none" stroke="#666" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 14 v24" stroke="#666" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="0" cy="44" r="12" fill="#ddd" stroke="${C.ink}" stroke-width="3.5"/>
+  </g>`;
+}
+
+function heart(lt, o = {}) {
+  const cx = o.x ?? 540, cy = o.y ?? 840, sc = o.s ?? 1;
+  const on = o.on || ['右心房', '右心室', '左心房', '左心室'];
+  const has = nm => on.includes(nm);
+  const pulse = o.beat === 'loop' ? (Math.sin(lt * 6) > 0 ? .94 : 1.04) : o.beat === 'squeeze' ? .94 : 1.02;
+  let g = `<g transform="translate(${cx},${cy}) scale(${sc * pulse})">`;
+  // [AI協助 Claude] 於 2026-12-08 重畫心臟接法：上、下大靜脈都接右心房；肺動脈、主動脈從心室往上接出，半月瓣在心室出口；房室瓣在心房與心室之間
+  const cFill = (nm, def) => has(nm) ? def : '#f5f2ed';
+  // 上大靜脈（由上接右心房）、下大靜脈（由下繞到右心房左側接入）
+  g += `<rect x="-110" y="-152" width="24" height="60" rx="6" fill="${F.vein.light}" stroke="${F.vein.col}" stroke-width="4"/>`;
+  g += `<path d="M-140 120 V-58 H-120" fill="none" stroke="${F.vein.col}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="M-140 120 V-58 H-120" fill="none" stroke="${F.vein.light}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // 肺靜脈（由右側接左心房）
+  g += `<rect x="112" y="-74" width="40" height="20" rx="6" fill="${F.vein.light}" stroke="${F.vein.col}" stroke-width="4"/>`;
+  // 肺動脈（右心室往上）、主動脈（左心室往上、弓向右）
+  g += `<path d="M-20 -6 V-140 M-72 -140 H-20" fill="none" stroke="${F.art.col}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="M20 -6 V-118 Q20 -168 66 -166 Q112 -164 112 -118" fill="none" stroke="${F.art.col}" stroke-width="20" stroke-linecap="round"/>`;
+  // 心臟四腔室（畫面左邊是右心！左心室壁最厚）
+  g += `<rect x="-118" y="-96" width="80" height="66" rx="18" fill="${cFill('右心房', F.vein.light)}" stroke="${F.vein.col}" stroke-width="5"/>`;
+  g += `<rect x="38" y="-96" width="80" height="66" rx="18" fill="${cFill('左心房', F.art.light)}" stroke="${F.art.col}" stroke-width="5"/>`;
+  g += `<rect x="-98" y="-12" width="92" height="114" rx="24" fill="${cFill('右心室', F.vein.body)}" stroke="${F.vein.col}" stroke-width="6"/>`;
+  g += `<rect x="6" y="-12" width="92" height="114" rx="24" fill="${cFill('左心室', F.art.body)}" stroke="${F.art.col}" stroke-width="11"/>`;
+  // 心房與心室相通的開口＋房室瓣（尖端朝心室）
+  g += `<rect x="-80" y="-34" width="24" height="26" fill="${cFill('右心房', F.vein.light)}"/><rect x="56" y="-34" width="24" height="26" fill="${cFill('左心房', F.art.light)}"/>`;
+  g += `<polygon points="-80,-26 -56,-26 -68,-10" fill="${F.valve.col}" stroke="${C.ink}" stroke-width="2"/>`;
+  g += `<polygon points="56,-26 80,-26 68,-10" fill="${F.valve.col}" stroke="${C.ink}" stroke-width="2"/>`;
+  // 半月瓣（心室出口、動脈根部，尖端朝動脈）
+  g += `<polygon points="-30,-10 -10,-10 -20,-26" fill="${F.valve.col}" stroke="${C.ink}" stroke-width="2"/>`;
+  g += `<polygon points="10,-10 30,-10 20,-26" fill="${F.valve.col}" stroke="${C.ink}" stroke-width="2"/>`;
+  if (!o.mini) {
+    const lfs = Math.max(20, Math.ceil(20 / (sc * .92)));
+    g += T(-78, -56, '右心房', lfs, F.vein.txt) + T(78, -56, '左心房', lfs, F.art.txt);
+    g += T(-52, 52, '右心室', lfs, F.vein.txt) + T(52, 52, '左心室', lfs, F.art.txt);
+  }
+  if (o.valveLabel) {
+    g += `<line x1="84" y1="-18" x2="168" y2="-18" stroke="${F.valve.col}" stroke-width="3" stroke-dasharray="5,3"/>`;
+    g += T(174, -11, '房室瓣', 20, F.valve.txt, 'start');
+    g += `<path d="M0 -186 V-34 M0 -34 L-12 -22 M0 -34 L12 -22" fill="none" stroke="${F.valve.col}" stroke-width="3" stroke-dasharray="5,3"/>`;
+    g += T(0, -194, '半月瓣', 20, F.valve.txt);
+  }
+  return g + '</g>';
+}
+
+function vessels(lt, o = {}) {
+  const y = o.y ?? 770, mini = !!o.mini;
+  const xs = mini ? [620, 760, 900] : [250, 540, 830];
+  let s = '';
+  // 動脈 (厚紅壁、小管腔)
+  s += `<circle cx="${xs[0]}" cy="${y}" r="${mini ? 40 : 66}" fill="${F.art.col}" stroke="${C.ink}" stroke-width="4"/><circle cx="${xs[0]}" cy="${y}" r="${mini ? 14 : 24}" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
+  s += T(xs[0], y + (mini ? 62 : 96), '動脈', mini ? 20 : 24, F.art.txt);
+  // 微血管 (一層細胞、單顆紅血球)
+  s += `<circle cx="${xs[1]}" cy="${y}" r="${mini ? 26 : 42}" fill="${F.cap.light}" stroke="${F.cap.col}" stroke-width="4" stroke-dasharray="10 6"/><circle cx="${xs[1]}" cy="${y}" r="${mini ? 12 : 18}" fill="#e0565b" stroke="${C.ink}" stroke-width="2.5"/>`;
+  s += T(xs[1], y + (mini ? 62 : 96), '微血管', mini ? 20 : 24, F.cap.txt);
+  // 靜脈 (薄藍壁、大管腔)
+  s += `<circle cx="${xs[2]}" cy="${y}" r="${mini ? 40 : 66}" fill="${F.vein.col}" stroke="${C.ink}" stroke-width="4"/><circle cx="${xs[2]}" cy="${y}" r="${mini ? 28 : 48}" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
+  s += T(xs[2], y + (mini ? 62 : 96), '靜脈', mini ? 20 : 24, F.vein.txt);
+  if (o.flow) {
+    s += arrowR(350, y, 80) + arrowR(630, y, 80);
+  }
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '心臟怎麼把血', 76, C.ink);
+    s += T(540, 725, `送到${ts('全身', F.art.txt)}？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.art.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    s += heart(lt, { x: 400, y: 1075, s: .78, beat: 'loop', mini: true });
+    s += cellChar({ x: 740, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += steth(805, 1140, .55);
+    s += popIn(lt, .7, bubble(0, 0, '撲—通！', F.art.txt, 28), 650, 990);
+    s += caption(lt, '封面', F.art.col, [
+      { at: .2, segs: [['心臟怎麼把血']] },
+      { at: .8, segs: [['送到'], seg('art', '全身', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 循環系統 (9s)
+  { dur: 9, ch: '心臟', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 415, 116, '#fff', F.valve.col, 3.5, 20) + T(318, 706, '植物 → 維管束', 26, F.valve.txt));
+    s += fadeIn(lt, .8, card(555, 640, 415, 116, F.art.light, F.art.col, 3.5, 20) + T(762, 706, '動物 → 循環系統', 26, F.art.txt));
+    s += fadeIn(lt, 1.6, card(110, 780, 860, 360, '#fff', C.ink, 4, 24) +
+      pill(540, 830, '人體循環系統', 'art', 28) +
+      `<line x1="540" y1="858" x2="320" y2="916" stroke="${C.ink}" stroke-width="4"/><line x1="540" y1="858" x2="760" y2="916" stroke="${C.ink}" stroke-width="4"/>` +
+      card(140, 916, 360, 190, F.art.light, F.art.col, 3.5, 20) +
+      pill(320, 962, '心血管系統', 'art', 24) + T(320, 1050, '心臟、血管、血液', 23, C.ink) +
+      card(580, 916, 360, 190, F.valve.light, F.valve.col, 3.5, 20) +
+      pill(760, 962, '淋巴系統', 'valve', 24) + T(760, 1050, '淋巴、淋巴管、淋巴結', 22, C.ink));
+    s += fadeIn(lt, 3.0, card(110, 1158, 860, 72, '#fff', F.art.col, 3, 16) +
+      T(540, 1202, '血液 ＝ 血漿 ＋ 血球', 22, C.ink));
+    s += caption(lt, '循環系統', F.art.col, [
+      { at: 1.6, segs: [['心血管＋淋巴']] },
+      { at: 2.6, segs: [['＝'], seg('art', '循環系統', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P3 四個腔室 (10s)
+  { dur: 10, ch: '心臟', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 92, F.art.light, F.art.col, 3.5, 18) +
+      T(540, 696, `心臟位於胸腔${ts('中央偏左', F.art.txt)}，由${ts('心肌', F.art.txt)}構成（上面心房、下面心室）`, 23, C.ink));
+    const on = lt < 2.6 ? ['右心房', '左心房'] : ['右心室', '左心室'];
+    s += heart(lt, { x: 540, y: 958, s: 1.15, on });
+    s += fadeIn(lt, 3.2, card(110, 1138, 860, 92, '#fff', F.vein.col, 3.5, 18) +
+      T(540, 1192, `站在對面看：畫面左邊是${ts('右心', F.vein.txt)}，右邊是${ts('左心', F.art.txt)}（左心室壁最厚！）`, 22, C.ink));
+    s += caption(lt, '四個腔室', F.art.col, [
+      { at: 1.0, segs: [['上面心房']] },
+      { at: 2.6, segs: [['下面'], seg('art', '心室', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P4 進出血管與瓣膜 (10s)
+  { dur: 10, ch: '心臟', f(lt) {
+    let s = heart(lt, { x: 540, y: 830, s: 1.05, valveLabel: true });
+    s += fadeIn(lt, 1.0, card(110, 1020, 860, 126, '#fff', F.art.col, 3.5, 20) +
+      T(540, 1066, `右：${ts('上、下大靜脈', F.vein.txt)} → 右心房 → 右心室 → ${ts('肺動脈', F.art.txt)}`, 22, C.ink) +
+      T(540, 1114, `左：${ts('肺靜脈', F.vein.txt)} → 左心房 → 左心室 → ${ts('主動脈', F.art.txt)}`, 22, C.ink));
+    s += fadeIn(lt, 2.8, card(110, 1160, 860, 72, F.valve.light, F.valve.col, 3.5, 16) +
+      T(540, 1205, `心房與心室之間、心室與動脈之間都有${ts('瓣膜', F.valve.txt)}，防止血液${ts('逆流', F.valve.txt)}`, 22, C.ink));
+    s += caption(lt, '進出的血管', F.art.col, [
+      { at: 1.0, segs: [['心室出去']] },
+      { at: 2.2, segs: [['接'], seg('art', '動脈', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P5 心搏 (10s)
+  { dur: 10, ch: '心搏', f(lt) {
+    let s = heart(lt, { x: 540, y: 800, s: .95, beat: 'loop' });
+    s += fadeIn(lt, .4, card(110, 660, 220, 150, F.art.light, F.art.col, 3.5, 18) +
+      T(220, 712, '心室收縮', 22, F.art.txt) + T(220, 756, '血擠進動脈', 20, C.ink) + T(220, 790, '房室瓣關', 20, F.valve.txt));
+    s += fadeIn(lt, 1.4, card(750, 660, 220, 150, F.vein.light, F.vein.col, 3.5, 18) +
+      T(860, 712, '心室舒張', 22, F.vein.txt) + T(860, 756, '靜脈血回流', 20, C.ink) + T(860, 790, '半月瓣關', 20, F.valve.txt));
+    s += fadeIn(lt, 2.4, card(110, 996, 860, 84, F.valve.light, F.valve.col, 3.5, 18) +
+      T(540, 1046, `收縮 ＋ 舒張 ＝ ${ts('心搏', F.valve.txt)}（血液流動的主要動力）`, 24, C.ink));
+    s += fadeIn(lt, 3.8, card(110, 1098, 860, 132, C.excL, C.exc, 4, 20) +
+      pillL(136, 1136, '會考題', 'exc', 20) +
+      T(540, 1184, '左心房和左心室之間的瓣膜關不緊', 22, C.ink) +
+      T(540, 1216, `→ 心室收縮時，充氧血會${ts('逆流回左心房', C.exc)}！`, 22, C.exc));
+    s += caption(lt, '心搏', F.valve.col, [
+      { at: 2.4, segs: [['心搏是血液流動的']] },
+      { at: 3.4, segs: [seg('valve', '主要動力', 3.4)] },
+    ]);
+    return s;
+  }},
+
+  // P6 三種血管 (10s)
+  { dur: 10, ch: '血管', f(lt) {
+    let s = vessels(lt, { y: 745, flow: true });
+    const desc = [
+      ['壁厚、富彈性', '帶血離開心臟', '最粗的接心室', 'art', 110],
+      ['壁只有一層細胞', '連接動脈與靜脈', '交換物質', 'cap', 404],
+      ['壁較薄、管腔大|有些有瓣膜', '帶血回心臟', '最粗的接心房', 'vein', 698],
+    ];
+    desc.forEach(([l1, l2, l3, kk, x], i) => {
+      s += fadeIn(lt, .6 + i * .8, card(x, 878, 272, 224, '#fff', F[kk].col, 3.5, 20) +
+        (() => { const a = l1.split('|'), n = a.length + 2, gap = n > 3 ? 42 : 54, y0 = 997 - (n - 1) * gap / 2; return a.map((ln, j) => T(x + 136, y0 + j * gap, ln, 20, F[kk].txt)).join('') + T(x + 136, y0 + a.length * gap, l2, 20, C.ink) + T(x + 136, y0 + (a.length + 1) * gap, l3, 20, '#555'); })());
+    });
+    s += fadeIn(lt, 3.2, card(110, 1124, 860, 104, F.cap.light, F.cap.col, 4, 20) +
+      T(540, 1186, `血液流向：${ts('動脈', F.art.txt)} → ${ts('微血管', F.cap.txt)} → ${ts('靜脈', F.vein.txt)}`, 28, C.ink));
+    s += caption(lt, '三種血管', F.cap.col, [
+      { at: 1.4, segs: [['微血管只有']] },
+      { at: 2.4, segs: [seg('cap', '一層細胞', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P7 血管比較表 (10s)
+  { dur: 10, ch: '血管', f(lt) {
+    const rows = [
+      ['管壁彈性', '最大', '最小', '次之'],
+      ['管壁厚度', '最厚', '最薄', '次之'],
+      ['管腔大小', '次之', '最小', '最大'],
+      ['血壓', '最高', '次之', '最低'],
+      ['功能', '帶離心臟', '交換物質', '帶回心臟'],
+    ];
+    let s = card(110, 640, 860, 380, '#fff', C.ink, 4, 22);
+    s += T(220, 692, '項目', 23, C.ink) + T(440, 692, '動脈', 24, F.art.txt) + T(650, 692, '微血管', 24, F.cap.txt) + T(860, 692, '靜脈', 24, F.vein.txt);
+    rows.forEach(([nm, a, b, c], i) => {
+      const y = 748 + i * 56;
+      s += `<line x1="110" y1="${y - 34}" x2="970" y2="${y - 34}" stroke="#eee" stroke-width="2"/>`;
+      s += T(220, y, nm, 21, C.ink) + T(440, y, a, 21, F.art.txt) + T(650, y, b, 21, F.cap.txt) + T(860, y, c, 21, F.vein.txt);
+    });
+    s += fadeIn(lt, 2.2, card(110, 1042, 415, 188, F.vein.light, F.vein.col, 3.5, 20) +
+      T(318, 1110, '動脈血壓高、破了易大出血', 20, C.ink) +
+      T(318, 1166, `→ 打針、抽血用${ts('靜脈', F.vein.txt)}`, 24, F.vein.txt));
+    s += fadeIn(lt, 3.2, card(555, 1042, 415, 188, F.cap.light, F.cap.col, 3.5, 20) +
+      T(762, 1110, '微血管流速最慢', 23, F.cap.txt) +
+      T(762, 1166, '→ 利於物質交換！', 22, C.ink));
+    s += caption(lt, '比較表', F.vein.col, [
+      { at: 2.2, segs: [['打針抽血']] },
+      { at: 3.0, segs: [['用'], seg('vein', '靜脈', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P8 心音脈搏實驗 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const steps = [
+      ['① 安靜坐', '安靜坐 5 分鐘'],
+      ['② 數心音', '聽診器貼左胸數 1 分鐘'],
+      ['③ 數脈搏', '食指中指按左手腕'],
+      ['④ 運動後', '原地跑 3 分鐘再量'],
+    ];
+    let s = '';
+    steps.forEach(([hd, desc], i) => {
+      const x = 110 + i * 218;
+      s += fadeIn(lt, .3 + i * .4, card(x, 640, 206, 206, '#fff', F.valve.col, 3.5, 18) +
+        pill(x + 103, 686, hd, 'valve', 20) + T(x + 103, 766, desc, 20, C.ink));
+    });
+    s += fadeIn(lt, 2.2, card(110, 868, 860, 174, '#fff', C.ink, 4, 20) +
+      T(250, 916, '狀態', 22, C.ink) + T(530, 916, '心搏（次/分）', 22, F.valve.txt) + T(810, 916, '脈搏（次/分）', 22, F.art.txt) +
+      T(250, 968, '運動前', 21, C.ink) + T(530, 968, '65', 24, F.valve.txt) + T(810, 968, '65', 24, F.art.txt) +
+      T(250, 1018, '運動後', 21, C.ink) + T(530, 1018, '101', 24, C.exc) + T(810, 1018, '101', 24, C.exc));
+    s += fadeIn(lt, 3.6, card(110, 1060, 860, 170, F.valve.light, F.valve.col, 4, 20) +
+      T(540, 1112, `心搏 ${ts('＝', F.valve.txt)} 脈搏，運動後${ts('變快', F.exc)}（心音撲—通＝瓣膜關閉）`, 23, C.ink) +
+      T(540, 1172, '正常每分鐘約 60～100 次 ｜ 勿敲聽診器膜面', 21, '#555'));
+    s += caption(lt, '心音脈搏', F.valve.col, [
+      { at: 2.2, segs: [['心搏次數']] },
+      { at: 3.6, segs: [seg('valve', '等於', 3.6), ['脈搏']] },
+    ]);
+    return s;
+  }},
+
+  // P9 小魚尾鰭觀察 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 146, '#fff', F.cap.col, 3.5, 20) +
+      T(540, 694, '小魚（3 公分以下）放進裝少量水的夾鏈袋（或濕棉花包身體）', 22, C.ink) +
+      T(540, 742, `用顯微鏡${ts('低倍', F.cap.txt)}觀察尾鰭`, 23, F.cap.txt));
+    s += fadeIn(lt, 1.4, card(110, 804, 860, 290, '#fff', C.ink, 4, 22) +
+      `<circle cx="290" cy="948" r="108" fill="#fffdf8" stroke="${C.ink}" stroke-width="4"/>` +
+      `<path d="M210 910 q80 -22 160 0" fill="none" stroke="${F.art.col}" stroke-width="10"/>` +
+      `<path d="M220 948 h140" fill="none" stroke="${F.cap.col}" stroke-width="5"/>` +
+      `<path d="M210 986 q80 22 160 0" fill="none" stroke="${F.vein.col}" stroke-width="10"/>` +
+      T(665, 890, `${ts('小動脈（紅）', F.art.txt)} → ${ts('微血管（紫）', F.cap.txt)} → ${ts('小靜脈（藍）', F.vein.txt)}`, 22, C.ink) +
+      T(665, 952, '微血管裡紅血球一個一個通過', 22, F.cap.txt) +
+      T(665, 1006, '流動的顆粒大多是紅血球', 21, '#555'));
+    s += fadeIn(lt, 3.0, card(110, 1112, 860, 118, F.cap.light, F.cap.col, 4, 20) +
+      T(540, 1158, '尾鰭薄、透光才看得到 ｜ 微血管流速最慢', 23, F.cap.txt) +
+      T(540, 1200, '觀察完要把小魚放回水中！', 21, C.ok));
+    s += caption(lt, '小魚尾鰭', F.cap.col, [
+      { at: 1.4, segs: [['尾鰭薄又透光']] },
+      { at: 3.0, segs: [seg('cap', '看得到血流', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P10 豬心與會考 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 240, F.art.light, F.art.col, 4, 22) +
+      pillL(136, 682, '豬心觀察', 'art', 22) +
+      T(540, 742, `吸管從靜脈灌水 → 水從動脈流出：${ts('靜脈 → 心房 → 心室 → 動脈', F.art.txt)}`, 22, C.ink) +
+      T(540, 798, `剪開比較：${ts('左心室肌肉最厚', F.art.txt)}（送血到全身）`, 24, F.art.txt) +
+      T(540, 846, '動脈壁厚、有彈性', 21, C.ink));
+    s += fadeIn(lt, 2.4, card(110, 904, 860, 326, '#fff', F.cap.col, 4, 22) +
+      pillL(136, 946, '會考題：移動培養皿', 'cap', 22) +
+      T(540, 1014, '視野中血由左往右流（小動脈 → 微血管 → 小靜脈）', 22, C.ink) +
+      T(540, 1072, '培養皿往左移 → 複式顯微鏡下影像往右移', 22, F.cap.txt) +
+      T(540, 1134, `依序消失順序：${ts('小靜脈 → 微血管 → 小動脈', F.exc)}`, 24, F.exc) +
+      T(540, 1190, '（右邊的先移出視野！）', 20, '#555'));
+    s += caption(lt, '豬心與會考', F.art.col, [
+      { at: 1.0, segs: [['左心室肌肉']] },
+      { at: 2.0, segs: [seg('art', '最厚', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '心臟在胸腔正中央 ✘ 中央偏左', .4],
+      ['陷阱二', '微血管會產生脈搏 ✘ 脈搏是動脈一脹一縮', 1.4],
+      ['陷阱三', '靜脈流速最慢 ✘ 微血管流速最慢', 2.4],
+      ['陷阱四', '打針抽血用動脈 ✘ 用靜脈（動脈血壓太高）', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += steth(942, 718, .32);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['流速最慢的是']] },
+      { at: 1.4, segs: [['微血管', C.exc, C.excL, 1.4]] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = heart(lt, { x: 300, y: 785, s: .82, beat: 'loop', mini: true });
+    s += vessels(lt, { y: 765, mini: true });
+    const sum = [
+      ['組成', '心血管（心臟、血管、血液）\n＋淋巴', 'art', 110, 950],
+      ['心臟', '上心房、下心室；心室接動脈、\n心房接靜脈；瓣膜防逆流', 'vein', 555, 950],
+      ['心搏', '收縮送進動脈、舒張靜脈回流；\n心搏＝脈搏', 'valve', 110, 1058],
+      ['血管', '動脈厚有彈性、血壓最高；\n微血管一層細胞、最慢；\n靜脈管腔大、有瓣膜', 'cap', 555, 1058],
+    ];
+    // [AI協助 Claude] 於 2026-12-08 總整理改回交接單全文、手動換行
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      const lines = desc.split('\n'), tx = x + 18 + pillW(hd, 20), y0 = y + 57 - (lines.length - 1) * 13;
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 100, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 12, y + 50, hd, kk, 20) + lines.map((ln, j) => T(tx, y0 + j * 26, ln, 20, C.ink, 'start')).join(''));
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + steth(46, 12 - hop, .5), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['心臟', F.art.col], ['心搏', F.valve.col], ['血管', F.cap.col], ['實驗', F.vein.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '心臟怎麼把血', 76, C.ink) + text(540, 345, '送到全身？', 76, F.art.txt) + dots(i);
+  let s = text(540, 336, `心臟怎麼把血送到${ts('全身', F.art.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 160, gap = 14, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 27, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.art.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜3-3 人體內物質的運輸';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

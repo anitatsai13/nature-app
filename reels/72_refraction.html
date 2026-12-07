@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>72 吸管放進水裡，為什麼斷了？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 72 吸管放進水裡，為什麼斷了？（4-3 光的折射與透鏡，11 頁）— 分鏡見 台詞/72_光的折射_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  inc:    { name: '入射線', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  refr:   { name: '折射線', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  normal: { name: '法線',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  appar:  { name: '視深',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['inc', 'refr', 'normal', 'appar'];
+const CHIPS = [['謎題', F.inc.col], ['折射', F.refr.col], ['規律', F.normal.col], ['視深', F.appar.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+// 光線箭頭：在線段 f 位置畫一個指向 (x2,y2) 的三角形
+const arrowHead = (x1, y1, x2, y2, col, f = .55, sz = 13) => {
+  const px = x1 + (x2 - x1) * f, py = y1 + (y2 - y1) * f, a = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+  return `<polygon points="${sz},0 ${-sz * .8},${-sz * .75} ${-sz * .8},${sz * .75}" fill="${col}" transform="translate(${px.toFixed(1)},${py.toFixed(1)}) rotate(${a.toFixed(1)})"/>`;
+};
+const ray = (x1, y1, x2, y2, col, w = 5, f = .55, sz = 13) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>` + arrowHead(x1, y1, x2, y2, col, f, sz);
+function cupStraw(x, y, s, mood = 'happy', t = 0) {
+  const cs = `<g transform="translate(${x},${y}) scale(${s})">
+    <polygon points="54,-18 102,-18 94,48 62,48" fill="#dde9f6" stroke="${C.ink}" stroke-width="5"/>
+    <line x1="88" y1="-44" x2="78" y2="6" stroke="${F.inc.col}" stroke-width="7" stroke-linecap="round"/>
+    <line x1="72" y1="6" x2="68" y2="42" stroke="${F.inc.col}" stroke-width="7" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + cs;
+}
+
+function tank(lt, o = {}) {
+  const y = o.y != null ? o.y : 780, dir = o.dir || 'a2w';
+  let s = `<g transform="translate(0,${y})">`;
+  if (o.split) {
+    [
+      ['空氣 → 水 (快進慢)', '偏向法線 (折射角＜入射角)', 'a2w', 100],
+      ['水 → 空氣 (慢進快)', '偏離法線 (折射角＞入射角)', 'w2a', 554],
+    ].forEach(([hd, sub, d, bx]) => {
+      s += card(bx, -140, 426, 280, '#fff', F.normal.col, 4, 22);
+      s += `<rect x="${bx + 8}" y="0" width="410" height="132" rx="16" fill="${F.normal.light}"/>`;
+      s += `<line x1="${bx + 213}" y1="-90" x2="${bx + 213}" y2="110" stroke="${F.normal.col}" stroke-width="3" stroke-dasharray="6,5"/>`;
+      if (d === 'a2w') {
+        s += ray(bx + 90, -80, bx + 213, 0, F.inc.col, 5, .55, 11);
+        s += ray(bx + 213, 0, bx + 266, 96, F.refr.col, 5, .55, 11);
+      } else {
+        s += ray(bx + 158, 96, bx + 213, 0, F.inc.col, 5, .55, 11);
+        s += ray(bx + 213, 0, bx + 336, -80, F.refr.col, 5, .55, 11);
+      }
+      s += pill(bx + 213, -108, hd, 'normal', 20) + T(bx + 213, 122, sub, 20, F.normal.txt);
+    });
+    return s + `</g>`;
+  }
+  const fs = o.fs || 20;
+  s += `<rect x="130" y="-120" width="820" height="240" rx="22" fill="#fff" stroke="${F.normal.col}" stroke-width="4"/>`;
+  s += `<rect x="132" y="0" width="816" height="118" rx="18" fill="${F.normal.light}"/>`;
+  s += T(170, -76, '空氣', fs, C.mute, 'start') + T(170, 96, '水', fs, F.normal.txt, 'start');
+  s += `<line x1="540" y1="-104" x2="540" y2="104" stroke="${F.normal.col}" stroke-width="3.5" stroke-dasharray="7,6"/>`;
+  if (o.straw) {
+    // 吸管：水上段（灰）＋水中實際位置（灰）＋看起來的位置（紫虛線，往上抬 → 像折斷）
+    s += `<line x1="330" y1="-100" x2="400" y2="0" stroke="#9a9ea8" stroke-width="12" stroke-linecap="round"/>`;
+    s += `<line x1="400" y1="0" x2="480" y2="86" stroke="#c9c4bd" stroke-width="10" stroke-linecap="round"/>`;
+    s += `<line x1="400" y1="0" x2="480" y2="29" stroke="${F.appar.col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="10,7"/>`;
+    s += `<circle cx="480" cy="86" r="9" fill="#8a857f"/>` + T(466, 114, '實深 O', 20, '#6f6a64', 'end');
+    s += `<circle cx="480" cy="29" r="9" fill="${F.appar.col}"/>` + T(410, 36, "視深 O'", 20, F.appar.txt, 'end');
+    s += ray(480, 86, 540, 0, F.inc.col, 4, .55, 10);
+    s += ray(540, 0, 720, -88, F.refr.col, 5, .5, 12);
+    s += `<line x1="540" y1="0" x2="480" y2="29" stroke="${F.appar.col}" stroke-width="3.5" stroke-dasharray="6,5"/>`;
+    s += `<path d="M726,-98 Q756,-88 726,-78 Z" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (o.bird) {
+    s += `<circle cx="460" cy="-42" r="12" fill="${C.mute}"/>` + T(430, -40, '實際鳥', 20, C.mute, 'end');
+    s += `<circle cx="460" cy="-82" r="12" fill="${F.appar.col}"/>` + T(430, -80, '看起來更高', 20, F.appar.txt, 'end');
+    s += ray(460, -42, 540, 0, F.inc.col, 4, .55, 10);
+    s += ray(540, 0, 620, 82, F.refr.col, 5, .55, 12);
+    s += `<line x1="540" y1="0" x2="460" y2="-82" stroke="${F.appar.col}" stroke-width="3.5" stroke-dasharray="6,5"/>`;
+  } else if (dir === 'perp') {
+    s += ray(540, -96, 540, 0, F.inc.col, 5);
+    s += ray(540, 0, 540, 96, F.refr.col, 5);
+    s += T(620, -24, '0° 不偏折', fs, F.normal.txt);
+  } else {
+    s += ray(340, -96, 540, 0, F.inc.col, 5);
+    s += ray(540, 0, 740, -96, '#d96b27', 3.5, .6, 11);
+    s += ray(540, 0, 620, 96, F.refr.col, 5);
+    s += T(400, -56, '入射線', fs, F.inc.txt, 'end') + T(636, 74, '折射線(靠近法線)', fs, F.refr.txt, 'start');
+  }
+  return s + `</g>`;
+}
+
+
+// 小圖：水面框、法線、眼睛
+const WATER = '#cfe6f8', GLASS = '#e6edf3';
+const nline = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${F.normal.col}" stroke-width="2.5" stroke-dasharray="6,5"/>`;
+const eyeS = (x, y, dir = 1) => `<g transform="translate(${x},${y}) scale(${dir},1)"><path d="M-14 0 Q0 -11 14 0 Q0 11 -14 0 Z" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/><circle cx="4" cy="0" r="4.5" fill="${C.ink}"/></g>`;
+const fishS = (x, y, dash, col) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="30" ry="13" fill="${dash ? 'none' : col}" stroke="${dash ? F.appar.col : C.ink}" stroke-width="3" ${dash ? 'stroke-dasharray="6,4"' : ''}/><path d="M28 0 L46 -12 L46 12 Z" fill="${dash ? 'none' : col}" stroke="${dash ? F.appar.col : C.ink}" stroke-width="3" ${dash ? 'stroke-dasharray="6,4"' : ''}/><circle cx="-14" cy="-3" r="3" fill="${dash ? F.appar.col : C.ink}"/></g>`;
+// 三格直排卡：左邊小圖、右邊標題＋兩行字
+function picCards(lt, cards) {
+  let s = '';
+  cards.forEach(([hd, lines, kind, at, pic], i) => {
+    const y = 550 + i * 224;
+    s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+      pic(y) +
+      pillL(420, y + 50, hd, kind, 22) +
+      lines.map((l, j) => T(420, y + 112 + j * 44, l, 21, j === lines.length - 1 ? F[kind].txt : C.ink, 'start')).join(''));
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(140, 600, 800, 590, F.normal.light, F.normal.col, 4, 24);
+    s += `<polygon points="560,790 800,790 765,1140 595,1140" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
+    s += `<polygon points="578,930 782,930 765,1140 595,1140" fill="#9cc0e6" opacity=".6"/>`;
+    s += `<line x1="740" y1="730" x2="676" y2="930" stroke="${F.inc.col}" stroke-width="11" stroke-linecap="round"/>`;
+    s += `<line x1="646" y1="930" x2="626" y2="1110" stroke="${F.inc.col}" stroke-width="11" stroke-linecap="round"/>`;
+    s += T(835, 890, '斷掉了？', 30, F.refr.txt);
+    s += cupStraw(270, 1060, .72, 'surprise', lt);
+    s += caption(lt, '封面', F.refr.col, [
+      { at: .4, segs: [['吸管放進水裡']] },
+      { at: 1.0, segs: [seg('refr', '為什麼斷了', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 眼見不一定為憑 (9s)
+  { dur: 9, f(lt) {
+    const rows = [
+      ['① 水杯裡的吸管', '吸管在水面處看起來像折斷了一樣', 'inc', .3],
+      ['② 游泳池變淺了', '池水看起來比實際淺，泡在水裡的腿變短', 'normal', 1.2],
+      ['③ 碗底硬幣重現', '原本看不見碗底硬幣，加水後居然又出現了！', 'appar', 2.1],
+    ];
+    let s = '';
+    rows.forEach(([hd, desc, kind, at], i) => {
+      const y = 546 + i * 184;
+      s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 48, hd, kind, 22) +
+        T(126, y + 114, desc, 25, C.ink, 'start'));
+    });
+    s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.inc.light, F.inc.col, 4, 22) +
+      T(540, 1178, '眼見不一定為憑，看到的位置是光線「騙」了大腦', 25, F.inc.txt));
+    s += caption(lt, '謎題', F.inc.col, [
+      { at: .6, segs: [['眼見']] },
+      { at: 2.0, segs: [seg('inc', '不一定為憑', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 折射實驗：斜射 vs 垂直 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 112, F.normal.light, F.normal.col, 4, 20);
+    s += T(540, 608, '透明水槽加水＋幾滴鮮奶（水微濁）、上方點線香（白煙）→ 看清光路！', 22, F.normal.txt);
+
+    // 大水槽：水面 y 830
+    const WY = 830;
+    s += fadeIn(lt, .3, `<rect x="120" y="672" width="840" height="330" rx="18" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` +
+      `<rect x="124" y="${WY}" width="832" height="168" rx="14" fill="#cfe0f2"/><line x1="124" y1="${WY}" x2="956" y2="${WY}" stroke="${F.normal.col}" stroke-width="3"/>` +
+      [[470, 690], [680, 696], [930, 692]].map(([sx, sy]) => `<path d="M${sx},${sy + 60} q-12,-15 0,-30 q12,-15 0,-30" fill="none" stroke="#ddd6cc" stroke-width="5" stroke-linecap="round"/>`).join('') +
+      T(150, 716, '空氣', 22, C.ink, 'start') + T(150, 984, '水', 22, F.normal.txt, 'start'));
+    // 路徑①：斜射，入射角 59° → 折射角約 40°（偏向法線）；交界面同時有反射
+    s += fadeIn(lt, .8, `<line x1="400" y1="696" x2="400" y2="990" stroke="${F.normal.col}" stroke-width="3" stroke-dasharray="7,6"/>` +
+      ray(200, 710, 400, WY, F.inc.col, 6, .55, 14) +
+      ray(400, WY, 532, 988, F.refr.col, 6, .55, 14) +
+      ray(400, WY, 600, 710, '#d96b27', 3.5, .6, 11) + T(612, 724, '反射', 21, '#b05a14', 'start') +
+      pill(215, 792, '① 斜射', 'inc', 21) + T(560, 930, '偏折', 22, F.refr.txt, 'start'));
+    // 路徑②：垂直射入，方向不變
+    s += fadeIn(lt, 1.6, ray(800, 700, 800, WY, F.inc.col, 6, .55, 14) + ray(800, WY, 800, 988, F.refr.col, 6, .55, 14) +
+      pill(880, 790, '② 垂直', 'normal', 21) + T(818, 930, '不偏', 22, F.normal.txt, 'start'));
+
+    s += fadeIn(lt, 2.2, card(100, 1018, 426, 100, F.refr.light, F.refr.col, 4, 20) +
+      T(313, 1080, '① 斜射入水 → 方向「偏折」', 22, F.refr.txt) +
+      card(554, 1018, 426, 100, F.normal.light, F.normal.col, 4, 20) +
+      T(767, 1080, '② 垂直入水 → 方向「不變」', 22, F.normal.txt));
+
+    s += fadeIn(lt, 3.0, card(100, 1134, 880, 96, '#fff', C.ink, 4, 20) +
+      T(540, 1192, '交界面上同時看得到「反射」（淡橘細線）', 23, C.ink));
+
+    s += caption(lt, '實驗', F.refr.col, [
+      { at: .6, segs: [['斜射會偏折']] },
+      { at: 2.0, segs: [['垂直'], seg('refr', '不偏', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 折射定義與比喻 (10s)
+  { dur: 10, f(lt) {
+    let s = tank(lt, { y: 660, dir: 'a2w' });
+
+    s += fadeIn(lt, 1.2, card(100, 804, 880, 166, F.refr.light, F.refr.col, 4, 22) +
+      T(540, 864, `光「斜向」由一種介質進入另一種介質，因為「${ts('傳播速率不同', F.refr.txt)}」`, 24, C.ink) +
+      T(540, 922, `行進方向發生偏折 ＝ ${ts('光的折射', F.refr.txt)}（夾角都和法線比！）`, 25, C.ink));
+
+    s += fadeIn(lt, 2.4, card(100, 992, 880, 238, '#fff', F.normal.col, 4, 22) +
+      pillL(126, 1044, '車子開進泥巴地比喻', 'normal', 22) +
+      T(126, 1112, '車子從柏油路（快）斜開進泥巴地（慢）：', 24, C.ink, 'start') +
+      T(126, 1166, '先踩進泥巴的那邊輪子受阻變慢 → 車頭就往泥巴方向偏轉！', 23, F.normal.txt, 'start'));
+
+    s += caption(lt, '折射', F.refr.col, [
+      { at: .6, segs: [['速率不同']] },
+      { at: 2.0, segs: [['方向'], seg('refr', '偏折', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 折射規律：快偏離、慢偏向 (10s)
+  { dur: 10, f(lt) {
+    let s = tank(lt, { y: 690, split: true });
+
+    s += fadeIn(lt, 1.4, card(100, 856, 880, 106, '#fff', F.normal.col, 4, 20) +
+      T(540, 920, '光速比一比：空氣（最快）＞ 水 ＞ 玻璃（最慢）', 25, F.normal.txt));
+
+    s += fadeIn(lt, 2.4, card(100, 984, 880, 246, F.normal.light, F.normal.col, 4, 24) +
+      pill(540, 1046, '必背口訣：快偏離，慢偏向', 'normal', 28) +
+      T(540, 1126, '• 光進到光速慢的介質 → 偏向法線（折射角小）', 23, C.ink) +
+      T(540, 1178, '• 光進到光速快的介質 → 偏離法線（兩邊光路剛好可逆！）', 23, F.normal.txt));
+
+    s += caption(lt, '規律', F.normal.col, [
+      { at: .6, segs: [['快偏離']] },
+      { at: 2.0, segs: [seg('normal', '慢偏向', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 垂直入射與玻璃磚 (10s)
+  { dur: 10, f(lt) {
+    const p1 = y => `<rect x="130" y="${y + 95}" width="240" height="85" fill="${WATER}"/><line x1="130" y1="${y + 95}" x2="370" y2="${y + 95}" stroke="${C.ink}" stroke-width="3"/>` +
+      nline(250, y + 20, y + 185) + ray(244, y + 28, 244, y + 95, F.inc.col, 5, .6, 11) + ray(244, y + 95, 244, y + 175, F.refr.col, 5, .6, 11) +
+      ray(258, y + 95, 258, y + 34, F.inc.col + '99', 3.5, .6, 9) + T(320, y + 150, '0°', 22, F.normal.txt);
+    const p2 = y => `<rect x="130" y="${y + 20}" width="240" height="75" fill="${GLASS}" stroke="#9aa6b2" stroke-width="2"/>` + T(160, y + 48, '玻璃', 20, '#6b7785', 'start') + T(160, y + 172, '空氣', 20, '#6b7785', 'start') +
+      nline(250, y + 20, y + 185) + ray(190, y + 35, 250, y + 95, F.inc.col, 5, .55, 11) + ray(250, y + 95, 350, y + 150, F.refr.col, 5, .6, 11);
+    const p3 = y => `<rect x="150" y="${y + 70}" width="200" height="60" fill="${GLASS}" stroke="#9aa6b2" stroke-width="2.5"/>` +
+      nline(220, y + 45, y + 95) + nline(250, y + 105, y + 155) +
+      `<line x1="220" y1="${y + 70}" x2="300" y2="${y + 115}" stroke="${F.inc.col}" stroke-width="2.5" stroke-dasharray="5,4" opacity=".6"/>` +
+      ray(140, y + 25, 220, y + 70, F.inc.col, 5, .55, 11) + ray(220, y + 70, 250, y + 130, F.refr.col, 5, .55, 10) + ray(250, y + 130, 330, y + 175, F.inc.col, 5, .6, 11);
+    let s = picCards(lt, [
+      ['① 垂直射入水面', ['方向不變，入射角＝折射角＝0°', '速率還是改變；反射方向和入射線相反'], 'normal', .4, p1],
+      ['② 光從「玻璃」進入空氣', ['慢進快 → 偏離法線', '折射角「大於」入射角'], 'refr', 1.6, p2],
+      ['③ 穿過平行玻璃磚', ['進去偏向法線、出來偏離法線', '出來的光和進去的光「平行」（只是平移）'], 'inc', 2.8, p3],
+    ]);
+    s += caption(lt, '垂直入射', F.normal.col, [
+      { at: .6, segs: [['垂直入射']] },
+      { at: 2.0, segs: [['折射角是 '], seg('normal', '0°', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 視深與實深 (10s)
+  { dur: 10, f(lt) {
+    let s = tank(lt, { y: 660, straw: true });
+
+    s += fadeIn(lt, 1.4, card(100, 804, 880, 146, F.appar.light, F.appar.col, 4, 22) +
+      T(540, 862, `實際位置 ＝ ${ts('實深', C.ink)}　｜　看起來的位置 ＝ ${ts('視深', F.appar.txt)}（視深 ＜ 實深）`, 24, C.ink) +
+      T(540, 914, '水面下每一點都往上「抬」 → 所以吸管看起來變彎折！', 23, F.appar.txt));
+
+    s += fadeIn(lt, 2.6, card(100, 972, 880, 258, '#fff', F.refr.col, 4, 24) +
+      pillL(126, 1024, '漁夫叉魚要叉哪裡？', 'refr', 22) +
+      T(126, 1100, '看到的魚是較淺的虛像（視深）', 24, C.ink, 'start') +
+      T(126, 1160, '→ 要往看到的魚「下方」叉', 24, F.refr.txt, 'start') +
+      `<rect x="610" y="1060" width="350" height="150" rx="10" fill="${WATER}"/><line x1="610" y1="1060" x2="960" y2="1060" stroke="${C.ink}" stroke-width="3"/>` +
+      fishS(760, 1105, true) + fishS(760, 1168, false, '#f0b35a') +
+      T(830, 1112, '看到的', 20, F.appar.txt, 'start') + T(830, 1175, '真的魚', 20, C.ink, 'start') +
+      `<line x1="690" y1="1000" x2="742" y2="1150" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M730 1140 L744 1162 M742 1136 L746 1162 M754 1132 L748 1162" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`);
+
+    s += caption(lt, '視深', F.appar.col, [
+      { at: .6, segs: [['水裡的東西']] },
+      { at: 2.0, segs: [['看起來'], seg('appar', '變淺', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 折射 vs 反射練習 (10s)
+  { dur: 10, f(lt) {
+    const bowlS = (bx, y, water) => (water ? `<path d="M${bx + 5} ${y + 95} H${bx + 105} L${bx + 92} ${y + 150} H${bx + 18} Z" fill="${WATER}"/>` : '') +
+      `<path d="M${bx} ${y + 80} L${bx + 18} ${y + 150} H${bx + 92} L${bx + 110} ${y + 80}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+    const coin = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="4" fill="#e8b84a" stroke="${C.ink}" stroke-width="2"/>`;
+    const q1 = y => T(195, y + 40, '加水前 ✘', 20, C.exc) + T(345, y + 40, '加水後 ✓', 20, F.refr.txt) +
+      bowlS(150, y, false) + coin(182, y + 146) + eyeS(130, y + 60) +
+      `<line x1="134" y1="${y + 62}" x2="206" y2="${y + 150}" stroke="${C.mute}" stroke-width="2.5" stroke-dasharray="5,4"/>` +
+      bowlS(290, y, true) + coin(322, y + 146) + eyeS(270, y + 60) +
+      ray(320, y + 142, 306, y + 95, F.refr.col, 3.5, .5, 9) + ray(306, y + 95, 276, y + 62, F.refr.col, 3.5, .5, 9);
+    const q2 = y => `<rect x="130" y="${y + 90}" width="240" height="95" fill="${WATER}"/><line x1="130" y1="${y + 90}" x2="370" y2="${y + 90}" stroke="${C.ink}" stroke-width="3"/>` +
+      `<circle cx="165" cy="${y + 50}" r="20" fill="none" stroke="#e05a4f" stroke-width="9"/><circle cx="165" cy="${y + 50}" r="20" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="10,10.9"/>` +
+      nline(260, y + 40, y + 180) + ray(182, y + 62, 260, y + 90, F.inc.col, 4, .55, 10) + ray(260, y + 90, 328, y + 162, F.refr.col, 4, .6, 10) + eyeS(338, y + 170, -1);
+    const q3 = y => `<rect x="128" y="${y + 70}" width="110" height="90" rx="8" fill="${WATER}"/><path d="M128 ${y + 70} q14 -8 27 0 t27 0 t27 0 t29 0" fill="none" stroke="${F.normal.col}" stroke-width="3"/>` +
+      `<ellipse cx="170" cy="${y + 148}" rx="20" ry="10" fill="#a39486" stroke="${C.ink}" stroke-width="2.5"/><ellipse cx="205" cy="${y + 150}" rx="13" ry="8" fill="#8c7d70" stroke="${C.ink}" stroke-width="2.5"/>` +
+      `<ellipse cx="318" cy="${y + 105}" rx="44" ry="32" fill="#dfe6ee" stroke="${C.ink}" stroke-width="4"/><path d="M304 ${y + 92} L330 ${y + 92}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="318" y1="${y + 137}" x2="318" y2="${y + 162}" stroke="${C.ink}" stroke-width="5"/>` +
+      T(183, y + 40, '折射', 20, F.refr.txt) + T(318, y + 40, '反射', 20, F.inc.txt);
+    let s = picCards(lt, [
+      ['① 碗底硬幣', ['加水後，硬幣的光在水面「折射」', '偏折進入眼睛 → 又看得到'], 'refr', .4, q1],
+      ['② 水面下看岸上救生圈', ['光從空氣進水（快進慢）', '折射線「偏向」法線'], 'normal', 1.6, q2],
+      ['③ 分清折射與反射', ['折射：看河底石頭、清澈見底', '反射：後照鏡、池塘倒影、凸面鏡看來車'], 'appar', 2.8, q3],
+    ]);
+    s += caption(lt, '練習', F.refr.col, [
+      { at: .6, segs: [['看水底']] },
+      { at: 2.0, segs: [['靠'], seg('refr', '折射', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 水中看岸上的鳥 (10s)
+  { dur: 10, f(lt) {
+    let s = tank(lt, { y: 660, bird: true });
+
+    s += fadeIn(lt, 1.4, card(100, 804, 880, 150, F.appar.light, F.appar.col, 4, 22) +
+      T(540, 862, '潛水的人看岸上的鳥：鳥的光從空氣進水 → 「偏向法線」', 24, C.ink) +
+      T(540, 916, '眼睛沿直線往回推 → 鳥看起來比實際位置「高」！', 24, F.appar.txt));
+
+    s += fadeIn(lt, 2.6, card(100, 976, 426, 254, '#fff', F.normal.col, 4, 22) +
+      pill(313, 1030, '岸上看水裡', 'normal', 24) +
+      T(313, 1116, '魚、腿、河底石頭', 23, C.ink) +
+      T(313, 1170, '看起來都「變淺」！', 26, F.normal.txt) +
+      card(554, 976, 426, 254, '#fff', F.appar.col, 4, 22) +
+      pill(767, 1030, '水裡看岸上', 'appar', 24) +
+      T(767, 1116, '飛鳥、樹、救生圈', 23, C.ink) +
+      T(767, 1170, '看起來都「變高」！', 26, F.appar.txt));
+
+    s += caption(lt, '往上看', F.appar.col, [
+      { at: .6, segs: [['水中看鳥']] },
+      { at: 2.0, segs: [['鳥變'], seg('appar', '高', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '垂直射入水面時，折射角是 0°，不是 90°！', .2],
+      ['陷阱二', '入射角、折射角都是和「法線」的夾角，不是和水面比', 1.2],
+      ['陷阱三', '從水中看岸上的鳥，鳥看起來「變高」，不是變矮', 2.2],
+      ['陷阱四', '光從空氣進水速率「變慢」；反射與折射會同時發生', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += cupStraw(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.1), 873, 708);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['垂直射入']] },
+      { at: 2.0, segs: [['折射角 '], ['0°', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P11 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = tank(lt, { y: 660, dir: 'a2w' });
+
+    const sum = [
+      ['折射', ['斜射進另一介質，', '速率不同而偏折'], 'refr', 100, 824, .3],
+      ['規律', ['快偏離、慢偏向；', '空氣＞水＞玻璃；可逆'], 'normal', 554, 824, .8],
+      ['垂直入射', ['不偏折，折射角 0°'], 'inc', 100, 1020, 1.3],
+      ['視深', ['水中物體看起來變淺，', '吸管彎折'], 'appar', 554, 1020, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 174, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 50, hd, kind, 22) +
+        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 110 + j * 40 : 124), d, 22, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, cupStraw(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 880, 606);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 1, 1, 2, 2, 3, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '吸管放進水裡', 76, C.ink);
+    s += text(540, 345, '為什麼斷了？', 76, F.refr.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `吸管放進水裡，${ts('為什麼斷了', F.refr.txt)}？`, 52, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.refr.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜4-3 光的折射與透鏡';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

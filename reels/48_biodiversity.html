@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>48 生物多樣性到底多重要？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 48 生物多樣性到底多重要？（5-1 生物多樣性，12 頁）— 分鏡見 台詞/48_生物多樣性_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  gen: { name: '遺傳多樣性',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3' },
+  sp:  { name: '物種多樣性',   col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483' },
+  eco: { name: '生態系多樣性', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#a3d3ac' },
+  hum: { name: '人類生活',     col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6' },
+};
+const KEYS = ['gen', 'sp', 'eco', 'hum'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function cellExp(o) {
+  const s = o.s ?? .4, x = o.x, y = o.y;
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="-64" rx="76" ry="16" fill="#d9b26f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -64 c6 -38 90 -38 96 0 z" fill="#c79a52" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-46" y="-76" width="92" height="12" rx="4" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/>
+    <circle cx="52" cy="18" r="22" fill="#d9eefb" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="68" y1="34" x2="86" y2="52" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.cell, ...o }) + hat;
+}
+
+// 食物網小生物剪影（原點置中，約 ±30px）
+function critter(nm) {
+  const o = `stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`;
+  switch (nm) {
+    case '植物': return `<path d="M0 30 V-14" stroke="#3f7f3f" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="-13" cy="4" rx="15" ry="8" transform="rotate(-30 -13 4)" fill="#7cc46a" ${o}/>
+      <ellipse cx="13" cy="-6" rx="15" ry="8" transform="rotate(30 13 -6)" fill="#7cc46a" ${o}/>
+      <ellipse cx="0" cy="-22" rx="9" ry="13" fill="#7cc46a" ${o}/>`;
+    case '昆蟲': return `<path d="M-10 -6 l-16 -10 M-10 2 l-18 0 M-10 10 l-16 10 M10 -6 l16 -10 M10 2 l18 0 M10 10 l16 10 M-4 -20 l-8 -12 M4 -20 l8 -12" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="0" cy="-17" r="7" fill="#3a3a3a" ${o}/>
+      <ellipse cx="0" cy="-2" rx="9" ry="8" fill="#6b8e23" ${o}/>
+      <ellipse cx="0" cy="16" rx="11" ry="13" fill="#8fb33a" ${o}/>`;
+    case '蛙': return `<path d="M-22 16 q-12 4 -10 14 M22 16 q12 4 10 14" stroke="${C.ink}" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="0" cy="8" rx="26" ry="19" fill="#6cc06a" ${o}/>
+      <circle cx="-12" cy="-12" r="9" fill="#6cc06a" ${o}/><circle cx="12" cy="-12" r="9" fill="#6cc06a" ${o}/>
+      <circle cx="-12" cy="-12" r="3.5" fill="${C.ink}"/><circle cx="12" cy="-12" r="3.5" fill="${C.ink}"/>
+      <path d="M-8 8 q8 6 16 0" stroke="${C.ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    case '蛇': return `<path d="M-30 18 q10 -16 20 0 t20 0 t14 -20" stroke="${C.ink}" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M-30 18 q10 -16 20 0 t20 0 t14 -20" stroke="#9bbf3a" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <ellipse cx="26" cy="-6" rx="9" ry="7" fill="#9bbf3a" ${o}/><circle cx="28" cy="-8" r="2" fill="${C.ink}"/>
+      <path d="M34 -4 l6 2 m-6 -2 l5 -3" stroke="${C.exc}" stroke-width="2" stroke-linecap="round"/>`;
+    case '松鼠': return `<path d="M8 18 q30 -4 22 -30 q-8 -18 -22 -6 q14 -2 12 12 q-2 12 -14 14 z" fill="#c98a4b" ${o}/>
+      <ellipse cx="-4" cy="10" rx="14" ry="18" fill="#b87a3e" ${o}/>
+      <circle cx="-12" cy="-12" r="11" fill="#b87a3e" ${o}/>
+      <path d="M-16 -21 l2 -10 l6 8" fill="#b87a3e" ${o}/>
+      <circle cx="-16" cy="-13" r="2.5" fill="${C.ink}"/>`;
+    case '蚯蚓': return `<path d="M-30 6 q10 -14 20 0 t20 0 t20 -4" stroke="${C.ink}" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M-30 6 q10 -14 20 0 t20 0 t20 -4" stroke="#e79a9a" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M-4 2 v8 M2 2 v8" stroke="#c46a6a" stroke-width="2"/>`;
+    case '魚': return `<polygon points="16,0 32,-13 32,13" fill="#5aa0d8" ${o}/>
+      <ellipse cx="-4" cy="0" rx="24" ry="13" fill="#7bb8e6" ${o}/>
+      <circle cx="-16" cy="-3" r="3" fill="${C.ink}"/>`;
+    case '蟹': return `<path d="M-14 6 l-14 12 M-10 10 l-10 14 M14 6 l14 12 M10 10 l10 14 M-14 -4 l-10 -14 M14 -4 l10 -14 M-6 -10 v-8 M6 -10 v-8" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle cx="-25" cy="-20" r="7" fill="#e0603a" ${o}/><circle cx="25" cy="-20" r="7" fill="#e0603a" ${o}/>
+      <ellipse cx="0" cy="2" rx="20" ry="13" fill="#e0603a" ${o}/>
+      <circle cx="-6" cy="-18" r="3" fill="${C.ink}"/><circle cx="6" cy="-18" r="3" fill="${C.ink}"/>`;
+  }
+  return '';
+}
+
+function rings(cx, cy, R, active = 'all', labels = true) {
+  const on = nm => active === 'all' || active === nm;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${on('eco') ? F.eco.light : '#f4f0e8'}" stroke="${on('eco') ? F.eco.col : '#d9cdbd'}" stroke-width="5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R * .68}" fill="${on('sp') ? F.sp.light : '#f4f0e8'}" stroke="${on('sp') ? F.sp.col : '#d9cdbd'}" stroke-width="5"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R * .36}" fill="${on('gen') ? F.gen.light : '#f4f0e8'}" stroke="${on('gen') ? F.gen.col : '#d9cdbd'}" stroke-width="5"/>`;
+  if (labels) {
+    s += T(cx, cy - R * .78, '生態系', 22, on('eco') ? F.eco.txt : '#a89c8e');
+    s += T(cx, cy - R * .46, '物種', 22, on('sp') ? F.sp.txt : '#a89c8e');
+    s += T(cx, cy + 8, '遺傳', 22, on('gen') ? F.gen.txt : '#a89c8e');
+  }
+  return s;
+}
+
+function frog(x, y, bodyCol, bgCol) {
+  return `<g transform="translate(${x},${y})">
+    <rect x="-62" y="-44" width="124" height="88" rx="16" fill="${bgCol}" stroke="${C.ink}" stroke-width="3.5"/>
+    <ellipse cx="0" cy="6" rx="28" ry="20" fill="${bodyCol}" stroke="${C.ink}" stroke-width="3.5"/>
+    <circle cx="-12" cy="-12" r="8" fill="${bodyCol}" stroke="${C.ink}" stroke-width="3"/>
+    <circle cx="12" cy="-12" r="8" fill="${bodyCol}" stroke="${C.ink}" stroke-width="3"/>
+    <circle cx="-12" cy="-12" r="3" fill="#fff"/><circle cx="12" cy="-12" r="3" fill="#fff"/>
+  </g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += rings(500, 880, 220, lt < 1.2 ? 'eco' : lt < 2.2 ? 'sp' : lt < 3.2 ? 'gen' : 'all', true);
+    s += cellExp({ x: 800, y: 1020, s: .55, mood: 'curious', t: lt });
+    s += caption(lt, '封面', F.eco.col, [
+      { at: .4, segs: [['生物多樣性']] },
+      { at: 1.0, segs: [['到底'], seg('eco', '多重要', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 定義 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 440, 676, '#fff', C.ink, 4, 26);
+    s += T(320, 588, '只要物種多就是生物多樣性嗎？', 24, C.ink);
+    s += `<rect x="128" y="616" width="384" height="170" rx="18" fill="${F.eco.light}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    // 草原插畫（右上太陽、大象、羚羊、斑馬剪影與草叢）
+    s += `<circle cx="484" cy="644" r="14" fill="#ffd24c" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<ellipse cx="192" cy="738" rx="22" ry="15" fill="#8b96a3" stroke="${C.ink}" stroke-width="2.5"/><path d="M170 738 q-12 6 -10 18" fill="none" stroke="#8b96a3" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<ellipse cx="272" cy="740" rx="16" ry="10" fill="#c79a52" stroke="${C.ink}" stroke-width="2.5"/><path d="M282 732 l4 -16 M276 732 l-2 -14" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<ellipse cx="354" cy="740" rx="18" ry="11" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/><line x1="348" y1="731" x2="348" y2="749" stroke="${C.ink}" stroke-width="2.5"/><line x1="360" y1="731" x2="360" y2="749" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<path d="M148 774 Q162 748 176 774 M240 774 Q254 748 268 774 M390 774 Q404 748 418 774" fill="none" stroke="${F.eco.col}" stroke-width="3.5" stroke-linecap="round"/>`;
+    s += T(296, 668, '草原：大象、羚羊、斑馬、草', 21, F.eco.txt);
+    s += cross(478, 742, .65);
+    s += fadeIn(lt, 1.0, card(128, 806, 384, 382, F.hum.light, F.hum.col, 3.5, 20) +
+      pillL(148, 848, '完整定義', 'hum', 22) +
+      T(148, 902, '同一區域所有生物在：', 22, C.ink, 'start') +
+      T(148, 952, `① ${ts('個體遺傳物質', F.gen.txt)}`, 24, C.ink, 'start') +
+      T(148, 998, `② ${ts('生物種類', F.sp.txt)}`, 24, C.ink, 'start') +
+      T(148, 1044, `③ ${ts('棲息環境', F.eco.txt)}`, 24, C.ink, 'start') +
+      T(148, 1106, '這三方面的差異與豐富性！', 23, F.hum.txt, 'start'));
+
+    // 右：三層同心圓登場
+    s += fadeIn(lt, 1.8, card(564, 540, 416, 676, '#fff', C.ink, 4, 26) +
+      T(772, 592, '生物多樣性的三個層次', 26, C.ink) +
+      rings(772, 830, 190, 'all', true) +
+      pill(772, 1068, '內圈：遺傳多樣性', 'gen', 22) +
+      pill(772, 1122, '中圈：物種多樣性', 'sp', 22) +
+      pill(772, 1176, '外圈：生態系多樣性', 'eco', 22));
+
+    s += caption(lt, '生物多樣性', F.eco.col, [
+      { at: .6, segs: [['不只是物種多']] },
+      { at: 2.0, segs: [['有'], seg('eco', '三個層次', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 遺傳多樣性 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 340, 676, '#fff', F.gen.col, 4, 26);
+    s += pill(270, 590, '最內圈亮起來', 'gen', 22);
+    s += rings(270, 770, 145, 'gen', true);
+    s += T(270, 968, '遺傳多樣性', 28, F.gen.txt);
+    s += T(270, 1018, '同種生物的個體之間', 22, C.ink);
+    s += T(270, 1058, '基因組合不同', 24, F.gen.txt);
+    s += T(270, 1120, '例：人類單雙眼皮、', 20, C.mute, 'middle', 700);
+    s += T(270, 1152, '不同血型', 20, C.mute, 'middle', 700);
+
+    // 右：三隻斯文豪氏赤蛙 + 重要性牌
+    s += fadeIn(lt, .8, card(464, 540, 516, 360, '#fff', C.ink, 4, 26) +
+      T(722, 588, '斯文豪氏赤蛙的保護色', 26, C.ink) +
+      frog(562, 700, '#8b5e3c', '#d4b89c') + T(562, 776, '褐色', 22, '#6b4226') +
+      frog(722, 700, '#6a8e54', '#c5d6b0') + T(722, 776, '綠褐色', 22, '#4d6b38') +
+      frog(882, 700, '#4a9a5a', '#bde6c4') + T(882, 776, '綠色', 22, F.eco.txt) +
+      T(722, 846, '各自站在相近顏色的環境上！', 23, F.gen.txt));
+
+    s += fadeIn(lt, 2.4, card(464, 922, 516, 294, F.gen.light, F.gen.col, 4, 26) +
+      pillL(492, 972, '為什麼重要？', 'gen', 24) +
+      T(492, 1038, `個體差異越大 → 越能${ts('適應環境變動', F.gen.txt)}`, 24, C.ink, 'start') +
+      T(492, 1094, '環境突然改變時，', 23, C.ink, 'start') +
+      T(492, 1142, `才${ts('不容易全軍覆沒', F.gen.txt)}！`, 26, C.ink, 'start'));
+
+    s += caption(lt, '遺傳多樣性', F.gen.col, [
+      { at: .6, segs: [seg('gen', '同一種', .6), ['生物']] },
+      { at: 2.0, segs: [['基因不一樣']] }
+    ]);
+    return s;
+  }},
+
+  // P4 物種多樣性 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 340, 676, '#fff', F.sp.col, 4, 26);
+    s += pill(270, 590, '中圈亮起來', 'sp', 22);
+    s += rings(270, 770, 145, 'sp', true);
+    s += T(270, 968, '物種多樣性', 28, F.sp.txt);
+    s += T(270, 1018, '同一個區域裡', 22, C.ink);
+    s += T(270, 1058, '不同生物的種類多寡', 23, F.sp.txt);
+    s += T(270, 1122, '森林溪流裡有各種動植物', 20, C.mute, 'middle', 700);
+
+    // 右：森林溪流食物網 + 重要性
+    s += fadeIn(lt, .4, card(464, 540, 516, 360, '#fff', C.ink, 4, 26) +
+      T(722, 588, '森林溪流的食物網', 26, C.ink) +
+      `<rect x="492" y="616" width="460" height="254" rx="18" fill="${F.eco.light}" stroke="${C.ink}" stroke-width="3"/>`);
+    // 八種生物依序冒出（每 0.4 秒），最後細線連成食物網
+    const WEB = [
+      ['植物', 549, 662], ['昆蟲', 664, 662], ['蛙', 779, 662], ['蛇', 894, 662],
+      ['松鼠', 549, 782], ['蚯蚓', 664, 782], ['魚', 779, 782], ['蟹', 894, 782],
+    ];
+    const LINKS = [[0, 1], [1, 2], [2, 3], [0, 4], [0, 5], [1, 6], [5, 6], [6, 3], [6, 7]];
+    const lq = k(lt, 4.2, .8);
+    if (lq > 0) LINKS.forEach(([a, b]) => {
+      const [, x1, y1] = WEB[a], [, x2, y2] = WEB[b];
+      s += `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * lq}" y2="${y1 + (y2 - y1) * lq}" stroke="${F.sp.col}" stroke-width="2.5" opacity=".85"/>`;
+    });
+    WEB.forEach(([nm, x, y], i) => {
+      s += popIn(lt, .9 + i * .4, critter(nm), x, y);
+      s += fadeIn(lt, .9 + i * .4, T(x, y + 56, nm, 20, C.ink, 'middle', 900, `stroke="${F.eco.light}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"`));
+    });
+
+    s += fadeIn(lt, 5.0, card(464, 922, 516, 294, F.sp.light, F.sp.col, 4, 26) +
+      pillL(492, 972, '為什麼重要？', 'sp', 24) +
+      T(492, 1038, `物種越多 → 食物網越${ts('複雜', F.sp.txt)}`, 25, C.ink, 'start') +
+      T(492, 1094, '少了一種還有替代食物，', 23, C.ink, 'start') +
+      T(492, 1142, `越能抵抗破壞並${ts('自我恢復', F.sp.txt)}！`, 25, C.ink, 'start'));
+
+    s += caption(lt, '物種多樣性', F.sp.col, [
+      { at: .6, segs: [['種類越多']] },
+      { at: 4.4, segs: [['食物網'], seg('sp', '越穩', 4.4)] }
+    ]);
+    return s;
+  }},
+
+  // P5 生態系多樣性 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 340, 440, '#fff', F.eco.col, 4, 26);
+    s += pill(270, 586, '最外圈亮起來', 'eco', 22);
+    s += rings(270, 746, 130, 'eco', true);
+    s += T(270, 916, '生態系多樣性', 26, F.eco.txt);
+    s += T(270, 954, '提供各種生物不同的家', 21, C.ink);
+
+    // 右：五種生態系 + 臺灣特色
+    s += fadeIn(lt, .8, card(464, 540, 516, 440, '#fff', C.ink, 4, 26) +
+      T(722, 588, '多樣的環境（棲地）', 26, C.ink) +
+      // 五種棲地縮圖
+      `<rect x="492" y="612" width="144" height="66" rx="12" fill="${F.sp.light}" stroke="${F.sp.col}" stroke-width="2.5"/><path d="M524 666 v-28 m0 12 h-8 v-8 m8 6 h8 v-8" fill="none" stroke="#5da65d" stroke-width="4" stroke-linecap="round"/>${T(586, 654, '沙漠', 22, F.sp.txt)}` +
+      `<rect x="650" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><path d="M672 664 q6 -18 12 0 q6 -18 12 0" fill="none" stroke="${F.eco.col}" stroke-width="3.5"/>${T(744, 654, '草原', 22, F.eco.txt)}` +
+      `<rect x="808" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><polygon points="838,662 848,632 858,662" fill="${F.eco.col}"/>${T(902, 654, '森林', 22, F.eco.txt)}` +
+      `<rect x="556" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><path d="M578 730 q10 -8 20 0 t20 0" fill="none" stroke="${F.hum.col}" stroke-width="3.5"/>${T(664, 734, '溪流', 22, F.hum.txt)}` +
+      `<rect x="732" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><ellipse cx="770" cy="726" rx="14" ry="8" fill="${F.hum.col}"/>${T(838, 734, '海洋', 22, F.hum.txt)}` +
+      card(492, 774, 460, 178, F.eco.light, F.eco.col, 3, 18) +
+      T(722, 826, '臺灣地形多變：', 24, F.eco.txt) +
+      T(722, 872, '擁有高山、森林、河口等多種生態系', 22, C.ink) +
+      T(722, 920, '→ 能住進各種不同的生物！', 22, F.eco.txt));
+
+    // 下方：三個圈串聯箭頭
+    s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, F.eco.light, F.eco.col, 4, 24) +
+      T(540, 1060, '三個層次會互相帶動：', 24, C.ink) +
+      pill(226, 1144, '生態系多樣性 ↑', 'eco', 24) +
+      T(382, 1152, '→', 30, C.ink) +
+      pill(540, 1144, '物種多樣性 ↑', 'sp', 24) +
+      T(696, 1152, '→', 30, C.ink) +
+      pill(854, 1144, '遺傳多樣性 ↑', 'gen', 24));
+
+    s += caption(lt, '生態系多樣性', F.eco.col, [
+      { at: .6, segs: [['環境越多']] },
+      { at: 2.0, segs: [['能住的生物'], seg('eco', '越多', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 一秒分辨 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 560, 290, '#fff', C.ink, 4, 26);
+    s += T(380, 586, '一秒分辨：誰跟誰比？', 28, C.ink);
+    // 右側三個小圈當靶
+    const TGT = { gen: [736, 614], sp: [736, 694], eco: [736, 774] };
+    s += card(680, 540, 300, 290, '#fff', C.ink, 4, 26);
+    [['gen', '遺傳'], ['sp', '物種'], ['eco', '生態系']].forEach(([kind, nm]) => {
+      const [tx, ty] = TGT[kind];
+      s += `<circle cx="${tx}" cy="${ty}" r="34" fill="${F[kind].light}" stroke="${F[kind].col}" stroke-width="4"/>
+        <circle cx="${tx}" cy="${ty}" r="17" fill="#fff" stroke="${F[kind].col}" stroke-width="3"/>`;
+      s += T(tx + 52, ty + 9, nm, 26, F[kind].txt, 'start');
+    });
+    const rows = [
+      ['遺傳多樣性', '同種個體之間', 'gen'],
+      ['物種多樣性', '不同種生物之間', 'sp'],
+      ['生態系多樣性', '不同環境之間', 'eco'],
+    ];
+    rows.forEach(([k1, v1, kind], i) => {
+      const y = 622 + i * 64;
+      s += rings(148, y + 26, 22, kind, false) + pillL(184, y + 26, k1, kind, 22) + T(440, y + 34, v1, 24, F[kind].txt, 'start');
+    });
+
+    // 三題快問快答
+    const qs = [
+      ['題一', '柴犬 vs 哈士奇', '都是狗（同種）→ 遺傳', 'gen', 1.4],
+      ['題二', '獅子 vs 斑馬', '不同物種 → 物種', 'sp', 2.6],
+      ['題三', '單眼皮 vs 雙眼皮', '都是人類（同種）→ 遺傳', 'gen', 3.8],
+    ];
+    qs.forEach(([tag, q, ans, kind, at], i) => {
+      const x = 100 + i * 300, w = 280;
+      s += fadeIn(lt, at, card(x, 854, w, 362, '#fff', F[kind].col, 4, 24) +
+        pill(x + w / 2, 902, tag, 'neutral', 22) +
+        T(x + w / 2, 968, q, 24, C.ink) +
+        card(x + 20, 1012, w - 40, 180, F[kind].light, F[kind].col, 3, 18) +
+        T(x + w / 2, 1064, ans.split('→')[0], 21, C.ink) +
+        rings(x + w / 2 - 54, 1138, 34, kind, false) +
+        fadeIn(lt, at + .6, pill(x + w / 2 + 44, 1138, '→ ' + ans.split('→')[1].trim(), kind, 22)));
+    });
+    // 答案飛進對應的靶圈（遺傳有兩題，左右各停一顆）
+    qs.forEach(([tag, q, ans, kind, at], i) => {
+      const q2 = k(lt, at + 1.0, .7);
+      if (q2 <= 0) return;
+      const x0 = 100 + i * 300 + 140 + 44, y0 = 1138;
+      const [tx, ty] = TGT[kind], dx = kind === 'gen' ? (i === 0 ? -9 : 9) : 0;
+      const x = x0 + (tx + dx - x0) * q2, y = y0 + (ty - y0) * q2 - Math.sin(q2 * Math.PI) * 80;
+      s += `<circle cx="${x}" cy="${y}" r="${18 - 8 * q2}" fill="${F[kind].col}" stroke="${C.ink}" stroke-width="3"/>`;
+    });
+
+    s += caption(lt, '一秒分辨', F.gen.col, [
+      { at: .6, segs: [['同種看'], seg('gen', '遺傳', .6)] },
+      { at: 2.0, segs: [['不同種看'], seg('sp', '物種', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 雨林與農場 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    // 左：熱帶雨林 vs 沙漠
+    s += card(100, 540, 426, 446, '#fff', F.eco.col, 4, 24);
+    s += pillL(124, 586, '雨林 vs 沙漠', 'eco', 22);
+    s += card(124, 624, 378, 128, F.eco.light, F.eco.col, 3, 16) +
+      T(142, 668, '熱帶雨林：巨嘴鳥、花豹、猴子、蝴蝶', 20, F.eco.txt, 'start') +
+      T(142, 714, '環境資源豐富 → 物種超多！', 22, C.ink, 'start');
+    s += card(124, 770, 378, 116, F.sp.light, F.sp.col, 3, 16) +
+      T(142, 814, '沙漠：仙人掌、蠍子、蛇', 20, F.sp.txt, 'start') +
+      T(142, 858, '環境嚴苛 → 物種較少', 22, C.ink, 'start');
+    s += T(313, 944, `結論：${ts('生態系多樣性帶動物種多樣性', F.eco.txt)}`, 22, C.ink);
+
+    // 右：A 農場 vs B 農場
+    s += fadeIn(lt, 1.4, card(554, 540, 426, 446, '#fff', F.sp.col, 4, 24) +
+      pillL(578, 586, 'A 農場 vs B 農場', 'sp', 22) +
+      card(578, 624, 378, 136, C.excL, C.exc, 3, 16) +
+      T(596, 668, 'A 農場：只種高麗菜', 21, C.exc, 'start') +
+      T(596, 708, '放菜蟲 → 無天敵 → 全滅崩潰！', 21, C.ink, 'start') +
+      card(578, 778, 378, 146, C.okL, C.ok, 3, 16) +
+      T(596, 822, 'B 農場：高麗菜、玉米、青蛙、小鳥', 20, C.ok, 'start') +
+      T(596, 864, '鳥吃菜蟲 → 食物網複雜', 21, C.ink, 'start') +
+      T(596, 904, '→ 生態系維持穩定！', 22, C.ok, 'start'));
+
+    // 下方：考題練習
+    s += fadeIn(lt, 3.0, card(100, 1008, 880, 208, F.sp.light, F.sp.col, 4, 24) +
+      pillL(126, 1054, '想一想', 'sp', 22) +
+      T(126, 1112, '甲地生物種類多、乙地生物種類少 → 哪一地比較穩定？', 24, C.ink, 'start') +
+      T(126, 1168, `答案：${ts('甲地較穩定', F.sp.txt)}，因為生物多樣性較高、食物網較複雜！`, 24, C.ink, 'start'));
+
+    s += caption(lt, '雨林與農場', F.sp.col, [
+      { at: .6, segs: [['物種越多']] },
+      { at: 2.0, segs: [['生態系'], seg('sp', '越穩定', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 對人類的重要性：食衣住行 (9s)
+  { dur: 9, f(lt) {
+    const items = [
+      ['食', '稻米、小麥、蔬果、肉類', '每天吃的食物都來自生物', F.eco, 100, 540, .3],
+      ['衣', '棉花、麻、蠶絲', '', F.hum, 554, 540, 1.3],
+      ['住', '竹子、松木', '蓋房子、做家具的建材', F.sp, 100, 888, 2.3],
+      ['行', '橡膠樹汁做輪胎；馬、駱駝', '', F.gen, 554, 888, 3.3],
+    ];
+    let s = '';
+    items.forEach(([tag, main, sub, fk, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', fk.col, 4, 26) +
+        `<circle cx="${x + 74}" cy="${y + 74}" r="42" fill="${fk.light}" stroke="${fk.col}" stroke-width="4"/>` +
+        T(x + 74, y + 90, tag, 44, fk.txt) +
+        (sub ? T(x + 136, y + 84, main, main.length > 10 ? 20 : 24, C.ink, 'start') +
+          card(x + 28, y + 146, 370, 146, fk.light, fk.col, 3, 18) +
+          T(x + 213, y + 226, sub, 24, fk.txt) :
+          card(x + 28, y + 146, 370, 146, fk.light, fk.col, 3, 18) +
+          T(x + 213, y + 226, main, main.length > 10 ? 22 : 26, fk.txt)));
+    });
+    s += caption(lt, '食衣住行', F.hum.col, [
+      { at: .6, segs: [['吃穿住行']] },
+      { at: 2.0, segs: [['都靠'], seg('hum', '生物', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 醫藥與育樂 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    // 左：醫藥與基因寶庫
+    s += card(100, 540, 530, 520, '#fff', F.hum.col, 4, 26);
+    s += pillL(126, 588, '醫藥與基因寶庫', 'hum', 24);
+    s += T(126, 654, `• 蘇力菌${ts('抗蟲基因', F.hum.txt)}用在玉米上`, 23, C.ink, 'start');
+    s += T(126, 706, '• 從雨林植物中研究出多種新藥', 23, C.ink, 'start');
+    s += card(126, 746, 478, 286, F.eco.light, F.eco.col, 3.5, 20);
+    s += T(148, 796, '真實救援案例：巴西咖啡樹', 24, F.eco.txt, 'start');
+    s += T(148, 846, '巴西咖啡樹得鏽病快絕種 →', 22, C.ink, 'start');
+    s += T(148, 892, `在非洲找到有${ts('抗病基因', F.eco.txt)}的`, 23, C.ink, 'start');
+    s += T(148, 946, '原生種咖啡樹，雜交後成功救回來！', 22, C.ink, 'start');
+
+    // 右：育樂
+    s += fadeIn(lt, 1.6, card(654, 540, 326, 520, '#fff', F.eco.col, 4, 26) +
+      pillL(680, 588, '育樂與美感', 'eco', 24) +
+      T(680, 686, '• 豐富的山水景色', 23, C.ink, 'start') +
+      T(680, 750, '• 動物園、植物園', 23, C.ink, 'start') +
+      T(680, 814, '• 親近大自然', 23, C.ink, 'start') +
+      T(680, 872, '  有益身心健康！', 23, F.eco.txt, 'start'));
+
+    // 下方三個價值標籤
+    s += fadeIn(lt, 3.2, card(100, 1084, 880, 132, '#fff', C.ink, 4, 24) +
+      pill(230, 1150, '經濟需求', 'hum', 24) +
+      pill(490, 1150, '生活美感', 'eco', 24) +
+      pill(770, 1150, '道德（每種生物都有生存權）', 'gen', 22));
+
+    s += caption(lt, '醫藥與育樂', F.hum.col, [
+      { at: .6, segs: [['野生生物']] },
+      { at: 2.0, segs: [['藏著'], seg('hum', '抗病基因', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 連鎖效應：蜜蜂消失 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    // 上排：正常授粉
+    s += card(100, 540, 880, 180, C.okL, C.ok, 4, 24);
+    s += pillL(126, 586, '正常情況', 'ok', 22);
+    s += pill(230, 658, '太陽能', 'sp', 24) + T(334, 666, '→', 28, C.ink) +
+         pill(440, 658, '植物開花', 'eco', 24) + T(552, 666, '→', 28, C.ink) +
+         pill(664, 658, '蜜蜂授粉', 'sp', 24) + T(776, 666, '→', 28, C.ink) +
+         pill(880, 658, '結出果實', 'ok', 24);
+
+    // 中排：紅色警報（蜜蜂銳減）
+    s += fadeIn(lt, 1.4, card(100, 742, 880, 310, C.excL, C.exc, 4, 24) +
+      pillL(126, 788, '紅色警報：蜜蜂銳減！', 'exc', 24) +
+      pill(226, 862, '蜜蜂消失', 'exc', 24) + T(330, 870, '→', 28, C.exc) +
+      pill(460, 862, '蔬果無法授粉', 'exc', 24) + T(600, 870, '→', 28, C.exc) +
+      pill(770, 862, '農業大減產', 'exc', 24) +
+      T(540, 932, '番茄、咖啡、西瓜減產；連牧草（苜蓿草）也靠蜜蜂 → 牲畜缺草料', 22, C.ink) +
+      T(540, 996, `結果：人類面臨${ts('糧食與棉布產業危機', C.exc)}！`, 26, C.ink));
+
+    // 下排：滅絕速度警示牌
+    s += fadeIn(lt, 3.0, card(100, 1074, 880, 142, '#fff', C.exc, 4, 24) +
+      T(540, 1132, `警示：地球上的物種${ts('每年近 1000 種', C.exc)}滅絕`, 30, C.ink) +
+      T(540, 1184, '遠比自然演化快非常多！', 22, C.ink));
+
+    s += caption(lt, '連鎖效應', C.exc, [
+      { at: .6, segs: [['少一種生物']] },
+      { at: 2.0, segs: [['牽一髮動全身', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    // 上半：棕櫚園案例
+    s += card(100, 540, 720, 260, '#fff', C.exc, 4, 24);
+    s += pillL(124, 586, '單一作物危機：棕櫚園', 'exc', 22);
+    s += T(124, 646, '熱帶雨林被燒掉 → 改種一大片「單一棕櫚樹」', 23, C.ink, 'start');
+    s += T(124, 694, `• 物種單一、多樣性下降 → 環境一變就${ts('大量枯萎', C.exc)}`, 22, C.ink, 'start');
+    s += T(124, 742, `• 燒雨林 → 動物沒了家、產生嚴重${ts('霾害', C.exc)}`, 22, C.ink, 'start');
+
+    // 下半：兩大考題陷阱
+    const rows = [
+      ['陷阱一', '個體差異越大，對環境的適應力越' + ts('好', F.gen.txt) + '（不是越差！）'],
+      ['陷阱二', '從國外引入外來物種' + ts('不會', C.exc) + '增加多樣性，反而威脅原生種'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 830 + i * 165;
+      s += fadeIn(lt, 1.2 + i * 1.2, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(124, y + 70, tag, 'exc', 24) +
+        T(250, y + 78, txt, 22, C.ink, 'start'));
+    });
+
+    s += cellExp({ x: 924, y: 950, s: .54, mood: 'surprise', t: lt });
+    s += popIn(lt, .6, warnSign(1.2), 878, 960);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['種單一作物']] },
+      { at: 2.0, segs: [['多樣性'], ['下降', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 320, 480, '#fff', C.ink, 4, 24);
+    s += rings(260, 740, 130, 'all', true);
+    s += cellExp({ x: 260, y: 950, s: .44, mood: 'happy', t: lt });
+
+    const items = [
+      ['遺傳多樣性', '同種基因不同（環境變動適應力）', 'gen'],
+      ['物種多樣性', '同區種類多寡（食物網較穩定）', 'sp'],
+      ['生態系多樣性', '環境豐富（提供各種生物棲地）', 'eco'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 540 + i * 164;
+      s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 146, '#fff', F[kind].col, 4, 22) +
+        pillL(466, y + 54, k1, kind, 22) +
+        T(466, y + 108, v1, 22, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 2.0, card(100, 1044, 880, 166, F.hum.light, F.hum.col, 4, 24) +
+      T(540, 1094, '對人類的重要性', 24, F.hum.txt) +
+      pill(190, 1158, '食', 'eco', 24) + pill(310, 1158, '衣', 'hum', 24) +
+      pill(430, 1158, '住', 'sp', 24) + pill(550, 1158, '行', 'gen', 24) +
+      pill(700, 1158, '醫藥', 'hum', 24) + pill(860, 1158, '育樂', 'eco', 24));
+
+    s += caption(lt, '總整理', F.eco.col, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [seg('eco', '考前再看一遍', 1.2), ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['層次', F.gen.col], ['分辨', F.sp.col], ['重要性', F.hum.col], ['連鎖', '#d9534f'], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 0, 0, 1, 1, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '生物多樣性', 74, C.ink);
+    s += text(540, 345, '到底多重要？', 74, F.eco.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `生物多樣性到底${ts('多重要', F.eco.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.eco.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜5-1 生物多樣性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

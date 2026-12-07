@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>59 一樣大，為什麼不一樣重？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 59 一樣大，為什麼不一樣重？（1-2 質量與密度的測量，12 頁）— 分鏡見 台詞/59_密度_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  water: { name: '水',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  alc:   { name: '酒精', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  dens:  { name: '密度', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  metal: { name: '金屬', col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+};
+const KEYS = ['water', 'alc', 'dens', 'metal'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbCoat(x, y, s, mood = 'happy', t = 0) {
+  const coat = `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-58 26 l-16 46 h148 l-16 -46 z" fill="#fff" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="0" y1="26" x2="0" y2="72" stroke="${C.ink}" stroke-width="4"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + coat;
+}
+
+function mvGraph(x, y, w, h, o = {}) {
+  const vmax = o.vmax ?? 50, mmax = o.mmax ?? 50;
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<line x1="0" y1="${h}" x2="0" y2="0" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += T(w - 10, h + 30, '體積（cm³）', 20, C.ink, 'end');
+  s += T(12, 20, '質量（g）', 20, C.ink, 'start');
+  (o.lines || []).forEach(ln => {
+    const col = F[ln.k]?.col || C.ink;
+    const x1 = 0, y1 = ln.b ? h - (ln.b / mmax) * h : h;
+    const vEnd = Math.min(vmax, (mmax - (ln.b || 0)) / ln.slope);
+    const x2 = (vEnd / vmax) * w, y2 = h - (((ln.b || 0) + vEnd * ln.slope) / mmax) * h;
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+    if (ln.label) {
+      // 標籤放在線尾附近、線的一側（side：'above' 左上／預設 'below' 右下），字框離線 15px，不壓線
+      const fr = ln.at ?? .86, px = x1 + (x2 - x1) * fr, py = y1 + (y2 - y1) * fr;
+      const L = Math.hypot(x2 - x1, y2 - y1), sg = ln.side === 'above' ? -1 : 1;
+      const nx = sg * -(y2 - y1) / L, ny = sg * (x2 - x1) / L;
+      const tw = [...ln.label].reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 11 : 20), 0), th = 20;
+      const d = 15 + 3 + Math.abs(nx) * tw / 2 + Math.abs(ny) * th / 2;
+      s += T(px + nx * d, py + ny * d + 7, ln.label, 20, col);
+    }
+    if (ln.b) s += `<circle cx="${x1}" cy="${y1}" r="7" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  });
+  (o.pts || []).forEach(pt => {
+    const px = (pt.v / vmax) * w, py = h - (pt.m / mmax) * h;
+    s += `<circle cx="${px}" cy="${py}" r="8" fill="${pt.col || F.metal.col}" stroke="#fff" stroke-width="2.5"/>`;
+    if (pt.label) s += T(px - 10, py - 12, pt.label, 20, pt.col || F.metal.col, 'end');
+  });
+  if (o.regions) {
+    s += T(w * .25, h * .25, 'I 區', 20, C.mute) + T(w * .55, h * .45, 'II 區', 20, F.water.txt) + T(w * .8, h * .9, 'III 區', 20, C.mute);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += T(540, 608, '體積一模一樣大，為什麼重量差這麼多？', 28, C.ink);
+    const tilt = lt < 1.0 ? 0 : -.3;
+    const ang = tilt * 14, dy = Math.sin(ang * Math.PI / 180) * 110;
+    s += `<g transform="translate(590,940)">
+      <rect x="-110" y="70" width="220" height="24" rx="8" fill="#d9cfc2" stroke="${C.ink}" stroke-width="4"/>
+      <rect x="-14" y="-30" width="28" height="104" fill="#e5d9c5" stroke="${C.ink}" stroke-width="4"/>
+      <g transform="translate(0,-30) rotate(${ang})"><line x1="-130" y1="0" x2="130" y2="0" stroke="${C.ink}" stroke-width="6"/></g>
+      <rect x="-165" y="${-110 - dy}" width="70" height="70" rx="8" fill="${F.metal.body}" stroke="${C.ink}" stroke-width="3.5"/>
+      ${T(-130, -68 - dy, '鋁塊', 22, F.metal.txt)}
+      <rect x="95" y="${-110 + dy}" width="70" height="70" rx="8" fill="#e5c8a3" stroke="${C.ink}" stroke-width="3.5"/>
+      ${T(130, -68 + dy, '木塊', 22, C.ink)}
+      ${pill(0, -145, '一樣大！', 'dens', 24)}
+    </g>`;
+    s += carbCoat(200, 1080, .45, 'surprise', lt);
+    s += caption(lt, '封面', F.dens.col, [
+      { at: .4, segs: [['一樣大的東西']] },
+      { at: 1.0, segs: [['為什麼'], seg('dens', '不一樣重', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 實驗：先扣掉量筒質量 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const steps = [
+      ['① 量空量筒', '70.4 g', 'water', 100, .3],
+      ['② 依序加水', '10.0～50.0 mL', 'water', 405, 1.0],
+      ['③ 換酒精再測', '10.0～50.0 mL', 'alc', 710, 1.7],
+    ];
+    steps.forEach(([k1, v1, kind, x, at]) => {
+      s += fadeIn(lt, at, card(x, 540, 270, 160, F[kind].light, F[kind].col, 4, 20) +
+        pill(x + 135, 588, k1, kind, 22) + T(x + 135, 654, v1, 24, F[kind].txt));
+    });
+
+    // 數據表
+    s += fadeIn(lt, 2.2, card(100, 720, 880, 320, '#fff', C.ink, 4, 24));
+    const xs = [210, 370, 510, 650, 790, 920];
+    s += T(xs[0], 770, '體積（cm³）', 21, C.ink) + ['10.0', '20.0', '30.0', '40.0', '50.0'].map((v, i) => T(xs[i + 1], 770, v, 21, C.ink)).join('');
+    s += fadeIn(lt, 2.6, `<line x1="120" y1="796" x2="960" y2="796" stroke="#ece4d8" stroke-width="2"/>` +
+      T(xs[0], 836, '水（g）', 22, F.water.txt) + ['10.0', '20.0', '30.0', '40.0', '50.0'].map((v, i) => T(xs[i + 1], 836, v, 22, F.water.txt)).join('') +
+      T(540, 874, '（含空量筒總質量：80.4 ～ 120.4 g）', 20, C.mute));
+    s += fadeIn(lt, 3.2, `<line x1="120" y1="896" x2="960" y2="896" stroke="#ece4d8" stroke-width="2"/>` +
+      T(xs[0], 936, '酒精（g）', 22, F.alc.txt) + ['8.0', '16.0', '24.0', '32.0', '40.0'].map((v, i) => T(xs[i + 1], 936, v, 22, F.alc.txt)).join('') +
+      T(540, 974, '（含空量筒總質量：78.4 ～ 110.4 g）', 20, C.mute));
+
+    s += fadeIn(lt, 3.8, card(100, 1062, 880, 154, F.water.light, F.water.col, 4, 22) +
+      T(540, 1120, `重點：作圖前要${ts('先扣掉空量筒質量 (70.4 g)', F.water.txt)}，才是液體本身的質量！`, 24, C.ink) +
+      T(540, 1172, '讀量筒刻度時，視線要和液面中央等高', 22, C.mute));
+
+    s += caption(lt, '實驗', F.water.col, [
+      { at: .6, segs: [['先扣掉']] },
+      { at: 2.0, segs: [seg('water', '量筒質量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 M-V 關係圖：成正比 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 460, 500, '#fff', C.ink, 4, 24);
+    s += mvGraph(140, 570, 380, 410, {
+      vmax: 50, mmax: 50,
+      lines: [
+        { k: 'water', slope: 1, label: '水', side: 'above' },
+        { k: 'alc', slope: .8, label: '酒精' },
+      ],
+      pts: [
+        { v: 10, m: 10, col: F.water.col }, { v: 30, m: 30, col: F.water.col }, { v: 50, m: 50, col: F.water.col },
+        { v: 10, m: 8, col: F.alc.col }, { v: 30, m: 24, col: F.alc.col }, { v: 50, m: 40, col: F.alc.col },
+      ]
+    });
+
+    const notes = [
+      ['① 質量和體積成正比', '體積變 3 倍、5 倍，\n質量也變 3 倍、5 倍！', 'dens', .8],
+      ['② 水的線比較陡', '體積相同時，水的質量比酒精大', 'water', 1.8],
+      ['③ 可以分辨物質', '每種純物質「質量 ÷ 體積」都是定值！', 'dens', 2.8],
+    ];
+    notes.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 172;
+      const lines = v1.split('\n');
+      s += fadeIn(lt, at, card(584, y, 396, 154, F[kind].light, F[kind].col, 4, 22) +
+        pillL(604, y + 48, k1, kind, 20) +
+        (lines.length === 1 ? T(604, y + 112, lines[0], 20, C.ink, 'start') :
+          T(604, y + 98, lines[0], 20, C.ink, 'start') + T(604, y + 130, lines[1], 20, C.ink, 'start')));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1062, 880, 154, '#fff', F.dens.col, 4, 22) +
+      T(540, 1124, `水：10.0÷10.0 ＝ 30.0÷30.0 ＝ ${ts('1.00 g/cm³', F.water.txt)}`, 25, C.ink) +
+      T(540, 1176, `酒精：8.0÷10.0 ＝ 24.0÷30.0 ＝ ${ts('0.80 g/cm³', F.alc.txt)}`, 25, C.ink));
+
+    s += caption(lt, '成正比', F.dens.col, [
+      { at: .6, segs: [['質量和體積']] },
+      { at: 2.0, segs: [seg('dens', '成正比', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 密度公式與單位 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 160, F.dens.light, F.dens.col, 4, 24);
+    s += T(540, 610, `密度 ＝ 質量 ÷ 體積 （D ＝ M / V）`, 42, F.dens.txt);
+    s += T(540, 668, '代表：每單位體積內所含的質量大小', 24, C.ink);
+
+    s += fadeIn(lt, 1.0, card(100, 722, 880, 94, '#fff', C.ink, 4, 20) +
+      T(540, 778, `常用單位：g/cm³、kg/m³　｜　換算：${ts('1 g/cm³ ＝ 1000 kg/m³', F.dens.txt)}`, 26, C.ink));
+
+    s += fadeIn(lt, 2.0, card(100, 838, 880, 378, '#fff', F.metal.col, 4, 24) +
+      pillL(126, 886, '實測辨認金屬塊！', 'metal', 24) +
+      T(126, 948, '天平測得質量 ＝ 17.0 g　｜　量筒排水測得體積 ＝ 6.3 cm³', 23, C.ink, 'start') +
+      T(126, 1002, `算出密度 ＝ 17.0 ÷ 6.3 ≒ ${ts('2.7 g/cm³', F.dens.txt)}`, 26, C.ink, 'start') +
+      pill(260, 1094, '銅 8.96 g/cm³', 'neutral', 22) +
+      pill(510, 1094, '鐵 7.87 g/cm³', 'neutral', 22) +
+      pill(760, 1094, '鋁 2.70 g/cm³ ✔', 'dens', 24) +
+      T(540, 1172, `對照密度表：這塊金屬最可能是「${ts('鋁', F.dens.txt)}」！`, 26, C.ink));
+
+    s += caption(lt, '密度', F.dens.col, [
+      { at: .6, segs: [['密度＝']] },
+      { at: 2.0, segs: [seg('dens', '質量÷體積', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 常見物質密度表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 486, '#fff', C.ink, 4, 24);
+    s += T(540, 578, '常溫常壓下常見物質密度（單位：g/cm³）', 22, C.mute);
+    // 左：固體
+    s += card(122, 600, 266, 404, F.metal.light, F.metal.col, 3, 18) + pill(255, 640, '固體', 'metal', 22);
+    [['金', '19.30'], ['銀', '10.49'], ['銅', '8.96'], ['鐵', '7.87'], ['鋁', '2.70'], ['冰', '0.92']].forEach(([n, v], i) => {
+      s += fadeIn(lt, .4 + i * .3, T(170, 696 + i * 48, n, 22, C.ink, 'start') + T(354, 696 + i * 48, v, 22, F.metal.txt, 'end'));
+    });
+    // 中：液體
+    s += card(407, 600, 266, 404, F.water.light, F.water.col, 3, 18) + pill(540, 640, '液體', 'water', 22);
+    [['汞(水銀)', '13.53', C.ink], ['水', '1.00', F.water.txt], ['酒精', '0.79', F.alc.txt]].forEach(([n, v, col], i) => {
+      s += fadeIn(lt, 1.0 + i * .5, T(442, 720 + i * 76, n, 22, col, 'start') + T(644, 720 + i * 76, v, 22, col, 'end'));
+    });
+    // 右：氣體
+    s += card(692, 600, 266, 404, F.dens.light, F.dens.col, 3, 18) + pill(825, 640, '氣體', 'dens', 22);
+    [['二氧化碳', '0.00198'], ['空氣', '≒ 0.0012'], ['氫氣', '0.00009']].forEach(([n, v], i) => {
+      s += fadeIn(lt, 1.6 + i * .5, T(716, 720 + i * 76, n, 20, C.ink, 'start') + T(940, 720 + i * 76, v, 20, F.dens.txt, 'end'));
+    });
+
+    s += fadeIn(lt, 3.0, card(100, 1050, 880, 166, F.dens.light, F.dens.col, 4, 24) +
+      T(540, 1114, `密度是物質的${ts('基本性質', F.dens.txt)}，每種純物質都有特定密度 → 可用來判斷物質種類`, 24, C.ink) +
+      T(540, 1168, '一般而言：固體密度通常較大，氣體較小！', 23, F.dens.txt));
+
+    s += caption(lt, '密度表', F.dens.col, [
+      { at: .6, segs: [['每種物質']] },
+      { at: 2.0, segs: [['都有'], seg('dens', '特定密度', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 比較：體積同、質量同與斜率 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 250, '#fff', F.metal.col, 4, 22) +
+      pillL(124, 586, '① 體積相同比質量', 'metal', 20) +
+      T(124, 650, '一樣大的鋁塊和木塊：', 21, C.ink, 'start') +
+      T(124, 696, '鋁塊質量大 → 鋁密度大', 22, F.metal.txt, 'start') +
+      T(124, 744, '（同一垂直線上，鋁點較高）', 20, C.mute, 'start', 700);
+
+    s += fadeIn(lt, 1.2, card(554, 540, 426, 250, '#fff', F.alc.col, 4, 22) +
+      pillL(578, 586, '② 質量相同比體積', 'alc', 20) +
+      T(578, 650, '一樣重的木塊和鋁塊：', 21, C.ink, 'start') +
+      T(578, 696, '木塊體積大 → 木密度小', 22, F.alc.txt, 'start') +
+      T(578, 744, '（同一水平線上，木點較右）', 20, C.mute, 'start', 700));
+
+    s += fadeIn(lt, 2.2, card(100, 814, 880, 402, '#fff', F.dens.col, 4, 24) +
+      mvGraph(150, 844, 340, 310, {
+        vmax: 50, mmax: 80, regions: true,
+        lines: [{ k: 'metal', slope: 2.7, label: '甲（2.7）' }, { k: 'alc', slope: .8, label: '乙（0.8）' }],
+        pts: [{ v: 20, m: 54, label: 'A', col: F.metal.col }, { v: 30, m: 24, label: 'B', col: F.alc.col }]
+      }) +
+      T(508, 900, `• A（54 g、20 cm³，密度 2.7）在較陡的${ts('甲線', F.metal.txt)}`, 20, C.ink, 'start') +
+      T(508, 964, `• B（24 g、30 cm³，密度 0.8）取一半仍在${ts('乙線上', F.alc.txt)}`, 20, C.ink, 'start') +
+      T(508, 1028, `• 50 cm³ 的水（密度 1.0）→ 落在兩線間`, 20, F.water.txt, 'start') +
+      pill(730, 1110, '第 II 區！', 'water', 26));
+
+    s += caption(lt, '比較', F.dens.col, [
+      { at: .6, segs: [['越陡的線']] },
+      { at: 2.0, segs: [['密度'], seg('dens', '越大', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 密度不變與題目 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 鋅塊對半切', '整塊鋅密度 7.1 g/cm³ → 切成一半\n密度還是 7.1 g/cm³！', 'dens', .3],
+      ['② 同質量銀・鐵・鋁放進燒杯', '密度：銀 10.5 ＞ 鐵 7.9 ＞ 鋁 2.7 → 鋁密度最小\n體積最大 → 鋁的燒杯水面上升最多！', 'metal', 1.6],
+      ['③ 三個同材質正立方體', '甲＋乙＝280 g、乙＋丙＝650 g、總重 920 g → 乙＝10 g、\n甲＝270 g、丙＝640 g → 質量比 27：1：64 → 邊長 3、1、4 cm', 'water', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 22) +
+        T(124, y + 114, l1, 20, C.ink, 'start') +
+        T(124, y + 158, l2, 20, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '密度不變', F.dens.col, [
+      { at: .6, segs: [['切一半']] },
+      { at: 2.0, segs: [['密度'], seg('dens', '不變', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 液體＋量筒延伸縱軸 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 336, '#fff', F.water.col, 4, 24);
+    s += pillL(124, 586, '沒扣掉量筒的圖怎麼看？', 'water', 22);
+    s += mvGraph(160, 626, 260, 200, {
+      vmax: 40, mmax: 60,
+      lines: [{ k: 'alc', slope: .8, b: 24, label: '液體' }],
+      pts: [{ v: 10, m: 32 }, { v: 20, m: 40 }, { v: 30, m: 48 }]
+    });
+    s += T(460, 660, '• 體積 10.0、20.0、30.0 cm³ → 總重 32、40、48 g', 20, C.ink, 'start');
+    s += T(460, 712, `• 線延伸到縱軸交點 ＝ ${ts('24 g（空量筒質量）', F.alc.txt)}`, 22, C.ink, 'start');
+    s += T(460, 764, `• 每加 10.0 cm³ 多 8 g → 密度＝8÷10＝${ts('0.80 g/cm³', F.dens.txt)}`, 22, C.ink, 'start');
+
+    s += fadeIn(lt, 1.8, card(100, 896, 880, 140, F.water.light, F.water.col, 4, 22) +
+      pillL(124, 940, '進階題', 'water', 20) +
+      T(250, 948, '水＋量筒（10.0 cm³）＝55.0 g → 空量筒＝45.0 g', 22, C.ink, 'start') +
+      T(124, 998, `換酒精測得 52.9、60.8、68.7 g → 每 10.0 cm³ 多 7.9 g → 酒精密度 ${ts('0.79 g/cm³', F.alc.txt)}`, 20, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.0, card(100, 1056, 880, 160, '#fff', C.ok, 4, 22) +
+      `<g transform="translate(132,1084)"><polyline points="0,0 0,84 96,84" fill="none" stroke="${C.ink}" stroke-width="3"/><line x1="0" y1="84" x2="88" y2="12" stroke="${C.ok}" stroke-width="4"/></g>` +
+      T(246, 1144, '只畫液體 → 線必通過原點（0, 0）', 20, C.ok, 'start') +
+      `<g transform="translate(596,1084)"><polyline points="0,0 0,84 96,84" fill="none" stroke="${C.ink}" stroke-width="3"/><line x1="0" y1="54" x2="88" y2="12" stroke="${C.exc}" stroke-width="4"/><line x1="0" y1="54" x2="0" y2="84" stroke="${C.exc}" stroke-width="2" stroke-dasharray="4 3"/></g>` +
+      T(710, 1144, '沒扣量筒 → 不過原點', 20, C.exc, 'start'));
+
+    s += caption(lt, '液體密度', F.water.col, [
+      { at: .6, segs: [['線延伸到縱軸']] },
+      { at: 2.0, segs: [['是'], seg('water', '量筒質量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 生活密度 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 測不規則小石頭密度', '選用器材：天平(測質量)\n＋ 量筒(排水法測體積) ✔', 'water', 100, 540, .3],
+      ['② 沙子實際密度', '144 g 沙子，排水求得實際體積\n90.0 cm³ → 密度＝1.6 g/cm³', 'metal', 554, 540, 1.3],
+      ['③ 銀飾驗真假', '54 g、6.0 cm³ → 密度 9.0 g/cm³\n＜ 純銀 10.49 → 非純銀', 'dens', 100, 888, 2.3],
+      ['④ 買柚子秘訣', '兩顆一樣重，選「比較小顆」：\n體積小、密度大 → 可能水分較多', 'alc', 554, 888, 3.3],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 24, y + 54, hd, kind, 22) +
+        card(x + 24, y + 104, 378, 194, F[kind].light, F[kind].col, 3, 18) +
+        T(x + 213, y + 186, l1, 20, C.ink) +
+        T(x + 213, y + 232, l2, 20, F[kind].txt));
+    });
+    s += caption(lt, '生活密度', F.dens.col, [
+      { at: .6, segs: [['用密度']] },
+      { at: 2.0, segs: [seg('dens', '驗真假', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題：黑麻油與空心銅球 (10s)
+  { dur: 10, f(lt) {
+    // ① 黑麻油
+    let s = card(100, 540, 880, 330, '#fff', F.water.col, 4, 24);
+    s += pillL(126, 588, '考題一：甲牌・乙牌黑麻油', 'water', 22);
+    s += card(126, 634, 240, 180, F.okL, C.ok, 3, 16) + T(246, 706, '甲牌黑麻油', 22, C.ok) + T(246, 754, 'mL 數字 ＞ g 數字', 20, C.ink);
+    s += card(390, 634, 240, 180, C.excL, C.exc, 3, 16) + T(510, 706, '乙牌黑麻油 ✘', 22, C.exc) + T(510, 754, 'g 數字 ＞ mL 數字', 20, C.exc);
+    s += T(658, 690, '黑麻油會浮在水面', 22, F.water.txt, 'start') +
+         T(658, 738, '→ 密度 ＜ 1 g/cm³', 22, C.ink, 'start') +
+         T(658, 786, '→ 體積數字應大於質量數字！', 21, C.exc, 'start');
+    s += T(540, 848, '（1 cc ＝ 1 cm³ 是體積單位；g 是質量單位，乙牌標錯了！）', 20, C.mute);
+
+    // ② 空心銅球
+    s += fadeIn(lt, 1.8, card(100, 892, 880, 324, F.metal.light, F.metal.col, 4, 24) +
+      pillL(126, 940, '考題二：空心銅球（中間真空）', 'metal', 22) +
+      `<circle cx="240" cy="1080" r="72" fill="${F.metal.body}" stroke="${C.ink}" stroke-width="4"/>
+       <circle cx="240" cy="1080" r="38" fill="#fff" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="6 4"/>
+       ${T(240, 1088, '真空', 20, C.mute)}` +
+      T(360, 1024, '排水法量到的體積 V，包含了中間「空心」的部分', 22, C.ink, 'start') +
+      T(360, 1080, `→ 量出的 V 比銅金屬本身大 → 算出的平均密度`, 22, C.ink, 'start') +
+      T(360, 1136, `一定${ts('小於', C.exc)}純銅密度（8.96 g/cm³）！`, 26, C.ink, 'start'));
+
+    s += caption(lt, '會考題', F.water.col, [
+      { at: .6, segs: [['浮在水上的']] },
+      { at: 2.0, segs: [['密度'], seg('water', '小於 1', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '密度＝' + ts('質量÷體積', C.exc) + '，不是體積÷質量'],
+      ['陷阱二', '切一半、取一半，密度' + ts('不變', F.dens.txt)],
+      ['陷阱三', '質量相同時，密度小的物體體積' + ts('比較大', F.alc.txt)],
+      ['陷阱四', '量筒＋液體總質量，作圖或計算前要' + ts('先扣掉空量筒', F.water.txt)],
+      ['陷阱五', '空心球算出的是平均密度，比純金屬' + ts('小', C.exc)],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 540 + i * 136;
+      s += fadeIn(lt, .3 + i * .55, card(100, y, 720, 116, '#fff', C.exc, 4, 20) +
+        pillL(122, y + 58, tag, 'exc', 22) + T(246, y + 66, txt, 20, C.ink, 'start'));
+    });
+    s += carbCoat(950, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, `<g transform="rotate(-10) scale(1.2)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`, 908, 962);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['密度是']] },
+      { at: 2.0, segs: [['質量÷體積', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (8s)
+  { dur: 8, f(lt) {
+    let s = card(100, 540, 320, 420, '#fff', C.ink, 4, 24);
+    s += mvGraph(130, 590, 240, 310, { vmax: 50, mmax: 50, lines: [{ k: 'water', slope: 1, label: '水', side: 'above' }, { k: 'alc', slope: .8, label: '酒精' }] });
+    s += carbCoat(860, 1080, .48, 'happy', lt);
+
+    const items = [
+      ['實驗結論', '質量與體積成正比（需先扣量筒）', 'water'],
+      ['密度公式', 'D ＝ M / V（g/cm³），物質基本性質', 'dens'],
+      ['比較口訣', '體積同看質量；質量同看體積；線越陡越大', 'metal'],
+      ['計算技巧', '延伸縱軸找量筒；浮水上密度 ＜ 1', 'alc'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 540 + i * 108;
+      s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 94, '#fff', F[kind].col, 4, 20) +
+        pillL(464, y + 47, k1, kind, 20) +
+        T(586, y + 55, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['實驗', F.water.col], ['密度', F.dens.col], ['比較', F.metal.col], ['計算', F.alc.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 2, 2, 3, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '一樣大的東西', 76, C.ink);
+    s += text(540, 345, '為什麼不一樣重？', 72, F.dens.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `一樣大，為什麼${ts('不一樣重', F.dens.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.dens.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜1-2 質量與密度的測量';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

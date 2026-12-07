@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>105 植物沒有神經，怎麼知道光在哪？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 105 植物沒有神經，怎麼知道光在哪？（國一上 4-3 生物的感應，12 頁）— 分鏡見 台詞/105_生物的感應_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  light: { name: '光',       col: '#e0a800', txt: '#9a7400', light: '#fbf0c8', body: '#f0d26a', dark: '#9a7400' },
+  grav:  { name: '地球引力', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  touch: { name: '接觸',     col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  ani:   { name: '動物行為', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['light', 'grav', 'touch', 'ani'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：幼苗 sprout()、快速感應三盆 quick() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function mimosa(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-20 4 H20 L14 34 H-14 Z" fill="#e07a2a" stroke="${C.ink}" stroke-width="3.5"/>
+    <line x1="0" y1="4" x2="0" y2="-36" stroke="#4a9a5a" stroke-width="4"/>
+    <ellipse cx="-14" cy="-14" rx="12" ry="5" fill="#63b568" stroke="${C.ink}" stroke-width="2"/>
+    <ellipse cx="14" cy="-14" rx="12" ry="5" fill="#63b568" stroke="${C.ink}" stroke-width="2"/>
+    <ellipse cx="-12" cy="-28" rx="11" ry="5" fill="#63b568" stroke="${C.ink}" stroke-width="2"/>
+    <ellipse cx="12" cy="-28" rx="11" ry="5" fill="#63b568" stroke="${C.ink}" stroke-width="2"/>
+  </g>`;
+}
+
+function sprout(lt, o = {}) {
+  const cx = o.x ?? 540, cy = o.y ?? 860, sc = o.s ?? 1;
+  if (o.lay) {
+    let s = card(110, 640, 860, 310, '#fff', F.grav.col, 4, 22);
+    // 橫躺花盆 + 莖往上翹 + 根往下彎
+    s += `<polygon points="290,745 440,718 440,872 290,845" fill="#e07a2a" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<polygon points="300,760 428,738 428,852 300,830" fill="#8a623a"/>`;
+    s += `<path d="M430 788 Q520 788 560 700" fill="none" stroke="${F.touch.col}" stroke-width="12" stroke-linecap="round"/>`;
+    s += `<path d="M430 806 Q500 810 512 895" fill="none" stroke="#c9a46a" stroke-width="9" stroke-linecap="round"/>`;
+    s += T(600, 710, '莖：負向地性（往上翹）', 22, F.touch.txt, 'start');
+    s += T(560, 932, '根：正向地性（往下彎）', 22, F.grav.txt, 'start');
+    s += `<path d="M915 740 v120 m-14 -18 l14 18 l14 -18" fill="none" stroke="${F.grav.col}" stroke-width="6" stroke-linecap="round"/>` + T(915, 895, '地球引力', 20, F.grav.txt);
+    return s;
+  }
+  let g = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  if (o.light === 'left') g += `<circle cx="-130" cy="-100" r="28" fill="#ffd24c" stroke="${C.ink}" stroke-width="3.5"/>` + T(-130, -92, '光', Math.max(20, Math.ceil(20 / sc)), F.light.txt);
+  // 花盆 + 土 + 根 + 莖
+  g += `<path d="M-44 20 H44 L34 90 H-34 Z" fill="#e07a2a" stroke="${C.ink}" stroke-width="4"/>`;
+  g += `<path d="M0 20 v52" stroke="#8a623a" stroke-width="6" stroke-linecap="round"/>`;
+  const bend = o.light === 'left' ? -46 : 0;
+  g += `<path d="M0 20 Q0 -40 ${bend} -86" fill="none" stroke="#4a9a5a" stroke-width="10" stroke-linecap="round"/>`;
+  g += `<ellipse cx="${bend - 14}" cy="-92" rx="16" ry="9" fill="#63b568" stroke="${C.ink}" stroke-width="3"/>`;
+  g += `<ellipse cx="${bend + 14}" cy="-92" rx="16" ry="9" fill="#63b568" stroke="${C.ink}" stroke-width="3"/>`;
+  return g + '</g>';
+}
+
+function quick(lt, o = {}) {
+  const x = o.x ?? 110, y = o.y ?? 640, w = o.w ?? 860, h = o.h ?? 310;
+  const cols = o.mini ? [
+    ['含羞草（觸發）', '小葉閉合下垂', 0],
+    ['酢漿草（睡眠）', '夜晚下垂合起', 1],
+    ['捕蠅草（捕蟲）', '葉片快速夾起', 2],
+  ] : [
+    ['含羞草（觸發運動）', '小葉閉合、葉柄下垂', 0],
+    ['酢漿草（睡眠運動）', '夜晚葉片下垂合起', 1],
+    ['捕蠅草（捕蟲運動）', '蒼蠅飛進→葉片夾起', 2],
+  ];
+  let s = '';
+  cols.forEach(([hd, desc, i]) => {
+    const cx = x + i * (w / 3 + 10);
+    const cw = w / 3 - 14, px = cx + cw / 2, py = y + h * .44, sc = o.mini ? .85 : 1.1;
+    s += card(cx, y, cw, h, F.touch.light, F.touch.col, 3.5, 20);
+    if (i === 0) {
+      // 含羞草：葉柄下垂＋羽狀小葉閉合
+      s += `<g transform="translate(${px},${py}) scale(${sc})"><path d="M-24 20 Q0 -16 28 24" fill="none" stroke="#4a9a5a" stroke-width="5" stroke-linecap="round"/><ellipse cx="14" cy="4" rx="10" ry="4" fill="#63b568" stroke="${C.ink}" stroke-width="2" transform="rotate(35 14 4)"/><ellipse cx="22" cy="14" rx="10" ry="4" fill="#63b568" stroke="${C.ink}" stroke-width="2" transform="rotate(40 22 14)"/><path d="M28 26 V42 m-6 -6 l6 6 l6 -6" fill="none" stroke="${F.touch.col}" stroke-width="3"/></g>`;
+    } else if (i === 1) {
+      // 酢漿草：三片葉片夜晚下垂合起
+      s += `<g transform="translate(${px},${py}) scale(${sc})"><line x1="0" y1="36" x2="0" y2="-10" stroke="#4a9a5a" stroke-width="5" stroke-linecap="round"/><ellipse cx="-14" cy="8" rx="14" ry="8" fill="#63b568" stroke="${C.ink}" stroke-width="2.5" transform="rotate(-65 -14 8)"/><ellipse cx="14" cy="8" rx="14" ry="8" fill="#63b568" stroke="${C.ink}" stroke-width="2.5" transform="rotate(65 14 8)"/><circle cx="24" cy="-22" r="8" fill="#ffd24c"/></g>`;
+    } else {
+      // 捕蠅草：夾合葉片＋小蒼蠅
+      s += `<g transform="translate(${px},${py}) scale(${sc})"><path d="M-28 12 Q0 -26 28 12 Q0 28 -28 12 Z" fill="#82c97a" stroke="${C.ink}" stroke-width="3"/><line x1="-18" y1="-2" x2="-12" y2="8" stroke="${C.ink}" stroke-width="2.5"/><line x1="0" y1="-6" x2="0" y2="6" stroke="${C.ink}" stroke-width="2.5"/><line x1="18" y1="-2" x2="12" y2="8" stroke="${C.ink}" stroke-width="2.5"/><circle cx="0" cy="4" r="5" fill="#3b2f2a"/></g>`;
+    }
+    s += T(px, y + h * .76, hd, 20, F.touch.txt);
+    s += T(px, y + h * .89, desc, 20, C.ink);
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '植物沒有神經', 76, C.ink);
+    s += T(540, 725, `怎麼知道${ts('光在哪', F.light.txt)}？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.light.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    // 窗戶透光 + 幼苗彎向窗 + 小胞捧含羞草
+    s += card(190, 965, 96, 120, '#fbf0c8', F.light.col, 4, 12) + `<line x1="238" y1="965" x2="238" y2="1085" stroke="${F.light.col}" stroke-width="3"/><line x1="190" y1="1025" x2="286" y2="1025" stroke="${F.light.col}" stroke-width="3"/>`;
+    s += sprout(lt, { light: 'left', x: 470, y: 1120, s: .85 });
+    s += cellChar({ x: 760, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += mimosa(804, 1118, .65);
+    s += popIn(lt, .9, bubble(0, 0, '？', F.light.txt, 32), 760, 1005);
+    s += caption(lt, '封面', F.light.col, [
+      { at: .2, segs: [['植物沒有神經']] },
+      { at: .8, segs: [['怎麼知道'], seg('light', '光在哪', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 動物行為：反射與趨性 (9s)
+  { dur: 9, ch: '動物行為', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 196, F.ani.light, F.ani.col, 4, 22) +
+      pillL(136, 680, '動物本能行為：灰頸冠鶴求偶', 'ani', 22) +
+      T(540, 742, `雄性激素升高 → 求偶動機（內分泌）`, 23, C.ink) +
+      T(540, 792, `協調肌肉鳴叫、跳舞（神經）`, 23, F.ani.txt));
+    s += fadeIn(lt, 1.4, card(110, 858, 415, 372, '#fff', F.ani.col, 4, 22) +
+      pill(318, 902, '反射（不用大腦）', 'ani', 23) +
+      T(318, 990, '• 眨眼', 24, C.ink) +
+      T(318, 1050, '• 打噴嚏', 24, C.ink) +
+      T(318, 1110, '• 流口水', 24, C.ink));
+    s += fadeIn(lt, 2.6, card(555, 858, 415, 372, '#fff', F.light.col, 4, 22) +
+      pill(762, 902, '趨性（朝向或背離）', 'light', 23) +
+      T(762, 986, '對光、溫度、化學物質的趨避', 21, C.ink) +
+      T(762, 1060, `夜晚蛾聚集在燈下 ＝ ${ts('趨光', F.ani.txt)}`, 22, F.ani.txt) +
+      T(762, 1126, '（趨向光源移動）', 20, '#555'));
+    s += caption(lt, '反射與趨性', F.ani.col, [
+      { at: 1.4, segs: [['蛾飛向燈光']] },
+      { at: 2.6, segs: [['是'], seg('ani', '趨光', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P3 學習行為 (10s)
+  { dur: 10, ch: '動物行為', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 210, F.ani.light, F.ani.col, 4, 22) +
+      pillL(136, 680, '學習行為（後天經驗改變）', 'ani', 22) +
+      T(540, 742, '黑猩猩用樹枝伸進蟻窩抓白蟻', 23, C.ink) +
+      T(540, 796, `大腦越發達 → 能學越複雜；練習讓技巧更純熟`, 22, F.ani.txt));
+    s += fadeIn(lt, 1.8, card(110, 872, 415, 358, '#fff', F.ani.col, 3.5, 20) +
+      pill(318, 916, '印痕（勞倫茲）', 'ani', 22) +
+      T(318, 998, '剛破殼的灰雁把第一眼看到', 20, C.ink) +
+      T(318, 1044, '會動、會叫的生物當母親', 20, C.ink) +
+      T(318, 1110, '（小鳥排隊跟著研究員）', 20, F.ani.txt));
+    s += fadeIn(lt, 3.0, card(555, 872, 415, 358, '#fff', F.touch.col, 3.5, 20) +
+      pill(762, 916, '導盲犬（訓練學習）', 'touch', 22) +
+      T(762, 988, '經過訓練學會引導視障者', 20, C.ink) +
+      T(762, 1052, '遇到時「四不一問」：', 21, F.touch.txt) +
+      T(762, 1098, '不呼喚、不撫摸、不餵食、不拒絕', 20, C.ink) +
+      T(762, 1144, '主動詢問要不要幫忙', 20, F.touch.txt));
+    s += caption(lt, '學習行為', F.ani.col, [
+      { at: 1.0, segs: [['經驗改變行為']] },
+      { at: 2.2, segs: [['是'], seg('ani', '學習', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P4 向光性 (10s)
+  { dur: 10, ch: '向性', f(lt) {
+    let s = fadeIn(lt, .2, card(110, 640, 860, 76, F.light.light, F.light.col, 3.5, 18) +
+      T(540, 686, `${ts('向性', F.light.txt)} ＝ 植物體朝向或背離刺激方向「生長」`, 23, C.ink));
+    s += sprout(lt, { light: 'left', x: 540, y: 895, s: 1.1 });
+    s += T(540, 1030, `莖彎向光（正向光性）→ 接受更多陽光，利於${ts('光合作用', F.touch.txt)}`, 22, C.ink);
+    s += fadeIn(lt, 2.0, card(110, 1064, 860, 166, '#fff', F.light.col, 4, 20) +
+      pillL(136, 1104, '為什麼會彎？', 'light', 21) +
+      T(540, 1158, `${ts('背光面', F.light.txt)}生長素較多、細胞長得${ts('快', F.light.txt)} → 莖彎向光！`, 23, C.ink) +
+      T(540, 1204, '光在正上方 → 兩側一樣快 → 往上直長不彎曲', 20, '#555'));
+    s += caption(lt, '向光性', F.light.col, [
+      { at: 1.0, segs: [['莖朝光長']] },
+      { at: 2.0, segs: [['是'], seg('light', '向光性', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P5 向地性、向觸性、向溼性 (10s)
+  { dur: 10, ch: '向性', f(lt) {
+    let s = sprout(lt, { lay: true });
+    s += fadeIn(lt, 1.6, card(110, 976, 415, 254, F.touch.light, F.touch.col, 4, 20) +
+      pill(318, 1020, '向觸性', 'touch', 23) +
+      T(318, 1094, '黃瓜、葡萄的卷鬚碰到竹竿', 21, C.ink) +
+      T(318, 1146, `→ ${ts('卷曲攀爬', F.touch.txt)}`, 23, F.touch.txt) +
+      T(318, 1192, '爭取更多陽光與生存空間', 20, '#555'));
+    s += fadeIn(lt, 2.8, card(555, 976, 415, 254, F.grav.light, F.grav.col, 4, 20) +
+      pill(762, 1020, '向溼性', 'grav', 23) +
+      T(762, 1094, '乾燥地方的植物', 21, C.ink) +
+      T(762, 1146, `根長得${ts('深或廣', F.grav.txt)} → 找水`, 23, F.grav.txt));
+    s += caption(lt, '向地性', F.grav.col, [
+      { at: .8, segs: [['根向下']] },
+      { at: 1.6, segs: [['莖'], seg('grav', '向上', 1.6)] },
+    ]);
+    return s;
+  }},
+
+  // P6 快速感應 (10s)
+  { dur: 10, ch: '快速感應', f(lt) {
+    let s = quick(lt, { play: true, y: 640, h: 320 });
+    s += fadeIn(lt, 2.0, card(110, 984, 860, 246, '#fff', F.touch.col, 4, 22) +
+      T(540, 1044, `${ts('向性', F.light.txt)}：要${ts('一段時間的生長', F.light.txt)}才看得到（慢）`, 24, C.ink) +
+      `<line x1="150" y1="1084" x2="930" y2="1084" stroke="#eee" stroke-width="2"/>` +
+      T(540, 1134, `${ts('快速感應', F.touch.txt)}：水分進出造成膨壓改變，${ts('不用長時間生長', F.touch.txt)}（快）`, 23, F.touch.txt) +
+      T(540, 1188, '目的：應付突發的環境改變（可恢復原狀！）', 21, '#555'));
+    s += caption(lt, '快速感應', F.touch.col, [
+      { at: 1.0, segs: [['含羞草一碰']] },
+      { at: 2.0, segs: [seg('touch', '馬上', 2.0), ['合起來']] },
+    ]);
+    return s;
+  }},
+
+  // P7 實驗設計 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 196, F.light.light, F.light.col, 4, 20) +
+      pillL(136, 680, '向光性實驗變因', 'light', 21) +
+      T(540, 734, `${ts('操縱變因', F.light.txt)}：光源方向 ｜ ${ts('應變變因', F.touch.txt)}：幼苗生長方向`, 23, C.ink) +
+      T(540, 786, '控制變因：容器規格、棉花含水量、溫度', 21, '#555'));
+    const boxes = [
+      ['A 開口朝上', '光從上方照入', .8],
+      ['B 開口朝下', '完全照不到光', 1.8],
+      ['C 開口朝側面', '光從側面照入', 2.8],
+    ];
+    s += fadeIn(lt, .8, T(540, 876, '三個培養皿鋪溼棉花＋20 mL 水＋20 顆發芽苜蓿，放進紙盒觀察 7 天：', 21, C.ink));
+    boxes.forEach(([hd, desc, at], i) => {
+      const x = 110 + i * 294, bx = x + 76, by = 1008;
+      let boxSvg = `<rect x="${bx}" y="${by}" width="120" height="90" rx="12" fill="${i === 1 ? '#5c5248' : '#e8d8c0'}" stroke="${C.ink}" stroke-width="3.5"/>`;
+      if (i === 0) boxSvg += `<rect x="${bx + 36}" y="${by - 4}" width="48" height="12" fill="#fff8d6"/><path d="M${bx + 60} ${by - 20} V${by + 24} m-7 -8 l7 8 l7 -8" fill="none" stroke="${F.light.col}" stroke-width="3.5"/>`;
+      if (i === 1) boxSvg += `<rect x="${bx + 36}" y="${by + 82}" width="48" height="12" fill="#fff8d6"/><text x="${bx + 60}" y="${by + 52}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">無光</text>`;
+      if (i === 2) boxSvg += `<rect x="${bx + 112}" y="${by + 26}" width="12" height="38" fill="#fff8d6"/><path d="M${bx + 142} ${by + 45} H${bx + 92} m8 -7 l-8 7 l8 7" fill="none" stroke="${F.light.col}" stroke-width="3.5"/>`;
+      s += fadeIn(lt, at, card(x, 904, 272, 326, '#fff', F.light.col, 3.5, 20) +
+        pill(x + 136, 956, hd, 'light', 22) + boxSvg +
+        T(x + 136, 1166, desc, 21, C.ink));
+    });
+    s += caption(lt, '實驗設計', F.light.col, [
+      { at: .8, segs: [['操縱變因']] },
+      { at: 1.8, segs: [['是'], seg('light', '光源方向', 1.8)] },
+    ]);
+    return s;
+  }},
+
+  // P8 實驗結果 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const res = [
+      ['A 朝上開口', '往上直長、綠色', F.touch.col, .4],
+      ['B 朝下(無光)', '長得最高、黃色', F.light.col, 1.4],
+      ['C 朝側面', '彎向側面、綠色', F.touch.col, 2.4],
+    ];
+    let s = '';
+    res.forEach(([hd, desc, col, at], i) => {
+      const x = 110 + i * 294;
+      s += fadeIn(lt, at, card(x, 640, 272, 260, '#fff', col, 4, 20) +
+        pill(x + 136, 688, hd, i === 1 ? 'light' : 'touch', 21) +
+        T(x + 136, 796, desc, 22, i === 1 ? F.light.txt : F.touch.txt));
+    });
+    s += fadeIn(lt, 3.2, card(110, 922, 860, 84, F.light.light, F.light.col, 3.5, 18) +
+      T(540, 972, `結論：有光時幼苗朝向光源生長 ＝ ${ts('向光性', F.light.txt)}`, 24, C.ink));
+    s += fadeIn(lt, 4.2, card(110, 1024, 860, 206, '#fff', F.grav.col, 4, 20) +
+      pillL(136, 1064, '暗室直立培養皿（無光）', 'grav', 21) +
+      T(540, 1130, '四顆苜蓿芽：無論怎麼擺，根都往下、莖都往上（根朝上畫紅叉 ✗）', 21, C.ink) +
+      T(540, 1184, `→ 受${ts('地球引力', F.grav.txt)}影響（向地性）！`, 23, F.grav.txt));
+    s += caption(lt, '實驗結果', F.light.col, [
+      { at: 1.4, segs: [['沒照光的芽']] },
+      { at: 2.4, segs: [seg('light', '黃又高', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P9 開花與環境 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 354, '#fff', F.light.col, 4, 22) +
+      pillL(136, 682, '植物靠「日夜長短」判斷季節', 'light', 21) +
+      T(540, 748, `菊花在${ts('晝短夜長', F.light.txt)}開花 → 「電照菊花」晚上開燈縮短黑暗 → ${ts('延後開花', C.exc)}`, 21, C.ink) +
+      T(540, 816, `梅花、水仙、鬱金香 → 要經過${ts('低溫', F.grav.txt)}才容易開花`, 22, C.ink) +
+      T(540, 884, `螃蟹蘭（晝短夜長開花）→ ${ts('縮短照光時間', F.light.txt)}可提前開花！`, 22, F.light.txt));
+    s += fadeIn(lt, 2.4, card(110, 1016, 860, 214, F.touch.light, F.touch.col, 4, 22) +
+      pillL(136, 1058, '感應的重要性', 'touch', 22) +
+      T(540, 1124, '植物接受光、水、溫度、引力刺激', 23, C.ink) +
+      T(540, 1178, '調控萌發、生長、開花、結果 → 爭取資源、避免傷害', 22, F.touch.txt));
+    s += caption(lt, '開花', F.light.col, [
+      { at: .8, segs: [['菊花看']] },
+      { at: 1.8, segs: [seg('light', '日夜長短', 1.8)] },
+    ]);
+    return s;
+  }},
+
+  // P10 會考題 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const qs = [
+      ['① 哪個反應最慢？', '朱槿向光彎曲（向性）', 'light', 0, 0, .3],
+      ['② 向性幾分鐘就明顯？', '不合理（需長時間生長）', 'grav', 1, 0, 1.3],
+      ['③ 莖彎向光後移開光源', '只剩引力 → 莖往上長', 'touch', 0, 1, 2.3],
+      ['④ 黑暗箱子裡的幼苗', '根朝哪彎＝哪面朝下', 'grav', 1, 1, 3.3],
+    ];
+    let s = '';
+    qs.forEach(([hd, ans, kk, col, row, at]) => {
+      const x = 110 + col * 442, y = 640 + row * 212;
+      s += fadeIn(lt, at, card(x, y, 418, 192, '#fff', F[kk].col, 3.5, 20) +
+        pillL(x + 16, y + 38, hd, kk, 20) +
+        T(x + 209, y + 128, ans, 22, F[kk].txt));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1068, 860, 162, F.ani.light, F.ani.col, 4, 20) +
+      T(540, 1114, `蚊子飛向捕蚊燈 ＝ ${ts('趨光行為', F.ani.txt)}（不是向光性）｜ 毛氈苔捲葉不是反射`, 21, C.ink) +
+      T(540, 1166, `登革熱防治：清除積水容器 → 去掉蚊子${ts('幼蟲（孑孓）', F.ani.txt)}的家`, 21, F.ani.txt));
+    s += caption(lt, '會考題', F.light.col, [
+      { at: 1.3, segs: [['向性比較慢']] },
+      { at: 2.3, segs: [['要'], seg('light', '一段時間', 2.3)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '蛾飛向燈光是向光性 ✘ 動物是趨光（趨性）', .4],
+      ['陷阱二', '含羞草閉合是向性 ✘ 是觸發運動（膨壓改變）', 1.4],
+      ['陷阱三', '根和莖對引力反應一樣 ✘ 根正向地、莖負向地', 2.4],
+      ['陷阱四', '觸發運動回不來 ✘ 可以恢復原狀', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += mimosa(934, 706, .35);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['動物叫'], ['趨性', C.exc, C.excL, .4]] },
+      { at: 1.4, segs: [['植物叫向性']] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = sprout(lt, { light: 'left', x: 250, y: 790, s: .85 });
+    s += quick(lt, { play: true, x: 430, y: 635, w: 540, h: 260, mini: true });
+    const sum = [
+      ['動物行為', '反射、趨性（趨光）、學習（印痕）', 'ani', 110, 936],
+      ['向性', '向光/觸/溼、根正向地莖負向地', 'light', 555, 936],
+      ['快速感應', '觸發(含羞)、睡眠(酢漿)、捕蟲', 'touch', 110, 1052],
+      ['實驗', '操縱光源；沒光黃又高；有光朝光', 'grav', 555, 1052],
+    ];
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 12, y + 48, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + mimosa(42, 8 - hop, .55), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['動物行為', F.ani.col], ['向性', F.light.col], ['快速感應', F.touch.col], ['實驗', F.grav.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '植物沒有神經', 76, C.ink) + text(540, 345, '怎麼知道光在哪？', 76, F.light.txt) + dots(i);
+  let s = text(540, 336, `植物沒有神經，怎麼知道${ts('光在哪', F.light.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 160, gap = 14, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 27, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.light.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-3 生物的感應';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

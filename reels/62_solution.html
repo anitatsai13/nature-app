@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>62 糖丟進水裡，跑去哪了？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 62 糖丟進水裡，跑去哪了？（2-2 水溶液，12 頁）— 分鏡見 台詞/62_溶液與溶解度_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  solute:  { name: '溶質', col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+  solvent: { name: '溶劑', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  soln:    { name: '溶液', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  sat:     { name: '飽和', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+};
+const KEYS = ['solute', 'solvent', 'soln', 'sat'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbStir(x, y, s, mood = 'happy', t = 0) {
+  const rod = `<g transform="translate(${x},${y}) scale(${s})">
+    <line x1="62" y1="24" x2="104" y2="-44" stroke="#9cc0e6" stroke-width="8" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + rod;
+}
+
+function beaker(x, y, w, h, mode = 'even', tint = .4) {
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<rect x="${-w / 2}" y="0" width="${w}" height="${h}" rx="14" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="${-w / 2 + 4}" y="${h * .25}" width="${w - 8}" height="${h * .75 - 4}" rx="10" fill="${tint > .3 ? '#e8d4bc' : F.solvent.light}"/>`;
+  if (mode === 'lump') {
+    s += `<rect x="-32" y="${h - 46}" width="64" height="36" rx="8" fill="${F.solute.col}" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (mode === 'spread') {
+    [[-24, .78], [0, .7], [24, .8], [-12, .56], [16, .6]].forEach(([dx, fy]) => {
+      s += `<circle cx="${dx}" cy="${h * fy}" r="8" fill="${F.solute.col}"/>`;
+    });
+  } else {
+    [[-40, .38], [26, .42], [-10, .58], [40, .64], [-34, .8], [16, .82]].forEach(([dx, fy]) => {
+      s += `<circle cx="${dx}" cy="${h * fy}" r="8" fill="${F.solute.col}"/>`;
+    });
+    if (mode === 'sat') {
+      s += `<rect x="${-w / 2 + 12}" y="${h - 34}" width="${w - 24}" height="24" rx="6" fill="${F.sat.light}" stroke="${F.sat.col}" stroke-width="3"/>`;
+      s += T(0, h - 16, '沉澱(溶不了)', 20, F.sat.txt);
+    }
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += beaker(560, 720, 260, 280, lt < 1.2 ? 'lump' : lt < 2.2 ? 'spread' : 'even', lt < 1.2 ? .1 : .4);
+    s += T(540, 680, '？', 64, F.solute.txt);
+    s += carbStir(210, 1080, .45, 'surprise', lt);
+    s += caption(lt, '封面', F.solute.col, [
+      { at: .4, segs: [['糖丟進水裡']] },
+      { at: 1.0, segs: [seg('solute', '跑去哪了', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 溶液組成 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 440, 520, '#fff', F.soln.col, 4, 24);
+    s += beaker(320, 640, 220, 280, lt < 1.8 ? 'lump' : 'even', lt < 1.8 ? .2 : .5);
+    s += pill(320, 592, '黑糖水燒杯', 'soln', 22);
+
+    s += fadeIn(lt, .8, card(564, 540, 416, 160, F.solute.light, F.solute.col, 4, 22) +
+      pillL(586, 586, '溶質', 'solute', 22) + T(586, 650, '被溶解的物質（例：黑糖）', 22, C.ink, 'start'));
+    s += fadeIn(lt, 1.6, card(564, 720, 416, 160, F.solvent.light, F.solvent.col, 4, 22) +
+      pillL(586, 766, '溶劑', 'solvent', 22) + T(586, 830, '用來溶解的物質（例：水）', 22, C.ink, 'start'));
+    s += fadeIn(lt, 2.4, card(564, 900, 416, 160, F.soln.light, F.soln.col, 4, 22) +
+      pillL(586, 946, '溶液', 'soln', 22) + T(586, 1010, '均勻混合後的液體（黑糖水）', 22, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.2, card(100, 1082, 880, 134, F.soln.light, F.soln.col, 4, 24) +
+      T(540, 1159, `公式：${ts('溶液質量 ＝ 溶質質量 ＋ 溶劑質量', F.soln.txt)}`, 28, C.ink));
+
+    s += caption(lt, '溶液組成', F.soln.col, [
+      { at: .6, segs: [['溶液＝']] },
+      { at: 2.0, segs: [['溶質＋'], seg('solvent', '溶劑', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 誰是溶劑＋質量練習 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 166, F.solvent.light, F.solvent.col, 4, 24);
+    s += pillL(126, 586, '誰是溶劑？', 'solvent', 22);
+    s += T(126, 646, '• 一般而言：量多的叫「溶劑」、量少的叫「溶質」', 23, C.ink, 'start');
+    s += T(126, 686, `• 特例：只要是${ts('水溶液', F.solvent.txt)}，不管水多還是水少，${ts('水一定是溶劑', F.solvent.txt)}！`, 24, C.ink, 'start');
+
+    s += fadeIn(lt, 1.4, card(100, 728, 880, 488, '#fff', F.solute.col, 4, 24) +
+      pillL(126, 774, '練習：50 g 黑糖 ＋ 20 g 水', 'solute', 22) +
+      T(126, 840, '攪拌後發現杯底還剩 10 g 黑糖沒溶解！', 25, C.exc, 'start') +
+      card(126, 880, 400, 150, F.solute.light, F.solute.col, 3, 18) +
+      T(326, 940, '實際溶解的溶質', 22, C.ink) +
+      T(326, 990, '＝ 50 − 10 ＝ 40 g', 28, F.solute.txt) +
+      card(554, 880, 400, 150, F.soln.light, F.soln.col, 3, 18) +
+      T(754, 940, '最後得到的溶液質量', 22, C.ink) +
+      T(754, 990, '＝ 20 ＋ 40 ＝ 60 g', 28, F.soln.txt) +
+      card(126, 1060, 828, 120, C.excL, C.exc, 3, 18) +
+      T(540, 1130, '沒溶的 10 g 黑糖不算在溶液質量裡面！', 24, C.exc));
+
+    s += caption(lt, '誰是溶劑', F.solvent.col, [
+      { at: .6, segs: [['水溶液裡']] },
+      { at: 2.0, segs: [['水一定是'], seg('solvent', '溶劑', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 溶質三態與非水溶液 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.solvent.col, 4, 24);
+    s += pill(540, 588, '溶質可以是固態、液態或氣態！', 'solvent', 24);
+    const items = [
+      ['固體溶質', '糖・食鹽', 'solute', 230],
+      ['液體溶質', '酒精(消毒酒精)', 'solvent', 540],
+      ['氣體溶質', '二氧化碳(汽水)', 'soln', 850],
+    ];
+    items.forEach(([k1, v1, kind, x], i) => {
+      s += fadeIn(lt, .4 + i * .5, card(x - 125, 636, 250, 146, F[kind].light, F[kind].col, 3.5, 18) +
+        T(x, 696, k1, 24, F[kind].txt) + T(x, 744, v1, 20, C.ink));
+    });
+    s += T(540, 828, '汽水 ＝ 糖(固體) ＋ 二氧化碳(氣體) 溶在水(溶劑)裡！', 22, F.soln.txt);
+
+    s += fadeIn(lt, 2.0, card(100, 884, 426, 332, '#fff', C.ink, 4, 24) +
+      pillL(124, 930, '油與水不互溶', 'neutral', 22) +
+      `<rect x="170" y="976" width="286" height="54" rx="8" fill="#ffe599" stroke="${C.ink}" stroke-width="3"/>${T(313, 1011, '油(浮在上層)', 20, C.ink)}` +
+      `<rect x="170" y="1030" width="286" height="66" rx="8" fill="${F.solvent.light}" stroke="${C.ink}" stroke-width="3"/>${T(313, 1070, '水(在下層)', 20, F.solvent.txt)}` +
+      T(313, 1146, '分成兩層，不是溶液！', 23, C.exc));
+
+    s += fadeIn(lt, 3.0, card(554, 884, 426, 332, C.excL, C.exc, 4, 24) +
+      pillL(578, 930, '溶劑不是水？', 'exc', 22) +
+      T(767, 1018, '卸妝油溶解油性化妝品：', 22, C.ink) +
+      T(767, 1070, '它也是溶液（均勻混合）', 22, F.soln.txt) +
+      T(767, 1134, `但溶劑不是水 → ${ts('不能叫水溶液', C.exc)}！`, 23, C.ink));
+
+    s += caption(lt, '溶劑', F.solvent.col, [
+      { at: .6, segs: [['溶劑不是水']] },
+      { at: 2.0, segs: [['不叫', C.exc, C.excL], ['水溶液']] }
+    ]);
+    return s;
+  }},
+
+  // P5 擴散 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 300, '#fff', F.solvent.col, 4, 24);
+    s += beaker(240, 580, 150, 190, 'lump', .1) + T(240, 804, '① 剛放入', 22, C.ink);
+    s += T(386, 680, '→', 30, F.solvent.col);
+    s += fadeIn(lt, .8, beaker(540, 580, 150, 190, 'spread', .3) + T(540, 804, '② 漸漸散開', 22, F.solvent.txt));
+    s += T(686, 680, '→', 30, F.solvent.col);
+    s += fadeIn(lt, 1.6, beaker(840, 580, 150, 190, 'even', .5) + T(840, 804, '③ 均勻分布', 22, F.soln.txt));
+
+    s += fadeIn(lt, 2.2, card(100, 862, 880, 140, F.solvent.light, F.solvent.col, 4, 22) +
+      pillL(126, 906, '擴散作用', 'solvent', 22) +
+      T(270, 914, `粒子都${ts('不停運動', F.solvent.txt)}，由${ts('高濃度', C.exc)}往${ts('低濃度', F.solvent.txt)}移動`, 24, C.ink, 'start') +
+      T(126, 968, '最後達到濃度處處相同的均勻分布！', 23, F.soln.txt, 'start'));
+
+    s += fadeIn(lt, 3.2, card(100, 1024, 426, 192, '#fff', F.solvent.col, 4, 22) +
+      T(313, 1088, '均勻以後粒子「仍然不停運動」！', 22, F.solvent.txt) +
+      T(313, 1144, '液體、氣體中都會發生擴散', 21, C.ink));
+
+    s += fadeIn(lt, 3.8, card(554, 1024, 426, 192, '#fff', F.solute.col, 4, 22) +
+      T(767, 1088, '生活例子：廚房飯菜香飄到客廳', 22, F.solute.txt) +
+      T(767, 1144, '和方糖在水裡散開一樣是擴散！', 21, C.ink));
+
+    s += caption(lt, '擴散', F.solvent.col, [
+      { at: .6, segs: [['高濃度往']] },
+      { at: 2.0, segs: [seg('solvent', '低濃度', 2.0), ['跑']] }
+    ]);
+    return s;
+  }},
+
+  // P6 飽和溶液 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 380, 480, '#fff', F.sat.col, 4, 24);
+    s += pill(290, 588, '一匙匙加食鹽', 'sat', 22);
+    s += beaker(290, 640, 210, 270, lt < 1.8 ? 'even' : 'sat', .5);
+    s += T(290, 964, lt < 1.8 ? '還可以繼續溶解！' : '杯底堆積溶不了了！', 22, lt < 1.8 ? F.soln.txt : F.sat.txt);
+
+    s += fadeIn(lt, 1.0, card(504, 540, 476, 480, F.sat.light, F.sat.col, 4, 24) +
+      pillL(528, 588, '飽和 vs 未飽和', 'sat', 22) +
+      T(528, 654, '定溫、定量的水，能溶的溶質有限', 22, C.ink, 'start') +
+      card(528, 690, 428, 130, '#fff', F.sat.col, 3, 16) +
+      T(548, 760, `再也溶不下、攪拌也沒用 ＝ ${ts('飽和溶液', F.sat.txt)}`, 21, C.ink, 'start') +
+      card(528, 842, 428, 130, '#fff', F.soln.col, 3, 16) +
+      T(548, 912, `還能再繼續溶解 ＝ ${ts('未飽和溶液', F.soln.txt)}`, 21, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1044, 880, 172, '#fff', C.ink, 4, 22) +
+      pillL(126, 1090, '練習', 'neutral', 20) +
+      T(126, 1152, '攪拌也不能再溶 → 飽和 ｜ 太甜加水 → 變淡 ｜ 加熱蒸發 → 濃度變大', 21, C.ink, 'start'));
+
+    s += caption(lt, '飽和', F.sat.col, [
+      { at: .6, segs: [['飽和了']] },
+      { at: 2.0, segs: [seg('sat', '攪拌也沒用', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 溶解度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 140, F.solute.light, F.solute.col, 4, 24);
+    s += pillL(126, 586, '溶解度定義', 'solute', 22);
+    s += T(310, 594, `${ts('定溫', F.solute.txt)}下，定量溶劑能溶解的${ts('最大量溶質', F.sat.txt)}（每 100 g 溶劑）`, 24, C.ink, 'start');
+    s += T(540, 650, '講溶解度一定要同時說明「溫度」！', 22, F.solute.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 704, 426, 220, '#fff', F.solute.col, 4, 22) +
+      pillL(124, 750, '食鹽溶解度', 'solute', 22) +
+      T(124, 810, '25℃：100 g 水最多溶 36 g', 22, C.ink, 'start') +
+      T(124, 854, `→ 溶解度＝${ts('36 g / 100 g 水', F.solute.txt)}`, 21, C.ink, 'start') +
+      T(124, 896, '（100℃ 約 39 g）', 20, C.mute, 'start'));
+
+    s += fadeIn(lt, 2.0, card(554, 704, 426, 220, '#fff', F.solvent.col, 4, 22) +
+      pillL(578, 750, '硝酸鉀溶解度', 'solvent', 22) +
+      T(578, 816, '20℃：100 g 水最多溶 31.6 g', 22, C.ink, 'start') +
+      T(578, 864, `→ 溶解度＝${ts('31.6 g / 100 g 水', F.solvent.txt)}`, 21, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.0, card(100, 946, 880, 270, '#fff', F.sat.col, 4, 24) +
+      pillL(126, 994, '計算練習', 'sat', 22) +
+      T(126, 1058, '100 g 水加入 60 g 食鹽，充分攪拌後過濾，濾紙上剩 20 g 食鹽：', 23, C.ink, 'start') +
+      T(126, 1116, `實際溶解了 60 − 20 ＝ ${ts('40 g', F.solute.txt)}`, 26, C.ink, 'start') +
+      T(126, 1168, `→ 此溫度下溶解度 ＝ ${ts('40 g / 100 g 水', F.sat.txt)}`, 26, C.ink, 'start'));
+
+    s += caption(lt, '溶解度', F.solute.col, [
+      { at: .6, segs: [['溶解度要說']] },
+      { at: 2.0, segs: [seg('solute', '溫度', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 溶解度曲線與降溫結晶 (10s)
+  { dur: 10, f(lt) {
+    // 左：溶解度曲線
+    let s = card(100, 540, 460, 440, '#fff', C.ink, 4, 24);
+    s += T(330, 582, '溫度 vs 溶解度曲線', 24, C.ink);
+    s += `<line x1="150" y1="840" x2="520" y2="840" stroke="${C.ink}" stroke-width="3.5"/>
+          <line x1="150" y1="840" x2="150" y2="620" stroke="${C.ink}" stroke-width="3.5"/>
+          <path d="M160 800 Q340 770 490 630" fill="none" stroke="${F.solute.col}" stroke-width="5"/>
+          <line x1="160" y1="770" x2="500" y2="758" stroke="#8a8a8a" stroke-width="4"/>
+          <path d="M160 730 Q340 755 500 810" fill="none" stroke="#8a5cc2" stroke-width="4"/>`;
+    s += T(440, 646, '硝酸鉀(陡升)', 20, F.solute.txt) + T(440, 746, '食鹽(平)', 20, '#666') + T(440, 824, '氫氧化鈣(降)', 20, '#8a5cc2');
+    s += T(330, 886, '大多數固體：溫度越高溶解度越大', 20, F.solute.txt);
+    s += T(330, 920, '少數不明顯(食鹽)；極少數變小(氫氧化鈣)', 20, C.ink);
+
+    // 右：降溫四杯
+    s += fadeIn(lt, 1.4, card(584, 540, 396, 440, '#fff', F.solvent.col, 4, 24) +
+      pillL(608, 586, '硝酸鉀降溫過程', 'solvent', 22));
+    [['80℃ 未飽和', 'soln', .5], ['60℃ 剛好飽和', 'sat', 1.3], ['40℃ 開始析出', 'solute', 2.1], ['20℃ 析出更多', 'solute', 2.9]].forEach(([t1, kind, at], i) => {
+      const y = 626 + i * 86;
+      s += fadeIn(lt, at, card(608, y, 348, 72, F[kind].light, F[kind].col, 3, 14) + T(782, y + 44, t1, 22, F[kind].txt));
+    });
+
+    // 下：結晶定義
+    s += fadeIn(lt, 3.6, card(100, 1004, 880, 212, F.solute.light, F.solute.col, 4, 24) +
+      pillL(126, 1052, '什麼是結晶？', 'solute', 22) +
+      T(126, 1116, `降溫析出的固體有一定幾何外形 ＝ ${ts('晶體', F.solute.txt)}`, 25, C.ink, 'start') +
+      T(126, 1168, `固體從飽和溶液中析出的過程就叫做「${ts('結晶', F.solute.txt)}」！`, 25, C.ink, 'start'));
+
+    s += caption(lt, '溫度', F.solute.col, [
+      { at: .6, segs: [['降溫會']] },
+      { at: 2.0, segs: [seg('solute', '析出晶體', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 氣體溶解度與三題練習 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 汽水與氣體溶解度', '壓力大→二氧化碳溶得多；開瓶壓力變小→冒泡\n冰汽水進溫暖身體→溫度高、溶解度降低→打嗝！', 'sat', .3],
+      ['② 想溶更多硝酸鉀？', '只能「加熱」✔！磨成粉、用力攪拌只能加快速率 ✘\n加更多只會沉澱更多 ✘', 'solute', 1.6],
+      ['③ 虎門銷煙原理', '生石灰溶於水放熱 → 水溫升高\n→ 鴉片更容易溶在水裡', 'soln', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 22) +
+        T(124, y + 114, l1, 20, C.ink, 'start') +
+        T(124, y + 158, l2, 20, F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '氣體溶解度', F.sat.col, [
+      { at: .6, segs: [['汽水溫度高']] },
+      { at: 2.0, segs: [seg('sat', '氣體跑出來', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 豆花練習 2×2 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 120, F.solute.light, F.solute.col, 4, 24);
+    s += T(540, 608, '豆花碗裡加入：200 g 黑糖 ＋ 800 g 水', 28, F.solute.txt);
+
+    const qs = [
+      ['糖溶在水裡是什麼變化？', '物理變化（沒有新物質）', 'solvent', 100, 686, .6],
+      ['糖水屬於純物質或混合物？', '混合物（糖＋水混合）', 'solute', 554, 686, 1.4],
+      ['糖水是溶液還是溶劑？', '糖水是溶液，水才是溶劑！', 'soln', 100, 962, 2.2],
+      ['粒子怎麼運動？', '由高濃度往低濃度擴散！', 'solvent', 554, 962, 3.0],
+    ];
+    qs.forEach(([q, a, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 250, '#fff', F[kind].col, 4, 22) +
+        check(x + 382, y + 44, .75) +
+        T(x + 24, y + 60, q, 22, C.ink, 'start') +
+        card(x + 24, y + 104, 378, 120, F[kind].light, F[kind].col, 3, 16) +
+        T(x + 213, y + 172, a, 22, F[kind].txt));
+    });
+
+    s += caption(lt, '練習', F.soln.col, [
+      { at: .6, segs: [['糖水是']] },
+      { at: 2.0, segs: [seg('soln', '溶液', 2.0), ['不是溶劑']] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '卸妝油溶液的溶劑不是水，' + ts('不是', C.exc) + '水溶液'],
+      ['陷阱二', '擴散到均勻以後，粒子' + ts('還在動', F.solvent.txt) + ''],
+      ['陷阱三', '攪拌、磨粉只' + ts('加快溶解速率', F.solute.txt) + '，' + ts('不能', C.exc) + '增加溶解度'],
+      ['陷阱四', '飽和溶液攪拌也' + ts('不能', C.exc) + '再溶'],
+      ['陷阱五', '氣體溫度越高，溶解度越' + ts('小', C.exc) + ''],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 540 + i * 136;
+      s += fadeIn(lt, .3 + i * .55, card(100, y, 720, 116, '#fff', C.exc, 4, 20) +
+        pillL(122, y + 58, tag, 'exc', 22) + T(246, y + 66, txt, 20, C.ink, 'start'));
+    });
+    s += carbStir(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['攪拌只會']] },
+      { at: 2.0, segs: [['溶得快', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', C.ink, 4, 24);
+    s += beaker(280, 570, 160, 200, 'sat', .5);
+    s += T(620, 675, '溶液 ＝ 溶質 ＋ 溶劑（水溶液以水為溶劑）', 24, F.soln.txt);
+    s += carbStir(900, 700, .42, 'happy', lt);
+
+    const items = [
+      ['溶液組成', '溶質＋溶劑；水溶液水是溶劑', 'soln', 100, 824],
+      ['擴散作用', '高濃度往低濃度，均勻後仍在動', 'solvent', 554, 824],
+      ['飽和溶液', '再也溶不下，攪拌沒用', 'sat', 100, 1020],
+      ['溶解度', '定溫最大量；固體熱多、氣體熱少', 'solute', 554, 1020],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 52, k1, kind, 22) +
+        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['組成', F.soln.col], ['擴散', F.solvent.col], ['飽和', F.sat.col], ['溶解度', F.solute.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 0, 1, 2, 3, 3, 3, 0, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '糖丟進水裡', 76, C.ink);
+    s += text(540, 345, '跑去哪了？', 76, F.solute.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `糖丟進水裡，${ts('跑去哪了', F.solute.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.solute.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-2 水溶液';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

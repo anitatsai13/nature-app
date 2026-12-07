@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>65 波浪往前跑，水有跟著走嗎？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 65 波浪往前跑，水有跟著走嗎？（3-1 波的傳播，12 頁）— 分鏡見 台詞/65_波的傳播_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  medium: { name: '介質', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  energy: { name: '能量', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  trans:  { name: '橫波', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  long:   { name: '縱波', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['medium', 'energy', 'trans', 'long'];
+const CHIPS = [['波動', F.energy.col], ['橫波', F.trans.col], ['縱波', F.long.col], ['波速', F.medium.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function surfboard(x, y, s, mood = 'happy', t = 0) {
+  const board = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="76" cy="18" rx="26" ry="74" transform="rotate(14 76 18)" fill="#f2b483" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="84" y1="-44" x2="68" y2="80" stroke="#e07a2a" stroke-width="5"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + board;
+}
+
+function spring(lt, o = {}) {
+  const mode = o.mode || 'trans', labels = o.labels || [], y = o.y || 780, sc = o.s || 1;
+  let s = `<g transform="translate(0,${y}) scale(${sc})">`;
+  if (o.quarter) {
+    const segs = [['1/4 波長', 1], ['2/4 波長', 2], ['3/4 波長', 3], ['1 個波長', 4]];
+    segs.forEach(([lb, q], idx) => {
+      const bx = 120 + idx * 214;
+      s += card(bx, -90, 200, 176, '#fff', F.trans.col, 3, 18);
+      s += `<line x1="${bx + 16}" y1="0" x2="${bx + 184}" y2="0" stroke="${C.mute}" stroke-width="2" stroke-dasharray="5,5"/>`;
+      let d = `M${bx + 20},0`;
+      for (let i = 1; i <= 24; i++) {
+        const px = bx + 20 + (i / 24) * 160 * (q / 4);
+        const py = -Math.sin((i / 24) * q * Math.PI * 2 / 4 * 4) * 42;
+        d += ` L${(bx + 20 + (i / 24) * (160 * q / 4)).toFixed(1)},${(-Math.sin((i / 24) * (q / 4) * Math.PI * 2) * 42).toFixed(1)}`;
+      }
+      s += `<path d="${d}" fill="none" stroke="${F.trans.col}" stroke-width="5" stroke-linecap="round"/>`;
+      s += T(bx + 100, 68, lb, 20, F.trans.txt);
+    });
+    return s + `</g>`;
+  }
+
+  const drawTrans = (yy, ph) => {
+    let out = `<line x1="160" y1="${yy}" x2="960" y2="${yy}" stroke="${C.mute}" stroke-width="2.5" stroke-dasharray="7,7"/>`;
+    let d = '';
+    for (let x = 160; x <= 960; x += 6) {
+      const sy = yy - Math.sin((x - 160) / 240 * Math.PI * 2 - ph) * 56;
+      d += (x === 160 ? 'M' : 'L') + `${x},${sy.toFixed(1)}`;
+    }
+    out += `<path d="${d}" fill="none" stroke="${F.trans.col}" stroke-width="6" stroke-linecap="round"/>`;
+    const ry = yy - Math.sin((560 - 160) / 240 * Math.PI * 2 - ph) * 56;
+    out += `<circle cx="560" cy="${ry.toFixed(1)}" r="10" fill="${C.exc}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    out += `<path d="M560,${(ry - 8).toFixed(1)} L548,${(ry - 26).toFixed(1)} L572,${(ry - 26).toFixed(1)} Z" fill="${C.exc}"/>`;
+    out += `<circle cx="160" cy="${yy}" r="14" fill="${F.energy.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    return out;
+  };
+
+  const drawLong = (yy, ph) => {
+    let out = `<line x1="175" y1="${yy}" x2="935" y2="${yy}" stroke="${C.mute}" stroke-width="2" stroke-dasharray="6,6"/>`;
+    for (let i = 0; i <= 40; i++) {
+      const base = 175 + i * 19;
+      const dx = Math.sin((base - 175) / 260 * Math.PI * 2 - ph) * 12;
+      const cx = base + dx;
+      out += `<ellipse cx="${cx.toFixed(1)}" cy="${yy}" rx="6.5" ry="32" fill="none" stroke="${F.long.col}" stroke-width="4"/>`;
+    }
+    const rx = 555 + Math.sin((555 - 175) / 260 * Math.PI * 2 - ph) * 12;
+    out += `<rect x="${(rx - 4).toFixed(1)}" y="${yy - 38}" width="8" height="22" rx="3" fill="${C.exc}"/>`;
+    out += `<circle cx="175" cy="${yy}" r="14" fill="${F.energy.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    return out;
+  };
+
+  const ph = lt * 3.2;
+  if (mode === 'pulse') {
+    const px = 220 + (lt % 3.5) * 180;
+    let d = '';
+    for (let x = 160; x <= 960; x += 6) {
+      const dist = (x - px) / 56;
+      const py = -Math.exp(-dist * dist) * 64;
+      d += (x === 160 ? 'M' : 'L') + `${x},${py.toFixed(1)}`;
+    }
+    s += `<line x1="160" y1="0" x2="960" y2="0" stroke="${C.mute}" stroke-width="2.5" stroke-dasharray="7,7"/>`;
+    s += `<path d="${d}" fill="none" stroke="${F.medium.col}" stroke-width="6" stroke-linecap="round"/>`;
+    const rdist = (560 - px) / 56, ry = -Math.exp(-rdist * rdist) * 64;
+    s += `<circle cx="560" cy="${ry.toFixed(1)}" r="10" fill="${C.exc}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += `<circle cx="160" cy="0" r="14" fill="${F.energy.col}" stroke="${C.ink}" stroke-width="3"/>`;
+  } else if (mode === 'trans') {
+    s += drawTrans(0, ph);
+    if (labels.includes('crest')) s += fadeIn(lt, .5, `<circle cx="220" cy="-56" r="7" fill="${F.trans.col}"/>${T(220, -74, '波峰', 22, F.trans.txt)}`);
+    if (labels.includes('trough')) s += fadeIn(lt, 1.5, `<circle cx="340" cy="56" r="7" fill="${F.trans.col}"/>${T(340, 88, '波谷', 22, F.trans.txt)}`);
+    if (labels.includes('amp')) s += fadeIn(lt, 2.5, `<line x1="460" y1="0" x2="460" y2="-56" stroke="${F.energy.col}" stroke-width="4"/>${T(495, -24, '振幅', 20, F.energy.txt, 'start')}`);
+    if (labels.includes('lambda')) s += fadeIn(lt, 3.5, `<line x1="220" y1="-96" x2="460" y2="-96" stroke="${C.ink}" stroke-width="3.5"/>${T(340, -106, '波長 λ', 22, C.ink)}`);
+  } else if (mode === 'long') {
+    s += drawLong(0, ph);
+    if (labels.includes('dense')) s += fadeIn(lt, .5, T(310, -56, '密部', 22, F.long.txt));
+    if (labels.includes('sparse')) s += fadeIn(lt, 1.4, T(440, -56, '疏部', 22, F.mute));
+    if (labels.includes('lambdaL')) s += fadeIn(lt, 2.3, `<line x1="310" y1="54" x2="570" y2="54" stroke="${C.ink}" stroke-width="3.5"/>${T(440, 82, '波長 λ（相鄰兩密部）', 20, C.ink)}`);
+  } else if (mode === 'both') {
+    s += T(160, -138, '橫波', 22, F.trans.txt, 'start') + drawTrans(-72, ph);
+    s += T(160, 22, '縱波', 22, F.long.txt, 'start') + drawLong(82, ph);
+  }
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(290, 920, 640, 260, F.medium.light, F.medium.col, 4, 24);
+    let wd = 'M310,1060';
+    for (let x = 310; x <= 910; x += 10) {
+      const wy = 1060 - Math.sin((x - 310) / 140 * Math.PI * 2 - lt * 3.5) * 24;
+      wd += ` L${x},${wy.toFixed(1)}`;
+    }
+    s += `<path d="${wd} L910,1170 L310,1170 Z" fill="${F.medium.body}" opacity=".5"/>`;
+    s += `<path d="${wd}" fill="none" stroke="${F.medium.col}" stroke-width="5"/>`;
+    const ly = 1044 - Math.sin((620 - 310) / 140 * Math.PI * 2 - lt * 3.5) * 24;
+    s += `<ellipse cx="620" cy="${ly.toFixed(1)}" rx="26" ry="11" fill="#639a54" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(620, 996, '落葉只在原處上下晃', 24, F.medium.txt);
+    s += surfboard(190, 1110, .52, 'surprise', lt);
+    s += caption(lt, '封面', F.medium.col, [
+      { at: .4, segs: [['波浪往前跑']] },
+      { at: 1.0, segs: [seg('medium', '水有跟著走', 1.0), ['嗎？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 波動定義 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 450, '#fff', F.energy.col, 4, 24);
+    s += spring(lt, { mode: 'pulse', y: 770 });
+    s += fadeIn(lt, .5, pill(190, 650, '手＝振源', 'energy', 22));
+    s += fadeIn(lt, 1.4, pill(540, 650, '彈簧＝介質', 'medium', 22));
+    s += fadeIn(lt, 2.3, `<line x1="650" y1="650" x2="860" y2="650" stroke="${F.energy.col}" stroke-width="5"/><polygon points="860,640 882,650 860,660" fill="${F.energy.col}"/>` + T(760, 626, '能量往右傳', 22, F.energy.txt));
+
+    s += fadeIn(lt, 3.0, card(100, 1016, 880, 198, F.energy.light, F.energy.col, 4, 24) +
+      pillL(126, 1064, '什麼是波動？', 'energy', 22) +
+      T(540, 1150, `振源的擾動經由${ts('介質', F.medium.txt)}傳出去的現象 ＝ ${ts('波動（波）', F.energy.txt)}`, 26, C.ink));
+    s += caption(lt, '波動', F.energy.col, [
+      { at: .6, segs: [['振源振動']] },
+      { at: 2.0, segs: [['經'], seg('medium', '介質', 2.0), ['傳出去']] }
+    ]);
+    return s;
+  }},
+
+  // P3 力學波 vs 非力學波 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 426, 480, '#fff', F.medium.col, 4, 24);
+    s += pill(313, 594, '力學波（機械波）', 'medium', 24);
+    s += T(313, 660, '傳播時「需要介質」', 25, F.medium.txt);
+    const mec = [['水波', '海浪'], ['繩波', '甩繩子'], ['彈簧波', '推彈簧'], ['聲波', '空氣傳聲']];
+    mec.forEach(([nm, ex], i) => {
+      const yy = 700 + i * 74;
+      s += card(128, yy, 370, 58, F.medium.light, F.medium.col, 2.5, 14) + T(216, yy + 38, nm, 23, F.medium.txt) + T(380, yy + 38, ex, 21, C.ink);
+    });
+
+    s += fadeIn(lt, 1.2, card(554, 540, 426, 480, '#fff', C.ink, 4, 24) +
+      pill(767, 594, '非力學波', 'grey', 24) +
+      T(767, 660, '傳播時「不需介質」', 25, C.ink) +
+      card(582, 700, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 742, '手電筒（光波）', 22, C.ink) +
+      card(582, 782, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 824, '微波爐（微波）', 22, C.ink) +
+      card(582, 864, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 906, '收音機（無線電波）', 22, C.ink) +
+      T(767, 984, '↑ 以上皆為電磁波', 20, C.mute));
+
+    s += fadeIn(lt, 2.6, card(100, 1044, 880, 186, '#ece2f6', '#8a5cc2', 4, 22) +
+      pillL(126, 1092, '宇宙中的重力波', 'long', 22) +
+      T(126, 1166, '重力波傳播「不需要」介質 → 和光波一樣，不屬於力學波！', 24, '#6a3fa0', 'start'));
+
+    s += caption(lt, '分類', F.medium.col, [
+      { at: .6, segs: [['需要介質']] },
+      { at: 2.0, segs: [['才是'], seg('medium', '力學波', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 波只傳能量、不傳介質 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 340, '#fff', F.medium.col, 4, 24);
+    s += spring(lt, { mode: 'trans', y: 720, s: .9 });
+    s += pill(560, 610, '緞帶只在原處振動', 'exc', 20);
+
+    s += fadeIn(lt, 1.2, card(100, 900, 880, 94, F.energy.light, F.energy.col, 4, 20) +
+      T(540, 958, `波傳播的是「${ts('能量', F.energy.txt)}」，${ts('不會', C.exc)}傳送介質！`, 28, C.ink));
+
+    s += fadeIn(lt, 2.2, card(100, 1016, 426, 214, '#fff', F.medium.col, 4, 22) +
+      pillL(122, 1062, '① 許願池（O 點丟硬幣）', 'medium', 20) +
+      `<circle cx="194" cy="1152" r="14" fill="${F.medium.light}" stroke="${F.medium.col}" stroke-width="2.5"/><circle cx="194" cy="1152" r="32" fill="none" stroke="${F.medium.col}" stroke-width="2" stroke-dasharray="4,4"/>` +
+      T(194, 1158, 'O', 20, F.medium.txt) +
+      T(250, 1138, 'P (1 m) 與 Q (2 m) 兩片落葉', 20, C.ink, 'start') +
+      T(250, 1180, '3 秒後還是相距 3 m（不動）', 20, F.medium.txt, 'start'));
+
+    s += fadeIn(lt, 3.0, card(554, 1016, 426, 214, '#fff', F.energy.col, 4, 22) +
+      pillL(576, 1062, '② 原處振動', 'energy', 20) +
+      T(767, 1140, '落葉、彈簧緞帶', 23, C.ink) +
+      T(767, 1188, '都只在原處振動，不會前進！', 22, F.energy.txt));
+
+    s += caption(lt, '彈簧波', F.medium.col, [
+      { at: .6, segs: [['波往前跑']] },
+      { at: 2.0, segs: [['介質'], seg('medium', '留在原地', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 橫波 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 400, '#fff', F.trans.col, 4, 24);
+    s += spring(lt, { mode: 'trans', labels: ['crest', 'trough', 'amp', 'lambda'], y: 760 });
+    s += T(200, 620, '↕ 振動方向', 20, F.energy.txt) + T(760, 600, '→ 波前進方向', 22, F.trans.txt) + pill(760, 646, '互相垂直 ⊥', 'trans', 20);
+
+    const defs = [
+      ['波峰', '振動的最高處', 100, 960, .6],
+      ['波谷', '振動的最低處', 554, 960, 1.4],
+      ['振幅', '平衡位置到波峰（或波谷）距離', 100, 1100, 2.2],
+      ['波長 (λ)', '相鄰兩波峰（或兩波谷）的距離', 554, 1100, 3.0],
+    ];
+    defs.forEach(([hd, desc, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 124, F.trans.light, F.trans.col, 3.5, 20) +
+        pillL(x + 20, y + 42, hd, 'trans', 20) +
+        T(x + 20, y + 96, desc, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '橫波', F.trans.col, [
+      { at: .6, segs: [['振動和前進']] },
+      { at: 2.0, segs: [['互相'], seg('trans', '垂直', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 縱波 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 350, '#fff', F.long.col, 4, 24);
+    s += spring(lt, { mode: 'long', labels: ['dense', 'sparse', 'lambdaL'], y: 740 });
+    s += T(220, 610, '↔ 前後推拉（振動）', 20, F.energy.txt) + T(760, 610, '→ 前進方向（平行 ∥）', 20, F.long.txt);
+
+    s += fadeIn(lt, 1.4, card(100, 910, 880, 130, F.long.light, F.long.col, 4, 22) +
+      T(540, 962, `彈簧圈靠得近 ＝ ${ts('密部', F.long.txt)}　｜　分得開 ＝ ${ts('疏部', C.mute)}`, 24, C.ink) +
+      T(540, 1012, '相鄰兩密部（或兩疏部）的距離 ＝ 波長 (λ)', 23, F.long.txt));
+
+    s += fadeIn(lt, 2.6, card(100, 1060, 426, 170, '#fff', F.trans.col, 4, 22) +
+      pill(313, 1110, '橫波（高低波）', 'trans', 22) +
+      T(313, 1178, '介質振動 ⊥ 前進方向', 23, F.trans.txt));
+
+    s += fadeIn(lt, 3.2, card(554, 1060, 426, 170, '#fff', F.long.col, 4, 22) +
+      pill(767, 1110, '縱波（疏密波）', 'long', 22) +
+      T(767, 1178, '介質振動 ∥ 前進方向', 23, F.long.txt));
+
+    s += caption(lt, '縱波', F.long.col, [
+      { at: .6, segs: [['振動和前進']] },
+      { at: 2.0, segs: [['互相'], seg('long', '平行', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 週期與頻率 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 320, '#fff', F.trans.col, 4, 24);
+    s += T(540, 594, '介質完成一次完整振動 ＝ 經過 1 個波長、1 個週期', 23, F.trans.txt);
+    s += spring(lt, { mode: 'trans', quarter: true, y: 740 });
+
+    s += fadeIn(lt, 1.4, card(100, 882, 880, 196, F.medium.light, F.medium.col, 4, 22) +
+      T(130, 938, `• 週期 (T，單位 秒)：完成一次完整振動所需的時間`, 24, C.ink, 'start') +
+      T(130, 990, `• 頻率 (f，單位 Hz)：每秒完成的振動次數`, 24, C.ink, 'start') +
+      pill(540, 1044, 'f ＝ 1 / T（互為倒數）', 'medium', 24));
+
+    s += fadeIn(lt, 2.8, card(100, 1100, 880, 130, '#fff', F.energy.col, 4, 22) +
+      pillL(126, 1146, '繩上 P 點振動', 'energy', 20) +
+      T(126, 1200, 'P 點從原處振動、回到原處經過 3×10⁻² 秒 → 這就是「週期」！', 24, F.energy.txt, 'start'));
+
+    s += caption(lt, '週期頻率', F.medium.col, [
+      { at: .6, segs: [['頻率＝']] },
+      { at: 2.0, segs: [seg('medium', '週期的倒數', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 波速 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 136, F.medium.light, F.medium.col, 4, 22);
+    s += T(540, 596, '波速 ＝ 波長 ÷ 週期', 24, C.ink);
+    s += T(540, 650, 'v ＝ λ / T ＝ f × λ', 38, F.medium.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 696, 880, 300, '#fff', F.medium.col, 4, 22) +
+      card(126, 720, 540, 96, F.trans.light, F.trans.col, 3, 16) +
+      T(150, 778, '① 頻率 3 Hz × 波長 40 cm ＝ 120 cm/s', 22, F.trans.txt, 'start') +
+      card(126, 836, 540, 96, F.long.light, F.long.col, 3, 16) +
+      T(150, 894, '② 頻率 2 Hz × 波長 60 cm ＝ 120 cm/s', 22, F.long.txt, 'start') +
+      `<path d="M686,740 L710,740 L710,912 L686,912" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
+      T(836, 814, '同一介質', 24, C.ink) + T(836, 856, '波速相同！', 26, F.medium.txt) +
+      T(540, 974, '同一介質波速相同時：頻率越大，波長越短（成反比）', 22, C.mute));
+
+    s += fadeIn(lt, 2.6, card(100, 1018, 880, 212, F.energy.light, F.energy.col, 4, 22) +
+      pillL(126, 1068, '甩戰繩觀察', 'energy', 22) +
+      T(126, 1134, '甩快一點 → 頻率變大 → 繩上的波變多（波長變短）', 24, C.ink, 'start') +
+      T(126, 1186, '只要同一條繩子沒換 → 波速維持不變！', 24, F.energy.txt, 'start'));
+
+    s += caption(lt, '波速', F.medium.col, [
+      { at: .6, segs: [['波速只看']] },
+      { at: 2.0, segs: [seg('medium', '介質', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 綜合練習 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 380, '#fff', F.trans.col, 4, 24);
+    s += spring(lt, { mode: 'trans', y: 690, s: .85 });
+    const tags = ['A＝振幅', 'B＝波長', 'C＝波谷', 'D＝週期 0.5 秒', 'E＝頻率 2 Hz'];
+    tags.forEach((tg, i) => {
+      const bx = 130 + (i % 3) * 280, by = 804 + Math.floor(i / 3) * 56;
+      s += fadeIn(lt, .4 + i * .4, card(bx, by, 260, 44, F.trans.light, F.trans.col, 2.5, 12) + T(bx + 130, by + 30, tg, 20, F.trans.txt));
+    });
+
+    s += fadeIn(lt, 2.4, card(100, 940, 880, 290, F.medium.light, F.medium.col, 4, 24) +
+      pillL(126, 990, '水波計算', 'medium', 22) +
+      card(126, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(255, 1078, '振幅 ＝ 20 cm', 22, F.trans.txt) +
+      card(411, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(540, 1078, '波長 ＝ 40 cm', 22, F.trans.txt) +
+      card(696, 1030, 258, 78, '#fff', F.energy.col, 3, 14) + T(825, 1078, '週期 ＝ 4 秒', 22, F.energy.txt) +
+      card(126, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(328, 1176, '頻率 ＝ 1/4 ＝ 0.25 Hz', 22, F.medium.txt) +
+      card(550, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(752, 1176, '波速 ＝ 40÷4 ＝ 10 cm/s', 22, F.medium.txt));
+
+    s += caption(lt, '練習', F.medium.col, [
+      { at: .6, segs: [['先找週期']] },
+      { at: 2.0, segs: [['再算'], seg('medium', '頻率', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題：鋼琴 Do (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 180, '#fff', C.ink, 4, 24);
+    for (let i = 0; i < 8; i++) {
+      const kx = 220 + i * 80, on = i === 0 || i === 7;
+      s += `<rect x="${kx}" y="560" width="76" height="140" rx="8" fill="${on ? F.medium.light : '#fff'}" stroke="${C.ink}" stroke-width="3"/>`;
+    }
+    s += T(258, 678, '262 Hz', 20, F.medium.txt) + T(818, 678, '524 Hz', 20, F.medium.txt);
+
+    s += fadeIn(lt, 1.2, card(100, 740, 880, 280, '#fff', F.medium.col, 4, 24) +
+      T(140, 800, '中央 C（262 Hz）：', 22, F.trans.txt, 'start') +
+      `<path d="M360,794 Q410,764 460,794 T560,794 T660,794 T760,794" fill="none" stroke="${F.trans.col}" stroke-width="4.5"/>` +
+      T(840, 800, 'λ₁', 26, F.trans.txt) +
+      T(140, 920, '高音 C（524 Hz）：', 22, F.long.txt, 'start') +
+      `<path d="M360,914 Q385,884 410,914 T460,914 T510,914 T560,914 T610,914 T660,914 T710,914 T760,914" fill="none" stroke="${F.long.col}" stroke-width="4.5"/>` +
+      T(840, 920, 'λ₂', 26, F.long.txt) +
+      T(540, 994, '高音 C 頻率是 2 倍，所以波峰更密（波長較短）', 22, C.mute));
+
+    s += fadeIn(lt, 2.6, card(100, 1044, 880, 186, F.medium.light, F.medium.col, 4, 24) +
+      T(540, 1110, 'v ＝ f × λ，同一介質波速相同 → f 與 λ 成反比', 25, C.ink) +
+      pill(540, 1174, 'λ₁ / λ₂ ＝ 524 / 262 ＝ 2', 'medium', 26));
+
+    s += caption(lt, '會考題', F.medium.col, [
+      { at: .6, segs: [['頻率變兩倍']] },
+      { at: 2.0, segs: [['波長'], seg('medium', '變一半', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '波傳的是能量，介質不會跟著往前進！', .2],
+      ['陷阱二', '波長是相鄰兩波峰（或兩密部）的距離，不是波峰到波谷', 1.2],
+      ['陷阱三', '週期是振動一次的時間；每秒振動幾次才是頻率', 2.2],
+      ['陷阱四', '週期 4 秒 → 頻率是 1/4 Hz (0.25 Hz)，不是 4 Hz！', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 21, C.ink, 'start'));
+    });
+    s += surfboard(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.15), 871, 722);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['週期和頻率']] },
+      { at: 2.0, segs: [['互為倒數', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 380, '#fff', F.medium.col, 4, 24);
+    s += spring(lt, { mode: 'both', y: 730, s: .95 });
+
+    const sum = [
+      ['波動', '振源經介質傳能量', 'energy', 100, 944, .3],
+      ['橫波', '垂直；波峰與波谷', 'trans', 554, 944, .8],
+      ['縱波', '平行；密部與疏部', 'long', 100, 1094, 1.3],
+      ['波速', 'v＝fλ，只看介質', 'medium', 554, 1094, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 134, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 46, hd, kind, 22) +
+        T(x + 20, y + 104, desc, 23, C.ink, 'start'));
+    });
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 1, 2, 3, 3, 1, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '波浪往前跑', 76, C.ink);
+    s += text(540, 345, '水有跟著走嗎？', 76, F.medium.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `波浪往前跑，${ts('水有跟著走', F.medium.txt)}嗎？`, 52, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.medium.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-1 波的傳播';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

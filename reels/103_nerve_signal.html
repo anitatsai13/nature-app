@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>103 摸到熱茶壺，為什麼手先縮回才覺得痛？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 103 摸到熱茶壺，為什麼手先縮回才覺得痛？（國一上 4-1 神經系統，12 頁）— 分鏡見 台詞/103_神經傳導_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  rec:   { name: '受器',   col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  nerve: { name: '神經元', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  brain: { name: '大腦',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  eff:   { name: '動器',   col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['rec', 'nerve', 'brain', 'eff'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：傳導路線 path() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function ruler(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-10" y="-48" width="20" height="86" rx="4" fill="#fbf0c8" stroke="${C.ink}" stroke-width="3"/>
+    <line x1="-10" y1="-28" x2="-2" y2="-28" stroke="${C.ink}" stroke-width="2.5"/>
+    <line x1="-10" y1="-8" x2="-2" y2="-8" stroke="${C.ink}" stroke-width="2.5"/>
+    <line x1="-10" y1="12" x2="-2" y2="12" stroke="${C.ink}" stroke-width="2.5"/>
+    ${T(2, 30, '0', 20, C.ink)}
+  </g>`;
+}
+
+function path(lt, o = {}) {
+  const x = o.x ?? 110, y = o.y ?? 645, w = o.w ?? 860, h = o.h ?? 330, mini = !!o.mini;
+  const route = o.route || 'brainCord';
+  let s = card(x, y, w, h, '#fff', C.ink, mini ? 3 : 4, 22);
+  const rx = x + w * .15, ex = x + w * .85, cx = x + w * .5;
+  const by = y + h * .28, cy = y + h * .72;
+  // 路線
+  if (route === 'brain') {
+    s += `<path d="M${rx + 40} ${cy - 20} L${cx - 46} ${by} M${cx + 46} ${by} L${ex - 40} ${cy - 20}" fill="none" stroke="${F.nerve.col}" stroke-width="${mini ? 4 : 6}" stroke-linecap="round"/>`;
+  } else if (route === 'brainCord' || route === 'cordBrain') {
+    s += `<path d="M${rx + 40} ${cy} H${cx - 46} M${cx + 46} ${cy} H${ex - 40} M${cx} ${by + 30} V${cy - 30}" fill="none" stroke="${F.brain.col}" stroke-width="${mini ? 4 : 6}" stroke-linecap="round"/>`;
+  } else if (route === 'reflex') {
+    s += `<path d="M${rx + 40} ${cy} H${ex - 40}" fill="none" stroke="${C.exc}" stroke-width="${mini ? 4 : 7}" stroke-linecap="round"/>`;
+  } else if (route === 'both') {
+    s += `<path d="M${rx + 40} ${cy + 14} H${ex - 40}" fill="none" stroke="${C.exc}" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="M${rx + 40} ${cy - 14} H${cx - 20} V${by + 20} H${cx + 20} V${cy - 14} H${ex - 40}" fill="none" stroke="${F.brain.col}" stroke-width="5" stroke-dasharray="10 6"/>`;
+  }
+  // 四站方塊
+  const bw = mini ? 104 : 140, bh = mini ? 46 : 74;
+  s += card(rx - bw / 2, cy - bh / 2, bw, bh, F.rec.light, F.rec.col, 3.5, 16) + T(rx, cy + 7, o.rec || '受器', mini ? 20 : 21, F.rec.txt);
+  s += card(ex - bw / 2, cy - bh / 2, bw, bh, F.eff.light, F.eff.col, 3.5, 16) + T(ex, cy + 7, o.eff || '動器', 20, F.eff.txt);
+  s += `<circle cx="${cx}" cy="${by}" r="${mini ? 28 : 40}" fill="${F.brain.light}" stroke="${F.brain.col}" stroke-width="4"/>` + T(cx, by + 7, '大腦', mini ? 20 : 21, F.brain.txt);
+  s += card(cx - (mini ? 32 : 48), cy - (mini ? 22 : 34), mini ? 64 : 96, mini ? 44 : 68, F.brain.light, F.brain.col, 4, 14) + T(cx, cy + 7, '脊髓', mini ? 20 : 21, F.brain.txt);
+  if (!mini && route === 'both') {
+    s += T(cx, cy + 56, '紅線（脊髓反射）：先縮手！', 20, C.exc);
+    s += T(cx + 155, by + 10, '紫線（到大腦）：才覺得痛！', 20, F.brain.txt, 'start');
+  }
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '摸到熱茶壺', 76, C.ink);
+    s += T(540, 725, `手先縮回${ts('才覺得痛', F.brain.txt)}？`, 72, C.ink);
+    s += T(540, 815, FOOT, 30, F.brain.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    // 熱茶壺冒煙 + 小胞手縮回 + 0.8s後好燙
+    s += `<ellipse cx="380" cy="1115" rx="64" ry="48" fill="#d97a4a" stroke="${C.ink}" stroke-width="4"/><path d="M360 1055 q8 -18 0 -30 M395 1055 q8 -18 0 -30" fill="none" stroke="${C.exc}" stroke-width="4" stroke-linecap="round"/>` + T(380, 1124, '熱壺', 22, '#fff');
+    const pull = k(lt, .4, .6) * 50;
+    s += cellChar({ x: 680 + pull, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += ruler(725 + pull, 1120, .6);
+    s += popIn(lt, .8, bubble(0, 0, '好燙！', C.exc, 28), 680 + pull, 1005);
+    s += caption(lt, '封面', F.brain.col, [
+      { at: .2, segs: [['手先縮回']] },
+      { at: .8, segs: [['才覺得'], seg('brain', '痛', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 兩種神經元 (9s)
+  { dur: 9, ch: '神經元', f(lt) {
+    let s = path(lt, { route: 'brainCord', y: 640, h: 310 });
+    s += T(325, 760, '感覺神經元：受器→中樞', 20, F.nerve.txt);
+    s += T(755, 760, '運動神經元：中樞→動器', 20, F.nerve.txt);
+    const items = [
+      ['受器 ＝ 感測器', '接收環境刺激', 'rec', 0, 0, .6],
+      ['神經元 ＝ 線路', '傳遞神經訊息', 'nerve', 1, 0, 1.4],
+      ['大腦 ＝ 控制中心', '判斷並下命令', 'brain', 0, 1, 2.2],
+      ['動器 ＝ 機關', '執行反應動作', 'eff', 1, 1, 3.0],
+    ];
+    items.forEach(([hd, desc, kk, col, row, at]) => {
+      const x = 110 + col * 442, y = 968 + row * 136;
+      s += fadeIn(lt, at, card(x, y, 418, 120, '#fff', F[kk].col, 3.5, 18) +
+        pillL(x + 14, y + 60, hd, kk, 20) + T(x + 240, y + 68, desc, 20, C.ink, 'start'));
+    });
+    s += caption(lt, '兩種神經元', F.eff.col, [
+      { at: 1.4, segs: [['運動神經元']] },
+      { at: 3.0, segs: [['把命令送到'], seg('eff', '動器', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P3 意識行為 (10s)
+  { dur: 10, ch: '意識行為', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 415, 134, F.brain.light, F.brain.col, 4, 20) +
+      pill(318, 680, '意識行為', 'brain', 22) + T(318, 742, '經過大腦思考決定', 22, F.brain.txt));
+    s += fadeIn(lt, 1.0, card(555, 640, 415, 134, C.excL, C.exc, 4, 20) +
+      pill(762, 680, '反射作用', 'exc', 22) + T(762, 742, '不經大腦（脊髓或腦幹）', 22, C.exc));
+    s += path(lt, { route: 'brain', rec: '耳', eff: '口部和喉部肌肉', y: 794, h: 320 });
+    s += fadeIn(lt, 2.2, card(110, 1132, 860, 98, '#fff', F.brain.col, 3.5, 18) +
+      T(540, 1190, `例：聽到旋律 → 跟著哼歌：耳 → 感覺神經元 → ${ts('大腦', F.brain.txt)} → 運動神經元 → 口喉肌肉`, 21, C.ink));
+    s += caption(lt, '意識行為', F.brain.col, [
+      { at: .6, segs: [['大腦控制的']] },
+      { at: 2.2, segs: [['叫'], seg('brain', '意識行為', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P4 經過脊髓 (10s)
+  { dur: 10, ch: '意識行為', f(lt) {
+    let s = path(lt, { route: 'brainCord', rec: '眼', eff: '手部肌肉', y: 640, h: 310 });
+    s += fadeIn(lt, 1.0, card(110, 968, 860, 88, F.nerve.light, F.nerve.col, 4, 18) +
+      T(540, 1020, `規則：受器或動器在${ts('頸部以下', F.nerve.txt)} → 就要經過${ts('脊髓', F.brain.txt)}！`, 24, C.ink));
+    s += fadeIn(lt, 2.4, card(110, 1072, 415, 158, '#fff', F.brain.col, 3.5, 20) +
+      pill(318, 1114, '唸顏色（不經脊髓）', 'brain', 21) +
+      T(318, 1178, '眼 → 大腦 → 口部肌肉', 21, F.brain.txt));
+    s += fadeIn(lt, 3.4, card(555, 1072, 415, 158, '#fff', F.nerve.col, 3.5, 20) +
+      pill(762, 1114, '按滑鼠（經過脊髓）', 'nerve', 21) +
+      T(762, 1178, '手 → 脊髓 → 大腦 → 脊髓 → 手', 20, F.nerve.txt));
+    s += caption(lt, '經過脊髓', F.nerve.col, [
+      { at: 1.0, segs: [['頸部以下']] },
+      { at: 2.4, segs: [['要經過'], seg('nerve', '脊髓', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P5 熱茶壺（雙路線）(10s)
+  { dur: 10, ch: '反射', f(lt) {
+    let s = path(lt, { route: 'both', rec: '皮膚', eff: '手部肌肉', y: 640, h: 380 });
+    s += fadeIn(lt, 1.2, card(110, 1038, 860, 114, C.excL, C.exc, 4, 20) +
+      T(540, 1084, `縮手在${ts('脊髓', C.exc)}就折返，不用等大腦 → ${ts('手先縮回', C.exc)}`, 23, C.ink) +
+      T(540, 1128, `感覺到痛、摸燙到的地方、沖冷水 → 才經過${ts('大腦', F.brain.txt)}`, 22, F.brain.txt));
+    s += fadeIn(lt, 3.0, card(110, 1166, 860, 64, '#fff', C.ink, 3, 16) +
+      T(540, 1206, '同道理：踩到圖釘縮腳 ＝ 脊髓；手去摸腳 ＝ 大腦', 21, C.ink));
+    s += caption(lt, '熱茶壺', F.nerve.col, [
+      { at: 1.2, segs: [['縮手是'], seg('nerve', '脊髓', 1.2)] },
+      { at: 2.4, segs: [['喊痛是大腦']] },
+    ]);
+    return s;
+  }},
+
+  // P6 反射作用 (10s)
+  { dur: 10, ch: '反射', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 134, C.excL, C.exc, 4, 20) +
+      T(540, 694, '反射作用不經大腦意識 → 反應時間比意識行為短', 23, C.exc) +
+      T(540, 742, '功能：應付緊急狀況、減少大腦負擔', 22, C.ink));
+    s += fadeIn(lt, 1.6, card(110, 796, 415, 434, '#fff', F.nerve.col, 4, 22) +
+      pill(318, 842, '脊髓控制（肢體反射）', 'nerve', 22) +
+      T(318, 930, '• 膝跳反射', 24, C.ink) +
+      T(318, 990, '• 手碰熱縮回', 24, C.ink) +
+      T(318, 1050, '• 腳踩尖物縮回', 24, C.ink));
+    s += fadeIn(lt, 2.8, card(555, 796, 415, 434, '#fff', F.brain.col, 4, 22) +
+      pill(762, 842, '腦幹控制（頭頸反射）', 'brain', 22) +
+      T(762, 910, '• 呼吸、心跳', 22, C.ink) +
+      T(762, 958, '• 眨眼、唾液分泌', 22, C.ink) +
+      T(762, 1006, '• 瞳孔收縮／放大', 22, F.brain.txt) +
+      `<circle cx="705" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="705" cy="1100" r="9" fill="${C.ink}"/>` + T(705, 1152, '亮處小', 20, C.ink) +
+      `<circle cx="820" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="820" cy="1100" r="19" fill="${C.ink}"/>` + T(820, 1152, '暗處大', 20, C.ink));
+    s += caption(lt, '反射作用', F.brain.col, [
+      { at: 2.8, segs: [['眨眼和流口水']] },
+      { at: 3.8, segs: [['歸'], seg('brain', '腦幹', 3.8)] },
+    ]);
+    return s;
+  }},
+
+  // P7 膝跳反射 (10s)
+  { dur: 10, ch: '反射', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 240, '#fff', F.eff.col, 4, 22) +
+      pillL(136, 682, '膝跳反射示範', 'eff', 22) +
+      T(540, 748, '受試者坐椅子、腳不著地', 23, C.ink) +
+      T(540, 798, `主試者用${ts('手掌側面', F.eff.txt)}輕敲${ts('膝蓋下方韌帶', F.eff.txt)} → 小腿蹺起！`, 24, F.eff.txt) +
+      T(540, 846, '目的：協助維持姿勢，利於走路與跑步', 21, '#555'));
+    s += fadeIn(lt, 2.0, card(110, 902, 860, 328, '#fff', C.ink, 4, 22) +
+      T(240, 956, '比較項目', 23, C.ink) + T(520, 956, '意識行為', 24, F.brain.txt) + T(800, 956, '反射作用', 24, C.exc) +
+      `<line x1="110" y1="984" x2="970" y2="984" stroke="#ddd" stroke-width="2"/>` +
+      T(240, 1036, '反應中樞', 22, C.ink) + T(520, 1036, '大腦', 23, F.brain.txt) + T(800, 1036, '脊髓或腦幹', 23, C.exc) +
+      `<line x1="110" y1="1064" x2="970" y2="1064" stroke="#ddd" stroke-width="2"/>` +
+      T(240, 1114, '反應時間', 22, C.ink) + T(520, 1114, '較慢', 23, C.ink) + T(800, 1114, '較快', 23, C.exc) +
+      `<line x1="110" y1="1142" x2="970" y2="1142" stroke="#ddd" stroke-width="2"/>` +
+      T(240, 1192, '經過動器', 22, C.ink) + T(520, 1192, '會 ✓', 23, C.ok) + T(800, 1192, '會 ✓', 23, C.ok));
+    s += caption(lt, '膝跳反射', F.eff.col, [
+      { at: 2.0, segs: [['反射比意識']] },
+      { at: 3.0, segs: [seg('eff', '快', 3.0)] },
+    ]);
+    return s;
+  }},
+
+  // P8 接尺實驗 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    const steps = [
+      ['① 捏住上端', '主試者捏住尺上端', .3],
+      ['② 對準 0 刻度', '拇指食指張開約 2 公分|對準 0 刻度、不碰尺', 1.1],
+      ['③ 夾住記錄', '落下立刻夾住記距離', 1.9],
+    ];
+    let s = '';
+    steps.forEach(([hd, desc, at], i) => {
+      const x = 110 + i * 294;
+      s += fadeIn(lt, at, card(x, 640, 272, 200, '#fff', F.eff.col, 3.5, 18) +
+        pill(x + 136, 686, hd, 'eff', 20) + desc.split('|').map((d, j, a) => T(x + 136, 772 - (a.length - 1) * 16 + j * 32, d, 20, C.ink)).join(''));
+    });
+    s += fadeIn(lt, 2.8, card(110, 860, 860, 108, F.eff.light, F.eff.col, 3.5, 18) +
+      T(540, 904, '做 5 次取平均、查表換算反應時間（例：10 cm → 0.14 秒；20 cm → 0.20 秒）', 20, C.ink) +
+      T(540, 944, '第 5 次通常比第 1 次短 → 練習能縮短反應時間！', 21, F.eff.txt));
+    s += fadeIn(lt, 4.0, path(lt, { route: 'brainCord', rec: '眼', eff: '手部肌肉', x: 110, y: 988, w: 860, h: 242, mini: true }));
+    s += caption(lt, '接尺', F.eff.col, [
+      { at: 2.8, segs: [['滑落越短']] },
+      { at: 4.0, segs: [['反應'], seg('eff', '越快', 4.0)] },
+    ]);
+    return s;
+  }},
+
+  // P9 反應時間與打蚊子 (10s)
+  { dur: 10, ch: '實驗', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 128, '#fff', F.brain.col, 3.5, 20) +
+      T(540, 692, '反應時間 ＝ 受器收到刺激 → 動器做出反應的時間', 23, F.brain.txt) +
+      T(540, 738, '傳導路線不同、專注力、練習程度都會影響反應時間', 21, C.ink));
+    s += fadeIn(lt, 1.6, card(110, 788, 860, 204, F.eff.light, F.eff.col, 4, 20) +
+      pillL(136, 828, '行車安全', 'eff', 21) +
+      T(540, 892, '看到危險 → 大腦判斷 → 踩煞車 → 車子完全停下', 23, C.ink) +
+      T(540, 946, `這段時間車子仍在往前開 → 務必保持${ts('安全距離', C.exc)}！`, 22, C.exc));
+    s += fadeIn(lt, 3.2, card(110, 1012, 860, 218, C.excL, C.exc, 4, 22) +
+      pillL(136, 1054, '常考觀念', 'exc', 21) +
+      T(540, 1120, '「打蚊子熟練到變成反射動作了」✘ 不正確！', 24, C.exc) +
+      T(540, 1178, `打蚊子需要眼睛看、${ts('大腦判斷', F.brain.txt)}再出手 → 是${ts('意識行為', F.brain.txt)}！`, 23, C.ink));
+    s += caption(lt, '反應時間', F.brain.col, [
+      { at: 3.2, segs: [['打蚊子']] },
+      { at: 4.2, segs: [['是'], seg('brain', '意識行為', 4.2)] },
+    ]);
+    return s;
+  }},
+
+  // P10 會考題 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    const qs = [
+      ['① 看到明星尖叫、追著跑', '口部和腳部肌肉，中樞都是大腦', 'brain', 0, 0, .3],
+      ['② 同一動作練 5 次越來越快', '意識行為（中樞不只脊髓）', 'eff', 1, 0, 1.3],
+      ['③ 看到揮手揮回去', '眼受器→大腦→運動神經→肌肉', 'nerve', 0, 1, 2.3],
+      ['④ 電話響要不要接', '由大腦決定（意識行為）', 'rec', 1, 1, 3.3],
+    ];
+    let s = '';
+    qs.forEach(([hd, ans, kk, col, row, at]) => {
+      const x = 110 + col * 442, y = 640 + row * 238;
+      s += fadeIn(lt, at, card(x, y, 418, 218, '#fff', F[kk].col, 3.5, 20) +
+        pillL(x + 16, y + 40, hd, kk, 20) +
+        T(x + 209, y + 144, ans, 21, F[kk].txt));
+    });
+    s += fadeIn(lt, 4.4, card(110, 1126, 860, 104, F.eff.light, F.eff.col, 4, 20) +
+      T(540, 1188, `興奮的感覺在${ts('大腦', F.brain.txt)}；嚇到不動或尖叫都靠${ts('肌肉', F.eff.txt)}表現！`, 22, C.ink));
+    s += caption(lt, '會考題', F.brain.col, [
+      { at: 2.3, segs: [['決定要不要做']] },
+      { at: 3.3, segs: [['是'], seg('brain', '大腦', 3.3)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '縮手是大腦決定 ✘ 脊髓的反射作用', .4],
+      ['陷阱二', '反射作用不用動器 ✘ 一樣要動器做出反應', 1.4],
+      ['陷阱三', '接尺是反射作用 ✘ 經過大腦的意識行為', 2.4],
+      ['陷阱四', '踢到石頭縮腳要經大腦 ✘ 不經大腦（脊髓反射）', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += ruler(934, 706, .35);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['接尺要經過']] },
+      { at: 1.4, segs: [['大腦', C.exc, C.excL, 1.4]] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = path(lt, { route: 'both', rec: '皮膚', eff: '肌肉', y: 630, h: 310 });
+    const sum = [
+      ['神經元', '感覺送到中樞；運動送到動器', 'nerve', 110, 960],
+      ['意識行為', '經大腦；頸以下要經脊髓；較慢', 'brain', 555, 960],
+      ['反射作用', '脊髓(肢體)、腦幹(眨眼唾液瞳孔)', 'rec', 110, 1068],
+      ['反應時間', '接尺測量，練習可縮短', 'eff', 555, 1068],
+    ];
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 10, y + 45, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + ruler(42, 8 - hop, .55), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['神經元', F.nerve.col], ['意識行為', F.brain.col], ['反射', '#d9534f'], ['實驗', F.eff.col], ['考題', F.rec.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '摸到熱茶壺', 76, C.ink) + text(540, 345, '手先縮回才覺得痛？', 76, F.brain.txt) + dots(i);
+  let s = text(540, 336, `摸到熱茶壺，為什麼手先縮回${ts('才覺得痛', F.brain.txt)}？`, 42) + dots(i);
+  const ch = SCENES[i].ch, w = 136, gap = 12, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 25, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.brain.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-1 神經系統';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

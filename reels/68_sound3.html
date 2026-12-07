@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>68 同一首歌，為什麼聽得出是誰唱的？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 68 同一首歌，為什麼聽得出是誰唱的？（3-4 多變的聲音，12 頁）— 分鏡見 台詞/68_聲音三要素_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  pitch:  { name: '音調', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  loud:   { name: '響度', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  timbre: { name: '音色', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+  noise:  { name: '噪音', col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+};
+const KEYS = ['pitch', 'loud', 'timbre', 'noise'];
+const CHIPS = [['音調', F.pitch.col], ['響度', F.loud.col], ['音色', F.timbre.col], ['噪音', F.noise.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function guitar(x, y, s, mood = 'happy', t = 0) {
+  const g = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="64" cy="30" rx="34" ry="44" transform="rotate(-24 64 30)" fill="#e07a2a" stroke="${C.ink}" stroke-width="6"/>
+    <circle cx="64" cy="30" r="12" fill="#3b2f2a"/>
+    <line x1="78" y1="-2" x2="112" y2="-66" stroke="#a0703a" stroke-width="10" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + g;
+}
+
+function wavePath(x0, y0, w, amp, cycles, shape = 'sin') {
+  let d = '';
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48, x = x0 + t * w;
+    let v = Math.sin(t * cycles * Math.PI * 2);
+    if (shape === 'saw') v = 2 * ((t * cycles) % 1) - 1;
+    if (shape === 'tri') v = Math.abs(((t * cycles * 2) % 2) - 1) * 2 - 1;
+    if (shape === 'comp') v = .7 * Math.sin(t * cycles * Math.PI * 2) + .35 * Math.sin(t * cycles * Math.PI * 4);
+    d += (i === 0 ? 'M' : 'L') + `${x.toFixed(1)},${(y0 - v * amp).toFixed(1)}`;
+  }
+  return d;
+}
+
+function scope(lt, o = {}) {
+  const y = o.y != null ? o.y : 720, on = o.on || 'all';
+  if (o.big) {
+    let s = card(100, y, 880, 240, '#23302b', C.ink, 5, 22);
+    s += `<path d="${wavePath(140, y + 76, 800, 18, 4)}" fill="none" stroke="#8ad99e" stroke-width="4.5"/>`;
+    s += `<path d="${wavePath(140, y + 170, 800, 46, 4)}" fill="none" stroke="${F.loud.col}" stroke-width="5"/>`;
+    s += T(860, y + 48, '小聲（振幅小）', 20, '#8ad99e', 'end') + T(860, y + 220, '大聲（振幅大）', 20, F.loud.body, 'end');
+    return s;
+  }
+  const boxes = [
+    ['pitch', '音調', 100, wavePath(122, y + 60, 236, 20, 2), wavePath(122, y + 132, 236, 20, 5)],
+    ['loud', '響度', 400, wavePath(422, y + 60, 236, 12, 3), wavePath(422, y + 132, 236, 34, 3)],
+    ['timbre', '音色', 700, wavePath(722, y + 60, 236, 22, 3, 'sin'), wavePath(722, y + 132, 236, 22, 3, 'saw')],
+  ];
+  let s = '';
+  boxes.forEach(([key, nm, x, p1, p2]) => {
+    const active = on === 'all' || on === key;
+    s += card(x, y, 280, 184, active ? '#23302b' : '#4a4a52', active ? F[key].col : '#9a9a9a', 4, 20);
+    s += `<path d="${p1}" fill="none" stroke="${active ? '#8ad99e' : '#aaa'}" stroke-width="3.5"/>`;
+    s += `<path d="${p2}" fill="none" stroke="${active ? F[key].body : '#ccc'}" stroke-width="4"/>`;
+    if (!o.noPill) s += pill(x + 140, y + 208, nm, active ? key : 'grey', 22);
+  });
+  return s;
+}
+
+// 小圖：0＝車流噪音｜1＝白噪音（各頻率響度差不多的平線）｜2＝聽力檢查圖（4000 Hz 掉到 80 dB 以下）
+function noiseIcon(x, y, k, t = 0) {
+  let s = `<g transform="translate(${x},${y})">`;
+  if (k === 0) {
+    s += `<path d="M-70,10 L-60,-14 L-30,-22 L20,-22 L40,-6 L66,0 L66,22 L-70,22 Z" fill="#d9534f" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`
+      + `<path d="M-52,-12 L-32,-18 L-4,-18 L-4,-4 L-56,-4 Z" fill="#dff0fb" stroke="${C.ink}" stroke-width="3"/><path d="M4,-18 L18,-18 L32,-4 L4,-4 Z" fill="#dff0fb" stroke="${C.ink}" stroke-width="3"/>`
+      + `<circle cx="-40" cy="24" r="13" fill="#444" stroke="${C.ink}" stroke-width="3"/><circle cx="40" cy="24" r="13" fill="#444" stroke="${C.ink}" stroke-width="3"/>`
+      + [0, 1].map(i => `<path d="M${74 + i * 12},${-16 - i * 6} q${8 + i * 4},${14 + i * 6} 0,${28 + i * 12}" fill="none" stroke="${F.noise.col}" stroke-width="4" stroke-linecap="round"/>`).join('');
+  } else if (k === 1) {
+    s += `<line x1="-70" y1="40" x2="74" y2="40" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><line x1="-70" y1="40" x2="-70" y2="-50" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`
+      + Array.from({ length: 13 }, (_, i) => `<rect x="${-62 + i * 10.5}" y="${-6 + Math.sin(i * 2.3) * 3}" width="8" height="${46 - Math.sin(i * 2.3) * 3}" fill="${F.pitch.col}" opacity=".35"/>`).join('')
+      + `<line x1="-62" y1="-8" x2="70" y2="-8" stroke="${F.pitch.col}" stroke-width="5" stroke-linecap="round"/>`;
+  } else {
+    s += `<rect x="-72" y="-56" width="144" height="110" rx="6" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`
+      + [-30, -4, 22].map(dy => `<line x1="-72" y1="${dy}" x2="72" y2="${dy}" stroke="#ddd" stroke-width="2"/>`).join('')
+      + [-36, 0, 36].map(dx => `<line x1="${dx}" y1="-56" x2="${dx}" y2="54" stroke="#ddd" stroke-width="2"/>`).join('')
+      + `<line x1="-72" y1="30" x2="72" y2="30" stroke="${F.noise.col}" stroke-width="3" stroke-dasharray="6 4"/>`
+      + `<polyline points="-56,-40 -20,-36 16,-30 46,42 62,10" fill="none" stroke="${F.loud.col}" stroke-width="4" stroke-linejoin="round"/>`
+      + [[-56, -40], [-20, -36], [16, -30], [62, 10]].map(([px, py]) => `<circle cx="${px}" cy="${py}" r="5" fill="#fff" stroke="${F.loud.col}" stroke-width="3"/>`).join('')
+      + `<circle cx="46" cy="42" r="8" fill="#fff" stroke="#d9534f" stroke-width="4"/>`;
+  }
+  return s + '</g>';
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += card(130, 890, 820, 310, F.timbre.light, F.timbre.col, 4, 24);
+    s += guitar(260, 1080, .55, 'happy', lt);
+    s += T(390, 960, '♪ ♫', 36, F.timbre.txt);
+    s += `<g transform="translate(500,940) scale(.42)">` + scope(lt, { y: 0, on: 'all', noPill: true }) + `</g>`;
+    s += pill(558, 1044, '音調', 'pitch', 20) + pill(684, 1044, '響度', 'loud', 20) + pill(810, 1044, '音色', 'timbre', 20);
+    s += pill(760, 1130, '聽得出：是小碳！', 'timbre', 22);
+    s += caption(lt, '封面', F.timbre.col, [
+      { at: .4, segs: [['同一首歌']] },
+      { at: 1.0, segs: [seg('timbre', '聽得出', 1.0), ['是誰？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 音調與頻率 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 426, 250, '#fff', F.pitch.col, 4, 22);
+    s += `<rect x="130" y="650" width="160" height="20" fill="#d2b086" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="240" y="636" width="90" height="12" fill="${F.pitch.col}" transform="rotate(${(Math.sin(lt * 20) * 6).toFixed(1)} 240 642)"/>`;
+    s += pill(313, 590, '伸出短：振動快', 'pitch', 21) + T(313, 750, '聲音高（音調高）', 24, F.pitch.txt);
+
+    s += fadeIn(lt, .8, card(554, 540, 426, 250, '#fff', C.mute, 4, 22) +
+      `<rect x="580" y="650" width="150" height="20" fill="#d2b086" stroke="${C.ink}" stroke-width="3"/>` +
+      `<rect x="690" y="636" width="190" height="12" fill="${C.mute}" transform="rotate(${(Math.sin(lt * 8) * 6).toFixed(1)} 690 642)"/>` +
+      pill(767, 590, '伸出長：振動慢', 'grey', 21) + T(767, 750, '聲音低（音調低）', 24, C.mute));
+
+    s += fadeIn(lt, 1.6, scope(lt, { y: 816, on: 'pitch' }));
+    s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, F.pitch.light, F.pitch.col, 4, 22) +
+      T(540, 1142, `聲音的高低 ＝ ${ts('音調', F.pitch.txt)}，由物體振動的「${ts('頻率', F.pitch.txt)}」決定`, 25, C.ink) +
+      T(540, 1194, '頻率越大，音調就越高！', 24, F.pitch.txt));
+
+    s += caption(lt, '音調', F.pitch.col, [
+      { at: .6, segs: [['頻率越大']] },
+      { at: 2.0, segs: [['音調越'], seg('pitch', '高', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 鋼琴頻率表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 310, '#fff', F.pitch.col, 4, 24);
+    const notes = [['Do', 262], ['Re', 294], ['Mi', 330], ['Fa', 349], ['Sol', 392], ['La', 440], ['Si', 494], ['高Do', 524]];
+    notes.forEach(([nm, hz], i) => {
+      const kx = 148 + i * 98, on = i === 0 || i === 7;
+      s += `<rect x="${kx}" y="574" width="90" height="184" rx="10" fill="${on ? F.pitch.light : '#fff'}" stroke="${C.ink}" stroke-width="3.5"/>`;
+      s += T(kx + 45, 704, nm, 21, on ? F.pitch.txt : C.ink) + T(kx + 45, 740, `${hz}`, 20, on ? F.pitch.txt : C.mute);
+    });
+    s += `<path d="M193,774 Q540,836 881,774" fill="none" stroke="${F.pitch.col}" stroke-width="4"/>`;
+    s += pill(540, 816, '高音 Do 頻率 ＝ 2 倍 (524 Hz)', 'pitch', 22);
+
+    s += fadeIn(lt, 1.6, card(100, 872, 880, 210, F.pitch.light, F.pitch.col, 4, 22) +
+      pillL(126, 922, '人聲頻率比較', 'pitch', 22) +
+      T(126, 988, '• 男生發聲頻率約 85～180 Hz', 24, C.ink, 'start') +
+      T(126, 1038, '• 女生發聲頻率約 165～255 Hz → 女生音調通常比較高！', 24, F.pitch.txt, 'start'));
+
+    s += fadeIn(lt, 2.8, card(100, 1106, 880, 124, '#fff', C.ink, 4, 22) +
+      T(540, 1178, '一般樂器的發聲頻率範圍約在 20～4000 Hz 之間', 24, C.ink));
+
+    s += caption(lt, '頻率表', F.pitch.col, [
+      { at: .6, segs: [['高音 Do']] },
+      { at: 2.0, segs: [['頻率'], seg('pitch', '加倍', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 弦樂器與管樂器 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 吉他（弦樂器）', '弦越緊、越細、越短 → 音調越高；轉動弦鈕可改變鬆緊', 'pitch', .4],
+      ['② 排笛（管樂器）', '管子越短（管內空氣柱越短）→ 吹出的音調越高！', 'loud', 1.6],
+      ['③ 烏克麗麗調音', '弦越粗音調越低；音太低時轉緊弦鈕，用手機頻率檢測檢查', 'timbre', 2.8],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 24) +
+        T(126, y + 128, desc, 23, C.ink, 'start'));
+    });
+    s += caption(lt, '弦樂器', F.pitch.col, [
+      { at: .6, segs: [['緊、細、短']] },
+      { at: 2.0, segs: [['音調'], seg('pitch', '高', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 尼龍弦練習與調音器 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 410, '#fff', F.pitch.col, 4, 24);
+    s += T(540, 594, '粗細相同（0.23 mm）的五條尼龍弦：短→長', 24, C.ink);
+    const strData = [['A (Sol)', 280], ['B (Fa)', 340], ['D (Mi)', 400], ['G (Re)', 460], ['K (Do)', 520]];
+    strData.forEach(([nm, len], i) => {
+      const yy = 636 + i * 44;
+      s += T(126, yy + 8, nm, 21, F.pitch.txt, 'start') +
+        `<line x1="250" y1="${yy}" x2="${250 + len}" y2="${yy}" stroke="${F.pitch.col}" stroke-width="5" stroke-linecap="round"/>`;
+    });
+    s += pill(540, 896, 'Sol → Mi → Fa → Re → Do ＝ A → D → B → G → K', 'pitch', 21);
+
+    s += fadeIn(lt, 2.0, card(100, 974, 880, 256, F.pitch.light, F.pitch.col, 4, 24) +
+      pillL(126, 1024, '調音器螢幕 400 Hz', 'pitch', 22) +
+      T(126, 1094, '400 Hz ＝ 每秒振動 400 次', 24, C.ink, 'start') +
+      T(126, 1146, '振動 8 次需要時間 ＝ 8 ÷ 400 ＝ 0.02 秒', 25, F.pitch.txt, 'start') +
+      `<path d="${wavePath(126, 1196, 820, 16, 8)}" fill="none" stroke="${F.pitch.col}" stroke-width="3.5"/>`);
+
+    s += caption(lt, '練習', F.pitch.col, [
+      { at: .6, segs: [['弦越短']] },
+      { at: 2.0, segs: [['音調越'], seg('pitch', '高', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 響度與分貝 (10s)
+  { dur: 10, f(lt) {
+    let s = scope(lt, { y: 540, big: 'loud' });
+
+    s += fadeIn(lt, 1.2, card(100, 800, 880, 106, F.loud.light, F.loud.col, 4, 20) +
+      T(540, 864, `聲音的大小 ＝ ${ts('響度', F.loud.txt)}，由振動「${ts('振幅', F.loud.txt)}」決定（振幅越大越響）`, 24, C.ink));
+
+    s += fadeIn(lt, 2.2, card(100, 926, 880, 186, '#fff', F.loud.col, 4, 22) +
+      pillL(126, 976, '單位：分貝 (dB)', 'loud', 22) +
+      T(126, 1036, '• 名字來自貝爾，1 dB ＝ 1/10 B；0 dB 是人耳能聽見的最小聲', 22, C.ink, 'start') +
+      T(126, 1084, '• 每增加 10 dB，聲音強度變成「10 倍」！', 24, F.loud.txt, 'start'));
+
+    s += fadeIn(lt, 3.2, card(100, 1132, 880, 98, '#fff', C.ink, 4, 20) +
+      T(540, 1190, '樂譜上的力度記號 f (強音)、p (弱音) → 和「振幅」最相關！', 24, F.loud.txt));
+
+    s += caption(lt, '響度', F.loud.col, [
+      { at: .6, segs: [['振幅越大']] },
+      { at: 2.0, segs: [['越'], seg('loud', '大聲', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 音色與波形 (10s)
+  { dur: 10, f(lt) {
+    let s = scope(lt, { y: 540, on: 'timbre' });
+
+    const inst = [['音叉', 'sin'], ['長笛', 'tri'], ['小提琴', 'saw'], ['雙簧管', 'comp'], ['小喇叭', 'saw']];
+    inst.forEach(([nm, sh], i) => {
+      const x = 100 + i * 180;
+      s += fadeIn(lt, .8 + i * .35, card(x, 796, 162, 134, '#23302b', F.timbre.col, 3, 16) +
+        T(x + 81, 826, nm, 20, '#fff') +
+        `<path d="${wavePath(x + 14, 880, 134, 22, 2, sh)}" fill="none" stroke="${F.timbre.body}" stroke-width="3.5"/>`);
+    });
+
+    s += fadeIn(lt, 2.4, card(100, 952, 880, 146, F.timbre.light, F.timbre.col, 4, 22) +
+      T(540, 1012, `聲音的特色 ＝ ${ts('音色（音品）', F.timbre.txt)}，由「${ts('波形', F.timbre.txt)}」決定`, 26, C.ink) +
+      T(540, 1064, '同一首歌聽得出是誰唱的，就是靠每個人的「音色」！', 24, F.timbre.txt));
+
+    s += fadeIn(lt, 3.2, card(100, 1118, 880, 112, '#fff', C.ink, 3.5, 20) +
+      T(540, 1184, '空氣聲波是縱波，螢幕上的波形是軟體「轉換」後畫出來的', 24, C.ink));
+
+    s += caption(lt, '音色', F.timbre.col, [
+      { at: .6, segs: [['聽得出是誰']] },
+      { at: 2.0, segs: [['靠'], seg('timbre', '波形', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 三要素總表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 350, '#fff', C.ink, 4, 24);
+    s += card(120, 560, 840, 62, '#ececec', C.ink, 2.5, 14);
+    s += T(240, 600, '要素', 24, C.ink) + T(500, 600, '單位', 24, C.ink) + T(780, 600, '決定因素', 24, C.ink);
+    const rows = [
+      ['音調（高低）', '赫茲 (Hz)', '頻率（每秒振動次數）', 'pitch'],
+      ['響度（大小）', '分貝 (dB)', '振幅（振動幅度）', 'loud'],
+      ['音色（特色）', '—', '波形（波的形狀）', 'timbre'],
+    ];
+    rows.forEach(([a, b, c, kind], i) => {
+      const yy = 638 + i * 80;
+      s += card(120, yy, 840, 68, F[kind].light, F[kind].col, 3, 14);
+      s += T(240, yy + 44, a, 24, F[kind].txt) + T(500, yy + 44, b, 24, C.ink) + T(780, yy + 44, c, 24, F[kind].txt);
+    });
+
+    s += fadeIn(lt, 2.0, card(100, 916, 880, 314, '#fff', F.timbre.col, 4, 24) +
+      pillL(126, 970, '音樂會樂器判斷', 'timbre', 22) +
+      T(130, 1040, '✔ 大鼓用力敲 → 振幅越大 → 響度越大', 24, C.ok, 'start') +
+      T(130, 1100, '✔ 小提琴按弦改變弦長 → 改變振動頻率 → 改變音調', 24, C.ok, 'start') +
+      T(130, 1160, '✘ 長笛「只能」改音調、不能改響度和音色（吹大力可改響度！）', 22, C.exc, 'start'));
+
+    s += caption(lt, '三要素', F.timbre.col, [
+      { at: .6, segs: [['頻率、振幅']] },
+      { at: 2.0, segs: [seg('timbre', '波形', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 薩克斯風 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 臺中后里薩克斯風', '全世界每 3 支薩克斯風，\n就有 1 支來自臺灣后里！', 'timbre', 100, 540, .3],
+      ['② 張連昌的故事', '火災燒毀唯一樂器後，他花 3 個月\n畫零件，收集銅、錫、銀親手做出', 'loud', 554, 540, 1.2],
+      ['③ 金屬材質與音色', '紅銅厚實低沉｜白銅明亮圓潤\n黃銅尖銳（管長、管壁厚也影響）', 'pitch', 100, 892, 2.1],
+      ['④ 四種薩克斯風', '高音管最短、上低音管最長\n管壁太薄不圓、太厚不亮', 'timbre', 554, 892, 3.0],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 22, y + 54, hd, kind, 21) +
+        card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
+        T(x + 213, y + 186, l1, 20, C.ink) +
+        T(x + 213, y + 236, l2, 20, F[kind].txt));
+    });
+    s += caption(lt, '薩克斯風', F.timbre.col, [
+      { at: .6, segs: [['材質管長']] },
+      { at: 2.0, segs: [['改變'], seg('timbre', '音色', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 噪音與聽力檢查 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 噪音危害', '長期在 70 dB 以上會傷害健康\n→ 設隔音牆、噪音監測、不製造噪音', 'noise', .4],
+      ['② 白噪音（雨聲、電風扇）', '20～20,000 Hz 各頻率響度差不多且不大聲\n能幫助嬰兒穩定入睡', 'pitch', 1.6],
+      ['③ 聽力檢查判斷', '右耳在 4000 Hz 需大於 80 dB 才聽見\n→ 70 dB 的聲音聽不見！', 'loud', 2.8],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, at], i) => {
+      const y = 550 + i * 224;
+      s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 52, hd, kind, 22) +
+        desc.split('\n').map((ln, j) => T(126, y + 114 + j * 40, ln, 23, C.ink, 'start')).join('') + noiseIcon(i === 0 ? 856 : 870, y + 112, i, lt));
+    });
+    s += caption(lt, '噪音', F.noise.col, [
+      { at: .6, segs: [['70 dB 以上']] },
+      { at: 2.0, segs: [seg('noise', '傷害健康', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const traps = [
+      ['陷阱一', '響度的單位是 dB（分貝），不是 Hz！Hz 是頻率單位', .2],
+      ['陷阱二', '音調看頻率、響度看振幅，千萬不要配對錯！', 1.2],
+      ['陷阱三', '弦越粗、越長、越鬆 → 振動越慢，音調越低', 2.2],
+      ['陷阱四', '增加 10 dB 是強度變 10 倍，不是只多一點點', 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 556 + i * 168;
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
+        pillL(122, y + 72, hd, 'exc', 22) +
+        T(264, y + 80, desc, 22, C.ink, 'start'));
+    });
+    s += guitar(905, 700, .40, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.15), 871, 722);
+
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['響度是 dB']] },
+      { at: 2.0, segs: [['不是 Hz', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = scope(lt, { y: 580, on: 'all' });
+
+    const sum = [
+      ['音調', '頻率 (Hz)；緊細短音高', 'pitch', 100, 900, .3],
+      ['響度', '振幅 (dB)；大聲看振幅', 'loud', 554, 900, .8],
+      ['音色', '波形；聽得出是誰唱的', 'timbre', 100, 1066, 1.3],
+      ['噪音', '70 dB 以上傷健康，隔音牆', 'noise', 554, 1066, 1.8],
+    ];
+    sum.forEach(([hd, desc, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 146, F[kind].light, F[kind].col, 3.5, 20) +
+        pillL(x + 20, y + 48, hd, kind, 22) +
+        T(x + 20, y + 110, desc, 22, C.ink, 'start'));
+    });
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 0, 1, 2, 2, 2, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 215, '同一首歌', 70, C.ink);
+    s += text(540, 295, '為什麼聽得出', 70, F.timbre.txt);
+    s += text(540, 375, '是誰唱的？', 70, C.ink);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `同一首歌，為什麼${ts('聽得出', F.timbre.txt)}是誰唱的？`, 44, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.timbre.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜3-4 多變的聲音';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

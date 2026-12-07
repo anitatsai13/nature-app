@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>86 氧氣和臭氧，差一個原子差多少？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 86 氧氣和臭氧，差一個原子差多少？（6-4 分子與化學式，12 頁）— 分鏡見 台詞/86_分子與化學式_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  el:  { name: '元素',   col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  cpd: { name: '化合物', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  mix: { name: '混合物', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  mol: { name: '分子',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const ATOM = { H: '#ffffff', O: '#d9534f', C: '#2b2b30', N: '#3a7fc4', Cl: '#4a9a5a', Na: '#8a5cc2', Ar: '#f0d26a', Mg: '#b4b4bd', Mn: '#8a6a4a', S: '#e0a800', Cu: '#c87533' };
+const KEYS = ['el', 'cpd', 'mix', 'mol'];
+const CHIPS = [['分子', F.mol.col], ['分類', F.cpd.col], ['化學式', F.el.col], ['練習', F.mix.col], ['陷阱', C.exc]];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+const sub = s => `<tspan dy="6" font-size="72%">${s}</tspan><tspan dy="-6">​</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function modelAcc(x, y, s, mood = 'happy', t = 0) {
+  const md = `<g transform="translate(${x},${y}) scale(${s})">
+    <line x1="76" y1="-24" x2="58" y2="-4" stroke="#6b6b78" stroke-width="6"/>
+    <line x1="76" y1="-24" x2="94" y2="-4" stroke="#6b6b78" stroke-width="6"/>
+    <circle cx="76" cy="-24" r="14" fill="${ATOM.O}" stroke="${C.ink}" stroke-width="3"/>
+    <circle cx="58" cy="-4" r="10" fill="${ATOM.H}" stroke="#4f4f5a" stroke-width="2.5"/>
+    <circle cx="94" cy="-4" r="10" fill="${ATOM.H}" stroke="#4f4f5a" stroke-width="2.5"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + md;
+}
+
+const dot = (x, y, el) => `<circle cx="${x}" cy="${y}" r="12" fill="${ATOM[el]}" stroke="${el === 'H' ? '#4f4f5a' : C.ink}" stroke-width="2.5"/>`;
+
+function boxes(lt, o = {}) {
+  const y = o.y != null ? o.y : 680, fills = o.fill || ['H2', 'O2', 'H2O', 'O3'], labels = o.labels || ['', '', '', ''];
+  const meta = {
+    Ar: ['Ar', 'el', '元素'], N2: [`N${sub('2')}`, 'el', '元素'], O2: [`O${sub('2')}`, 'el', '元素'],
+    H2: [`H${sub('2')}`, 'el', '元素'], O3: [`O${sub('3')}`, 'el', '元素'],
+    H2O: [`H${sub('2')}O`, 'cpd', '化合物'], mix: ['空氣', 'mix', '混合物'],
+  };
+  let s = `<g transform="translate(0,${y})">`;
+  fills.forEach((tp, i) => {
+    const bx = 110 + i * 222, [chem, kind, tag] = meta[tp];
+    s += card(bx, -90, 200, 170, '#fff', F[kind].col, 3.5, 18);
+    if (labels[i]) s += T(bx + 100, -104, labels[i], 22, F[kind].txt);
+    if (tp === 'Ar') {
+      [[60, -24], [130, -10], [80, 34], [146, 38]].forEach(([dx, dy]) => s += dot(bx + dx, dy, 'Ar'));
+    } else if (tp === 'H2' || tp === 'O2' || tp === 'N2') {
+      const el = tp[0];
+      [[56, -24], [126, 26]].forEach(([dx, dy]) => s += dot(bx + dx, dy, el) + dot(bx + dx + 22, dy, el));
+    } else if (tp === 'O3') {
+      [[60, -18], [130, 30]].forEach(([dx, dy]) => s += dot(bx + dx, dy, 'O') + dot(bx + dx + 20, dy - 14, 'O') + dot(bx + dx + 36, dy, 'O'));
+    } else if (tp === 'H2O') {
+      [[66, -16], [134, 30]].forEach(([dx, dy]) => s += dot(bx + dx, dy, 'O') + dot(bx + dx - 16, dy + 16, 'H') + dot(bx + dx + 16, dy + 16, 'H'));
+    } else {
+      s += dot(bx + 54, -20, 'N') + dot(bx + 76, -20, 'N') + dot(bx + 120, 26, 'O') + dot(bx + 142, 26, 'O') + dot(bx + 66, 36, 'Ar');
+    }
+    s += card(bx + 12, 90, 176, 46, F[kind].light, F[kind].col, 2.5, 12) + T(bx + 100, 122, o.tag ? `${chem}｜${tag}` : chem, 20, F[kind].txt);
+  });
+  return s + `</g>`;
+}
+
+function vol(lt, o = {}) {
+  const y = o.y != null ? o.y : 700, single = o.mode === 'single';
+  let s = `<g transform="translate(0,${y})">`;
+  s += card(110, -80, 220, 160, F.el.light, F.el.col, 3.5, 18) + T(220, 108, '2 份氫氣', 22, F.el.txt);
+  s += T(354, 10, '＋', 30, C.ink);
+  s += card(380, -80, 180, 160, F.el.light, F.el.col, 3.5, 18) + T(470, 108, '1 份氧氣', 22, F.el.txt);
+  s += T(592, 10, '→', 30, C.ink);
+  s += card(626, -80, 324, 160, F.cpd.light, F.cpd.col, 3.5, 18) + T(788, 108, '2 份水蒸氣', 22, F.cpd.txt);
+  if (single) {
+    s += dot(176, 0, 'H') + dot(264, 0, 'H');
+    s += `<path d="M470,-24 A24,24 0 0,0 470,24 Z" fill="${ATOM.O}" stroke="${C.exc}" stroke-width="3"/>`;
+    s += T(470, -34, '✘ 切半？', 20, C.exc);
+    s += dot(720, 0, 'H') + dot(856, 0, 'H');
+  } else {
+    s += dot(166, -12, 'H') + dot(190, -12, 'H') + dot(254, 14, 'H') + dot(278, 14, 'H');
+    s += dot(458, 0, 'O') + dot(482, 0, 'O');
+    [[716, 0], [858, 0]].forEach(([cx, cy]) => s += dot(cx, cy - 10, 'O') + dot(cx - 16, cy + 12, 'H') + dot(cx + 16, cy + 12, 'H'));
+  }
+  return s + `</g>`;
+}
+
+// 球棍模型的一顆原子
+const ball = (x, y, el, r = 12) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${el === 'He' ? '#f5d76e' : ATOM[el]}" stroke="${el === 'H' ? '#4f4f5a' : C.ink}" stroke-width="${r > 16 ? 3.5 : 2.5}"/>`;
+// 分類樹：o.full 顯示說明
+function tree(lt, o = {}) {
+  const full = !!o.full;
+  const L2 = full ? 590 : 594, h2 = full ? 100 : 56, L3 = full ? 720 : 680, h3 = full ? 104 : 56;
+  const ln = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${C.ink}" stroke-width="4" fill="none"/>`;
+  let s = pill(540, 552, '物質', 'neutral', 28);
+  s += ln(540, 573, 320, L2) + ln(540, 573, 785, L2) + ln(320, L2 + h2, 210, L3) + ln(320, L2 + h2, 470, L3);
+  const node = (cx, y, w, h, title, kind, desc) => {
+    const st = kind ? F[kind] : { light: '#fff', col: C.ink, txt: C.ink };
+    return card(cx - w / 2, y, w, h, st.light, st.col, 3.5, 16) + T(cx, y + (desc ? 38 : 38), title, 26, st.txt) + (desc ? desc.map((d, j) => T(cx, y + 74 + j * 28, d, 20, C.ink, 'middle', 800)).join('') : '');
+  };
+  s += fadeIn(lt, .3, node(320, L2, full ? 420 : 200, h2, '純物質', null, full ? ['由單一種物質組成'] : null));
+  s += fadeIn(lt, .6, node(785, L2, full ? 370 : 200, h2, '混合物', 'mix', full ? ['兩種以上純物質混合，例：空氣'] : null));
+  s += fadeIn(lt, .9, node(210, L3, full ? 200 : 160, h3, '元素', 'el', full ? ['同一種原子'] : null));
+  s += fadeIn(lt, 1.2, node(470, L3, full ? 300 : 180, h3, '化合物', 'cpd', full ? [`不同原子以${ts('固定比例', F.cpd.txt)}結合`] : null));
+  return s;
+}
+function pieArc(cx, cy, r, a0, a1, col) {
+  const p = a => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `<path d="M${cx} ${cy} L${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1} Z" fill="${col}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 720, '#fff', C.ink, 5, 34);
+    const bob = Math.sin(lt * 6) * 4;
+    s += `<path d="M472 ${1040 + bob} L318 ${1012}" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/><path d="M608 ${1040 + bob} L752 ${1012}" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/>`;
+    s += chara({ ...CAST.carbon, x: 540, y: 1010, s: 1.1, mood: 'surprise', t: lt });
+    s += popIn(lt, .3, `<path d="M0 0 L40 0" stroke="#6b6b78" stroke-width="8"/>` + ball(0, 0, 'O', 28) + ball(40, 0, 'O', 28), 250, 990);
+    s += popIn(lt, .6, `<path d="M0 0 L36 -30 L72 0" stroke="#6b6b78" stroke-width="8" fill="none"/>` + ball(0, 0, 'O', 28) + ball(36, -30, 'O', 28) + ball(72, 0, 'O', 28), 752, 1000);
+    s += fadeIn(lt, .3, T(270, 1090, `O${sub('2')}`, 44, F.el.txt) + T(788, 1090, `O${sub('3')}`, 44, F.mol.txt));
+    s += popIn(lt, 1.0, T(0, 0, '？', 110, F.mol.col), 540, 840 - Math.abs(Math.sin(lt * 4)) * 12);
+    s += caption(lt, '封面', F.mol.col, [
+      { at: .4, segs: [['氧氣和臭氧']] },
+      { at: 1.0, segs: [seg('mol', '差一個原子', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 道耳頓單原子矛盾 (9s)
+  { dur: 9, f(lt) {
+    let s = vol(lt, { y: 640, mode: 'single' });
+    const B = w => ts(w, F.mol.txt), R = w => ts(w, C.exc);
+    s += fadeIn(lt, 1.0, card(100, 790, 880, 452, '#fff', C.exc, 4, 22) +
+      T(540, 852, `${B('2 份')}氫氣＋${B('1 份')}氧氣 → ${B('2 份')}水蒸氣`, 30, C.ink));
+    s += fadeIn(lt, 2.2, T(540, 912, `${B('道耳頓')}認為氣體元素都是${B('單原子')}`, 30, C.ink));
+    s += fadeIn(lt, 3.4, T(540, 972, `→ 氧原子要${R('切成兩半')}才對得上`, 30, C.ink));
+    const q = k(lt, 3.8, .6);
+    s += fadeIn(lt, 3.4, `<path d="M${540 - 6 * q} 1090 A56 56 0 0 0 ${540 - 6 * q} 1202 Z" fill="${ATOM.O}" stroke="${C.ink}" stroke-width="4"/><path d="M${540 + 6 * q} 1090 A56 56 0 0 1 ${540 + 6 * q} 1202 Z" fill="${ATOM.O}" stroke="${C.ink}" stroke-width="4"/>` +
+      `<path d="M540 1070 V1222" stroke="${C.exc}" stroke-width="5" stroke-dasharray="10 7"/>`);
+    s += popIn(lt, 4.6, T(0, 22, '✘', 80, C.exc), 680, 1140);
+    s += fadeIn(lt, 5.2, T(300, 1132, '違反', 30, C.exc) + T(300, 1176, '「原子不可分割」', 26, C.exc));
+    s += caption(lt, '實驗', F.mol.col, [
+      { at: .6, segs: [['氧原子']] },
+      { at: 2.0, segs: [seg('mol', '切成兩半', 2.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P3 亞佛加厥分子學說 (10s)
+  { dur: 10, f(lt) {
+    let s = vol(lt, { y: 640, mode: 'diatomic' });
+    const B = w => ts(w, F.mol.txt);
+    s += fadeIn(lt, 1.0, card(100, 790, 880, 300, F.mol.light, F.mol.col, 4, 22) + pillL(126, 834, '亞佛加厥', 'mol', 26) +
+      T(540, 910, `氣體元素是${B('雙原子')} → 原子不用切就剛好`, 30, C.ink));
+    s += fadeIn(lt, 2.4, T(540, 980, `${B('分子')}＝能表現純物質${B('化學性質')}的`, 30, C.ink) + T(540, 1030, B('最小粒子'), 30, C.ink));
+    s += fadeIn(lt, 3.8, card(100, 1110, 880, 110, '#fff', C.ink, 3, 22) + T(540, 1176, `分子補充${B('修正')}了原子說`, 28, C.ink));
+    s += caption(lt, '分子', F.mol.col, [
+      { at: .6, segs: [['氣體元素']] },
+      { at: 2.0, segs: [['是'], seg('mol', '雙原子', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 分子種類 (10s)
+  { dur: 10, f(lt) {
+    let s = boxes(lt, { y: 640, fill: ['H2', 'O2', 'H2O', 'O3'] });
+    const B = w => ts(w, F.mol.txt);
+    s += fadeIn(lt, 1.0, card(100, 796, 880, 96, '#fff', F.mol.col, 3.5, 20) + `<path d="M540 812 V876" stroke="${F.mol.col}" stroke-width="3"/>` +
+      T(320, 856, `${B('2 個')}原子：H${sub('2')}、O${sub('2')}、CO`, 25, C.ink) +
+      T(760, 856, `${B('超過 2 個')}：H${sub('2')}O、O${sub('3')}、CO${sub('2')}`, 25, C.ink));
+    s += fadeIn(lt, 2.4, card(100, 906, 880, 222, F.mol.light, F.mol.col, 4, 22) +
+      `<path d="M150 966 H186" stroke="#6b6b78" stroke-width="6"/>` + ball(150, 966, 'O', 18) + ball(186, 966, 'O', 18) +
+      T(250, 978, `${B('氧氣')}：無色無臭`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 3.4, `<path d="M140 1046 L168 1024 L196 1046" stroke="#6b6b78" stroke-width="6" fill="none"/>` + ball(140, 1046, 'O', 18) + ball(168, 1024, 'O', 18) + ball(196, 1046, 'O', 18) +
+      T(250, 1050, `${B('臭氧')}：有臭味、${ts('淺藍色', '#2f7fb8')}`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 4.4, T(540, 1106, `→ 只差一個氧原子，${B('性質不同')}`, 28, C.ink));
+    s += fadeIn(lt, 5.6, card(100, 1142, 880, 100, '#fff', C.ink, 3, 20) + ball(150, 1192, 'He', 16) + ball(196, 1192, 'He', 16) + ball(242, 1192, 'He', 16) +
+      T(290, 1202, `${B('鈍氣')}（氦、氖、氬）以${B('單原子')}存在`, 26, C.ink, 'start'));
+    s += caption(lt, '分子', F.mol.col, [
+      { at: .6, segs: [['原子數不同']] },
+      { at: 2.0, segs: [seg('mol', '性質不同', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 分類樹 (10s)
+  { dur: 10, f(lt) {
+    let s = tree(lt, { full: true });
+    s += fadeIn(lt, 1.8, boxes(lt, { y: 930, fill: ['Ar', 'O2', 'H2O', 'mix'], tag: true }));
+    s += fadeIn(lt, 3.0, card(100, 1084, 880, 160, '#fff', C.ink, 3, 20) +
+      T(540, 1134, `${ts('元素', F.el.txt)}：Ar、O${sub('2')}、O${sub('3')}、Mg｜${ts('化合物', F.cpd.txt)}：CO、H${sub('2')}O、CO${sub('2')}`, 24, C.ink) +
+      T(540, 1176, `${ts('混合物', F.mix.txt)}：空氣`, 24, C.ink) +
+      T(540, 1222, `化合物是${ts('純物質', F.cpd.txt)}，不是混合物`, 24, C.ink));
+    s += caption(lt, '分類', F.cpd.col, [
+      { at: .6, segs: [['化合物是']] },
+      { at: 2.0, segs: [seg('cpd', '純物質', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P6 例題 6-3 (10s)
+  { dur: 10, f(lt) {
+    let s = boxes(lt, { y: 666, fill: ['O2', 'H2O', 'mix', 'Ar'], labels: ['甲', '乙', '丙', '丁'], tag: true });
+    const E = w => ts(w, F.el.txt), P = w => ts(w, F.cpd.txt), M = w => ts(w, F.mix.txt);
+    s += fadeIn(lt, 1.2, card(100, 830, 880, 116, '#fff', C.ink, 3.5, 20) + T(540, 900, `甲乙丁＝${P('純物質')}、丙＝${M('混合物')}`, 30, C.ink));
+    s += fadeIn(lt, 2.6, card(100, 960, 880, 116, '#fff', C.ink, 3.5, 20) + T(540, 1030, `甲丁＝${E('元素')}、乙＝${P('化合物')}`, 30, C.ink));
+    s += fadeIn(lt, 4.0, card(100, 1090, 880, 152, '#fff', C.ink, 3.5, 20) + T(540, 1150, `固定沸點：${P('甲乙丁')}`, 30, C.ink) +
+      T(540, 1206, `加熱分解成兩種新物質：${P('乙')}`, 30, C.ink));
+    s += caption(lt, '例題', F.cpd.col, [
+      { at: .6, segs: [['看粒子']] },
+      { at: 2.0, segs: [seg('cpd', '分種類', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 化學式寫法一 (10s)
+  { dur: 10, f(lt) {
+    const B = w => ts(w, F.el.txt);
+    let s = card(100, 530, 880, 112, F.el.light, F.el.col, 4, 22) +
+      T(540, 576, `${B('化學式')}＝元素符號＋數字`, 28, C.ink) + T(540, 620, `看得出原子${B('種類')}和${B('數目')}`, 26, C.ink);
+    // ① 元素
+    s += fadeIn(lt, .8, card(100, 656, 880, 186, '#fff', F.el.col, 3.5, 20) + pillL(122, 692, '① 元素', 'el', 24) +
+      T(130, 758, '右下角寫原子數', 26, C.ink, 'start') + T(130, 800, `${B('1 省略')}`, 26, C.ink, 'start') +
+      ball(640, 748, 'He', 24) + T(640, 818, 'He', 30, F.el.txt) +
+      `<path d="M800 748 H836" stroke="#6b6b78" stroke-width="6"/>` + ball(800, 748, 'H', 24) + ball(836, 748, 'H', 24) + T(818, 818, `H${sub('2')}`, 30, F.el.txt));
+    // ② 金屬
+    let pile = '';
+    [[0, 0], [1, 0], [2, 0], [3, 0], [.5, 1], [1.5, 1], [2.5, 1], [1, 2], [2, 2]].forEach(([i, j]) => pile += ball(640 + i * 34, 940 - j * 30, 'Mg', 17));
+    s += fadeIn(lt, 2.4, card(100, 852, 880, 186, '#fff', F.el.col, 3.5, 20) + pillL(122, 888, '② 金屬', 'el', 24) +
+      T(130, 954, '許多原子堆積', 26, C.ink, 'start') + T(130, 996, `只寫${B('符號')}`, 26, C.ink, 'start') +
+      pile + T(800, 970, 'Mg', 44, F.el.txt, 'start'));
+    // ③ 多種原子
+    s += fadeIn(lt, 4.0, card(100, 1048, 880, 196, '#fff', F.cpd.col, 3.5, 20) + pillL(122, 1084, '③ 多種原子', 'cpd', 24) +
+      `<path d="M168 1186 L200 1158 L232 1186" stroke="#6b6b78" stroke-width="6" fill="none"/>` + ball(168, 1186, 'H', 20) + ball(200, 1158, 'O', 22) + ball(232, 1186, 'H', 20) +
+      `<text x="420" y="1196" font-size="70" font-weight="900" fill="${F.cpd.txt}" font-family="${FONT}">H<tspan dy="10" font-size="48">2</tspan><tspan dy="-10">O</tspan></text>`);
+    s += fadeIn(lt, 5.4, `<path d="M700 1100 L506 1162" stroke="${C.exc}" stroke-width="4"/><path d="M494 1166 L514 1168 L509 1153z" fill="${C.exc}" stroke="${C.exc}" stroke-width="3" stroke-linejoin="round"/>` + T(712, 1108, '2 個 H', 26, C.exc, 'start'));
+    s += fadeIn(lt, 6.4, `<circle cx="580" cy="1196" r="16" fill="none" stroke="${C.exc}" stroke-width="3.5" stroke-dasharray="6 5"/><path d="M700 1214 L602 1200" stroke="${C.exc}" stroke-width="4"/>` + T(712, 1222, '1 個 O，1 省略', 26, C.exc, 'start'));
+    s += caption(lt, '化學式', F.el.col, [
+      { at: .6, segs: [['右下角']] },
+      { at: 2.0, segs: [['寫'], seg('el', '原子數', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P8 化學式寫法二＋常見化學式 (10s)
+  { dur: 10, f(lt) {
+    const B = w => ts(w, F.el.txt);
+    let crystal = '';
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) crystal += ball(150 + i * 30, 648 + j * 30, (i + j) % 2 ? 'Cl' : 'Na', 13);
+    let s = fadeIn(lt, .3, card(100, 530, 430, 200, '#fff', F.el.col, 3.5, 20) + pillL(118, 566, '④ 金屬在前', 'el', 22) + crystal +
+      T(400, 672, 'NaCl', 40, F.el.txt) + T(315, 714, `中文${B('相反')}＝氯化鈉`, 22, C.ink));
+    s += fadeIn(lt, 1.4, card(550, 530, 430, 200, '#fff', F.el.col, 3.5, 20) + pillL(568, 566, '⑤ 氧寫在後', 'el', 22) +
+      `<path d="M610 660 H690" stroke="#6b6b78" stroke-width="6"/>` + ball(610, 660, 'O', 16) + ball(650, 660, 'Mn', 20) + ball(690, 660, 'O', 16) +
+      T(840, 672, `MnO${sub('2')}`, 40, F.el.txt) + T(765, 714, `最簡比 ${B('1：2')}`, 22, C.ink));
+    const tb = [
+      [['氫氣', `H${sub('2')}`], ['氧氣', `O${sub('2')}`], ['氮氣', `N${sub('2')}`], ['氯氣', `Cl${sub('2')}`]],
+      [['氧化銅', 'CuO'], ['氧化鎂', 'MgO'], ['二氧化錳', `MnO${sub('2')}`], ['水', `H${sub('2')}O`]],
+      [['二氧化碳', `CO${sub('2')}`], ['二氧化硫', `SO${sub('2')}`], ['氯化氫', 'HCl'], ['氯化鈉', 'NaCl']],
+    ];
+    let t = card(100, 744, 880, 340, '#fff', C.ink, 3.5, 20) + pillL(122, 780, '常見化學式', 'neutral', 22);
+    tb.forEach((col, ci) => {
+      const kind = ci === 0 ? 'el' : 'cpd', x = 118 + ci * 286;
+      t += `<rect x="${x}" y="806" width="272" height="262" rx="14" fill="${F[kind].light}" stroke="${F[kind].col}" stroke-width="2.5"/>`;
+      col.forEach(([nm, fm], ri) => t += T(x + 136, 852 + ri * 62, `${nm} ${ts(fm, F[kind].txt)}`, 26, C.ink));
+    });
+    s += fadeIn(lt, 2.6, t);
+    s += fadeIn(lt, 4.2, card(100, 1100, 880, 84, F.el.light, F.el.col, 3, 20) + T(540, 1152, `原子數目比是${B('實驗結果')}，不能捏造`, 26, C.ink));
+    s += caption(lt, '化學式', F.el.col, [
+      { at: .6, segs: [['金屬在前']] },
+      { at: 2.0, segs: [seg('el', '非金屬在後', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 習作練習 (10s)
+  { dur: 10, f(lt) {
+    let s = boxes(lt, { y: 652, fill: ['N2', 'Ar', 'H2O', 'mix'], labels: ['甲', '乙', '丙', '丁'], tag: true });
+    const B = w => ts(w, F.mix.txt);
+    s += fadeIn(lt, 1.0, card(100, 802, 880, 158, '#fff', F.mix.col, 3.5, 20) + pillL(118, 834, '①', 'mix', 22) +
+      T(170, 842, `元素＝${B('甲、乙')}；氬氣＝${B('乙')}、氮氣＝${B('甲')}`, 23, C.ink, 'start') +
+      T(170, 886, `水＝${B('丙')}、混合物＝${B('丁')}`, 23, C.ink, 'start') +
+      T(170, 930, `不能再分成新物質＝${B('甲、乙')}`, 23, C.ink, 'start'));
+    // ② 碳＋氧分子 → 二氧化碳
+    const q = k(lt, 4.2, 1.2), lx = (a, b) => a + (b - a) * q;
+    s += fadeIn(lt, 2.6, card(100, 972, 880, 150, '#fff', F.mix.col, 3.5, 20) + pillL(118, 1004, '②', 'mix', 22) +
+      T(170, 1012, '碳原子＋氧分子 → CO' + sub('2'), 23, C.ink, 'start') +
+      T(170, 1056, `原子${B('沒有分裂')}，只${B('重新組合')}`, 23, C.ink, 'start') +
+      T(170, 1100, `種類、數目${B('不變')}`, 23, C.ink, 'start') +
+      `<path d="M${lx(800, 862)} 1050 L${lx(840, 898)} 1050" stroke="#6b6b78" stroke-width="5"/><path d="M${lx(800, 826)} 1050 L${lx(700, 862)} 1050" stroke="#6b6b78" stroke-width="5" opacity="${q > .95 ? 1 : 0}"/>` +
+      ball(lx(700, 862), 1050, 'C', 18) + ball(lx(800, 826), 1050, 'O', 16) + ball(lx(840, 898), 1050, 'O', 16));
+    s += fadeIn(lt, 6.0, card(100, 1134, 880, 108, '#fff', F.mix.col, 3.5, 20) + pillL(118, 1166, '③', 'mix', 22) +
+      T(170, 1176, `珪藻土＝${B('混合物')}、SiO${sub('2')}＝${ts('化合物', F.cpd.txt)}`, 23, C.ink, 'start') +
+      T(170, 1220, `珪（矽）＝${ts('元素', F.el.txt)}`, 23, C.ink, 'start'));
+    s += caption(lt, '練習', F.mix.col, [
+      { at: .6, segs: [['原子不分裂']] },
+      { at: 2.0, segs: [['只'], seg('mix', '重新組合', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 會考題 (10s)
+  { dur: 10, f(lt) {
+    const B = w => ts(w, F.mol.txt);
+    let s = fadeIn(lt, .3, card(100, 530, 880, 196, '#fff', F.mol.col, 3.5, 20) + pillL(118, 564, '①', 'mol', 22) +
+      pill(300, 610, '笑氣｜化合物', 'cpd', 22) + pill(540, 610, '硫磺｜元素', 'el', 22) + pill(780, 610, '花岡岩｜混合物', 'mix', 22) +
+      T(540, 664, `元素只有 ${B('1 種')}原子；化合物、混合物${B('至少 2 種')}`, 24, C.ink) +
+      T(540, 706, `→ 笑氣${B('＞')}硫磺`, 24, C.ink));
+    const parts = [['N', 78.1, F.el.col], ['O', 20.9, ATOM.O], ['Ar', .9, ATOM.Ar], ['', .1, '#bdbdbd']];
+    let a = 0, pie = '';
+    const grow = k(lt, 1.8, 1.2);
+    parts.forEach(([, v, col]) => { const d = v * 3.6 * grow; if (d > 0) pie += pieArc(250, 868, 100, a, a + d, col); a += d; });
+    s += fadeIn(lt, 1.6, card(100, 740, 880, 260, '#fff', F.mol.col, 3.5, 20) + pillL(118, 774, '②', 'mol', 22) + pie +
+      T(400, 806, `■ N${sub('2')} 78.1%`, 24, F.el.txt, 'start') + T(400, 846, `■ O${sub('2')} 20.9%`, 24, C.exc, 'start') +
+      T(620, 806, '■ Ar 0.9%', 24, '#a88a10', 'start') + T(620, 846, '■ 其他 0.1%', 24, '#777', 'start'));
+    s += fadeIn(lt, 3.4, T(400, 918, `${B('雙原子')}（N${sub('2')}＋O${sub('2')}）`, 26, C.ink, 'start') + T(400, 964, `約 ${B('99.0%')}`, 30, C.ink, 'start'));
+    const six = [['氦氣', 'He'], ['鎂', 'Mg'], ['二氧化硫', `SO${sub('2')}`], ['水', `H${sub('2')}O`], ['氯化鈉', 'NaCl'], ['二氧化錳', `MnO${sub('2')}`]];
+    let w = card(100, 1014, 880, 228, '#fff', F.mol.col, 3.5, 20) + pillL(118, 1048, '③ 寫化學式', 'mol', 22);
+    six.forEach(([nm, fm], i) => {
+      const x = 122 + (i % 3) * 284, y = 1074 + Math.floor(i / 3) * 80;
+      w += `<rect x="${x}" y="${y}" width="268" height="68" rx="14" fill="${F.mol.light}" stroke="${F.mol.col}" stroke-width="2.5"/>` + T(x + 134, y + 45, `${nm} ${B(fm)}`, 26, C.ink);
+    });
+    s += fadeIn(lt, 4.8, w);
+    s += caption(lt, '會考題', F.mol.col, [
+      { at: .6, segs: [['雙原子分子']] },
+      { at: 2.0, segs: [['約占 '], seg('mol', '99%', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    const Xm = ` ${ts('✘', C.exc)}`, R = w => ts(w, C.exc);
+    const traps = [
+      ['陷阱一', `化合物是${R('混合物')}${Xm}`, `是${R('純物質')}`, .2],
+      ['陷阱二', `分子${R('最多 2 個')}原子${Xm}`, `H${sub('2')}O、O${sub('3')}、CO${sub('2')} 都是 ${R('3 個')}`, 1.2],
+      ['陷阱三', `氣體元素${R('都是')}雙原子${Xm}`, `${R('鈍氣單原子')}`, 2.2],
+      ['陷阱四', `氯化鈉寫 ${R('ClNa')}${Xm}`, R('NaCl'), 3.2],
+    ];
+    let s = '';
+    traps.forEach(([hd, l1, l2, at], i) => {
+      const y = 532 + i * 120;
+      s += fadeIn(lt, at, card(100, y, 720, 110, '#fff', C.exc, 4, 22) + pillL(122, y + 34, hd, 'exc', 22) +
+        T(236, y + 44, l1, 23, C.ink, 'start') + T(122, y + 94, l2, 26, C.ink, 'start'));
+    });
+    s += fadeIn(lt, 4.4, card(100, 1016, 880, 226, F.mol.light, F.mol.col, 4, 20) +
+      `<path d="M168 1070 h28 v40 l40 70 a14 14 0 0 1 -12 22 h-84 a14 14 0 0 1 -12 -22 l40 -70z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>` +
+      `<path d="M138 1166 l30 -46 h28 l30 46 a8 8 0 0 1 -8 12 h-72 a8 8 0 0 1 -8 -12z" fill="${F.cpd.body}"/>` +
+      `<circle cx="174" cy="1048" r="9" fill="${F.mol.body}"/><circle cx="196" cy="1030" r="6" fill="${F.mol.body}"/>` +
+      T(290, 1080, `alchemy → chemistry`, 28, F.mol.txt, 'start') +
+      T(290, 1136, `化學從${ts('煉金術', F.mol.txt)}發展來`, 26, C.ink, 'start') +
+      T(290, 1188, `靠${ts('質疑', F.mol.txt)}舊論點進步`, 26, C.ink, 'start'));
+    s += popIn(lt, .6, modelAcc(0, 0, .40, 'surprise', lt), 925, 700);
+    s += popIn(lt, .6, warnSign(1.1), 894, 712);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['化合物是']] },
+      { at: 2.0, segs: [['純物質', C.exc, C.excL, 2.0]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = tree(lt, {});
+    s += boxes(lt, { y: 840, fill: ['Ar', 'O2', 'H2O', 'mix'], tag: true });
+    const sum = [
+      ['分子', ['表現化學性質的最小粒子', '鈍氣單原子'], 'mol', 100, 990, .3],
+      ['分類', ['純物質（元素、化合物）', '混合物'], 'cpd', 554, 990, .8],
+      ['化學式規則', ['右下角原子數、1 省略；', '金屬只寫符號；金屬在前、氧在後'], 'el', 100, 1120, 1.3],
+      ['常見化學式', [`H${sub('2')}、O${sub('2')}、H${sub('2')}O、CO${sub('2')}、NaCl、MnO${sub('2')}`], 'mix', 554, 1120, 1.8],
+    ];
+    sum.forEach(([hd, lines, kind, x, y, at]) => {
+      s += fadeIn(lt, at, card(x, y, 426, 122, F[kind].light, F[kind].col, 3.5, 20) + pillL(x + 16, y + 30, hd, kind, 21) +
+        lines.map((L, j) => T(x + 18, y + (lines.length === 1 ? 92 : 76 + j * 34), L, 21, C.ink, 'start')).join(''));
+    });
+    s += popIn(lt, 2.0, chara({ ...CAST.carbon, x: 0, y: 0, s: .3, mood: 'proud', t: lt }), 975, 600 - Math.max(0, Math.sin(lt * 7)) * 10);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] }
+    ]);
+    return s;
+  }}
+];
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chipIdx = [null, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '氧氣和臭氧', 76, C.ink);
+    s += text(540, 345, '差一個原子差多少？', 76, F.mol.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `氧氣和臭氧，${ts('差一個原子', F.mol.txt)}差多少？`, 48, C.ink) + dots(i);
+  const ws = CHIPS.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (CHIPS.length - 1)) / 2;
+  CHIPS.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.mol.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜6-4 分子與化學式';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

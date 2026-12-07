@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>94 冰箱保鮮、高溫滅菌，靠的是什麼？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 94 冰箱保鮮、高溫滅菌，靠的是什麼？（國一上 2-2 酵素，12 頁）— 分鏡見 台詞/94_酵素_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  dec:  { name: '分解作用', col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  syn:  { name: '合成作用', col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  temp: { name: '溫度',     col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  ph:   { name: '酸鹼性',   col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['dec', 'syn', 'temp', 'ph'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：酵素與受質 enzyme()、溫度曲線 tcurve()、酸鹼三站 ph() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function box(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <rect x="-32" y="-18" width="64" height="40" rx="8" fill="#e8f4fc" stroke="${C.ink}" stroke-width="3.5" opacity=".9"/>
+    <rect x="-36" y="-26" width="72" height="14" rx="5" fill="#3a7fc4" stroke="${C.ink}" stroke-width="3"/>
+  </g>`;
+}
+
+function enzyme(lt, o = {}) {
+  const x = o.x ?? 540, y = o.y ?? 800, s = o.s ?? 1, mode = o.mode || 'split';
+  let g = `<g transform="translate(${x},${y}) scale(${s})">`;
+  // 酵素（綠色帶凹口）
+  g += `<path d="M-90 60 H90 Q105 60 105 40 V-20 Q105 -40 85 -40 H40 L20 -5 H-20 L-40 -40 H-85 Q-105 -40 -105 -20 V40 Q-105 60 -90 60 Z" fill="${F.syn.light}" stroke="${F.syn.col}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (o.labels) g += T(0, 32, '酵素', 24, F.syn.txt);
+  if (mode === 'split') {
+    // 左側進來合體 -> 右側分成產物1、產物2
+    g += `<path d="M-210 -45 H-130 L-148 -12 H-192 Z" fill="${F.dec.light}" stroke="${F.dec.col}" stroke-width="4"/>`;
+    if (o.labels) g += T(-170, -60, '受質', 22, F.dec.txt);
+    g += arrowR(-120, -25, 42);
+    g += `<path d="M135 -58 H172 V-24 H135 Z" fill="${F.dec.body}" stroke="${F.dec.col}" stroke-width="3.5"/>`;
+    g += `<path d="M188 -58 H225 V-24 H188 Z" fill="${F.dec.body}" stroke="${F.dec.col}" stroke-width="3.5"/>`;
+    if (o.labels) g += T(180, 6, '產物 1、2', 20, F.dec.txt);
+  } else if (mode === 'join') {
+    g += `<circle cx="-170" cy="-38" r="18" fill="${F.syn.body}" stroke="${F.syn.col}" stroke-width="3.5"/>`;
+    g += `<circle cx="-132" cy="-38" r="18" fill="${F.syn.body}" stroke="${F.syn.col}" stroke-width="3.5"/>`;
+    g += arrowR(-104, -38, 34);
+    g += `<rect x="135" y="-56" width="84" height="36" rx="12" fill="${F.syn.col}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  } else if (mode === 'reject') {
+    g += `<circle cx="0" cy="-76" r="24" fill="${C.excL}" stroke="${C.exc}" stroke-width="4"/>`;
+    g += cross(34, -92, .65);
+    g += T(0, -112, '形狀不合！', 20, C.exc);
+  }
+  return g + '</g>';
+}
+
+function tcurve(lt, o = {}) {
+  const x = o.x ?? 110, y = o.y ?? 715, w = o.w ?? 860, h = o.h ?? 345, mini = !!o.mini;
+  let s = card(x, y, w, h, '#fff', F.temp.col, mini ? 3 : 4, 22);
+  const ox = x + (mini ? 36 : 80), oy = y + h - (mini ? 30 : 48), gw = w - (mini ? 64 : 130), gh = h - (mini ? 56 : 90);
+  s += `<line x1="${ox}" y1="${oy}" x2="${ox + gw}" y2="${oy}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  s += `<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - gh}" stroke="${C.ink}" stroke-width="3.5"/>`;
+  if (!mini) s += T(ox + gw - 16, oy + 32, '溫度', 20, C.ink) + T(ox + 12, oy - gh + 18, '酵素活性', 20, C.ink, 'start');
+  // 曲線：緩升到頂點 (0.58) 後急降到 0 (0.76) 再貼 0
+  const pts = [[0, .06], [.22, .24], [.45, .66], [.58, .92], [.68, .48], [.76, .02], [.96, .02]];
+  const d = pts.map(([rx, ry], i) => `${i === 0 ? 'M' : 'L'}${ox + rx * gw} ${oy - ry * gh}`).join(' ');
+  s += `<path d="${d}" fill="none" stroke="${F.temp.col}" stroke-width="${mini ? 4 : 6}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (!mini) {
+    const dots = [[0, .06, '① 低溫（冰箱）'], [.34, .44, '② 上升'], [.58, .92, '③ 最適宜溫度'], [.68, .48, '④ 急降'], [.84, .02, '⑤ 歸零（蒸鍋）']];
+    const at = o.at ?? 5;
+    dots.slice(0, at).forEach(([rx, ry, lbl], i) => {
+      const dx = ox + rx * gw, dy = oy - ry * gh;
+      s += `<circle cx="${dx}" cy="${dy}" r="9" fill="${i === 2 ? F.syn.col : F.temp.col}" stroke="#fff" stroke-width="3"/>`;
+      const ox2 = i === 0 ? -30 : i === 1 ? -46 : i === 3 ? 46 : i === 4 ? 34 : 0;
+      const oy2 = i === 0 ? (oy - dy) + 32 : i === 2 ? -20 : i === 1 ? -14 : i === 3 ? -8 : -20;
+      s += T(dx + ox2, dy + oy2, lbl, 20, i === 2 ? F.syn.txt : F.temp.txt, i === 0 ? 'start' : 'middle');
+    });
+  }
+  return s;
+}
+
+function ph(lt, o = {}) {
+  const x = o.x ?? 110, y = o.y ?? 650, w = o.w ?? 860, h = o.h ?? 290, mini = !!o.mini;
+  let s = card(x, y, w, h, '#fff', F.ph.col, mini ? 3 : 4, 22);
+  const items = [
+    ['口腔（唾液）', '中性', .5, F.syn.col],
+    ['胃', '酸性', .15, F.temp.col],
+    ['小腸', '鹼性', .85, F.dec.col],
+  ];
+  items.forEach(([nm, lvl, pos, col], i) => {
+    const cx = x + w * (.18 + i * .32);
+    s += T(cx, y + (mini ? 38 : 54), mini ? nm.slice(0, 2) : nm, mini ? 20 : 23, C.ink);
+    s += pill(cx, y + (mini ? 74 : 102), lvl, i === 0 ? 'syn' : i === 1 ? 'temp' : 'dec', mini ? 20 : 22);
+    if (!mini) {
+      // pH 小尺
+      s += `<rect x="${cx - 70}" y="${y + 150}" width="140" height="14" rx="7" fill="#eee" stroke="${C.ink}" stroke-width="2"/>`;
+      s += `<circle cx="${cx - 70 + pos * 140}" cy="${y + 157}" r="9" fill="${col}" stroke="${C.ink}" stroke-width="2.5"/>`;
+      if (o.bars) {
+        const bh = o.bars[i] * 76;
+        s += `<rect x="${cx - 20}" y="${y + h - 22 - bh}" width="40" height="${bh}" rx="6" fill="${bh > 0 ? F.ph.col : C.exc}"/>`;
+        if (bh === 0) s += cross(cx, y + h - 38, .55);
+      }
+    }
+  });
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '冰箱保鮮、高溫滅菌', 72, C.ink);
+    s += T(540, 725, `${ts('靠的是什麼', F.temp.txt)}？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.temp.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    // 左冰箱 + 右蒸鍋 + 小胞拿保鮮盒
+    s += card(180, 960, 120, 190, '#dde9f6', F.dec.col, 4, 16) + `<line x1="180" y1="1030" x2="300" y2="1030" stroke="${F.dec.col}" stroke-width="3"/>` + T(240, 1182, '冰箱', 22, F.dec.txt);
+    s += card(760, 1020, 140, 110, '#f8dedd', F.temp.col, 4, 16) + `<path d="M790 1005 q10 -16 0 -28 M830 1005 q10 -16 0 -28 M870 1005 q10 -16 0 -28" fill="none" stroke="${F.temp.col}" stroke-width="4" stroke-linecap="round"/>` + T(830, 1182, '蒸鍋', 22, F.temp.txt);
+    const turn = Math.sin(lt * 4) * 6;
+    s += cellChar({ x: 540 + turn, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += box(584 + turn, 1126, .55);
+    s += popIn(lt, .9, bubble(0, 0, '？', F.temp.txt, 32), 540, 1005);
+    s += caption(lt, '封面', F.temp.col, [
+      { at: .2, segs: [['冰箱和高溫']] },
+      { at: .8, segs: [['都在對付'], seg('temp', '誰', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 代謝作用 (9s)
+  { dur: 9, ch: '代謝', f(lt) {
+    let s = T(540, 668, `養分要經過${ts('代謝作用', F.dec.txt)}才能被利用`, 25, C.ink);
+    s += fadeIn(lt, .4, card(110, 696, 415, 290, '#fff', F.dec.col, 4, 22) +
+      pill(318, 738, '分解作用', 'dec', 24) +
+      enzyme(lt, { x: 318, y: 865, s: .72, mode: 'split' }) +
+      T(318, 960, '大分子 → 小分子', 22, F.dec.txt));
+    s += fadeIn(lt, 1.6, card(555, 696, 415, 290, '#fff', F.syn.col, 4, 22) +
+      pill(762, 738, '合成作用', 'syn', 24) +
+      enzyme(lt, { x: 762, y: 865, s: .72, mode: 'join' }) +
+      T(762, 960, '小分子 → 大分子', 22, F.syn.txt));
+    s += fadeIn(lt, 3.0, card(110, 1008, 860, 222, '#fff', C.ink, 3.5, 22) +
+      T(540, 1058, '乳牛吃草 → 產牛奶，經過哪些代謝作用？', 23, C.ink) +
+      pill(290, 1142, '先分解（草→小分子）', 'dec', 22) +
+      arrowR(460, 1142, 60) +
+      pill(710, 1142, '再合成（→牛奶大分子）', 'syn', 22));
+    s += caption(lt, '代謝', F.dec.col, [
+      { at: .8, segs: [['先'], seg('dec', '分解', .8)] },
+      { at: 1.8, segs: [['再'], seg('syn', '合成', 1.8)] },
+    ]);
+    return s;
+  }},
+
+  // P3 酵素成分 (10s)
+  { dur: 10, ch: '酵素', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 240, F.syn.light, F.syn.col, 4, 22) +
+      pillL(136, 682, '酵素（酶）', 'syn', 24) +
+      T(540, 742, `＝ ${ts('催化劑', F.syn.txt)}（能${ts('加快', F.syn.txt)}反應，但${ts('不能引發', C.exc)}新反應）`, 24, C.ink) +
+      T(540, 816, `主要成分 ＝ ${ts('蛋白質', F.syn.txt)}`, 32, F.syn.txt));
+    s += fadeIn(lt, 1.8, card(110, 904, 860, 150, '#fff', F.syn.col, 3.5, 20) +
+      T(540, 954, '① 澱粉酶、脂肪酶、蛋白酶的主成分是什麼？', 22, C.ink) +
+      pill(260, 1014, '澱粉酶→蛋白質', 'syn', 20) + pill(540, 1014, '脂肪酶→蛋白質', 'syn', 20) + pill(820, 1014, '蛋白酶→蛋白質', 'syn', 20));
+    s += fadeIn(lt, 3.4, card(110, 1074, 860, 156, '#fff', C.ink, 3.5, 20) +
+      T(540, 1128, '② 唾液裡分解澱粉的、胃液裡分解蛋白質的', 22, C.ink) +
+      T(540, 1184, `本身都是${ts('蛋白質', F.syn.txt)}`, 26, F.syn.txt));
+    s += caption(lt, '酵素', F.syn.col, [
+      { at: .8, segs: [['酵素本身']] },
+      { at: 1.8, segs: [['是'], seg('syn', '蛋白質', 1.8)] },
+    ]);
+    return s;
+  }},
+
+  // P4 酵素特性 (10s)
+  { dur: 10, ch: '酵素', f(lt) {
+    let s = enzyme(lt, { x: 540, y: 785, s: 1.08, mode: lt < 6 ? 'split' : 'reject', labels: true });
+    const props = [
+      ['① 加速反應', '加快代謝進行速度', .6],
+      ['② 重複使用', '反應前後本質不變', 2.0],
+      ['③ 專一性', '形狀互相結合才反應', 3.4],
+    ];
+    props.forEach(([hd, desc, at], i) => {
+      const x = 110 + i * 294;
+      s += fadeIn(lt, at, card(x, 960, 272, 260, '#fff', F.syn.col, 3.5, 20) +
+        pill(x + 136, 1018, hd, 'syn', 22) +
+        T(x + 136, 1110, desc, 21, C.ink));
+    });
+    s += caption(lt, '酵素特性', F.syn.col, [
+      { at: 3.4, segs: [['一把鑰匙']] },
+      { at: 4.4, segs: [['開一種反應']] },
+    ]);
+    return s;
+  }},
+
+  // P5 專一性 (10s)
+  { dur: 10, ch: '酵素', f(lt) {
+    let s = fadeIn(lt, .4, card(110, 640, 415, 340, F.dec.light, F.dec.col, 4, 22) +
+      pill(318, 682, '唾液澱粉酶 ＋ 澱粉鏈', 'dec', 21) +
+      T(318, 765, '形狀吻合 → 分解成糖', 23, F.dec.txt) +
+      check(318, 865, 1.1));
+    s += fadeIn(lt, 1.6, card(555, 640, 415, 340, '#fff', C.exc, 4, 22) +
+      pill(762, 682, '澱粉酶 ＋ 纖維素鏈', 'exc', 21) +
+      T(762, 765, '對不上 → 無法分解', 23, C.exc) +
+      T(762, 815, '（人不能消化纖維素）', 20, '#666') +
+      cross(762, 885, 1.1));
+    s += fadeIn(lt, 3.0, card(110, 1004, 860, 226, F.syn.light, F.syn.col, 4, 22) +
+      pillL(136, 1046, '牛為什麼能吃草得到養分？', 'syn', 22) +
+      T(540, 1116, `牛體內共生的${ts('微生物', F.syn.txt)}分泌${ts('纖維素酶', F.syn.txt)}`, 24, C.ink) +
+      T(540, 1172, '把纖維素分解成糖，讓牛吸收！', 23, C.ink));
+    s += caption(lt, '專一性', F.dec.col, [
+      { at: .6, segs: [['澱粉酶']] },
+      { at: 1.6, segs: [['只認'], seg('dec', '澱粉', 1.6)] },
+    ]);
+    return s;
+  }},
+
+  // P6 溫度影響 (10s)
+  { dur: 10, ch: '活性', f(lt) {
+    let s = T(540, 668, `相同條件下，${ts('產物越多', F.temp.txt)} → 作用越快 → ${ts('活性越大', F.temp.txt)}`, 23, C.ink);
+    const at = Math.min(5, Math.floor(Math.max(0, lt - .3) / 1.1) + 1);
+    s += tcurve(lt, { at, y: 696, h: 330 });
+    s += fadeIn(lt, 2.0, card(110, 1044, 860, 188, '#fff', F.temp.col, 3.5, 20) +
+      T(136, 1088, '① 太低 → 活性減少（冰箱保鮮，回溫可恢復）', 20, C.ink, 'start') +
+      T(136, 1134, '②③ 適合範圍內越熱越大 → 達最適宜溫度', 20, C.ink, 'start') +
+      T(136, 1180, '④⑤ 超過 → 急遽下降 → 永久失活，降溫回不來（高溫滅菌）', 20, F.temp.txt, 'start'));
+    s += caption(lt, '溫度', F.temp.col, [
+      { at: .8, segs: [['冰箱讓酵素']] },
+      { at: 2.0, segs: [seg('temp', '變慢', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P7 酸鹼性 (10s)
+  { dur: 10, ch: '活性', f(lt) {
+    let s = ph(lt, { y: 645, h: 270 });
+    s += fadeIn(lt, 1.4, card(110, 932, 860, 180, F.ph.light, F.ph.col, 4, 22) +
+      `<line x1="200" y1="1086" x2="880" y2="1086" stroke="${C.ink}" stroke-width="3"/>` +
+      `<path d="M290 1086 Q540 945 790 1086" fill="none" stroke="${F.ph.col}" stroke-width="6"/>` +
+      T(540, 978, '最適 pH（活性最高）', 20, F.ph.txt) +
+      T(136, 1068, '過酸 → 失活', 20, C.exc, 'start') + T(944, 1068, '過鹼 → 失活', 20, C.exc, 'end'));
+    s += fadeIn(lt, 2.8, card(110, 1130, 860, 100, '#fff', C.ink, 3.5, 18) +
+      T(540, 1188, `大部分酵素是${ts('蛋白質', F.syn.txt)}，活性易受${ts('溫度、酸鹼性', F.ph.txt)}影響`, 24, C.ink));
+    s += caption(lt, '酸鹼性', F.ph.col, [
+      { at: .8, segs: [['不同酵素']] },
+      { at: 2.0, segs: [['愛的'], seg('ph', '酸鹼不同', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P8 會考 pH (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 128, F.ph.light, F.ph.col, 4, 20) +
+      pillL(136, 678, '題目條件', 'ph', 21) +
+      T(540, 732, `某酵素最適 ${ts('37℃、pH 8（鹼性）', F.ph.txt)}，${ts('pH ＜ 5 完全破壞', C.exc)}`, 23, C.ink));
+    s += ph(lt, { y: 786, h: 310, bars: [1, 0, 0] });
+    s += fadeIn(lt, 2.8, card(110, 1114, 860, 116, '#fff', C.exc, 4, 20) +
+      T(540, 1158, '口腔能作用 → 進胃 (pH＜5) 被破壞 → 到小腸 (鹼性) 仍為 0', 21, C.exc) +
+      T(540, 1202, `結論：${ts('被破壞的酵素，到了適合的環境也不會恢復！', C.exc)}`, 22, C.ink));
+    s += caption(lt, '會考題', F.ph.col, [
+      { at: 1.6, segs: [['在胃裡壞掉']] },
+      { at: 2.8, segs: [['到小腸'], seg('ph', '回不來', 2.8)] },
+    ]);
+    return s;
+  }},
+
+  // P9 會考溫度 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    let s = fadeIn(lt, .4, card(110, 640, 860, 276, '#fff', F.temp.col, 4, 22) +
+      pillL(136, 680, '① 工廠鍋爐（酵素 X 超過 75℃ 失效）', 'temp', 21) +
+      T(540, 732, '10:00 (25℃) → 10:20 (35℃) → 10:30 (85℃ 失效!) → 10:50 (35℃) → 11:00', 20, C.ink) +
+      `<line x1="210" y1="846" x2="860" y2="846" stroke="${C.ink}" stroke-width="2.5"/><line x1="210" y1="762" x2="210" y2="846" stroke="${C.ink}" stroke-width="2.5"/>` +
+      `<path d="M210 840 L460 778 L840 778" fill="none" stroke="${F.temp.col}" stroke-width="5"/>` +
+      T(460, 766, '10:30 變平', 20, F.temp.txt) +
+      T(540, 892, `→ 10:50 和 11:00 的乙的量${ts('最接近', F.temp.txt)}`, 23, C.ink));
+    s += fadeIn(lt, 2.4, card(110, 938, 860, 292, '#fff', F.syn.col, 4, 22) +
+      pillL(136, 978, '② 茶葉加工（酵素 X 超過 70℃ 失效）', 'syn', 21) +
+      T(540, 1044, '綠茶第一步就超過 70℃ 失效；紅茶第三步才超過', 21, C.ink) +
+      T(540, 1106, `步驟 I、II 活性：${ts('綠茶 ＜ 紅茶', F.syn.txt)}`, 24, F.syn.txt) +
+      T(540, 1168, `步驟 III、IV 活性：${ts('兩者都是 0', C.exc)}`, 24, C.exc));
+    s += caption(lt, '會考題', F.temp.col, [
+      { at: 1.4, segs: [['失去活性後']] },
+      { at: 2.4, segs: [seg('temp', '產物不再增加', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P10 判讀曲線 (10s)
+  { dur: 10, ch: '考題', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 290, '#fff', F.dec.col, 4, 22) +
+      `<line x1="160" y1="880" x2="400" y2="880" stroke="${C.ink}" stroke-width="3.5"/><line x1="160" y1="880" x2="160" y2="690" stroke="${C.ink}" stroke-width="3.5"/>` +
+      `<path d="M165 710 Q260 760 390 865" fill="none" stroke="${F.dec.col}" stroke-width="6"/>` +
+      T(280, 910, '澱粉濃度隨時間下降', 20, F.dec.txt) +
+      T(690, 700, '酵素甲分解澱粉：', 23, F.dec.txt) +
+      T(690, 748, '• 甲由蛋白質組成 ✓（不是葡萄糖）', 20, C.ink) +
+      T(690, 794, '• 澱粉分解成小分子醣類 ✓（不是胺基酸）', 20, C.ink) +
+      T(690, 840, '• 降低活性 → 變慢；提高活性 → 更快 ✓', 20, C.ink));
+    s += fadeIn(lt, 2.6, card(110, 954, 860, 276, F.syn.light, F.syn.col, 4, 22) +
+      pillL(136, 996, '評量重點：酵素的功能是什麼？', 'syn', 22) +
+      T(540, 1068, `提供能量 ✗ ｜ 引發新反應 ✗ ｜ ${ts('改變反應速率 ✓', F.syn.txt)}`, 24, C.ink) +
+      T(540, 1144, `酵素活性${ts('會', F.temp.txt)}受溫度、酸鹼性環境影響`, 24, C.ink));
+    s += caption(lt, '判讀', F.dec.col, [
+      { at: 1.4, segs: [['活性越大']] },
+      { at: 2.6, segs: [['分解'], seg('dec', '越快', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '酵素能提供能量 ✘ 只改變反應速率', .4],
+      ['陷阱二', '酵素能引發新反應 ✘ 只能加快原有反應', 1.4],
+      ['陷阱三', '低溫讓酵素永久失效 ✘ 只是變慢，回溫可恢復', 2.4],
+      ['陷阱四', '酵素反應完就用掉了 ✘ 可重複使用', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += box(934, 706, .35);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['高溫壞了']] },
+      { at: 1.4, segs: [['回不來', C.exc, C.excL, 1.4]] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = card(110, 635, 270, 260, '#fff', F.syn.col, 3.5, 20) + enzyme(lt, { x: 245, y: 775, s: .55, mode: 'split' });
+    s += tcurve(lt, { x: 400, y: 635, w: 280, h: 260, mini: true });
+    s += ph(lt, { x: 700, y: 635, w: 270, h: 260, mini: true });
+    const sum = [
+      ['代謝', '分解(大→小)、合成(小→大)', 'dec', 110, 920],
+      ['酵素', '蛋白質；加速、重複使用、專一性', 'syn', 555, 920],
+      ['溫度', '低溫變慢、高溫失活滅菌', 'temp', 110, 1036],
+      ['酸鹼', '胃酸、唾液中性、小腸鹼', 'ph', 555, 1036],
+    ];
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 12, y + 48, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + box(42, 8 - hop, .55), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['代謝', F.dec.col], ['酵素', F.syn.col], ['活性', F.temp.col], ['考題', F.ph.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '冰箱保鮮、高溫滅菌', 72, C.ink) + text(540, 345, '靠的是什麼？', 76, F.temp.txt) + dots(i);
+  let s = text(540, 336, `冰箱保鮮、高溫滅菌，${ts('靠的是什麼', F.temp.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 160, gap = 14, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 27, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.temp.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜2-2 酵素';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

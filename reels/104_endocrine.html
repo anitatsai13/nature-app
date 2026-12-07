@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>104 看到蛇拔腿就跑，心跳為什麼變快？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+/* 104 看到蛇拔腿就跑，心跳為什麼變快？（國一上 4-2 內分泌系統，12 頁）— 分鏡見 台詞/104_內分泌系統_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', carb: '#4a4a4a', carbL: '#e2e2e2', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  hor:  { name: '激素',     col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  up:   { name: '升高',     col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  down: { name: '降低',     col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6', body: '#9cc0e6', dark: '#2a5f96' },
+  ner:  { name: '神經系統', col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['hor', 'up', 'down', 'ner'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const back = (t, at, d = .45) => { const p = (t - at) / d; if (p <= 0) return 0; if (p >= 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const swap = (lt, tSw, A, B) => `<g opacity="${1 - k(lt, tSw - .3, .25)}">${A}</g>` + (lt > tSw - .1 ? B : '');
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const popIn = (lt, a, inner, x = 0, y = 0) => { const q = back(lt, a, .4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+
+function flame(x, y, h, t = 0) {
+  h *= 1 + Math.sin(t * 17) * .07;
+  const f = (hh, w) => `M${x} ${y - hh} C${x + hh * w} ${y - hh * .45} ${x + hh * w * .8} ${y} ${x} ${y} C${x - hh * w * .8} ${y} ${x - hh * w} ${y - hh * .45} ${x} ${y - hh}Z`;
+  return `<path d="${f(h, .45)}" fill="#ffad42" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="${f(h * .55, .4)}" fill="#fff3a0"/>`;
+}
+const check = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.ok}" stroke="${C.ink}" stroke-width="4"/><path d="M-11 1 l8 9 l15 -18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const cross = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><circle r="26" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/><path d="M-10 -10 l20 20 M10 -10 l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+const badge = (lt, str, x = 870, y = 830, at = .2) => popIn(lt, at, `<rect x="-96" y="-28" width="192" height="56" rx="28" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(0, 12, str, 32, '#fff')}`, x, y);
+function bubble(x, y, str, col = C.ink, size = 32) {
+  const w = W(str) * size + 40;
+  return `<g transform="translate(${x},${y})"><path d="M${-w / 2} -30 H${w / 2} Q${w / 2 + 14} -30 ${w / 2 + 14} -16 V16 Q${w / 2 + 14} 30 ${w / 2} 30 H14 L0 48 L-12 30 H${-w / 2} Q${-w / 2 - 14} 30 ${-w / 2 - 14} 16 V-16 Q${-w / 2 - 14} -30 ${-w / 2} -30Z" fill="#fff" stroke="${col}" stroke-width="5"/>${text(0, size * .36, str, size, col)}</g>`;
+}
+const lerpC = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join(''); };
+const arrowR = (x, y, len = 50) => `<path d="M${x} ${y} h${len}" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M${x + len - 12} ${y - 12} l12 12 l-12 12" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+/* ====== 主圖：內分泌腺地圖 glands()、血糖蹺蹺板 seesaw() ====== */
+const T = (x, y, str, size = 24, col = C.ink, anchor = 'middle', weight = 800) => text(x, y, str, size, col, anchor, weight);
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const cellChar = o => chara({ ...CAST.cell, ...o });
+
+function lolly(x, y, s) {
+  if (s <= 0) return '';
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <line x1="0" y1="0" x2="0" y2="42" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="0" cy="-16" r="22" fill="#f2b483" stroke="${C.ink}" stroke-width="3.5"/>
+    <path d="M-8 -16 a8 8 0 1 1 16 0 a5 5 0 1 1 -10 0" fill="none" stroke="#d9534f" stroke-width="3" stroke-linecap="round"/>
+  </g>`;
+}
+
+function glands(lt, o = {}) {
+  const cx = o.x ?? 540, cy = o.y ?? 830, sc = o.s ?? 1;
+  const on = o.on || [], has = nm => on.includes(nm);
+  const col = nm => has(nm) ? F.hor.col : '#ccc';
+  let g = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
+  g += `<circle cx="0" cy="-155" r="44" fill="#f7efe4" stroke="#d4c6b4" stroke-width="4"/>`;
+  g += `<rect x="-66" y="-102" width="132" height="204" rx="28" fill="#f7efe4" stroke="#d4c6b4" stroke-width="4"/>`;
+  g += `<line x1="0" y1="-130" x2="0" y2="75" stroke="#f2b4b4" stroke-width="5"/>`;
+  // 腦垂腺
+  g += `<circle cx="0" cy="-148" r="10" fill="${col('腦垂腺')}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  // 甲狀腺 / 副甲狀腺
+  g += `<ellipse cx="-14" cy="-94" rx="12" ry="8" fill="${col('甲狀腺')}" stroke="${C.ink}" stroke-width="2"/><ellipse cx="14" cy="-94" rx="12" ry="8" fill="${col('甲狀腺')}" stroke="${C.ink}" stroke-width="2"/>`;
+  if (o.back) [[-14, -98], [14, -98], [-14, -90], [14, -90]].forEach(([px, py]) => g += `<circle cx="${px}" cy="${py}" r="4.5" fill="${col('副甲狀腺')}" stroke="${C.ink}" stroke-width="1.5"/>`);
+  // 腎上腺
+  g += `<path d="M-38 -20 l16 -12 l16 12 Z" fill="${col('腎上腺')}" stroke="${C.ink}" stroke-width="2"/><path d="M6 -20 l16 -12 l16 12 Z" fill="${col('腎上腺')}" stroke="${C.ink}" stroke-width="2"/>`;
+  // 胰島
+  g += `<rect x="-24" y="6" width="48" height="18" rx="8" fill="${has('胰島') ? F.hor.light : '#eee'}" stroke="${col('胰島')}" stroke-width="2.5"/>`;
+  // 性腺
+  if (o.sex === 'f') g += `<circle cx="-20" cy="64" r="9" fill="${col('卵巢')}" stroke="${C.ink}" stroke-width="2"/><circle cx="20" cy="64" r="9" fill="${col('卵巢')}" stroke="${C.ink}" stroke-width="2"/>`;
+  else if (o.sex === 'both') g += `<circle cx="-20" cy="62" r="8" fill="${col('卵巢')}" stroke="${C.ink}" stroke-width="2"/><circle cx="20" cy="62" r="8" fill="${col('卵巢')}" stroke="${C.ink}" stroke-width="2"/><circle cx="-11" cy="78" r="8" fill="${col('睪丸')}" stroke="${C.ink}" stroke-width="2"/><circle cx="11" cy="78" r="8" fill="${col('睪丸')}" stroke="${C.ink}" stroke-width="2"/>`;
+  else g += `<circle cx="-12" cy="74" r="9" fill="${col('睪丸')}" stroke="${C.ink}" stroke-width="2"/><circle cx="12" cy="74" r="9" fill="${col('睪丸')}" stroke="${C.ink}" stroke-width="2"/>`;
+
+  if (!o.mini) {
+    const lfs = Math.max(20, Math.ceil(20 / sc));
+    if (has('腦垂腺')) g += T(80, -144, '腦垂腺', lfs, F.hor.txt, 'start');
+    if (has('甲狀腺')) g += T(80, -90, '甲狀腺', lfs, F.hor.txt, 'start');
+    if (has('副甲狀腺')) g += T(has('甲狀腺') ? -80 : 80, -90, o.short ? '副甲狀腺' : '副甲狀腺(背面)', lfs, F.hor.txt, has('甲狀腺') ? 'end' : 'start');
+    if (has('腎上腺')) g += T(80, -20, '腎上腺', lfs, F.hor.txt, 'start');
+    if (has('胰島')) g += T(80, 20, '胰島', lfs, F.hor.txt, 'start');
+    if (has('睪丸')) g += T(80, 82, '睪丸', lfs, F.hor.txt, 'start');
+    if (has('卵巢')) g += T(has('睪丸') ? -80 : 80, 64, '卵巢', lfs, F.hor.txt, has('睪丸') ? 'end' : 'start');
+  }
+  return g + '</g>';
+}
+
+function seesaw(lt, o = {}) {
+  const x = o.x ?? 540, y = o.y ?? 990, sc = o.s ?? 1;
+  const tilt = o.tilt === 'down' ? -8 : o.tilt === 'up' ? 8 : 0;
+  const pfs = Math.max(20, Math.ceil(20 / sc));
+  let g = `<g transform="translate(${x},${y}) scale(${sc})">`;
+  g += `<polygon points="-24,38 24,38 0,0" fill="#8a623a" stroke="${C.ink}" stroke-width="3.5"/>`;
+  g += `<g transform="rotate(${tilt})"><rect x="-270" y="-10" width="540" height="16" rx="8" fill="#f5deb3" stroke="${C.ink}" stroke-width="4"/>`;
+  g += pill(-160, -40, '胰島素（降血糖 ↓）', 'down', pfs);
+  g += pill(160, -40, '升糖素（升血糖 ↑）', 'up', pfs);
+  g += `</g>${T(0, 66, '血糖穩定', pfs, C.ink)}</g>`;
+  return g;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, ch: null, f(lt) {
+    let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
+    s += T(540, 620, '看到蛇拔腿就跑', 76, C.ink);
+    s += T(540, 725, `心跳${ts('為什麼變快', F.up.txt)}？`, 76, C.ink);
+    s += T(540, 815, FOOT, 30, F.up.txt);
+    s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
+    // 青竹絲探頭 + 小胞往右跑 + 心跳波
+    s += `<path d="M220 1160 Q280 1080 340 1120 Q370 1140 390 1105" fill="none" stroke="#4a9a5a" stroke-width="18" stroke-linecap="round"/>`;
+    s += `<circle cx="395" cy="1102" r="12" fill="#4a9a5a" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<path d="M440 1125 H470 L482 1095 L496 1150 L508 1112 L520 1125 H560" fill="none" stroke="${F.up.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += cellChar({ x: 690 + k(lt, .4, 2) * 35, y: 1120, s: .3, t: lt, mood: 'surprise' });
+    s += lolly(734 + k(lt, .4, 2) * 35, 1122, .65);
+    s += popIn(lt, .7, bubble(0, 0, '咚咚咚！', F.up.txt, 28), 540, 1005);
+    s += caption(lt, '封面', F.up.col, [
+      { at: .2, segs: [['看到蛇']] },
+      { at: .8, segs: [['心跳'], seg('up', '為什麼變快', .8), ['？']] },
+    ]);
+    return s;
+  }},
+
+  // P2 兩種腺體 (9s)
+  { dur: 9, ch: '激素', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 170, '#fff', F.hor.col, 3.5, 20) +
+      T(320, 710, '蝌蚪 → 青蛙', 26, F.hor.txt) + T(760, 710, '毛毛蟲 → 蝴蝶', 26, F.hor.txt) +
+      T(540, 772, `變態過程都由${ts('內分泌腺分泌的物質', F.hor.txt)}控制！`, 22, C.ink));
+    s += fadeIn(lt, 1.4, card(110, 832, 415, 398, F.hor.light, F.hor.col, 4, 22) +
+      pill(318, 876, '內分泌腺（無導管）', 'hor', 23) +
+      T(318, 960, '分泌物 ＝ 激素（荷爾蒙）', 22, F.hor.txt) +
+      T(318, 1020, '腺體 → 直接進入血管', 22, C.ink) +
+      T(318, 1080, `靠${ts('血液', F.hor.txt)}運送到全身`, 24, F.hor.txt));
+    s += fadeIn(lt, 2.6, card(555, 832, 415, 398, '#fff', F.ner.col, 4, 22) +
+      pill(762, 876, '外分泌腺（有導管）', 'ner', 23) +
+      T(762, 960, '例：汗腺、消化腺（唾腺等）', 21, F.ner.txt) +
+      T(762, 1020, '腺體 → 經導管輸送', 22, C.ink) +
+      T(762, 1080, '送到體外或消化管', 22, C.ink));
+    s += caption(lt, '兩種腺體', F.hor.col, [
+      { at: 1.4, segs: [['內分泌腺']] },
+      { at: 2.6, segs: [['靠'], seg('hor', '血液', 2.6), ['送']] },
+    ]);
+    return s;
+  }},
+
+  // P3 激素特性 (10s)
+  { dur: 10, ch: '激素', f(lt) {
+    let s = glands(lt, { on: ['腦垂腺', '甲狀腺', '副甲狀腺', '腎上腺', '胰島', '卵巢', '睪丸'], back: true, sex: 'both', x: 540, y: 840, s: 1.1 });
+    s += fadeIn(lt, 1.0, card(110, 1054, 860, 176, F.hor.light, F.hor.col, 4, 22) +
+      T(540, 1104, `內分泌腺分泌${ts('激素（荷爾蒙）', F.hor.txt)} → 隨血液送到作用部位`, 24, C.ink) +
+      T(540, 1152, `${ts('適量', F.hor.txt)}就有明顯效果`, 23, F.hor.txt) +
+      T(540, 1198, '過多、過少、過早、過晚都不好！', 22, C.exc));
+    s += caption(lt, '激素', F.hor.col, [
+      { at: 1.0, segs: [['激素又叫']] },
+      { at: 2.2, segs: [seg('hor', '荷爾蒙', 2.2)] },
+    ]);
+    return s;
+  }},
+
+  // P4 腦垂腺 (10s)
+  { dur: 10, ch: '腺體', f(lt) {
+    let s = glands(lt, { on: ['腦垂腺'], x: 300, y: 800, s: .95 });
+    s += fadeIn(lt, .6, card(500, 640, 470, 290, F.hor.light, F.hor.col, 4, 22) +
+      pillL(520, 680, '腦垂腺（內分泌總指揮）', 'hor', 22) +
+      T(735, 744, `分泌${ts('生長激素', F.hor.txt)}：控制生長發育`, 22, C.ink) +
+      T(735, 796, `分泌多種${ts('促進激素', F.hor.txt)}`, 22, F.hor.txt) +
+      T(735, 844, '影響甲狀腺、腎上腺、性腺等', 20, C.ink) +
+      T(735, 892, '（經循環系統送到各腺體）', 20, '#555'));
+    s += fadeIn(lt, 2.4, card(110, 960, 415, 170, '#fff', F.down.col, 3.5, 20) +
+      `<circle cx="200" cy="1052" r="16" fill="#d4c6b4"/><rect x="184" y="1072" width="32" height="40" rx="8" fill="#d4c6b4"/>` +
+      T(350, 1030, '生長激素過少', 22, F.down.txt) + T(350, 1080, '→ 侏儒症', 26, F.down.txt));
+    s += fadeIn(lt, 3.4, card(555, 960, 415, 170, '#fff', F.up.col, 3.5, 20) +
+      `<circle cx="645" cy="1008" r="18" fill="#d4c6b4"/><rect x="625" y="1030" width="40" height="84" rx="10" fill="#d4c6b4"/>` +
+      T(800, 1030, '生長激素過多', 22, F.up.txt) + T(800, 1080, '→ 巨人症', 26, F.up.txt));
+    s += fadeIn(lt, 4.4, card(110, 1148, 860, 82, '#fff', F.hor.col, 3.5, 16) +
+      T(540, 1198, `會考重點：腦垂腺的促進激素經${ts('循環系統', F.hor.txt)}送到甲狀腺`, 22, C.ink));
+    s += caption(lt, '腦垂腺', F.hor.col, [
+      { at: .6, segs: [['腦垂腺是']] },
+      { at: 1.8, segs: [seg('hor', '總指揮', 1.8)] },
+    ]);
+    return s;
+  }},
+
+  // P5 甲狀腺與副甲狀腺 (10s)
+  { dur: 10, ch: '腺體', f(lt) {
+    let s = glands(lt, { on: ['甲狀腺'], x: 318, y: 775, s: .72 });
+    s += glands(lt, { on: ['副甲狀腺'], back: true, x: 762, y: 775, s: .72 });
+    s += fadeIn(lt, .6, card(110, 916, 415, 214, F.hor.light, F.hor.col, 3.5, 20) +
+      pill(318, 952, '甲狀腺素（胺基酸＋碘）', 'hor', 20) +
+      T(318, 1002, '控制細胞代謝、調節生長', 20, F.hor.txt) +
+      T(318, 1038, '缺碘→腫大(大脖子)；過多→亢進', 20, C.exc) +
+      T(318, 1076, '幼年不足→生長遲緩、影響智力', 20, C.ink));
+    s += fadeIn(lt, 2.0, card(555, 916, 415, 214, '#fff', F.hor.col, 3.5, 20) +
+      pill(762, 952, '副甲狀腺素', 'hor', 20) +
+      T(762, 1008, `調節血液中的${ts('鈣', F.hor.txt)}濃度`, 21, F.hor.txt) +
+      T(762, 1048, '影響骨骼、肌肉收縮', 20, C.ink) +
+      T(762, 1086, '不足→肌肉痙攣', 20, C.exc));
+    s += fadeIn(lt, 3.4, card(110, 1146, 860, 84, '#fff', C.exc, 3.5, 16) +
+      T(540, 1196, `副甲狀腺素經${ts('血液', F.hor.txt)}運送；過多 → 骨骼鈣流失（骨質疏鬆）`, 22, C.ink));
+    s += caption(lt, '甲狀腺與副甲狀腺', F.hor.col, [
+      { at: 2.0, segs: [['副甲狀腺']] },
+      { at: 3.4, segs: [['管血液中的'], seg('hor', '鈣', 3.4)] },
+    ]);
+    return s;
+  }},
+
+  // P6 腎上腺 (10s)
+  { dur: 10, ch: '腺體', f(lt) {
+    let s = glands(lt, { on: ['腎上腺'], x: 540, y: 785, s: .95 });
+    s += fadeIn(lt, .6, card(110, 962, 860, 74, '#fff', F.up.col, 3.5, 16) +
+      T(540, 1008, '觸發情境：跑步、考試壓力、看到蛇（緊張危險）', 23, C.ink));
+    const effs = ['心跳加速 ↑', '呼吸加快加深 ↑', '血壓上升 ↑', '血糖提高 ↑'];
+    effs.forEach((ef, i) => {
+      const x = 110 + i * 218;
+      s += fadeIn(lt, 1.6 + i * .4, card(x, 1054, 206, 98, F.up.light, F.up.col, 3.5, 18) +
+        T(x + 103, 1112, ef, 21, F.up.txt));
+    });
+    s += fadeIn(lt, 3.4, card(110, 1166, 860, 66, '#fff', F.up.col, 3, 16) +
+      T(540, 1208, '目的：給細胞更多氧氣、養分和能量來應變！', 22, F.up.txt));
+    s += caption(lt, '腎上腺', F.up.col, [
+      { at: 1.6, segs: [['腎上腺素讓']] },
+      { at: 2.6, segs: [seg('up', '心跳加速', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P7 胰島與血糖平衡 (10s)
+  { dur: 10, ch: '血糖', f(lt) {
+    let s = glands(lt, { on: ['胰島'], x: 300, y: 745, s: .8 });
+    s += fadeIn(lt, .6, card(490, 640, 480, 196, F.hor.light, F.hor.col, 3.5, 20) +
+      pillL(512, 680, '胰島', 'hor', 22) +
+      T(730, 742, '分泌胰液的細胞之間，一團團內分泌細胞', 20, C.ink) +
+      T(730, 790, '＝ 胰島（分泌胰島素、升糖素）', 21, F.hor.txt));
+    const tilt = lt < 4.5 ? 'down' : 'up';
+    s += seesaw(lt, { x: 540, y: 1020, s: 1.0, tilt });
+    s += fadeIn(lt, 2.8, card(110, 1138, 860, 92, '#fff', F.down.col, 3.5, 18) +
+      T(540, 1192, `${ts('胰島素', F.down.txt)}（降低血糖） ＋ ${ts('升糖素', F.up.txt)}（提高血糖）→ 共同維持${ts('血糖穩定', C.ok)}`, 22, C.ink));
+    s += caption(lt, '胰島', F.down.col, [
+      { at: 1.4, segs: [['胰島素']] },
+      { at: 2.8, segs: [seg('down', '降低', 2.8), ['血糖']] },
+    ]);
+    return s;
+  }},
+
+  // P8 糖尿病與血糖曲線 (10s)
+  { dur: 10, ch: '血糖', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 860, 310, '#fff', F.down.col, 4, 22) +
+      pillL(136, 682, '糖尿病', 'down', 22) +
+      T(540, 744, `胰島素長期${ts('不足', F.down.txt)}或${ts('作用不佳', F.down.txt)} → 血糖太高 → 隨${ts('尿液', C.exc)}排出`, 22, C.ink) +
+      pill(220, 816, '吃多', 'exc', 22) + pill(430, 816, '喝多', 'exc', 22) + pill(640, 816, '尿多', 'exc', 22) + pill(850, 816, '體重減輕', 'down', 22) +
+      T(540, 898, '控制方法：飲食控制、規律運動、藥物、注射胰島素', 21, C.ok));
+    s += fadeIn(lt, 2.4, card(110, 974, 860, 256, F.up.light, F.up.col, 4, 22) +
+      pillL(136, 1016, '會考題：喝含糖飲料', 'up', 21) +
+      `<line x1="145" y1="1195" x2="365" y2="1195" stroke="${C.ink}" stroke-width="2.5"/><line x1="145" y1="1068" x2="145" y2="1195" stroke="${C.ink}" stroke-width="2.5"/>` +
+      `<path d="M145 1152 Q200 1072 245 1138" fill="none" stroke="${F.up.col}" stroke-width="4.5"/>` +
+      `<path d="M245 1138 Q295 1192 355 1165" fill="none" stroke="${F.down.col}" stroke-width="4.5"/>` +
+      T(390, 1082, `飲料糖分吸收太快 → 血糖急升（紅線）`, 22, F.up.txt, 'start') +
+      T(390, 1134, `→ 胰島分泌${ts('胰島素', F.down.txt)}增加 → 血糖快速下降（藍線）`, 21, F.down.txt, 'start') +
+      T(390, 1186, '甚至餐後血糖過低！', 21, C.exc, 'start'));
+    s += caption(lt, '糖尿病', F.down.col, [
+      { at: .8, segs: [['糖尿病缺的是']] },
+      { at: 2.0, segs: [seg('down', '胰島素', 2.0)] },
+    ]);
+    return s;
+  }},
+
+  // P9 性腺與總表 (10s)
+  { dur: 10, ch: '腺體', f(lt) {
+    let s = fadeIn(lt, .3, card(110, 640, 415, 224, '#fff', F.hor.col, 3.5, 20) +
+      glands(lt, { on: ['睪丸'], sex: 'm', x: 195, y: 760, s: .55, mini: true }) +
+      pill(380, 682, '睪丸（男）', 'hor', 20) +
+      T(380, 742, '精子＋雄性激素', 20, F.hor.txt) +
+      T(380, 796, '鬍鬚、喉結、聲音低沉', 20, C.ink));
+    s += fadeIn(lt, 1.4, card(555, 640, 415, 224, '#fff', F.hor.col, 3.5, 20) +
+      glands(lt, { on: ['卵巢'], sex: 'f', x: 640, y: 760, s: .55, mini: true }) +
+      pill(825, 682, '卵巢（女）', 'hor', 20) +
+      T(825, 742, '卵＋雌性激素', 20, F.hor.txt) +
+      T(825, 796, '乳房發育、皮下脂肪增', 20, C.ink));
+    const tbl = [
+      ['腦垂腺', '生長/促進激素', '生長、影響其他腺體'],
+      ['甲狀腺', '甲狀腺素', '控制細胞代謝'],
+      ['副甲狀腺', '副甲狀腺素', '調節血鈣'],
+      ['腎上腺', '腎上腺素', '心跳、呼吸、血壓、血糖升'],
+      ['胰島', '胰島素/升糖素', '降血糖 / 升血糖'],
+      ['卵巢/睪丸', '雌/雄性激素', '第二性徵'],
+    ];
+    s += fadeIn(lt, 2.4, card(110, 882, 860, 348, '#fff', C.ink, 4, 20));
+    tbl.forEach(([g, h, fn], i) => {
+      const y = 934 + i * 52;
+      s += T(215, y, g, 20, F.hor.txt) + T(490, y, h, 20, C.ink) + T(785, y, fn, 20, '#555');
+    });
+    s += caption(lt, '性腺與總表', F.hor.col, [
+      { at: 1.4, segs: [['第二性徵']] },
+      { at: 2.6, segs: [['靠'], seg('hor', '性激素', 2.6)] },
+    ]);
+    return s;
+  }},
+
+  // P10 神經 vs 內分泌 (10s)
+  { dur: 10, ch: '比較', f(lt) {
+    const rows = [
+      ['影響方式', '神經元傳導訊息', '腺體分泌激素'],
+      ['運送方式', '神經元', '血液'],
+      ['作用速度', '較快', '較慢'],
+      ['作用範圍', '局部', '廣泛'],
+      ['效果維持', '短暫', '持久'],
+    ];
+    let s = card(110, 640, 860, 340, '#fff', C.ink, 4, 22);
+    s += T(220, 692, '項目', 23, C.ink) + T(500, 692, '神經系統', 24, F.ner.txt) + T(800, 692, '內分泌系統', 24, F.hor.txt);
+    rows.forEach(([nm, a, b], i) => {
+      const y = 748 + i * 50;
+      s += `<line x1="110" y1="${y - 32}" x2="970" y2="${y - 32}" stroke="#eee" stroke-width="2"/>`;
+      s += T(220, y, nm, 21, C.ink) + T(500, y, a, 21, F.ner.txt) + T(800, y, b, 21, F.hor.txt);
+    });
+    s += fadeIn(lt, 2.4, card(110, 1002, 860, 228, F.hor.light, F.hor.col, 4, 22) +
+      pillL(136, 1044, '協調例子：灰頸冠鶴求偶', 'hor', 21) +
+      T(540, 1114, `雄性激素升高（${ts('內分泌', F.hor.txt)}）＋ 肌肉鳴叫跳舞（${ts('神經', F.ner.txt)}）`, 23, C.ink) +
+      T(540, 1172, '兩大系統協調合作，維持生命正常運作！', 22, C.ink));
+    s += caption(lt, '比較', F.hor.col, [
+      { at: 1.2, segs: [['內分泌較慢']] },
+      { at: 2.4, segs: [['但'], seg('hor', '持久', 2.4)] },
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, ch: '陷阱', f(lt) {
+    let s = '';
+    const traps = [
+      ['陷阱一', '激素由導管送 ✘ 無導管，由血液運送', .4],
+      ['陷阱二', '胰島素提高血糖 ✘ 降低血糖（升糖素才提高）', 1.4],
+      ['陷阱三', '巨人症是甲狀腺問題 ✘ 生長激素過多（腦垂腺）', 2.4],
+      ['陷阱四', '糖尿病是升糖素太多 ✘ 胰島素不足或作用不佳', 3.4],
+    ];
+    traps.forEach(([hd, desc, at], i) => {
+      const y = 640 + i * 154;
+      s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
+        pillL(132, y + 68, hd, 'exc', 22) +
+        T(264, y + 76, desc, 20, C.ink, 'start'));
+    });
+    s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
+    s += lolly(934, 706, .35);
+    s += popIn(lt, .6, warnSign(.6), 884, 710);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .4, segs: [['胰島素是']] },
+      { at: 1.4, segs: [['降', C.exc, C.excL, 1.4], ['血糖']] },
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, ch: 'all', f(lt) {
+    let s = glands(lt, { on: ['腦垂腺', '甲狀腺', '副甲狀腺', '腎上腺', '胰島', '卵巢', '睪丸'], back: true, sex: 'both', short: true, x: 295, y: 780, s: .92 });
+    s += seesaw(lt, { x: 760, y: 785, s: .66, tilt: 0 });
+    const sum = [
+      ['激素', '內分泌腺分泌，血液運送，適量有效', 'hor', 110, 955],
+      ['生長', '腦垂腺總指揮；甲狀腺代謝(缺碘大)', 'up', 555, 955],
+      ['血糖', '腎上腺/升糖素升；胰島素降血糖', 'down', 110, 1062],
+      ['比較', '神經快局部短；內分泌慢廣泛久', 'ner', 555, 1062],
+    ];
+    sum.forEach(([hd, desc, kk, x, y], i) => {
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
+        pillL(x + 12, y + 45, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+    });
+    const hop = Math.max(0, Math.sin(lt * 7)) * 10;
+    s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + lolly(42, 8 - hop, .55), 540, 1225);
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.4, segs: [['考前再看一遍', C.ok, C.okL, 1.4], ['！']] },
+    ]);
+    return s;
+  }},
+];
+
+let acc = 0; SCENES.forEach(sc => { sc.at = acc; acc += sc.dur; });
+const TOTAL = acc;
+
+const CHIPS = [['激素', F.hor.col], ['腺體', '#4a9a5a'], ['血糖', F.down.col], ['比較', F.ner.col], ['陷阱', C.exc]];
+function header(i) {
+  if (i === 0) return text(540, 245, '看到蛇拔腿就跑', 76, C.ink) + text(540, 345, '心跳為什麼變快？', 76, F.up.txt) + dots(i);
+  let s = text(540, 336, `看到蛇拔腿就跑，心跳${ts('為什麼變快', F.up.txt)}？`, 50) + dots(i);
+  const ch = SCENES[i].ch, w = 160, gap = 14, x0 = 540 - (CHIPS.length * w + (CHIPS.length - 1) * gap) / 2;
+  CHIPS.forEach(([nm, col], j) => {
+    const on = ch === 'all' || ch === nm, x = x0 + j * (w + gap);
+    s += `<rect x="${x}" y="446" width="${w}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? C.ink : '#d9cdbd'}" stroke-width="4"/>${text(x + w / 2, 483, nm, 27, on ? '#fff' : '#c4b6a5')}`;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.up.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 24 + 44), total = ws.reduce((a, b) => a + b, 0) + W(note) * 19;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 24, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜4-2 內分泌系統';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

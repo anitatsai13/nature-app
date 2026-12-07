@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>63 全糖和半糖，差在哪？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 63 全糖和半糖，差在哪？（2-2 水溶液，12 頁）— 分鏡見 台詞/63_濃度_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  solute: { name: '溶質',         col: '#a0703a', txt: '#7a5226', light: '#f1e4d2', body: '#d2b086', dark: '#7a5226' },
+  soln:   { name: '溶液',         col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+  pct:    { name: '重量／體積％', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  ppm:    { name: 'ppm',          col: '#8a5cc2', txt: '#6a3fa0', light: '#ece2f6', body: '#c3a6e3', dark: '#6a3fa0' },
+};
+const KEYS = ['solute', 'soln', 'pct', 'ppm'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const popIn = (lt, a, inner, x = 0, y = 0) => { const p = k(lt, a, .4), q = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * Math.PI * 1.4); return q > 0 ? `<g transform="translate(${x},${y}) scale(${q})" opacity="${Math.min(1, q)}">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function carbDrink(x, y, s, mood = 'happy', t = 0) {
+  const cup = `<g transform="translate(${x},${y}) scale(${s})">
+    <polygon points="62,-16 96,-16 90,34 68,34" fill="#fbe6d4" stroke="${C.ink}" stroke-width="4"/>
+    <line x1="79" y1="-16" x2="88" y2="-40" stroke="${F.pct.col}" stroke-width="5" stroke-linecap="round"/>
+  </g>`;
+  return chara({ ...CAST.carbon, x, y, s, mood, t }) + cup;
+}
+
+function cups(x, y, act = 'all', needle = .8) {
+  const data = [['全糖', 10, '#d99a5b'], ['半糖', 5, '#edd0ae'], ['無糖', 0, '#f7ebd9']];
+  let s = `<g transform="translate(${x},${y})">`;
+  data.forEach(([nm, cnt, col], i) => {
+    const cx = i * 200;
+    const on = act === 'all' || act === i;
+    s += `<polygon points="${cx - 56},0 ${cx + 56},0 ${cx + 44},170 ${cx - 44},170" fill="${col}" stroke="${on ? F.pct.col : C.ink}" stroke-width="${on ? 5 : 3.5}"/>`;
+    s += T(cx, 44, '500 cc', 20, C.ink);
+    for (let c = 0; c < cnt; c++) {
+      s += `<rect x="${cx - 32 + (c % 5) * 13}" y="${138 - Math.floor(c / 5) * 14}" width="10" height="10" rx="2" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>`;
+    }
+    s += pill(cx, 206, nm, on ? 'pct' : 'neutral', 22);
+  });
+  // 濃度計
+  s += `<rect x="570" y="10" width="44" height="160" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
+  const ny = 154 - needle * 130;
+  s += `<rect x="576" y="${ny}" width="32" height="${164 - ny}" rx="6" fill="${F.pct.col}"/>`;
+  s += T(592, 198, '濃度計', 20, F.pct.txt);
+  return s + `</g>`;
+}
+
+function frac(x, y, top, bot, ans = '', isPpm = false, col = F.pct.col) {
+  const fk = isPpm ? F.ppm : (col === '#3a7fc4' ? { col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6' } : F.pct);
+  let s = `<g transform="translate(${x},${y})">`;
+  s += `<rect x="-150" y="-64" width="220" height="52" rx="12" fill="${F.solute.light}" stroke="${F.solute.col}" stroke-width="3"/>${T(-40, -30, top, 24, F.solute.txt)}`;
+  s += `<line x1="-160" y1="0" x2="80" y2="0" stroke="${C.ink}" stroke-width="5"/>`;
+  s += `<rect x="-150" y="12" width="220" height="52" rx="12" fill="${F.soln.light}" stroke="${F.soln.col}" stroke-width="3"/>${T(-40, 46, bot, 24, F.soln.txt)}`;
+  s += T(96, 10, isPpm ? '＝ ' + (ans || 'ppm') : `× 100% ＝ ${ans}`, 28, fk.txt, 'start');
+  return s + `</g>`;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    s += cups(260, 700, 'all', lt < 1.5 ? .85 : lt < 2.8 ? .45 : .85);
+    s += carbDrink(190, 1100, .44, 'surprise', lt);
+    s += caption(lt, '封面', F.pct.col, [
+      { at: .4, segs: [['全糖和半糖']] },
+      { at: 1.0, segs: [seg('pct', '差在哪', 1.0), ['？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 濃度定義 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 290, '#fff', F.soln.col, 4, 24);
+    s += cups(260, 574, lt < 2.0 ? 0 : 1, lt < 2.0 ? .88 : .45);
+
+    s += fadeIn(lt, 1.0, card(100, 850, 880, 108, F.soln.light, F.soln.col, 4, 22) +
+      T(540, 914, `濃度 ＝ 定量溶液裡所含${ts('溶質的量', F.solute.txt)}（例：全糖 10 顆糖 vs 半糖 5 顆糖）`, 25, C.ink));
+
+    s += fadeIn(lt, 2.2, card(100, 980, 426, 236, '#fff', F.solute.col, 4, 22) +
+      pillL(124, 1026, '加 1 匙黑糖', 'solute', 22) +
+      T(313, 1096, '顏色淺、粒子稀疏', 23, C.ink) +
+      T(313, 1148, '比較不甜 → 濃度較小', 23, F.solute.txt));
+
+    s += fadeIn(lt, 3.0, card(554, 980, 426, 236, F.pct.light, F.pct.col, 4, 22) +
+      pillL(578, 1026, '加 3 匙黑糖', 'pct', 22) +
+      T(767, 1096, '顏色深、粒子濃密', 23, C.ink) +
+      T(767, 1148, '比較甜 → 濃度較大！', 24, F.pct.txt));
+
+    s += caption(lt, '濃度', F.soln.col, [
+      { at: .6, segs: [['同樣多的溶液']] },
+      { at: 2.0, segs: [['溶質多＝'], seg('soln', '濃', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 重量百分濃度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 230, F.pct.light, F.pct.col, 4, 24);
+    s += frac(460, 636, '溶質質量', '溶液質量', '重量％');
+    s += T(540, 742, '＝ 溶質 ÷（溶質＋溶劑）× 100%　｜　每 100 g 溶液含幾 g 溶質', 22, C.ink);
+
+    s += fadeIn(lt, 1.4, card(100, 792, 880, 200, '#fff', F.soln.col, 4, 22) +
+      pillL(126, 836, '例子：10 g 黑糖 ＋ 90 g 水', 'soln', 22) +
+      frac(600, 914, '10 g', '100 g', '10%'));
+
+    s += fadeIn(lt, 2.8, card(100, 1014, 426, 202, '#fff', F.pct.col, 4, 22) +
+      pillL(124, 1060, '標示一：糖漿 75%', 'pct', 22) +
+      T(124, 1124, '每 100 g 糖漿裡', 22, C.ink, 'start') +
+      T(124, 1168, '含有 75 g 的糖！', 23, F.pct.txt, 'start'));
+
+    s += fadeIn(lt, 3.6, card(554, 1014, 426, 202, C.excL, C.exc, 4, 22) +
+      pillL(578, 1060, '標示二：硫酸 98% (w/w)', 'exc', 22) +
+      T(578, 1124, '每 100 g 硫酸溶液裡', 22, C.ink, 'start') +
+      T(578, 1168, '含有 98 g 純硫酸！', 23, C.exc, 'start'));
+
+    s += caption(lt, '重量％', F.pct.col, [
+      { at: .6, segs: [['分母是']] },
+      { at: 2.0, segs: [seg('soln', '整杯溶液', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P4 重量％計算練習 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 配出 20% 糖水？', '甲：100 g 水＋20 g 糖 → 16.7% ✘\n乙：80 g 水＋20 g 糖 → 20% ✔', 'soln', 100, 540, .3],
+      ['② 15 g 茶粉＋150 g 水', '溶液＝15＋150＝165 g\n→ 15÷165 ≒ 9.1%（不是 10%！）', 'pct', 554, 540, 1.3],
+      ['③ 200 g 黑糖＋800 g 水', '溶液＝200＋800＝1000 g\n→ 200÷1000＝20%', 'soln', 100, 888, 2.3],
+      ['④ 鮮奶乳脂肪 1.5%・3.0%', '代表每 100 g 鮮奶中分別含有\n1.5 g 和 3.0 g 乳脂肪', 'solute', 554, 888, 3.3],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', F[kind].col, 4, 24) +
+        pillL(x + 22, y + 54, hd, kind, 21) +
+        card(x + 22, y + 104, 382, 194, F[kind].light, F[kind].col, 3, 18) +
+        T(x + 213, y + 186, l1, 20, C.ink) +
+        T(x + 213, y + 232, l2, 20, F[kind].txt));
+    });
+    s += caption(lt, '練習', F.soln.col, [
+      { at: .6, segs: [['先算出']] },
+      { at: 2.0, segs: [seg('soln', '溶液質量', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 飽和濃度與死海 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 100 g 水溶了 40 g 食鹽', '溶液總重＝100＋40＝140 g\n→ 濃度＝40÷140 ≒ 29%', 'pct', .3],
+      ['② 25℃ 食鹽溶解度 36 g／100 g 水', '飽和食鹽水濃度＝36÷(100＋36) ≒ 26.5%\n（不是 36%！）', 'exc', 1.6],
+      ['③ 死海湖水：每公升含 340 g 鹽、重 1.24 公斤', '能算出鹽分重量百分濃度＝340÷1240×100%\n（總質量、蒸發量沒給算不出）', 'soln', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', kind === 'exc' ? C.exc : F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 21) +
+        T(124, y + 114, l1, 20, C.ink, 'start') +
+        T(124, y + 158, l2, 20, kind === 'exc' ? C.exc : F[kind].txt, 'start'));
+    });
+
+    s += caption(lt, '飽和濃度', C.exc, [
+      { at: .6, segs: [['溶解度36']] },
+      { at: 2.0, segs: [['濃度'], ['不是', C.exc, C.excL], ['36%']] }
+    ]);
+    return s;
+  }},
+
+  // P6 體積百分濃度 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 230, '#dde9f6', '#3a7fc4', 4, 24);
+    s += frac(460, 636, '溶質體積', '溶液體積', '體積％', false, '#3a7fc4');
+    s += T(540, 742, '每 100 mL 溶液含幾 mL 溶質（市售酒類多用體積百分率）', 22, C.ink);
+
+    s += fadeIn(lt, 1.4, card(100, 792, 880, 200, '#fff', '#3a7fc4', 4, 22) +
+      pillL(126, 834, '例子：10 mL 蜂蜜 ＋ 水成 100 mL', 'neutral', 21) +
+      frac(560, 926, '10 mL', '100 mL', '10%', false, '#3a7fc4'));
+
+    s += fadeIn(lt, 2.8, card(100, 1014, 880, 202, '#fff', F.pct.col, 4, 24) +
+      pillL(126, 1062, '酒精度標示：米酒 19.5 度', 'pct', 24) +
+      T(126, 1126, '酒精度「19.5 度」 ＝ 體積百分濃度 19.5%', 24, '#2a5f96', 'start') +
+      T(126, 1174, '→ 代表每 100 mL 米酒裡含有 19.5 mL 純酒精！', 24, C.ink, 'start'));
+
+    s += caption(lt, '體積％', '#3a7fc4', [
+      { at: .6, segs: [['酒精幾度']] },
+      { at: 2.0, segs: [['就是'], ['體積%', '#2a5f96', '#dde9f6']] }
+    ]);
+    return s;
+  }},
+
+  // P7 體積％練習 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 紅酒 11%、1000 mL', '裡面含純酒精 ＝ 11% × 1000 ＝ 110 mL', 'soln', .3],
+      ['② 防疫酒精 75%、1000 mL', '75% 消毒效果最好！裡面含純乙醇 ＝ 750 mL', 'soln', 1.6],
+      ['③ 100 mL 水 ＋ 75 mL 酒精', '分母要用「溶液總體積」！75 mL 酒精加水後不是 75%（✘）', 'exc', 2.9],
+    ];
+    let s = '';
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 228;
+      s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', kind === 'exc' ? C.exc : F[kind].col, 4, 22) +
+        pillL(124, y + 50, k1, kind, 22) +
+        T(124, y + 126, v1, 22, kind === 'exc' ? C.exc : C.ink, 'start'));
+    });
+
+    s += caption(lt, '練習', C.exc, [
+      { at: .6, segs: [['75 mL 酒精']] },
+      { at: 2.0, segs: [['加水'], ['不等於', C.exc, C.excL], ['75%']] }
+    ]);
+    return s;
+  }},
+
+  // P8 ppm (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 210, F.ppm.light, F.ppm.col, 4, 24);
+    s += frac(440, 645, '溶質毫克數 (mg)', '溶液公斤數 (kg)', 'ppm', true);
+
+    s += fadeIn(lt, 1.2, card(100, 772, 880, 160, '#fff', F.ppm.col, 4, 24) +
+      pillL(126, 818, '百萬分點 (ppm)', 'ppm', 22) +
+      T(126, 886, `1,000,000 毫克（${ts('1 公斤', F.ppm.txt)}）溶液中所含的${ts('毫克 (mg)', F.ppm.txt)}數`, 24, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.4, card(100, 954, 880, 200, '#fff', F.ppm.col, 3.5, 20) +
+      T(540, 1020, `例子：2 ppm ＝ 每 1 公斤溶液含 ${ts('2 毫克', F.ppm.txt)} 溶質`, 25, C.ink) +
+      T(540, 1096, `牙膏含氟離子 1400 ppm → 每 1,000,000 mg 含 ${ts('1400 mg', F.ppm.txt)}`, 23, F.ppm.txt));
+
+    s += caption(lt, 'ppm', F.ppm.col, [
+      { at: .6, segs: [['每公斤']] },
+      { at: 2.0, segs: [['含幾'], seg('ppm', '毫克', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P9 ppm 練習 2×2 (10s)
+  { dur: 10, f(lt) {
+    const cards = [
+      ['① 豬肉瘦肉精 0.01 ppm', '代表每 1 kg 豬肉不能超過\n0.01 mg 瘦肉精', 'ppm', 100, 540, .3],
+      ['② 草莓農藥殘留 0.03 ppm', '代表每「公斤」草莓含有\n0.03 毫克農藥', 'ppm', 554, 540, 1.3],
+      ['③ 每 1000 g 含 30 mg 苦味劑', '1000 g ＝ 1 kg →\n濃度＝ 30 ppm ✔ (不是 30%！)', 'ok', 100, 888, 2.3],
+      ['④ 游泳池安賽蜜', '濃度 × 池水量 ＝ 安賽蜜量；\n算尿液量還需知道尿液平均濃度', 'soln', 554, 888, 3.3],
+    ];
+    let s = '';
+    cards.forEach(([hd, desc, kind, x, y, at]) => {
+      const [l1, l2] = desc.split('\n');
+      s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', kind === 'ok' ? C.ok : F[kind].col, 4, 24) +
+        pillL(x + 22, y + 54, hd, kind, 20) +
+        card(x + 22, y + 104, 382, 194, kind === 'ok' ? C.okL : F[kind].light, kind === 'ok' ? C.ok : F[kind].col, 3, 18) +
+        T(x + 213, y + 186, l1, 20, C.ink) +
+        T(x + 213, y + 232, l2, 20, kind === 'ok' ? C.ok : F[kind].txt));
+    });
+    s += caption(lt, 'ppm 練習', F.ppm.col, [
+      { at: .6, segs: [['30 mg/kg']] },
+      { at: 2.0, segs: [['＝'], seg('ppm', '30 ppm', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P10 濃度變化 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 360, 676, '#fff', F.soln.col, 4, 24);
+    s += pill(280, 588, '冰塊熔化了！', 'soln', 22);
+    s += `<polygon points="180,680 380,680 356,1020 204,1020" fill="${lt < 2.0 ? '#d99a5b' : '#f2dcc2'}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<rect x="230" y="690" width="44" height="44" rx="6" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<rect x="286" y="704" width="40" height="40" rx="6" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(280, 1080, '冰塊熔化 → 水變多', 23, C.ink) + T(280, 1126, '整杯顏色變淡！', 24, F.soln.txt);
+
+    const cards = [
+      ['① 放久變淡的原因 ✔', '冰塊熔化 → 水（溶劑）變多\n→ 溶質不變，濃度變低！', 'ok', .5],
+      ['② 放回冰箱冷藏能恢復嗎？ ✘', '\n無法恢復原來的濃度！', 'exc', 1.8],
+      ['③ 想調濃或調淡怎麼做？', '太甜 → 加水（濃度變低）\n加熱蒸發水分 → 濃度變大！', 'pct', 3.1],
+    ];
+    cards.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 232, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(484, y, 496, 210, kind === 'ok' ? C.okL : kind === 'exc' ? C.excL : F.pct.light, kind === 'ok' ? C.ok : kind === 'exc' ? C.exc : F.pct.col, 4, 22) +
+        pillL(508, y + 52, k1, kind, 21) +
+        T(508, y + 118, l1, 21, C.ink, 'start') +
+        T(508, y + 162, l2, 21, kind === 'ok' ? C.ok : kind === 'exc' ? C.exc : F.pct.txt, 'start'));
+    });
+
+    s += caption(lt, '濃度變化', F.soln.col, [
+      { at: .6, segs: [['冰塊熔化']] },
+      { at: 2.0, segs: [['濃度'], seg('soln', '變低', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '重量％分母是' + ts('溶液(溶質＋溶劑)', C.exc) + '，\n不是只有水：15 g＋150 g 水 ≠ 10%'],
+      ['陷阱二', '100 mL 水 ＋ 75 mL 酒精 ≠ 75%'],
+      ['陷阱三', 'ppm 是每' + ts('公斤', F.ppm.txt) + '含幾' + ts('毫克', F.ppm.txt) + '，不是每公克'],
+      ['陷阱四', '溶解度 36 g／100 g 水，飽和濃度是 26.5%，' + ts('不是', C.exc) + ' 36%'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 550 + i * 166, [l1, l2] = txt.split('\n');
+      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
+        pillL(122, y + 70, tag, 'exc', 22) +
+        (l2 ? T(246, y + 58, l1, 20, C.ink, 'start') + T(246, y + 96, l2, 20, C.ink, 'start') : T(246, y + 78, l1, 20, C.ink, 'start')));
+    });
+    s += carbDrink(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['分母是']] },
+      { at: 2.0, segs: [['整杯溶液', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', C.ink, 4, 24);
+    s += cups(210, 560, 'all', .8);
+    s += carbDrink(910, 680, .42, 'happy', lt);
+
+    const items = [
+      ['濃度定義', '定量溶液所含溶質的量', 'soln', 100, 824],
+      ['重量％', '溶質質量 ÷ 溶液質量 × 100%', 'pct', 554, 824],
+      ['體積％', '溶質體積 ÷ 溶液體積；酒精度', 'solute', 100, 1020],
+      ['ppm', '每公斤溶液含幾毫克(稀薄溶液)', 'ppm', 554, 1020],
+    ];
+    items.forEach(([k1, v1, kind, x, y], i) => {
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', F[kind].col, 4, 22) +
+        pillL(x + 22, y + 52, k1, kind, 22) +
+        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+    });
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['濃度', F.soln.col], ['重量％', F.pct.col], ['體積％', '#3a7fc4'], ['ppm', F.ppm.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 1, 1, 1, 2, 2, 3, 3, 0, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '全糖和半糖', 76, C.ink);
+    s += text(540, 345, '差在哪？', 76, F.pct.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `全糖和半糖，${ts('差在哪', F.pct.txt)}？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.pct.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國二自然｜2-2 水溶液';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>52 地球發燒，生物會怎樣？</title>
+<style>
+  html,body{margin:0;background:#f7f1e6}
+  #stage{width:1080px;height:1920px;display:block;max-width:100vw;max-height:100vh;margin:auto}
+  body.cards{height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #wrap{position:relative;height:min(100vh,177.78vw);aspect-ratio:9/16}
+  body.cards #stage{width:100%;height:100%;max-width:none;max-height:none}
+  #nav{position:absolute;left:0;right:0;bottom:3.2%;display:flex;align-items:center;justify-content:center;gap:4%}
+  #nav button{font:900 clamp(13px,4.2vw,22px) 'Microsoft JhengHei',sans-serif;border:3px solid #3b2f2a;background:#fff;color:#3b2f2a;border-radius:999px;padding:.45em 1.1em;cursor:pointer;box-shadow:0 3px 0 #3b2f2a}
+  #nav button:active{transform:translateY(2px);box-shadow:0 1px 0 #3b2f2a}
+  #nav button:disabled{opacity:.35;cursor:default}
+  #nav .pg{font:900 clamp(13px,4vw,21px) 'Microsoft JhengHei',sans-serif;color:#3b2f2a;min-width:3.6em;text-align:center}
+  #nav .rp{padding:.45em .7em}
+  #nav [hidden]{display:none}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="chara.js"></script>
+<script>
+// [AI協助 Antigravity] 於 2026-12-07 製作
+/* 52 地球發燒，生物會怎樣？（5-1 生物多樣性，12 頁）— 分鏡見 台詞/52_氣候變遷_分鏡腳本.md */
+const C = {
+  bg: '#f7f1e6', ink: '#3b2f2a', card: '#fffdf8', mute: '#b9ab9c',
+  exc: '#d9534f', excL: '#ffd9d6', ok: '#3e9d5a', okL: '#cdeed9',
+};
+const F = {
+  gas:  { name: '溫室氣體',     col: '#8a7ca8', txt: '#625582', light: '#ebe7f2', body: '#bfb4d6', dark: '#625582' },
+  heat: { name: '升溫',         col: '#d9534f', txt: '#b03a36', light: '#f8dedd', body: '#ec9f9d', dark: '#b03a36' },
+  bio:  { name: '受影響的生物', col: '#e07a2a', txt: '#b05a14', light: '#fbe6d4', body: '#f2b483', dark: '#b05a14' },
+  act:  { name: '減碳行動',     col: '#4a9a5a', txt: '#357a44', light: '#dff0e2', body: '#9fd0a8', dark: '#357a44' },
+};
+const KEYS = ['gas', 'heat', 'bio', 'act'];
+const FONT = 'Microsoft JhengHei, PingFang TC, sans-serif';
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const k = (t, at, d = .4) => ease((t - at) / d);
+const W = s => [...s].reduce((n, ch) => n + (/[A-Z]/.test(ch) ? .74 : /[0-9]/.test(ch) ? .6 : /[₀-₉⁺⁻  ]/.test(ch) ? .3 : ch === '−' ? .66 : /[\x00-\xff]/.test(ch) ? .56 : 1), 0);
+const ts = (s, col) => `<tspan fill="${col}">${s}</tspan>`;
+
+function text(x, y, s, size, fill = C.ink, anchor = 'middle', weight = 900, extra = '') {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="${FONT}" ${extra}>${s}</text>`;
+}
+function caption(lt, label, lcol, lines, y0 = 1360) {
+  const n = lines.length, h = [0, 170, 230, 270][n], size = [0, 62, 58, 52][n], gap = n === 3 ? 72 : 84;
+  let s = `<g opacity="${k(lt, lines[0].at - .1, .3)}"><rect x="100" y="${y0}" width="880" height="${h}" rx="40" fill="#fff" stroke="${C.ink}" stroke-width="6"/>`;
+  const lw = W(label) * 34 + 48;
+  s += `<rect x="130" y="${y0 - 28}" width="${lw}" height="56" rx="28" fill="${lcol}" stroke="${C.ink}" stroke-width="4"/>${text(130 + lw / 2, y0 + 12, label, 34, '#fff')}`;
+  lines.forEach((L, i) => {
+    const total = L.segs.reduce((w, sg) => w + W(sg[0]), 0) * size;
+    let x = 540 - total / 2;
+    const y = y0 + h / 2 + size * .36 + (i - (n - 1) / 2) * gap + 8, p = k(lt, L.at, .35);
+    s += `<g opacity="${p}" transform="translate(0,${(1 - p) * 18})">`;
+    L.segs.forEach(([str, col, mark, at]) => {
+      const w = W(str) * size, on = at == null ? 1 : k(lt, at, .3);
+      if (mark) s += `<rect x="${x - 4}" y="${y - size * .2}" width="${(w + 8) * on}" height="${size * .42}" rx="8" fill="${mark}" opacity=".9"/>`;
+      s += text(x, y, str.replace(/ /g, ' '), size, col && on > .5 ? col : C.ink, 'start');
+      x += w;
+    });
+    s += `</g>`;
+  });
+  return s + '</g>';
+}
+const seg = (key, str, at) => [str, F[key].txt, F[key].light, at];
+const PILL = { neutral: { f: '#fff', s: C.ink, t: C.ink }, exc: { f: C.excL, s: C.exc, t: C.exc }, ok: { f: C.okL, s: C.ok, t: C.ok }, grey: { f: '#ececec', s: '#9a9a9a', t: '#6f6f6f' } };
+KEYS.forEach(kk => PILL[kk] = { f: F[kk].light, s: F[kk].col, t: F[kk].txt });
+const pillW = (str, size) => W(str) * size + size * .9;
+function pill(x, y, str, kind, size = 30) {
+  const st = PILL[kind], w = pillW(str, size);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="${-size * .75}" width="${w}" height="${size * 1.5}" rx="${size * .75}" fill="${st.f}" stroke="${st.s}" stroke-width="${size > 26 ? 5 : 4}"/>${text(0, size * .36, str, size, st.t)}</g>`;
+}
+const pillL = (x, y, str, kind, size = 30) => pill(x + pillW(str, size) / 2, y, str, kind, size);
+const fadeIn = (lt, a, inner) => { const q = k(lt, a, .35); return q > 0 ? `<g opacity="${q}" transform="translate(0,${(1 - q) * 16})">${inner}</g>` : ''; };
+const warnSign = sc => `<g transform="scale(${sc})"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`;
+const popIn = (lt, a, inner, x, y) => { const q = k(lt, a, .28); return q > 0 ? `<g opacity="${q}" transform="translate(${x},${y}) scale(${.6 + .4 * q})">${inner}</g>` : ''; };
+const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const T = text;
+
+function explorer(x, y, s, mood = 'happy', t = 0, sweat = false) {
+  const hat = `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="-64" rx="76" ry="16" fill="#d9b26f" stroke="${C.ink}" stroke-width="6"/>
+    <path d="M-48 -64 c6 -38 90 -38 96 0 z" fill="#c79a52" stroke="${C.ink}" stroke-width="6"/>
+    <rect x="-46" y="-76" width="92" height="12" rx="4" fill="#4a9a5a" stroke="${C.ink}" stroke-width="4"/>
+    <circle cx="52" cy="18" r="22" fill="#d9eefb" stroke="${C.ink}" stroke-width="6"/>
+    <line x1="68" y1="34" x2="86" y2="52" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/>
+    ${sweat ? `<path d="M-46 -32 q-8 14 0 22 q8 -8 0 -22z M-62 -10 q-6 10 0 16 q6 -6 0 -16z" fill="#6ec6ff" stroke="${C.ink}" stroke-width="3"/>` : ''}
+  </g>`;
+  return chara({ ...CAST.cell, x, y, s, mood, t }) + hat;
+}
+
+function earthBlanket(cx, cy, r, thick = .6, temp = .5, tx = 810, ty = 640, th = 220) {
+  const sw = 12 + thick * 22;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${r + sw * .55}" fill="none" stroke="${F.gas.body}" stroke-width="${sw}" stroke-dasharray="18 8" opacity=".75"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#5fa8d3" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<path d="M${cx - r * .5} ${cy - r * .2} q${r * .3} -24 ${r * .6} 10 t${r * .3} ${r * .4} q-${r * .3} 28 -${r * .6} 14 z" fill="#65b874"/>`;
+  // 溫度計
+  const fillH = Math.max(18, temp * (th - 24));
+  s += `<rect x="${tx}" y="${ty}" width="32" height="${th}" rx="16" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<circle cx="${tx + 16}" cy="${ty + th + 10}" r="24" fill="${F.heat.col}" stroke="${C.ink}" stroke-width="4"/>`;
+  s += `<rect x="${tx + 7}" y="${ty + th - fillH}" width="18" height="${fillH + 6}" rx="6" fill="${F.heat.col}"/>`;
+  const critY = ty + th * .35;
+  s += `<line x1="${tx - 16}" y1="${critY}" x2="${tx + 48}" y2="${critY}" stroke="${C.exc}" stroke-width="3" stroke-dasharray="5 4"/>`;
+  s += T(tx + 16, ty - 12, '+2°C', 20, C.exc);
+  return s;
+}
+
+const SCENES = [
+  // P1 封面 (4.5s)
+  { dur: 4.5, f(lt) {
+    let s = card(100, 540, 880, 690, '#fff', C.ink, 5, 34);
+    const tp = .2 + k(lt, .4, 2.4) * .65;
+    s += earthBlanket(500, 830, 120, .8, tp, 760, 675, 250);
+    // 珊瑚插畫
+    const pale = lt > 2.0 ? '#ececec' : F.bio.body;
+    s += card(290, 1020, 420, 110, '#eef7fb', C.ink, 3.5, 18) +
+         `<path d="M440 1118 v-48 m0 24 l-26 -24 m26 14 l26 -24 m-26 34 l-36 -10 m36 16 l36 -10" fill="none" stroke="${pale}" stroke-width="10" stroke-linecap="round"/>` +
+         `<path d="M560 1118 v-42 m0 20 l-20 -20 m20 12 l22 -22" fill="none" stroke="${pale}" stroke-width="9" stroke-linecap="round"/>`;
+    // 小胞拿扇子
+    s += `<g transform="translate(262,1076) rotate(-18)"><path d="M0 0 l-24 -34 a26 26 0 0 1 48 0 z" fill="#ffd24c" stroke="${C.ink}" stroke-width="3.5"/><line x1="0" y1="0" x2="0" y2="16" stroke="${C.ink}" stroke-width="4"/></g>`;
+    s += explorer(190, 1080, .44, 'surprise', lt, true);
+    s += caption(lt, '封面', F.heat.col, [
+      { at: .4, segs: [['地球發燒']] },
+      { at: 1.0, segs: [seg('bio', '生物', 1.0), ['會怎樣？']] }
+    ]);
+    return s;
+  }},
+
+  // P2 溫室氣體 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 276, '#fff', F.gas.col, 4, 24);
+    s += earthBlanket(230, 678, 86, .65, .5, 370, 580, 170);
+    s += T(460, 602, '溫室氣體棉被：包在大氣層中', 24, F.gas.txt, 'start');
+    s += T(460, 650, `西元 ${ts('1750 年', F.heat.txt)}（工業化前）後濃度急劇飆升`, 22, C.ink, 'start');
+    s += T(460, 700, '吸收地表輻射熱：原本保暖 → 現在過度加熱！', 22, C.ink, 'start');
+    s += T(460, 752, '主因：人類大量活動排放', 23, F.gas.txt, 'start');
+
+    s += fadeIn(lt, 1.2, card(100, 838, 426, 260, F.gas.light, F.gas.col, 4, 24) +
+      pillL(124, 884, '① 二氧化碳 (CO₂)', 'gas', 22) +
+      T(124, 944, `• 增加最猛！濃度比工業革命前${ts('上升 31%', F.heat.txt)}`, 21, C.ink, 'start') +
+      T(124, 996, '• 主要來源：燃燒煤炭、石油等化石燃料', 21, C.ink, 'start'));
+
+    s += fadeIn(lt, 2.4, card(554, 838, 426, 260, F.bio.light, F.bio.col, 4, 24) +
+      pillL(578, 884, '② 甲烷 (CH₄)', 'bio', 22) +
+      T(578, 944, `• 暖化威力比二氧化碳${ts('更強', C.exc)}！`, 22, C.ink, 'start') +
+      T(578, 996, '• 主要來源：農業、畜牧業（牛打嗝放屁）、', 20, C.ink, 'start') +
+      T(598, 1034, '垃圾掩埋場', 20, C.ink, 'start'));
+
+    s += fadeIn(lt, 3.6, card(100, 1120, 880, 96, '#fff', C.ink, 4, 22) +
+      T(540, 1178, `重點：溫室氣體主要是二氧化碳和甲烷，主因是${ts('人為活動', F.gas.txt)}！`, 25, C.ink));
+
+    s += caption(lt, '溫室氣體', F.gas.col, [
+      { at: .6, segs: [['二氧化碳＋甲烷']] },
+      { at: 2.0, segs: [['主因是'], seg('gas', '人為活動', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P3 暖化骨牌 (10s)
+  { dur: 10, f(lt) {
+    const dom = [
+      ['① 工業發展', 'gas', .3],
+      ['② 排 CO₂', 'gas', 1.1],
+      ['③ 全球暖化', 'heat', 1.9],
+      ['④ 融冰升溫', 'heat', 2.7],
+      ['⑤ 生態危機', 'bio', 3.5],
+    ];
+    let s = '';
+    dom.forEach(([k1, kind, at], i) => {
+      const x = 100 + i * 180;
+      const ico = i === 0 ? `<rect x="${x + 54}" y="790" width="48" height="54" rx="6" fill="#c4b5a3" stroke="${C.ink}" stroke-width="3"/><rect x="${x + 62}" y="768" width="14" height="24" fill="#8a8a8a" stroke="${C.ink}" stroke-width="2.5"/><circle cx="${x + 74}" cy="752" r="10" fill="#b8b8b8"/>` :
+                  i === 1 ? `<ellipse cx="${x + 78}" cy="806" rx="44" ry="28" fill="#fff" stroke="${F.gas.col}" stroke-width="3"/>${T(x + 78, 814, 'CO₂', 22, F.gas.txt)}` :
+                  i === 2 ? `<rect x="${x + 66}" y="756" width="24" height="82" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="${x + 78}" cy="842" r="18" fill="${F.heat.col}" stroke="${C.ink}" stroke-width="3"/>` :
+                  i === 3 ? `<polygon points="${x + 42},826 ${x + 114},826 ${x + 100},846 ${x + 56},846" fill="#d9eefb" stroke="${C.ink}" stroke-width="3"/><path d="M${x + 42} 854 q18 -8 36 0 t36 0" fill="none" stroke="${F.heat.col}" stroke-width="3"/>` :
+                  `<path d="M${x + 78} 846 v-44 m0 22 l-22 -22 m22 12 l22 -22" fill="none" stroke="#b8b8b8" stroke-width="8" stroke-linecap="round"/>`;
+      s += fadeIn(lt, at, card(x, 600, 156, 410, F[kind].light, F[kind].col, 4, 20) +
+        pill(x + 78, 660, k1, kind, 20) + ico +
+        (i < 4 ? T(x + 168, 800, '→', 24, C.ink) : ''));
+    });
+
+    s += fadeIn(lt, 4.4, card(100, 1054, 880, 162, F.bio.light, F.bio.col, 4, 24) +
+      pillL(126, 1100, '考題關鍵', 'bio', 22) +
+      T(126, 1158, `考題最愛從「源頭（${ts('排碳', F.gas.txt)}）」一路問到「結果（${ts('珊瑚白化、極地融冰', F.bio.txt)}）」！`, 23, C.ink, 'start'));
+
+    s += caption(lt, '暖化骨牌', F.heat.col, [
+      { at: .6, segs: [['排碳 → 升溫']] },
+      { at: 2.2, segs: [['→ '], seg('bio', '珊瑚白化', 2.2)] }
+    ]);
+    return s;
+  }},
+
+  // P4 珊瑚白化 (9s)
+  { dur: 9, f(lt) {
+    let s = card(100, 540, 880, 480, '#fff', F.bio.col, 4, 24);
+    s += pillL(126, 588, '珊瑚為什麼會白化？', 'bio', 24);
+    s += card(126, 636, 250, 260, F.heat.light, F.heat.col, 3.5, 18) +
+         T(251, 720, '① 海水升溫', 25, F.heat.txt) +
+         T(251, 774, '溫室效應使海水變暖', 20, C.ink);
+    // 溫度計小圖＋海浪
+    const tq = k(lt, .3, 1.4), tH = 16 + tq * 40;
+    s += `<path d="M150 868 q12 -8 24 0 t24 0 t24 0 M280 868 q12 -8 24 0 t24 0 t24 0" fill="none" stroke="#5fa8d3" stroke-width="4" stroke-linecap="round"/>` +
+         `<rect x="241" y="798" width="20" height="70" rx="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
+         `<rect x="246" y="${866 - tH}" width="10" height="${tH}" rx="4" fill="${F.heat.col}"/>` +
+         `<circle cx="251" cy="874" r="13" fill="${F.heat.col}" stroke="${C.ink}" stroke-width="3"/>`;
+    s += T(396, 770, '→', 30, C.ink);
+    const coral = (cx, col) => `<path d="M${cx} 888 v-50 m0 24 l-24 -24 m24 14 l24 -24 m-24 34 l-32 -10 m32 16 l32 -10" fill="none" stroke="${C.ink}" stroke-width="13" stroke-linecap="round"/>` +
+      `<path d="M${cx} 888 v-50 m0 24 l-24 -24 m24 14 l24 -24 m-24 34 l-32 -10 m32 16 l32 -10" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
+    // 共生藻小點一顆顆飄走
+    const algae = [[488, 846, 590, 812], [514, 862, 616, 836], [496, 874, 600, 860], [522, 838, 636, 806], [480, 862, 630, 846]];
+    let alg = '';
+    algae.forEach(([x0, y0, x1, y1], j) => {
+      const q = ease(k(lt, 2.0 + j * .45, 1.2));
+      alg += `<circle cx="${x0 + (x1 - x0) * q}" cy="${y0 + (y1 - y0) * q}" r="7" fill="#7cbf5a" stroke="${C.ink}" stroke-width="2"/>`;
+    });
+    s += fadeIn(lt, 1.2, card(416, 636, 250, 260, F.bio.light, F.bio.col, 3.5, 18) +
+         T(541, 720, '② 失去共生藻', 25, F.bio.txt) +
+         T(541, 774, '珊瑚把體內共生藻排出', 20, C.ink) +
+         coral(500, F.bio.body) + alg);
+    s += T(686, 770, '→', 30, C.ink);
+    s += fadeIn(lt, 2.4, card(706, 636, 250, 260, '#ececec', '#8a8a8a', 3.5, 18) +
+         T(831, 720, '③ 珊瑚白化', 25, C.exc) +
+         T(831, 774, '失去養分來源逐漸死亡', 20, C.ink) +
+         coral(831, '#fafafa'));
+
+    s += fadeIn(lt, 3.4, card(100, 1044, 880, 172, F.bio.light, F.bio.col, 4, 24) +
+      T(540, 1114, `骨牌連鎖：珊瑚礁是海洋生物的家 → 珊瑚死亡`, 25, C.ink) +
+      T(540, 1166, `→ 周遭魚群散去，影響${ts('整個海洋生態系', F.bio.txt)}！`, 26, C.ink));
+
+    s += caption(lt, '珊瑚白化', F.bio.col, [
+      { at: .6, segs: [['海水升溫']] },
+      { at: 2.0, segs: [['珊瑚失去'], seg('bio', '共生藻', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P5 氣候異常與生理時鐘 (10s)
+  { dur: 10, f(lt) {
+    const rows = [
+      ['① 熱帶寄生蟲北移', '原本只在熱帶的寄生蟲，因溫度升高擴散到溫帶 → 影響當地原生生態', 'bio', .4],
+      ['② 生理時鐘大亂', '昆蟲化蛹、植物開花時間亂掉；原應 2～3 月開的櫻花，提早在 10 月開！', 'bio', 1.6],
+      ['③ 極端降雨增加', '降雨量變得不穩定 → 大旱、洪水的發生機率都大幅增加', 'heat', 2.8],
+    ];
+    let s = '';
+    rows.forEach(([k1, v1, kind, at], i) => {
+      const y = 540 + i * 184;
+      s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
+        pillL(126, y + 54, k1, kind, 22) +
+        T(126, y + 116, v1, 22, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1094, 880, 122, C.excL, C.exc, 4, 22) +
+      T(540, 1164, `結論：環境${ts('適應力較差', C.exc)}的動植物，將面臨滅絕危機！`, 27, C.ink));
+
+    s += caption(lt, '氣候異常', F.heat.col, [
+      { at: .6, segs: [['生理時鐘亂掉']] },
+      { at: 2.0, segs: [seg('heat', '大旱洪水', 2.0), ['變多']] }
+    ]);
+    return s;
+  }},
+
+  // P6 暖化搬家 (9s)
+  { dur: 9, f(lt) {
+    // 左：往高海拔移動
+    let s = card(100, 540, 426, 420, '#fff', F.heat.col, 4, 24);
+    s += pillL(124, 586, '① 往高海拔移動', 'heat', 22);
+    s += `<polygon points="150,910 313,640 476,910" fill="#d9cbb8" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<line x1="250" y1="750" x2="376" y2="750" stroke="${F.act.col}" stroke-width="4"/>`;
+    s += `<line x1="205" y1="824" x2="421" y2="824" stroke="${F.bio.col}" stroke-width="4"/>`;
+    s += T(313, 628, '往山頂搬！↑', 22, C.exc);
+    s += T(313, 944, '山腳太熱，物種分布帶一格格往上移', 20, C.ink);
+
+    // 右：往高緯度移動
+    s += fadeIn(lt, 1.2, card(554, 540, 426, 420, '#fff', F.heat.col, 4, 24) +
+      pillL(578, 586, '② 往高緯度移動', 'heat', 22) +
+      `<circle cx="767" cy="726" r="82" fill="#eef6fb" stroke="${C.ink}" stroke-width="3.5"/>
+       <line x1="685" y1="726" x2="849" y2="726" stroke="${C.exc}" stroke-width="3" stroke-dasharray="6 4"/>
+       <path d="M767 704 v-38" stroke="${F.heat.col}" stroke-width="6" stroke-linecap="round"/>
+       <polygon points="767,652 755,674 779,674" fill="${F.heat.col}"/>` +
+      T(767, 842, '赤道太熱 → 往兩極(高緯度)', 20, C.ink) +
+      // 北極熊與浮冰
+      `<polygon points="712,906 822,906 808,918 726,918" fill="#d9eefb" stroke="${C.ink}" stroke-width="2.5"/>
+       <ellipse cx="767" cy="892" rx="22" ry="12" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>
+       <circle cx="786" cy="884" r="9" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(767, 944, '北極熊站在越來越小的浮冰上', 20, F.bio.txt));
+
+    // 下：問答卡
+    s += fadeIn(lt, 2.4, card(100, 984, 880, 232, F.heat.light, F.heat.col, 4, 24) +
+      pillL(126, 1030, '考題問答', 'heat', 22) +
+      T(126, 1094, '近年許多生物往更高緯度或更高海拔移動，主要原因是什麼？', 24, C.ink, 'start') +
+      T(126, 1152, `答案：${ts('全球暖化', F.heat.txt)}！地球變熱了，生物只好往較涼爽的地方${ts('避暑', F.heat.txt)}！`, 25, C.ink, 'start'));
+
+    s += caption(lt, '暖化搬家', F.heat.col, [
+      { at: .6, segs: [['往高山、高緯度']] },
+      { at: 2.0, segs: [['是在'], seg('heat', '避暑', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P7 化石燃料 vs 生質能源 (10s)
+  { dur: 10, f(lt) {
+    // 上：化石燃料
+    let s = card(100, 540, 880, 270, '#fff', F.heat.col, 4, 24);
+    s += pillL(126, 586, '古代遺骸工廠：化石燃料', 'heat', 22);
+    s += pill(220, 666, '古動植物遺骸', 'grey', 20) + T(330, 674, '→', 24, C.ink) +
+         pill(440, 666, '極長時間地底作用', 'grey', 20) + T(570, 674, '→', 24, C.ink) +
+         pill(700, 666, '煤炭・石油', 'heat', 22);
+    s += T(540, 742, `大規模開採、蘊藏量快速減少 → ${ts('不可再生能源', C.exc)}（像吃老本）`, 23, C.ink);
+
+    // 下：生質能源
+    s += fadeIn(lt, 1.6, card(100, 834, 880, 290, F.act.light, F.act.col, 4, 24) +
+      pillL(126, 880, '現代有機工廠：生質能源', 'act', 22) +
+      pill(248, 958, '玉米/蔗渣/木屑/沼氣', 'act', 20) + T(384, 966, '→', 24, C.ink) +
+      pill(490, 958, '生物技術轉換', 'act', 20) + T(596, 966, '→', 24, C.ink) +
+      pill(756, 958, '生質酒精・生質柴油', 'act', 20) +
+      T(540, 1038, `和化石燃料相反 → 是${ts('可再生能源', F.act.txt)}（像種搖錢樹，但也需要土地）`, 23, C.ink));
+
+    s += fadeIn(lt, 3.0, card(100, 1144, 880, 72, '#fff', C.ink, 3.5, 18) +
+      T(540, 1190, `記住：化石燃料${ts('不可再生', C.exc)}；生質能源${ts('可再生', F.act.txt)}！`, 24, C.ink));
+
+    s += caption(lt, '化石 vs 生質', F.act.col, [
+      { at: .6, segs: [['化石燃料'], seg('heat', '用完就沒', .6)] },
+      { at: 2.0, segs: [['生質能可再生']] }
+    ]);
+    return s;
+  }},
+
+  // P8 三種能源比較表 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 586, '#fff', C.ink, 4, 24);
+    const cols = [180, 380, 620, 850];
+    s += pill(cols[0], 586, '比較項目', 'neutral', 20) +
+         pill(cols[1], 586, '化石燃料', 'heat', 20) +
+         pill(cols[2], 586, '核能發電', 'gas', 20) +
+         pill(cols[3], 586, '替代能源', 'act', 20);
+    const rows = [
+      ['來源', '古生物遺骸', '放射性元素裂變', '自然再生能源', .4],
+      ['可再生？', '否（將枯竭）', '否', '是', 1.2],
+      ['優點', '技術成熟・普及', '緩解缺電・低碳', '低碳排・可再生', 2.0],
+      ['缺點', '大量碳排(暖化)', '核廢料・安全風險', '間歇性・需大土地', 2.8],
+    ];
+    rows.forEach(([k1, a, b, c, at], i) => {
+      const y = 656 + i * 114;
+      s += fadeIn(lt, at,
+        `<line x1="120" y1="${y - 36}" x2="960" y2="${y - 36}" stroke="#ece4d8" stroke-width="2"/>` +
+        T(cols[0], y + 18, k1, 22, C.ink) +
+        T(cols[1], y + 18, a, 20, i === 3 ? C.exc : C.ink) +
+        T(cols[2], y + 18, b, 20, i === 3 ? C.exc : C.ink) +
+        T(cols[3], y + 18, c, 20, i === 1 || i === 2 ? F.act.txt : C.ink));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1146, 880, 74, C.excL, C.exc, 3.5, 18) +
+      T(540, 1192, '沒有一種能源是完美的！替代能源還有高儲能成本問題', 23, C.exc));
+
+    s += caption(lt, '三種能源', '#e0a820', [
+      { at: .6, segs: [['沒有完美能源']] },
+      { at: 2.0, segs: [['各有'], ['優缺點', C.exc, C.excL]] }
+    ]);
+    return s;
+  }},
+
+  // P9 三大國際協議 (10s)
+  { dur: 10, f(lt) {
+    const pacts = [
+      ['京都議定書（1997 年）', '降低溫室氣體排放，第一個全球減碳協議', '美國未簽約！', 'heat', .3],
+      ['哥本哈根會議（2009 年）', '想把升溫控制在 2°C 內，但無監督強制機制', '成效有限', 'gas', 1.6],
+      ['巴黎氣候協定（2015 年 COP21）', '升溫控制在 2°C 內、全力追求 1.5°C', '有法律約束力', 'act', 2.9],
+    ];
+    let s = '';
+    pacts.forEach(([hd, desc, tag, kind, at], i) => {
+      const y = 540 + i * 194;
+      s += fadeIn(lt, at, card(100, y, 880, 174, '#fff', F[kind].col, 4, 24) +
+        pillL(126, y + 54, hd, kind, 22) +
+        pill(830, y + 54, tag, kind === 'heat' ? 'exc' : kind, 22) +
+        T(126, y + 126, desc, 23, C.ink, 'start'));
+    });
+
+    s += fadeIn(lt, 4.0, card(100, 1134, 880, 82, F.act.light, F.act.col, 3.5, 18) +
+      T(540, 1184, '最新進度：2023 年 COP28 是巴黎協定首次「全球盤點」', 23, F.act.txt));
+
+    s += caption(lt, '三大協議', F.act.col, [
+      { at: .6, segs: [['巴黎協定']] },
+      { at: 2.0, segs: [['控制在 '], seg('act', '2°C', 2.0), [' 內']] }
+    ]);
+    return s;
+  }},
+
+  // P10 2°C 臨界點 (10s)
+  { dur: 10, f(lt) {
+    let s = card(100, 540, 880, 260, '#fff', F.heat.col, 4, 24);
+    s += earthBlanket(230, 670, 86, .9, .78, 360, 594, 150);
+    s += T(440, 608, '地球氣候像精密的超級電腦', 24, C.ink, 'start');
+    s += T(440, 662, `平均升溫超過 ${ts('+2°C', C.exc)}（比工業化前）`, 26, C.ink, 'start');
+    s += T(440, 718, `就會觸發不可逆的${ts('臨界點', C.exc)}！`, 26, C.ink, 'start');
+
+    const res = [
+      ['冰川融化', '海平面上升\n淹沒沿海城市', 'gas', .8],
+      ['極端氣候', '森林大火、\n超級颱風變日常', 'heat', 1.8],
+      ['生態崩潰', '珊瑚礁白化\n大量物種滅絕', 'bio', 2.8],
+    ];
+    res.forEach(([k1, v1, kind, at], i) => {
+      const x = 100 + i * 300, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, at, card(x, 824, 280, 250, F[kind].light, F[kind].col, 4, 22) +
+        pill(x + 140, 878, k1, kind, 24) +
+        T(x + 140, 962, l1, 22, C.ink) +
+        T(x + 140, 1006, l2, 22, F[kind].txt));
+    });
+
+    s += fadeIn(lt, 3.8, card(100, 1098, 880, 118, F.act.light, F.act.col, 4, 22) +
+      T(540, 1146, '「2°C」不是溫度的感覺，而是生態崩潰的臨界點！', 24, C.exc) +
+      T(540, 1190, '多搭大眾運輸，就是幫地球降溫的實際行動', 22, F.act.txt));
+
+    s += caption(lt, '2°C 臨界點', F.heat.col, [
+      { at: .6, segs: [['超過 2°C']] },
+      { at: 2.0, segs: [['生態'], seg('heat', '崩潰', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P11 陷阱 (10s)
+  { dur: 10, f(lt) {
+    let s = '';
+    const rows = [
+      ['陷阱一', '京都＝' + ts('美國沒簽約', C.exc) + '；巴黎＝2°C 內＋有法律約束力'],
+      ['陷阱二', '珊瑚白化是失去' + ts('共生藻', F.bio.txt) + '，不是被漂白水汙染'],
+      ['陷阱三', '生質能是' + ts('可再生', F.act.txt) + '能源，化石燃料' + ts('不可再生', C.exc) + '，別搞反！'],
+    ];
+    rows.forEach(([tag, txt], i) => {
+      const y = 580 + i * 198;
+      s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
+        pillL(124, y + 81, tag, 'exc', 24) +
+        T(250, y + 89, txt, 20, C.ink, 'start'));
+    });
+    s += explorer(924, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.2), 878, 960);
+    s += caption(lt, '陷阱', C.exc, [
+      { at: .6, segs: [['京都：美國'], ['沒簽', C.exc, C.excL]] },
+      { at: 2.0, segs: [['巴黎：'], seg('act', '2°C', 2.0)] }
+    ]);
+    return s;
+  }},
+
+  // P12 總整理 (7s)
+  { dur: 7, f(lt) {
+    let s = card(100, 540, 320, 420, '#fff', C.ink, 4, 24);
+    s += earthBlanket(240, 740, 96, .6, .6, 360, 620, 210);
+
+    const items = [
+      ['暖化', '二氧化碳、甲烷變多（人為活動）', 'gas'],
+      ['影響', '珊瑚白化、櫻花早開、寄生蟲北移\n大旱洪水、生物往高處搬家', 'bio'],
+      ['能源', '化石燃料不可再生；替代能源各有優缺點', 'heat'],
+      ['協議', '京都 1997（美國未簽）→ 哥本哈根 2009\n→ 巴黎 2015（2°C）', 'act'],
+    ];
+    items.forEach(([k1, v1, kind], i) => {
+      const y = 540 + i * 138;
+      const lines = v1.split('\n');
+      s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 120, '#fff', F[kind].col, 4, 20) +
+        pillL(464, y + 60, k1, kind, 20) +
+        (lines.length === 1 ? T(568, y + 68, lines[0], 20, C.ink, 'start') :
+          T(568, y + 48, lines[0], 20, C.ink, 'start') + T(568, y + 84, lines[1], 20, C.ink, 'start')));
+    });
+
+    s += explorer(260, 1090, .48, 'happy', lt);
+
+    s += caption(lt, '總整理', C.ok, [
+      { at: .4, segs: [['收藏起來']] },
+      { at: 1.2, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }
+    ]);
+    return s;
+  }}
+];
+
+let cum = 0; SCENES.forEach(s => { s.at = cum; cum += s.dur; }); const TOTAL = cum;
+
+function header(i) {
+  const chips = [['暖化', F.heat.col], ['影響', F.bio.col], ['能源', '#e0a820'], ['協議', F.act.col], ['陷阱', C.exc]];
+  const chipIdx = [null, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, null][i];
+  let s = '';
+  if (i === 0) {
+    s += text(540, 245, '地球發燒', 76, C.ink);
+    s += text(540, 345, '生物會怎樣？', 76, F.bio.txt);
+    s += dots(i);
+    return s;
+  }
+  s += text(540, 245, `地球發燒，${ts('生物', F.bio.txt)}會怎樣？`, 56, C.ink) + dots(i);
+  const ws = chips.map(([t]) => W(t) * 28 + 44), gap = 14;
+  let x = 540 - (ws.reduce((a, b) => a + b, 0) + gap * (chips.length - 1)) / 2;
+  chips.forEach(([t, col], j) => {
+    const on = chipIdx === j || i === SCENES.length - 1;
+    s += `<rect x="${x}" y="444" width="${ws[j]}" height="52" rx="26" fill="${on ? col : '#fff'}" stroke="${on ? col : C.ink}" stroke-width="4"/><text x="${x + ws[j] / 2}" y="480" text-anchor="middle" font-size="28" font-weight="900" fill="${on ? '#fff' : C.ink}" font-family="${FONT}">${t}</text>`;
+    x += ws[j] + gap;
+  });
+  return s;
+}
+function dots(i) {
+  const n = SCENES.length; let s = '';
+  for (let j = 0; j < n; j++) { const x = 540 + (j - (n - 1) / 2) * 34, on = j === i; s += `<rect x="${x - (on ? 18 : 8)}" y="396" width="${on ? 36 : 16}" height="14" rx="7" fill="${on ? F.heat.col : '#ddd2c3'}"/>`; }
+  return s;
+}
+function legend() {
+  const items = KEYS.map(kk => [F[kk].name, F[kk].col]);
+  const note = '＊顏色只用來分類', ws = items.map(it => W(it[0]) * 26 + 48), total = ws.reduce((a, b) => a + b, 0) + W(note) * 20;
+  let x = 540 - total / 2, s = '';
+  items.forEach(([t, col], j) => { s += `<circle cx="${x + 12}" cy="1279" r="11" fill="${col}" stroke="${C.ink}" stroke-width="3"/>${text(x + 28, 1288, t, 26, C.ink, 'start', 800)}`; x += ws[j]; });
+  return s + text(x, 1286, note, 20, C.mute, 'start', 700);
+}
+const FOOT = '國一自然｜5-1 生物多樣性';
+
+const CARD = new URLSearchParams(location.search).has('cards');
+function render(t, o = {}) {
+  t = Math.max(0, Math.min(TOTAL - 1e-3, t));
+  const i = SCENES.findIndex(sc => t < sc.at + sc.dur), sc = SCENES[i], lt = t - sc.at;
+  const fin = k(lt, 0, .3), fout = 1 - k(lt, sc.dur - .25, .25);
+  let s = `<rect width="1080" height="1920" fill="${C.bg}"/>`;
+  s += header(i);
+  s += `<g opacity="${i === 0 ? fout : Math.min(fin, i === SCENES.length - 1 ? 1 : fout)}" transform="translate(${i === 0 ? 0 : (1 - fin) * 50},0)">${sc.f(lt)}</g>`;
+  if (i > 0) s += legend();
+  if (!CARD) s += text(540, 1700, FOOT, 34, C.mute, 'middle', 700);
+  if (o.badge) s += `<g><rect x="30" y="30" width="480" height="90" rx="24" fill="${C.ink}"/>${text(270, 92, o.badge, 46, '#fff')}</g><rect x="0" y="0" width="1080" height="280" fill="#000" opacity=".05"/><rect x="0" y="1640" width="1080" height="280" fill="#000" opacity=".05"/>`;
+  document.getElementById('stage').innerHTML = s;
+}
+window.render = render; window.TOTAL = TOTAL; window.SCENES = SCENES;
+if (CARD) startCards();
+else if (!navigator.webdriver) { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })(); }
+else render(0);
+
+function startCards() {
+  document.body.classList.add('cards');
+  const st = document.getElementById('stage'), wrap = document.createElement('div');
+  wrap.id = 'wrap'; st.parentNode.insertBefore(wrap, st); wrap.appendChild(st);
+  wrap.insertAdjacentHTML('beforeend', '<div id="nav"><button class="pv" aria-label="上一頁">◀ 上一頁</button><span class="pg"></span><button class="rp" aria-label="重播這頁" title="重播這頁">↻</button><button class="nt" aria-label="看下面的完整重點" hidden>看重點 ↓</button><button class="nx" aria-label="下一頁">下一頁 ▶</button></div>');
+  const $ = q => wrap.querySelector(q);
+  let page = 0, t0 = 0;
+  const hold = i => SCENES[i].dur - (i === SCENES.length - 1 ? .05 : .3);
+  const lt = () => Math.min(hold(page), (performance.now() - t0) / 1000);
+  const go = i => { page = Math.max(0, Math.min(SCENES.length - 1, i)); t0 = performance.now();
+    $('.pg').textContent = (page + 1) + ' / ' + SCENES.length; $('.pv').disabled = page === 0; const last = page === SCENES.length - 1;
+    $('.nx').textContent = last ? '從頭 ↺' : '下一頁 ▶';
+    const inSite = window.parent !== window;
+    $('.nt').hidden = !(last && inSite); $('.rp').hidden = last && inSite; $('.pv').textContent = last && inSite ? '◀' : '◀ 上一頁'; };
+  const next = () => { if (lt() < hold(page) - .05) { t0 = performance.now() - hold(page) * 1000; return; } go(page === SCENES.length - 1 ? 0 : page + 1); };
+  const prev = () => go(page - 1);
+  $('.pv').onclick = e => { e.stopPropagation(); prev(); };
+  $('.nx').onclick = e => { e.stopPropagation(); next(); };
+  $('.rp').onclick = e => { e.stopPropagation(); go(page); };
+  $('.nt').onclick = e => { e.stopPropagation(); parent.postMessage({ reelNotes: true }, '*'); };
+  addEventListener('message', e => { if (e.data && e.data.reelPage) go(e.data.reelPage - 1); });
+  let sx = null;
+  st.addEventListener('pointerdown', e => { sx = e.clientX; });
+  st.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, r = st.getBoundingClientRect(); sx = null;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); return; }
+    (e.clientX - r.left) > r.width / 2 ? next() : prev(); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); if (e.key === 'ArrowLeft') prev(); });
+  go((parseInt(new URLSearchParams(location.search).get('p'), 10) || 1) - 1);
+  (function loop() { render(SCENES[page].at + lt()); requestAnimationFrame(loop); })();
+}
+</script>
+</body></html>
