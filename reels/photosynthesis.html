@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>國一自然 2-3 光合作用全流程解析（9張完整互動圖卡）</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+  :root {
+    --bg-cream: #FDFBF5;
+    --text-dark: #242736;
+    --highlight-yellow: #FDE68A;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background-color: #181A20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 14px;
+  }
+
+  .ig-frame {
+    width: 100%;
+    max-width: 410px;
+    height: 750px;
+    background-color: var(--bg-cream);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 16px 16px;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid #2E3240;
+  }
+
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .main-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text-dark);
+    letter-spacing: -0.5px;
+  }
+
+  .dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 99px;
+    background-color: #D4D4D8;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    width: 16px;
+    background-color: #4F46E5;
+  }
+
+  .stage-container {
+    flex: 1;
+    margin: 10px 0;
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 2px solid #EFECE6;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    padding: 14px 12px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    border: 1.8px solid currentColor;
+    background: #FFF;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  .pill-dark {
+    background: var(--text-dark);
+    color: #FFF;
+    border: none;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  /* 底部橫向可捲動標籤列（支援9張卡片） */
+  .nav-pills {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+
+  .nav-pill {
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 99px;
+    background: #F3F0E8;
+    color: #78756E;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .nav-pill.active {
+    background: #FDE68A;
+    color: var(--text-dark);
+    box-shadow: 0 2px 5px rgba(217, 119, 6, 0.22);
+  }
+
+  /* 加大底部重點解說框，容納更完整細節 */
+  .caption-box {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 12px 14px;
+    border: 2px solid #EFECE6;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    min-height: 138px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .caption-text {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--text-dark);
+  }
+
+  .hl {
+    background: linear-gradient(transparent 55%, var(--highlight-yellow) 55%);
+    padding: 0 2px;
+  }
+
+  .c-blue { color: #2563EB; }
+  .c-green { color: #15803D; }
+  .c-orange { color: #D97706; }
+  .c-pink { color: #E11D48; }
+  .c-purple { color: #7C3AED; }
+
+  /* 動畫關鍵影格 */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.4)); }
+    50% { transform: scale(1.06); filter: drop-shadow(0 0 9px rgba(250, 204, 21, 0.9)); }
+  }
+  @keyframes moveUp {
+    0% { transform: translateY(6px); opacity: 0.5; }
+    50% { transform: translateY(-4px); opacity: 1; }
+    100% { transform: translateY(6px); opacity: 0.5; }
+  }
+  @keyframes moveRight {
+    0% { transform: translateX(-6px); opacity: 0.6; }
+    50% { transform: translateX(6px); opacity: 1; }
+    100% { transform: translateX(-6px); opacity: 0.6; }
+  }
+  @keyframes bubbleUp {
+    0% { transform: translateY(4px) scale(0.92); opacity: 0.6; }
+    50% { transform: translateY(-6px) scale(1.06); opacity: 1; }
+    100% { transform: translateY(4px) scale(0.92); opacity: 0.6; }
+  }
+
+  .anim-float { animation: float 2.5s ease-in-out infinite; }
+  .anim-float-delay { animation: float 2.5s ease-in-out 1.25s infinite; }
+  .anim-spin { animation: spinSlow 14s linear infinite; transform-origin: center; }
+  .anim-pulse { animation: pulseGlow 2.2s ease-in-out infinite; }
+  .anim-move-up { animation: moveUp 2.2s ease-in-out infinite; }
+  .anim-move-r { animation: moveRight 2.2s ease-in-out infinite; }
+  .anim-bubble { animation: bubbleUp 2.2s ease-in-out infinite; }
+
+  .controls {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    background: #2E3240;
+    color: #FFF;
+    border: 1px solid #4B5563;
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { background: #4B5563; }
+  .btn.playing { background: #4F46E5; border-color: #6366F1; }
+
+  .cover-card {
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    border: 2px solid #F3F0E8;
+    width: 94%;
+    margin-top: 12px;
+  }
+  .cover-bar {
+    height: 4px;
+    width: 110px;
+    margin: 10px auto 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #F59E0B, #3B82F6, #10B981);
+  }
+  .split-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+  }
+  .env-card {
+    border-radius: 16px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 2px solid;
+  }
+</style>
+</head>
+<body>
+
+<div class="ig-frame" id="igFrame">
+  <div class="header">
+    <div class="title-row">
+      <div class="main-title" id="topTitle">葉子怎麼自己做養分？</div>
+      <div class="dots" id="dotsContainer"></div>
+    </div>
+  </div>
+
+  <div class="stage-container">
+
+    <!-- Slide 1: 封面總覽 -->
+    <div class="slide active" data-title="葉子怎麼自己做養分？" data-tag="封面" data-cap-title="國一自然｜2-3 光合作用全解析" data-cap-html="植物不像動物會吃東西，而是把葉片當成<span class='c-green hl'>養分小工廠</span>！<br>這組圖卡帶你從<b>原料運輸 ➔ 工廠加工 ➔ 養分去向 ➔ 考試陷阱</b>一步步看懂！">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:0 8px;">
+        <span class="pill" style="color:#4F46E5; font-size:11.5px;">共 9 張完整圖解</span>
+        <svg width="48" height="48" viewBox="0 0 64 64" class="anim-pulse">
+          <circle cx="32" cy="32" r="14" fill="#FDE047" stroke="#D97706" stroke-width="2.5"/>
+          <g stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round">
+            <line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>
+            <line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>
+            <line x1="14" y1="14" x2="18" y2="18"/><line x1="46" y1="46" x2="50" y2="50"/>
+            <line x1="50" y1="14" x2="46" y2="18"/><line x1="14" y1="50" x2="18" y2="46"/>
+          </g>
+          <circle cx="28" cy="31" r="2" fill="#78350F"/><circle cx="36" cy="31" r="2" fill="#78350F"/>
+          <path d="M29 35 Q32 38 35 35" stroke="#78350F" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="cover-card">
+        <div style="font-size:24px; font-weight:900; color:#242736;">葉子怎麼自己做養分？</div>
+        <div style="font-size:14px; font-weight:700; color:#4F46E5; margin-top:6px;">原料運輸 × 加工流程 × 能量轉換</div>
+        <div class="cover-bar"></div>
+      </div>
+
+      <!-- 角色登場 -->
+      <div style="width:100%; background:#F2F7F2; border-radius:18px; padding:12px 6px; display:flex; justify-content:space-around; align-items:flex-end;">
+        <div style="display:flex; flex-direction:column; align-items:center;" class="anim-float">
+          <span class="pill" style="color:#2563EB; font-size:11px; padding:2px 8px; margin-bottom:4px;">水</span>
+          <svg width="44" height="50" viewBox="0 0 50 56">
+            <path d="M25 6 C25 6 10 24 10 35 C10 43.3 16.7 50 25 50 C33.3 50 40 43.3 40 35 C40 24 25 6 25 6 Z" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/>
+            <circle cx="21" cy="34" r="2" fill="#1E3A8A"/><circle cx="29" cy="34" r="2" fill="#1E3A8A"/>
+            <path d="M22 38 Q25 41 28 38" stroke="#1E3A8A" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="20" y1="50" x2="20" y2="54" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="30" y1="50" x2="30" y2="54" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center;" class="anim-float-delay">
+          <span class="pill" style="color:#4B5563; font-size:11px; padding:2px 6px; margin-bottom:4px;">二氧化碳</span>
+          <svg width="48" height="50" viewBox="0 0 56 56">
+            <circle cx="28" cy="30" r="15" fill="#D1D5DB" stroke="#4B5563" stroke-width="2.5"/>
+            <circle cx="11" cy="24" r="6" fill="#E5E7EB" stroke="#4B5563" stroke-width="2"/>
+            <circle cx="45" cy="24" r="6" fill="#E5E7EB" stroke="#4B5563" stroke-width="2"/>
+            <circle cx="24" cy="29" r="2" fill="#1F2937"/><circle cx="32" cy="29" r="2" fill="#1F2937"/>
+            <path d="M25 34 Q28 37 31 34" stroke="#1F2937" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="23" y1="45" x2="23" y2="51" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="33" y1="45" x2="33" y2="51" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center;" class="anim-float">
+          <span class="pill" style="color:#15803D; font-size:11px; padding:2px 8px; margin-bottom:4px;">葉綠體</span>
+          <svg width="64" height="52" viewBox="0 0 74 60">
+            <rect x="10" y="14" width="54" height="36" rx="18" fill="#86EFAC" stroke="#15803D" stroke-width="2.5"/>
+            <rect x="26" y="6" width="22" height="10" rx="3" fill="#FDE047" stroke="#B45309" stroke-width="2"/>
+            <circle cx="31" cy="31" r="2.2" fill="#14532D"/><circle cx="43" cy="31" r="2.2" fill="#14532D"/>
+            <path d="M33 36 Q37 40 41 36" stroke="#14532D" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="28" y1="50" x2="28" y2="56" stroke="#15803D" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="46" y1="50" x2="46" y2="56" stroke="#15803D" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center;" class="anim-float-delay">
+          <span class="pill" style="color:#D97706; font-size:11px; padding:2px 8px; margin-bottom:4px;">葡萄糖</span>
+          <svg width="46" height="50" viewBox="0 0 54 56">
+            <polygon points="27,8 44,18 44,36 27,46 10,36 10,18" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+            <circle cx="23" cy="27" r="2" fill="#78350F"/><circle cx="31" cy="27" r="2" fill="#78350F"/>
+            <path d="M24 31 Q27 34 30 31" stroke="#78350F" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <line x1="22" y1="46" x2="22" y2="52" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="32" y1="46" x2="32" y2="52" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: 步驟一：原料怎麼送進葉子？（雙路線進料） -->
+    <div class="slide" data-title="步驟一：原料怎麼送進葉子？" data-tag="1. 原料進場" data-cap-title="兩大原料的專屬通道" data-cap-html="1. <span class='c-blue hl'>水</span>：由<span class='c-blue'>根部</span>從土壤吸收，經莖與葉脈的<b>木質部</b>往上送。<br>2. <span class='c-purple hl'>二氧化碳</span>：從葉片下表皮的<span class='c-green hl'>氣孔</span>擴散進入葉肉。">
+      <div class="pill" style="color:#2563EB;">兩路進料：水往上爬 ＋ 氣體鑽氣孔</div>
+
+      <svg width="330" height="295" viewBox="0 0 340 300">
+        <!-- 頂部葉片剖面工廠 -->
+        <rect x="35" y="14" width="270" height="82" rx="20" fill="#ECFDF5" stroke="#16A34A" stroke-width="2.5"/>
+        <text x="170" y="38" text-anchor="middle" font-size="13" font-weight="900" fill="#15803D">🍃 葉肉細胞（葉綠體工廠）</text>
+
+        <!-- 葉脈木質部出口 -->
+        <rect x="52" y="52" width="90" height="32" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+        <text x="97" y="72" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1E40AF">葉脈（木質部）</text>
+
+        <!-- 下表皮氣孔入口 -->
+        <rect x="195" y="52" width="95" height="32" rx="10" fill="#F3F4F6" stroke="#4B5563" stroke-width="2"/>
+        <text x="242" y="72" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1F2937">下表皮氣孔</text>
+
+        <!-- 左側路線：根 → 莖 → 葉脈（水） -->
+        <path d="M97 235 L97 92" stroke="#93C5FD" stroke-width="14" stroke-linecap="round"/>
+        <path d="M97 225 L97 98" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 5" class="anim-move-up"/>
+        <polygon points="91,102 97,90 103,102" fill="#2563EB"/>
+
+        <!-- 土壤與根部 -->
+        <path d="M25 245 Q97 235 165 245 L165 288 L25 288 Z" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+        <path d="M97 235 L72 268 M97 235 L97 275 M97 235 L122 268" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+        <text x="97" y="283" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">🌱 根部吸水</text>
+
+        <!-- 水滴角色往上爬 -->
+        <g class="anim-move-up">
+          <circle cx="64" cy="165" r="18" fill="#BFDBFE" stroke="#2563EB" stroke-width="2.2"/>
+          <text x="64" y="170" text-anchor="middle" font-size="12" font-weight="900" fill="#1E3A8A">水</text>
+        </g>
+
+        <!-- 右側路線：空氣 → 氣孔（二氧化碳） -->
+        <path d="M242 215 L242 92" stroke="#6B7280" stroke-width="3" stroke-dasharray="6 5" class="anim-move-up"/>
+        <polygon points="236,102 242,90 248,102" fill="#4B5563"/>
+
+        <!-- 二氧化碳角色 -->
+        <g class="anim-float">
+          <circle cx="242" cy="235" r="24" fill="#E5E7EB" stroke="#4B5563" stroke-width="2.5"/>
+          <text x="242" y="233" text-anchor="middle" font-size="11" font-weight="900" fill="#1F2937">二氧化</text>
+          <text x="242" y="246" text-anchor="middle" font-size="11" font-weight="900" fill="#1F2937">碳</text>
+          <text x="242" y="276" text-anchor="middle" font-size="11" font-weight="900" fill="#4B5563">💨 空氣擴散進入</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Slide 3: 步驟二：葉片內部構造分工 -->
+    <div class="slide" data-title="步驟二：葉片工廠內部構造" data-tag="2. 葉片構造" data-cap-title="葉片各部位的分工合作" data-cap-html="• <span class='c-orange'>角質層</span>：防止水分散失（不透水）。<br>• <span class='c-green hl'>葉肉細胞</span>：葉綠體最多，是光合作用主戰場！<br>• <span class='c-blue'>保衛細胞</span>：半月形，控制<b>氣孔</b>開關（也有葉綠體）。">
+      <div class="pill" style="color:#15803D;">葉片橫切面：誰負責做養分？</div>
+
+      <svg width="330" height="295" viewBox="0 0 340 300">
+        <!-- 角質層 -->
+        <rect x="25" y="16" width="290" height="14" rx="7" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
+        <text x="170" y="27" text-anchor="middle" font-size="10.5" font-weight="900" fill="#854D0E">角質層（防水防散失）</text>
+
+        <!-- 上表皮（無葉綠體） -->
+        <rect x="25" y="34" width="290" height="28" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+        <text x="170" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4B5563">上表皮細胞（透明保護，❌無葉綠體）</text>
+
+        <!-- 葉肉細胞區（主角） -->
+        <rect x="25" y="68" width="190" height="135" rx="14" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
+        <text x="120" y="90" text-anchor="middle" font-size="12.5" font-weight="900" fill="#14532D">葉肉組織（✅主要工廠）</text>
+
+        <!-- 兩個可愛葉綠體在葉肉工作 -->
+        <g class="anim-float">
+          <rect x="44" y="106" width="64" height="40" rx="20" fill="#4ADE80" stroke="#15803D" stroke-width="2.2"/>
+          <circle cx="66" cy="126" r="2.2" fill="#14532D"/><circle cx="86" cy="126" r="2.2" fill="#14532D"/>
+          <path d="M71 131 Q76 135 81 131" stroke="#14532D" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g class="anim-float-delay">
+          <rect x="128" y="135" width="64" height="40" rx="20" fill="#4ADE80" stroke="#15803D" stroke-width="2.2"/>
+          <circle cx="150" cy="155" r="2.2" fill="#14532D"/><circle cx="170" cy="155" r="2.2" fill="#14532D"/>
+          <path d="M155 160 Q160 164 165 160" stroke="#14532D" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+        <text x="120" y="193" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">滿滿葉綠體＋細胞間隙通氣</text>
+
+        <!-- 右側葉脈（維管束） -->
+        <rect x="223" y="68" width="92" height="135" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2.2"/>
+        <text x="269" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#1E40AF">葉脈</text>
+        <rect x="233" y="102" width="72" height="40" rx="8" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.8"/>
+        <text x="269" y="120" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">上：木質部</text>
+        <text x="269" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">送水進來⬆</text>
+
+        <rect x="233" y="150" width="72" height="40" rx="8" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+        <text x="269" y="168" text-anchor="middle" font-size="11" font-weight="900" fill="#92400E">下：韌皮部</text>
+        <text x="269" y="183" text-anchor="middle" font-size="10" font-weight="700" fill="#B45309">送養分出去⬇</text>
+
+        <!-- 下表皮與保衛細胞、氣孔 -->
+        <rect x="25" y="210" width="95" height="32" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+        <text x="72" y="230" text-anchor="middle" font-size="11" font-weight="800" fill="#4B5563">下表皮(無)</text>
+
+        <!-- 半月形保衛細胞圍出氣孔 -->
+        <path d="M148 208 Q128 226 148 244 Q158 226 148 208 Z" fill="#86EFAC" stroke="#15803D" stroke-width="2.2"/>
+        <path d="M192 208 Q212 226 192 244 Q182 226 192 208 Z" fill="#86EFAC" stroke="#15803D" stroke-width="2.2"/>
+        <text x="170" y="230" text-anchor="middle" font-size="11" font-weight="900" fill="#E11D48">氣孔</text>
+        <text x="170" y="264" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803D">✅ 保衛細胞（有葉綠體）</text>
+
+        <rect x="220" y="210" width="95" height="32" rx="6" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
+        <text x="267" y="230" text-anchor="middle" font-size="11" font-weight="800" fill="#4B5563">下表皮(無)</text>
+      </svg>
+    </div>
+
+    <!-- Slide 4: 步驟三：加工第一階段（光能把水拆開！） -->
+    <div class="slide" data-title="步驟三：葉綠體如何加工？(上)" data-tag="3. 拆解水分子" data-cap-title="加工第一階段：光能拆分水" data-cap-html="1. 葉綠體內的<span class='c-green hl'>葉綠素</span>吸收太陽的<span class='c-orange hl'>光能</span>。<br>2. 光能把<span class='c-blue hl'>水</span>拆開：釋出<span class='c-pink hl'>氧氣</span>（從氣孔排出），並把<b>能量</b>存起來準備下一步！">
+      <div class="pill" style="color:#D97706;">工廠第一站：吸收光能 ➔ 拆解水分子</div>
+
+      <svg width="330" height="295" viewBox="0 0 340 300">
+        <!-- 太陽公公發射光能 -->
+        <g class="anim-pulse">
+          <circle cx="70" cy="48" r="24" fill="#FDE047" stroke="#D97706" stroke-width="2.5"/>
+          <text x="70" y="53" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">太陽</text>
+        </g>
+        <path d="M98 62 L145 92" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="5 4" class="anim-move-r"/>
+        <polygon points="142,84 152,96 136,94" fill="#F59E0B"/>
+        <text x="132" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#D97706">☀️ 光能</text>
+
+        <!-- 葉綠體工廠外框 -->
+        <rect x="45" y="96" width="250" height="145" rx="34" fill="#ECFDF5" stroke="#16A34A" stroke-width="3"/>
+        <text x="170" y="120" text-anchor="middle" font-size="13" font-weight="900" fill="#15803D">葉綠體內部（葉綠素吸光）</text>
+
+        <!-- 水分子進入被拆開 -->
+        <g class="anim-float">
+          <path d="M95 142 C95 142 75 166 75 180 C75 191 84 200 95 200 C106 200 115 191 115 180 C115 166 95 142 95 142 Z" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/>
+          <text x="95" y="182" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">水</text>
+        </g>
+
+        <!-- 光能閃電拆分 -->
+        <polygon points="145,148 132,174 146,174 138,198 162,168 148,168" fill="#FACC15" stroke="#B45309" stroke-width="1.8" class="anim-pulse"/>
+
+        <!-- 分成兩路結果 -->
+        <path d="M168 162 L205 145" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M168 184 L205 202" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- 產物A：氧氣排出 -->
+        <g class="anim-bubble">
+          <circle cx="242" cy="142" r="22" fill="#FDA4AF" stroke="#E11D48" stroke-width="2.5"/>
+          <text x="242" y="147" text-anchor="middle" font-size="13" font-weight="900" fill="#881337">氧氣</text>
+        </g>
+        <text x="275" y="114" text-anchor="middle" font-size="11" font-weight="900" fill="#E11D48">從氣孔飛走💨</text>
+
+        <!-- 產物B：能量保留 -->
+        <rect x="206" y="184" width="76" height="36" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+        <text x="244" y="206" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">⚡ 化學能量</text>
+
+        <!-- 底部重點小結 -->
+        <rect x="30" y="252" width="280" height="36" rx="12" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.8"/>
+        <text x="170" y="275" text-anchor="middle" font-size="12.5" font-weight="900" fill="#BE123C">🔑 考題關鍵：氧氣是「水」分解產生的！</text>
+      </svg>
+    </div>
+
+    <!-- Slide 5: 步驟四：加工第二階段（酵素把二氧化碳組裝成葡萄糖！） -->
+    <div class="slide" data-title="步驟四：葉綠體如何加工？(下)" data-tag="4. 組裝葡萄糖" data-cap-title="加工第二階段：酵素組裝養分" data-cap-html="3. 利用剛才存下的<span class='c-orange hl'>能量</span>，葉綠體內的<span class='c-purple hl'>酵素</span>把空氣吸進來的<span class='c-purple'>二氧化碳</span>組裝起來。<br>4. 成功合成植物專屬的能量食物：<span class='c-orange hl'>葡萄糖</span>！">
+      <div class="pill" style="color:#7C3AED;">工廠第二站：能量 ＋ 二氧化碳 ➔ 葡萄糖</div>
+
+      <svg width="330" height="295" viewBox="0 0 340 300">
+        <!-- 葉綠體工廠組裝線 -->
+        <rect x="25" y="20" width="290" height="205" rx="30" fill="#F0FDF4" stroke="#16A34A" stroke-width="3"/>
+        <text x="170" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#15803D">葉綠體組裝線（酵素催化反應）</text>
+
+        <!-- 原料1：剛才存下的能量 -->
+        <g class="anim-pulse">
+          <rect x="44" y="65" width="84" height="44" rx="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+          <text x="86" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">⚡ 化學能量</text>
+        </g>
+
+        <!-- 原料2：二氧化碳 -->
+        <g class="anim-float">
+          <circle cx="86" cy="168" r="26" fill="#E5E7EB" stroke="#4B5563" stroke-width="2.5"/>
+          <text x="86" y="166" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1F2937">二氧化</text>
+          <text x="86" y="180" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1F2937">碳</text>
+        </g>
+
+        <!-- 匯聚箭頭 -->
+        <path d="M134 92 L162 118" stroke="#D97706" stroke-width="2.8" stroke-linecap="round" class="anim-move-r"/>
+        <path d="M120 162 L162 142" stroke="#4B5563" stroke-width="2.8" stroke-linecap="round" class="anim-move-r"/>
+
+        <!-- 中央酵素工具 -->
+        <circle cx="185" cy="130" r="24" fill="#F3E8FF" stroke="#7C3AED" stroke-width="2.5"/>
+        <text x="185" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5B21B6">酵素</text>
+        <text x="185" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="#6D28D9">組裝催化</text>
+
+        <!-- 輸出箭頭 -->
+        <path d="M212 130 L236 130" stroke="#16A34A" stroke-width="3" stroke-linecap="round" class="anim-move-r"/>
+        <polygon points="234,124 244,130 234,136" fill="#16A34A"/>
+
+        <!-- 最終主角產物：葡萄糖 -->
+        <g class="anim-float-delay">
+          <polygon points="276,94 304,110 304,144 276,160 248,144 248,110" fill="#FDE68A" stroke="#D97706" stroke-width="2.8"/>
+          <circle cx="270" cy="124" r="2.2" fill="#78350F"/><circle cx="282" cy="124" r="2.2" fill="#78350F"/>
+          <path d="M272 130 Q276 134 280 130" stroke="#78350F" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <text x="276" y="178" text-anchor="middle" font-size="13" font-weight="900" fill="#B45309">葡萄糖</text>
+        </g>
+
+        <!-- 底部能量轉換公式 -->
+        <rect x="25" y="238" width="290" height="48" rx="14" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+        <text x="170" y="259" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400E">✨ 能量轉換核心概念</text>
+        <text x="170" y="278" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">太陽的光能 ➔ 轉變成葡萄糖裡的「化學能」</text>
+      </svg>
+    </div>
+
+    <!-- Slide 6: 步驟五：總反應式＋葡萄糖去哪裡了？ -->
+    <div class="slide" data-title="步驟五：做出來的養分去哪裡？" data-tag="5. 養分去向" data-cap-title="總反應式與養分的三種用途" data-cap-html="合成的<span class='c-orange hl'>葡萄糖</span>有三條出路：<br>1. 供植物細胞<span class='c-blue'>呼吸作用</span>產生能量。<br>2. 轉換成<span class='c-green hl'>澱粉</span>（存在根莖種子）或脂質、蛋白質儲存。">
+      <div class="pill" style="color:#D97706;">光合作用總反應式 ＆ 養分分配</div>
+
+      <svg width="330" height="295" viewBox="0 0 340 300">
+        <!-- 頂部總反應式橫幅 -->
+        <rect x="16" y="10" width="308" height="62" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="170" y="34" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1E293B">水 ＋ 二氧化碳  <tspan fill="#D97706">──(光能/葉綠體)──▶</tspan></text>
+        <text x="170" y="58" text-anchor="middle" font-size="14.5" font-weight="900" fill="#B45309">葡萄糖（主要養分） ＋ <tspan fill="#E11D48">氧氣（副產物）</tspan></text>
+
+        <!-- 中央葡萄糖出發 -->
+        <g class="anim-float">
+          <rect x="115" y="88" width="110" height="38" rx="19" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+          <text x="170" y="112" text-anchor="middle" font-size="14" font-weight="900" fill="#78350F">🍯 葡萄糖出發</text>
+        </g>
+
+        <!-- 三條分配箭頭 -->
+        <path d="M135 128 L65 162" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M170 128 L170 162" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M205 128 L275 162" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- 去路1：韌皮部運送 -->
+        <rect x="14" y="166" width="96" height="115" rx="14" fill="#EFF6FF" stroke="#3B82F6" stroke-width="2"/>
+        <text x="62" y="190" text-anchor="middle" font-size="12" font-weight="900" fill="#1E40AF">1. 韌皮部運送</text>
+        <text x="62" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">送往根、莖、花</text>
+        <text x="62" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">供細胞呼吸作用</text>
+        <text x="62" y="255" text-anchor="middle" font-size="18">⚡</text>
+        <text x="62" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#2563EB">產生生長能量</text>
+
+        <!-- 去路2：轉變成澱粉 -->
+        <rect x="122" y="166" width="96" height="115" rx="14" fill="#ECFDF5" stroke="#16A34A" stroke-width="2"/>
+        <text x="170" y="190" text-anchor="middle" font-size="12" font-weight="900" fill="#14532D">2. 轉變成澱粉</text>
+        <text x="170" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D">暫存於葉片中</text>
+        <text x="170" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D">或儲存在塊根莖</text>
+        <text x="170" y="255" text-anchor="middle" font-size="18">🥔</text>
+        <text x="170" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#16A34A">馬鈴薯/地瓜</text>
+
+        <!-- 去路3：合成脂質與蛋白質 -->
+        <rect x="230" y="166" width="96" height="115" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+        <text x="278" y="190" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">3. 其他養分</text>
+        <text x="278" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">進一步合成</text>
+        <text x="278" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">脂質、蛋白質</text>
+        <text x="278" y="255" text-anchor="middle" font-size="18">🥜</text>
+        <text x="278" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#D97706">花生/黃豆種子</text>
+      </svg>
+    </div>
+
+    <!-- Slide 7: 考試陷阱一（氧氣從哪裡來？） -->
+    <div class="slide" data-title="葉子怎麼自己做養分？" data-tag="6. 考試陷阱①" data-cap-title="考試陷阱一：氧氣來源" data-cap-html="陷阱一：<span class='c-pink hl'>氧氣</span>來自<span class='c-blue hl'>水</span>，不是來自二氧化碳！<br>二氧化碳的碳和氧是用來組裝成<span class='c-orange'>葡萄糖</span>的喔！">
+      <div style="width:100%; display:flex; justify-content:flex-start;">
+        <span class="pill" style="color:#E11D48; background:#FFF1F2;">⚠️ 考試陷阱一</span>
+      </div>
+
+      <svg width="320" height="270" viewBox="0 0 320 265">
+        <rect x="78" y="18" width="120" height="36" rx="10" fill="#FFF" stroke="#E11D48" stroke-width="2"/>
+        <text x="138" y="41" text-anchor="middle" font-size="15" font-weight="900" fill="#E11D48">我來自水！</text>
+        <line x1="138" y1="54" x2="138" y2="85" stroke="#E11D48" stroke-width="2.5"/>
+
+        <g class="anim-float">
+          <rect x="32" y="88" width="42" height="24" rx="12" fill="#FFF" stroke="#2563EB" stroke-width="2"/>
+          <text x="53" y="104" text-anchor="middle" font-size="13" font-weight="900" fill="#2563EB">水</text>
+          <path d="M53 120 C53 120 33 144 33 158 C33 169 42 178 53 178 C64 178 73 169 73 158 C73 144 53 120 53 120 Z" fill="#93C5FD" stroke="#2563EB" stroke-width="2.5"/>
+          <circle cx="48" cy="156" r="2.2" fill="#1E3A8A"/><circle cx="58" cy="156" r="2.2" fill="#1E3A8A"/>
+          <path d="M49 162 Q53 166 57 162" stroke="#1E3A8A" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <path d="M84 152 L114 152" stroke="#2563EB" stroke-width="3" stroke-linecap="round" class="anim-move-r"/>
+        <polygon points="112,146 122,152 112,158" fill="#2563EB"/>
+
+        <g class="anim-bubble">
+          <circle cx="148" cy="150" r="20" fill="#FDA4AF" stroke="#E11D48" stroke-width="2.5"/>
+          <circle cx="143" cy="148" r="2" fill="#881337"/><circle cx="153" cy="148" r="2" fill="#881337"/>
+          <path d="M145 153 Q148 156 151 153" stroke="#881337" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <rect x="172" y="114" width="52" height="24" rx="12" fill="#FFF" stroke="#E11D48" stroke-width="2"/>
+          <text x="198" y="130" text-anchor="middle" font-size="13" font-weight="900" fill="#E11D48">氧氣</text>
+        </g>
+
+        <g opacity="0.82">
+          <circle cx="265" cy="65" r="18" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2.2"/>
+          <path d="M258 58 L272 72 M272 58 L258 72" stroke="#F43F5E" stroke-width="2.8" stroke-linecap="round"/>
+
+          <rect x="232" y="102" width="66" height="24" rx="12" fill="#FFF" stroke="#6B7280" stroke-width="2"/>
+          <text x="265" y="118" text-anchor="middle" font-size="12" font-weight="900" fill="#4B5563">二氧化碳</text>
+
+          <circle cx="265" cy="154" r="20" fill="#D1D5DB" stroke="#6B7280" stroke-width="2.5"/>
+          <circle cx="243" cy="148" r="6" fill="#D1D5DB" stroke="#6B7280" stroke-width="2"/>
+          <circle cx="287" cy="148" r="6" fill="#D1D5DB" stroke="#6B7280" stroke-width="2"/>
+          <circle cx="260" cy="152" r="2" fill="#374151"/><circle cx="270" cy="152" r="2" fill="#374151"/>
+          <path d="M261 160 Q265 156 269 160" stroke="#374151" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <text x="265" y="194" text-anchor="middle" font-size="11" font-weight="900" fill="#D97706">➔ 變成葡萄糖</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Slide 8: 考試陷阱二（白天 vs 晚上：光合作用與呼吸作用） -->
+    <div class="slide" data-title="葉子怎麼自己做養分？" data-tag="7. 考試陷阱②" data-cap-title="考試陷阱二：進行時間" data-cap-html="陷阱二：<span class='c-green hl'>光合作用</span>只在<span class='c-orange'>有光時</span>進行；<br><span class='c-blue hl'>呼吸作用</span>是<span class='c-orange hl'>全天 24 小時</span>都在進行（晚上植物只排二氧化碳）！">
+      <div class="split-box">
+        <div class="env-card" style="background:#FFFDF5; border-color:#FACC15;">
+          <div style="width:100%; display:flex; justify-content:flex-start;">
+            <svg width="34" height="34" viewBox="0 0 40 40" class="anim-spin">
+              <circle cx="20" cy="20" r="9" fill="#FDE047" stroke="#D97706" stroke-width="2"/>
+              <line x1="20" y1="3" x2="20" y2="7" stroke="#D97706" stroke-width="2"/>
+              <line x1="20" y1="33" x2="20" y2="37" stroke="#D97706" stroke-width="2"/>
+              <line x1="3" y1="20" x2="7" y2="20" stroke="#D97706" stroke-width="2"/>
+              <line x1="33" y1="20" x2="37" y2="20" stroke="#D97706" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="pill" style="color:#15803D; font-size:12px;">光合作用：進行中</span>
+
+          <svg width="110" height="90" viewBox="0 0 120 96" class="anim-float">
+            <ellipse cx="60" cy="48" rx="52" ry="38" fill="#DCFCE7" stroke="#22C55E" stroke-width="2.5"/>
+            <rect x="34" y="34" width="52" height="34" rx="17" fill="#4ADE80" stroke="#15803D" stroke-width="2.5"/>
+            <rect x="48" y="24" width="24" height="10" rx="3" fill="#FACC15" stroke="#B45309" stroke-width="2"/>
+            <path d="M48 48 Q51 44 54 48" stroke="#14532D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M66 48 Q69 44 72 48" stroke="#14532D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M55 54 Q60 59 65 54" stroke="#14532D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </svg>
+
+          <div class="pill" style="color:#B45309; background:#FEF3C7; font-size:11px; padding:4px 8px;">🟡 呼吸作用：全天進行</div>
+        </div>
+
+        <div class="env-card" style="background:#1E293B; border-color:#475569;">
+          <div style="width:100%; display:flex; justify-content:flex-start; align-items:center; gap:6px;">
+            <svg width="32" height="32" viewBox="0 0 36 36">
+              <path d="M22 6 A12 12 0 1 0 30 24 A9 9 0 1 1 22 6 Z" fill="#FDE047"/>
+              <circle cx="28" cy="10" r="1.5" fill="#FFF"/>
+            </svg>
+          </div>
+          <span class="pill" style="color:#E2E8F0; background:#334155; border-color:#64748B; font-size:12px;">光合作用：休息</span>
+
+          <svg width="110" height="90" viewBox="0 0 120 96">
+            <ellipse cx="60" cy="48" rx="52" ry="38" fill="#14532D" stroke="#22C55E" stroke-width="2"/>
+            <rect x="34" y="34" width="52" height="34" rx="17" fill="#16A34A" stroke="#052E16" stroke-width="2.5"/>
+            <rect x="48" y="24" width="24" height="10" rx="3" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+            <path d="M48 49 Q51 52 54 49" stroke="#052E16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M66 49 Q69 52 72 49" stroke="#052E16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="88" cy="24" r="9" fill="#94A3B8" opacity="0.6" class="anim-bubble"/>
+          </svg>
+
+          <div class="pill" style="color:#B45309; background:#FEF3C7; font-size:11px; padding:4px 8px;">🟡 呼吸作用：全天進行</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 9: 實驗驗證（鋁箔遮光＋酒精隔水加熱＋碘液檢測） -->
+    <div class="slide" data-title="葉子怎麼自己做養分？" data-tag="8. 實驗驗證" data-cap-title="實驗：光照與澱粉檢測" data-cap-html="1. <b>沸水</b>軟化角質層 ➔ <b>酒精隔水加熱</b>溶出葉綠素。<br>2. 滴<span class='c-purple hl'>碘液</span>：<span class='c-green'>照光處變藍黑色</span>（有澱粉）；<span class='c-orange'>鋁箔遮光處維持黃褐色</span>！">
+      <div class="pill" style="color:#7C3AED;">實驗四步驟：遮光 ➔ 沸水 ➔ 酒精脫色 ➔ 碘液</div>
+
+      <svg width="320" height="270" viewBox="0 0 320 265">
+        <text x="80" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#374151">1. 包鋁箔照光</text>
+        <path d="M35 115 Q75 40 130 65 Q115 155 55 155 Q35 145 35 115 Z" fill="#4ADE80" stroke="#15803D" stroke-width="2.5"/>
+        <rect x="64" y="65" width="34" height="76" rx="4" fill="#9CA3AF" stroke="#4B5563" stroke-width="2" transform="rotate(-12 80 100)"/>
+        <text x="82" y="106" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF" transform="rotate(-12 80 100)">鋁箔</text>
+
+        <g class="anim-move-r">
+          <path d="M142 105 L174 105" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="172,99 182,105 172,111" fill="#7C3AED"/>
+          <text x="160" y="92" text-anchor="middle" font-size="11" font-weight="900" fill="#7C3AED">滴碘液</text>
+        </g>
+
+        <text x="240" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#374151">2. 碘液檢測結果</text>
+        <path d="M195 115 Q235 40 290 65 Q275 155 215 155 Q195 145 195 115 Z" fill="#312E81" stroke="#1E1B4B" stroke-width="2.5"/>
+        <rect x="224" y="65" width="34" height="76" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2" transform="rotate(-12 240 100)"/>
+        <text x="242" y="106" text-anchor="middle" font-size="10" font-weight="900" fill="#92400E" transform="rotate(-12 240 100)">黃褐色</text>
+
+        <rect x="16" y="176" width="288" height="72" rx="14" fill="#F3ECFA" stroke="#C4B5FD" stroke-width="1.8"/>
+        <text x="160" y="198" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">💡 必考實驗細節</text>
+        <text x="160" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">• 沸水：破壞角質層，讓碘液容易滲入</text>
+        <text x="160" y="237" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">• 酒精隔水加熱：溶出葉綠素（避免酒精燃燒）</text>
+      </svg>
+    </div>
+
+  </div>
+
+  <!-- 底部導覽小標籤列 -->
+  <div class="nav-pills" id="navPillsContainer"></div>
+
+  <!-- 底部重點字幕框 -->
+  <div class="caption-box">
+    <div><span class="pill-dark" id="capBadge">國一自然｜2-3 光合作用</span></div>
+    <div class="caption-text" id="capContent"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" onclick="prevSlide()">◀ 上一頁</button>
+  <button class="btn" id="autoBtn" onclick="toggleAutoPlay()">▶ 自動播放動畫（錄影用）</button>
+  <button class="btn" onclick="nextSlide()">下一頁 ▶</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dotsContainer');
+  const navPillsContainer = document.getElementById('navPillsContainer');
+  const topTitle = document.getElementById('topTitle');
+  const capBadge = document.getElementById('capBadge');
+  const capContent = document.getElementById('capContent');
+  const autoBtn = document.getElementById('autoBtn');
+
+  let currentIndex = 0;
+  let autoTimer = null;
+
+  slides.forEach((slide, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (idx === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(idx);
+    dotsContainer.appendChild(dot);
+
+    const pill = document.createElement('div');
+    pill.className = 'nav-pill' + (idx === 0 ? ' active' : '');
+    pill.textContent = slide.dataset.tag;
+    pill.onclick = () => goToSlide(idx);
+    navPillsContainer.appendChild(pill);
+  });
+
+  const dots = document.querySelectorAll('.dot');
+  const navPills = document.querySelectorAll('.nav-pill');
+
+  function goToSlide(index) {
+    slides[currentIndex].classList.remove('active');
+    dots[currentIndex].classList.remove('active');
+    navPills[currentIndex].classList.remove('active');
+
+    currentIndex = (index + slides.length) % slides.length;
+
+    const activeSlide = slides[currentIndex];
+    activeSlide.classList.add('active');
+    dots[currentIndex].classList.add('active');
+    navPills[currentIndex].classList.add('active');
+
+    // 自動將選中的標籤捲動到可視範圍
+    navPills[currentIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+    topTitle.textContent = activeSlide.dataset.title;
+    capBadge.textContent = activeSlide.dataset.capTitle;
+    capContent.innerHTML = activeSlide.dataset.capHtml;
+  }
+
+  function nextSlide() {
+    goToSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    goToSlide(currentIndex - 1);
+  }
+
+  function toggleAutoPlay() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      autoBtn.textContent = '▶ 自動播放動畫（錄影用）';
+      autoBtn.classList.remove('playing');
+    } else {
+      autoBtn.textContent = '⏸ 停止自動播放（每 5 秒換頁）';
+      autoBtn.classList.add('playing');
+      autoTimer = setInterval(() => {
+        nextSlide();
+      }, 5000);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  let touchStartX = 0;
+  const igFrame = document.getElementById('igFrame');
+  igFrame.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+  igFrame.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (diff < -40) nextSlide();
+    if (diff > 40) prevSlide();
+  });
+
+  goToSlide(0);
+</script>
+<style id="reel-adapt">
+html,body{background:#f7f1e6!important;margin:0!important;padding:0!important;min-height:0!important;height:100%;overflow:hidden}
+body{display:block!important}.controls{display:none!important}
+.ig-frame{position:absolute;left:50%;top:50%;width:410px!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform-origin:center center}
+</style>
+<script>
+(function(){
+  var fr=document.getElementById('igFrame');
+  function fit(){var k=Math.min(innerWidth/410,innerHeight/750);fr.style.transform='translate(-50%,-50%) scale('+k+')';}
+  addEventListener('resize',fit);fit();
+  fr.addEventListener('click',function(e){
+    if(e.target.closest('.dot,.nav-pill,.dots,.nav-pills,a,button'))return;
+    var r=fr.getBoundingClientRect();(e.clientX-r.left>r.width*0.4)?nextSlide():prevSlide();
+  });
+  var p=+(new URLSearchParams(location.search).get('p')||0);if(p>0)goToSlide(p-1);
+  addEventListener('message',function(e){if(e.data&&e.data.reelPage)goToSlide(e.data.reelPage-1);});
+})();
+</script></body>
+</html>
