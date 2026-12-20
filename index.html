@@ -485,6 +485,13 @@ footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:36px;let
 #secChips .chip.qunit{flex-basis:100%;justify-content:flex-start;font-weight:800;margin-top:6px}
 #secChips{flex-wrap:wrap}
 </style>
+<style id="contrast-fix">
+/* 深色主題對比修正（2026-12-20）：白底附圖維持淺色配色、深底文字提亮 */
+:is(.lpane,.qf,.qfo,.sres,#wbox,#qlist) svg:not(.fig svg):not(svg svg):not(button svg:not(.qfo svg)){background:#fff;border-radius:6px;color:#1e293b}
+.st-opt-k{color:var(--brand)}
+.lpane .ovline{color:color-mix(in srgb,var(--sub,var(--brand)) 50%,var(--ink))}
+.mtab td.ct>span{color:var(--muted)!important}
+</style>
 </head>
 <body>
 <header class="app-topbar">
