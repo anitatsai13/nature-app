@@ -3,7 +3,7 @@ window.SHUATI_MANIFESTS["b6"] = {
   "bookId": "b6",
   "bookTitle": "國三下學期（第 6 冊・理化地科）",
   "shortTitle": "國三下（6冊）",
-  "totalQuestions": 1258,
+  "totalQuestions": 1358,
   "categories": [
     {
       "id": "bank",
@@ -39,6 +39,11 @@ window.SHUATI_MANIFESTS["b6"] = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -48,33 +53,33 @@ window.SHUATI_MANIFESTS["b6"] = {
       "title": "電流的熱效應與化學效應",
       "category": "理化",
       "icon": "⚡",
-      "total": 377,
+      "total": 408,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 電流的熱效應與電能",
-          "count": 86
+          "count": 96
         },
         {
           "code": "01-02",
           "name": "1-2 電與生活",
-          "count": 120
+          "count": 126
         },
         {
           "code": "01-03",
           "name": "1-3 電池",
-          "count": 87
+          "count": 93
         },
         {
           "code": "01-04",
           "name": "1-4 電流的化學效應",
-          "count": 84
+          "count": 93
         }
       ],
       "diffs": {
-        "易": 147,
-        "中": 181,
-        "難": 49
+        "中": 195,
+        "難": 56,
+        "易": 157
       },
       "sources": {
         "literacy": 34,
@@ -83,7 +88,8 @@ window.SHUATI_MANIFESTS["b6"] = {
         "quiz": 15,
         "classic": 41,
         "sheet": 31,
-        "kbook": 43
+        "kbook": 43,
+        "cap": 31
       }
     },
     {
@@ -92,33 +98,33 @@ window.SHUATI_MANIFESTS["b6"] = {
       "title": "電磁現象",
       "category": "理化",
       "icon": "🧲",
-      "total": 380,
+      "total": 391,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 磁鐵與磁場",
-          "count": 92
+          "count": 94
         },
         {
           "code": "02-02",
           "name": "2-2 電流的磁效應",
-          "count": 153
+          "count": 158
         },
         {
           "code": "02-03",
           "name": "2-3 電流與磁場的交互作用",
-          "count": 70
+          "count": 72
         },
         {
           "code": "02-04",
           "name": "2-4 電磁感應",
-          "count": 65
+          "count": 67
         }
       ],
       "diffs": {
-        "易": 120,
-        "中": 225,
-        "難": 35
+        "中": 232,
+        "易": 122,
+        "難": 37
       },
       "sources": {
         "literacy": 23,
@@ -127,7 +133,8 @@ window.SHUATI_MANIFESTS["b6"] = {
         "quiz": 22,
         "sheet": 28,
         "kbook": 40,
-        "classic": 22
+        "classic": 22,
+        "cap": 11
       }
     },
     {
@@ -136,33 +143,33 @@ window.SHUATI_MANIFESTS["b6"] = {
       "title": "大氣與天氣變化",
       "category": "地科",
       "icon": "🌦️",
-      "total": 381,
+      "total": 430,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 大氣的組成和結構",
-          "count": 89
+          "count": 102
         },
         {
           "code": "03-02",
           "name": "3-2 天氣變化",
-          "count": 82
+          "count": 96
         },
         {
           "code": "03-03",
           "name": "3-3 氣團和鋒面",
-          "count": 103
+          "count": 118
         },
         {
           "code": "03-04",
           "name": "3-4 臺灣的氣象災害",
-          "count": 107
+          "count": 114
         }
       ],
       "diffs": {
-        "易": 135,
-        "中": 216,
-        "難": 30
+        "難": 30,
+        "中": 240,
+        "易": 160
       },
       "sources": {
         "literacy": 49,
@@ -170,7 +177,8 @@ window.SHUATI_MANIFESTS["b6"] = {
         "bank": 231,
         "quiz": 13,
         "sheet": 31,
-        "kbook": 29
+        "kbook": 29,
+        "cap": 49
       }
     },
     {
@@ -179,23 +187,23 @@ window.SHUATI_MANIFESTS["b6"] = {
       "title": "全球氣候變遷",
       "category": "地科",
       "icon": "🌍",
-      "total": 120,
+      "total": 129,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 海洋與大氣的交互作用",
-          "count": 48
+          "count": 52
         },
         {
           "code": "04-02",
           "name": "4-2 溫室效應與全球暖化",
-          "count": 72
+          "count": 77
         }
       ],
       "diffs": {
-        "易": 41,
-        "中": 64,
-        "難": 15
+        "中": 70,
+        "難": 16,
+        "易": 43
       },
       "sources": {
         "workbook": 9,
@@ -203,7 +211,8 @@ window.SHUATI_MANIFESTS["b6"] = {
         "bank": 63,
         "quiz": 2,
         "sheet": 15,
-        "kbook": 13
+        "kbook": 13,
+        "cap": 9
       }
     }
   ],

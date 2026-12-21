@@ -1,7 +1,7 @@
 window.SHUATI_MANIFEST_B5 = {
   "bookId": "b5",
   "bookTitle": "國三上學期（第 5 冊）",
-  "totalQuestions": 2888,
+  "totalQuestions": 3091,
   "categories": [
     {
       "id": "bank",
@@ -37,6 +37,11 @@ window.SHUATI_MANIFEST_B5 = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -46,33 +51,33 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "直線運動",
       "category": "理化",
       "icon": "⏱️",
-      "total": 449,
+      "total": 465,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 時間的測量",
-          "count": 91
+          "count": 92
         },
         {
           "code": "01-02",
           "name": "1-2 位移與路徑長",
-          "count": 85
+          "count": 88
         },
         {
           "code": "01-03",
           "name": "1-3 速率與速度",
-          "count": 129
+          "count": 136
         },
         {
           "code": "01-04",
           "name": "1-4 加速度與等加速度運動",
-          "count": 144
+          "count": 149
         }
       ],
       "diffs": {
-        "易": 156,
-        "中": 223,
-        "難": 70
+        "中": 234,
+        "易": 158,
+        "難": 73
       },
       "sources": {
         "bank": 299,
@@ -81,7 +86,8 @@ window.SHUATI_MANIFEST_B5 = {
         "quiz": 24,
         "classic": 19,
         "sheet": 34,
-        "kbook": 34
+        "kbook": 34,
+        "cap": 16
       }
     },
     {
@@ -90,33 +96,33 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "力與運動",
       "category": "理化",
       "icon": "🚀",
-      "total": 354,
+      "total": 377,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 牛頓第一運動定律",
-          "count": 89
+          "count": 93
         },
         {
           "code": "02-02",
           "name": "2-2 牛頓第二運動定律",
-          "count": 85
+          "count": 94
         },
         {
           "code": "02-03",
           "name": "2-3 牛頓第三運動定律",
-          "count": 94
+          "count": 97
         },
         {
           "code": "02-04",
           "name": "2-4 圓周運動與萬有引力",
-          "count": 86
+          "count": 93
         }
       ],
       "diffs": {
-        "易": 141,
-        "中": 171,
-        "難": 42
+        "易": 146,
+        "中": 187,
+        "難": 44
       },
       "sources": {
         "bank": 206,
@@ -125,7 +131,8 @@ window.SHUATI_MANIFEST_B5 = {
         "sheet": 36,
         "quiz": 20,
         "classic": 14,
-        "kbook": 36
+        "kbook": 36,
+        "cap": 23
       }
     },
     {
@@ -134,32 +141,32 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "功與能",
       "category": "理化",
       "icon": "⚙️",
-      "total": 564,
+      "total": 587,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 功與功率",
-          "count": 94
+          "count": 97
         },
         {
           "code": "03-02",
           "name": "3-2 動能、位能與能量守恆",
-          "count": 182
+          "count": 190
         },
         {
           "code": "03-03",
           "name": "3-3 槓桿原理與靜力平衡",
-          "count": 170
+          "count": 179
         },
         {
           "code": "03-04",
           "name": "3-4 簡單機械",
-          "count": 118
+          "count": 121
         }
       ],
       "diffs": {
-        "易": 165,
-        "中": 278,
+        "易": 171,
+        "中": 295,
         "難": 121
       },
       "sources": {
@@ -169,7 +176,8 @@ window.SHUATI_MANIFEST_B5 = {
         "quiz": 24,
         "sheet": 62,
         "kbook": 38,
-        "classic": 55
+        "classic": 55,
+        "cap": 23
       }
     },
     {
@@ -178,17 +186,17 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "基本的靜電現象與電路",
       "category": "理化",
       "icon": "⚡",
-      "total": 418,
+      "total": 434,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 靜電現象",
-          "count": 144
+          "count": 149
         },
         {
           "code": "04-02",
           "name": "4-2 電流",
-          "count": 77
+          "count": 86
         },
         {
           "code": "04-03",
@@ -198,12 +206,12 @@ window.SHUATI_MANIFEST_B5 = {
         {
           "code": "04-04",
           "name": "4-4 電阻與歐姆定律",
-          "count": 121
+          "count": 123
         }
       ],
       "diffs": {
-        "易": 157,
-        "中": 208,
+        "中": 219,
+        "易": 162,
         "難": 53
       },
       "sources": {
@@ -213,7 +221,8 @@ window.SHUATI_MANIFEST_B5 = {
         "quiz": 23,
         "sheet": 30,
         "kbook": 39,
-        "classic": 34
+        "classic": 34,
+        "cap": 16
       }
     },
     {
@@ -222,22 +231,22 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "能源",
       "category": "跨科",
       "icon": "🌱",
-      "total": 110,
+      "total": 119,
       "subSections": [
         {
           "code": "09-01",
           "name": "跨科-1 認識能源",
-          "count": 55
+          "count": 57
         },
         {
           "code": "09-02",
           "name": "跨科-2 能源的發展與應用",
-          "count": 55
+          "count": 62
         }
       ],
       "diffs": {
-        "易": 55,
-        "中": 54,
+        "中": 62,
+        "易": 56,
         "難": 1
       },
       "sources": {
@@ -246,7 +255,8 @@ window.SHUATI_MANIFEST_B5 = {
         "literacy": 7,
         "sheet": 10,
         "quiz": 5,
-        "kbook": 11
+        "kbook": 11,
+        "cap": 9
       }
     },
     {
@@ -255,28 +265,28 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "水與陸地",
       "category": "地科",
       "icon": "⛰️",
-      "total": 284,
+      "total": 291,
       "subSections": [
         {
           "code": "05-01",
           "name": "5-1 地球上的水",
-          "count": 88
+          "count": 90
         },
         {
           "code": "05-02",
           "name": "5-2 地貌的改變與平衡",
-          "count": 89
+          "count": 93
         },
         {
           "code": "05-03",
           "name": "5-3 地球上的岩石",
-          "count": 107
+          "count": 108
         }
       ],
       "diffs": {
-        "易": 106,
-        "中": 154,
-        "難": 24
+        "中": 155,
+        "難": 24,
+        "易": 112
       },
       "sources": {
         "bank": 183,
@@ -284,7 +294,8 @@ window.SHUATI_MANIFEST_B5 = {
         "literacy": 19,
         "sheet": 27,
         "quiz": 7,
-        "kbook": 20
+        "kbook": 20,
+        "cap": 7
       }
     },
     {
@@ -293,28 +304,28 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "板塊運動與地球歷史",
       "category": "地科",
       "icon": "🌋",
-      "total": 369,
+      "total": 419,
       "subSections": [
         {
           "code": "06-01",
           "name": "6-1 地球構造與板塊運動",
-          "count": 139
+          "count": 152
         },
         {
           "code": "06-02",
           "name": "6-2 岩層記錄的地球歷史",
-          "count": 120
+          "count": 142
         },
         {
           "code": "06-03",
           "name": "6-3 臺灣的板塊和地震",
-          "count": 110
+          "count": 125
         }
       ],
       "diffs": {
-        "易": 110,
-        "中": 227,
-        "難": 32
+        "中": 254,
+        "易": 123,
+        "難": 42
       },
       "sources": {
         "bank": 211,
@@ -323,7 +334,8 @@ window.SHUATI_MANIFEST_B5 = {
         "quiz": 25,
         "sheet": 26,
         "classic": 11,
-        "kbook": 30
+        "kbook": 30,
+        "cap": 50
       }
     },
     {
@@ -332,28 +344,28 @@ window.SHUATI_MANIFEST_B5 = {
       "title": "運動中的天體",
       "category": "地科",
       "icon": "🪐",
-      "total": 340,
+      "total": 399,
       "subSections": [
         {
           "code": "07-01",
           "name": "7-1 我們的宇宙",
-          "count": 122
+          "count": 133
         },
         {
           "code": "07-02",
           "name": "7-2 轉動的地球",
-          "count": 111
+          "count": 131
         },
         {
           "code": "07-03",
           "name": "7-3 日地月相對運動",
-          "count": 107
+          "count": 135
         }
       ],
       "diffs": {
-        "易": 110,
-        "中": 209,
-        "難": 21
+        "中": 239,
+        "易": 124,
+        "難": 36
       },
       "sources": {
         "bank": 201,
@@ -361,7 +373,8 @@ window.SHUATI_MANIFEST_B5 = {
         "literacy": 30,
         "quiz": 23,
         "sheet": 33,
-        "kbook": 33
+        "kbook": 33,
+        "cap": 59
       }
     }
   ],

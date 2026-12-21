@@ -3,7 +3,7 @@ window.SHUATI_MANIFESTS["b4"] = {
   "bookId": "b4",
   "bookTitle": "國二下學期（第 4 冊・理化）",
   "shortTitle": "國二下（4冊）",
-  "totalQuestions": 1948,
+  "totalQuestions": 2089,
   "categories": [
     {
       "id": "bank",
@@ -39,6 +39,11 @@ window.SHUATI_MANIFESTS["b4"] = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -48,23 +53,23 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "化學反應",
       "category": "理化",
       "icon": "⚗️",
-      "total": 232,
+      "total": 249,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 質量守恆",
-          "count": 83
+          "count": 87
         },
         {
           "code": "01-02",
           "name": "1-2 化學反應的微觀世界",
-          "count": 149
+          "count": 162
         }
       ],
       "diffs": {
-        "易": 76,
-        "中": 103,
-        "難": 53
+        "中": 114,
+        "易": 80,
+        "難": 55
       },
       "sources": {
         "bank": 148,
@@ -73,7 +78,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "quiz": 13,
         "kbook": 17,
         "sheet": 15,
-        "classic": 21
+        "classic": 21,
+        "cap": 17
       }
     },
     {
@@ -82,23 +88,23 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "氧化還原反應",
       "category": "理化",
       "icon": "🔥",
-      "total": 192,
+      "total": 205,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 氧化反應",
-          "count": 83
+          "count": 86
         },
         {
           "code": "02-02",
           "name": "2-2 氧化與還原反應",
-          "count": 109
+          "count": 119
         }
       ],
       "diffs": {
-        "易": 65,
-        "中": 114,
-        "難": 13
+        "中": 123,
+        "易": 68,
+        "難": 14
       },
       "sources": {
         "literacy": 4,
@@ -107,7 +113,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "quiz": 11,
         "kbook": 15,
         "sheet": 15,
-        "classic": 26
+        "classic": 26,
+        "cap": 13
       }
     },
     {
@@ -116,33 +123,33 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "電解質及酸鹼鹽",
       "category": "理化",
       "icon": "🧪",
-      "total": 428,
+      "total": 463,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 認識電解質",
-          "count": 136
+          "count": 148
         },
         {
           "code": "03-02",
           "name": "3-2 常見的酸、鹼性物質",
-          "count": 100
+          "count": 105
         },
         {
           "code": "03-03",
           "name": "3-3 水溶液的酸鹼性",
-          "count": 79
+          "count": 91
         },
         {
           "code": "03-04",
           "name": "3-4 酸鹼中和",
-          "count": 113
+          "count": 119
         }
       ],
       "diffs": {
-        "易": 179,
-        "中": 220,
-        "難": 29
+        "中": 236,
+        "易": 192,
+        "難": 35
       },
       "sources": {
         "literacy": 50,
@@ -151,7 +158,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "quiz": 27,
         "classic": 58,
         "kbook": 37,
-        "sheet": 33
+        "sheet": 33,
+        "cap": 35
       }
     },
     {
@@ -160,22 +168,22 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "反應速率與平衡",
       "category": "理化",
       "icon": "⏱️",
-      "total": 245,
+      "total": 258,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 反應速率",
-          "count": 127
+          "count": 138
         },
         {
           "code": "04-02",
           "name": "4-2 可逆反應與平衡",
-          "count": 118
+          "count": 120
         }
       ],
       "diffs": {
-        "易": 87,
-        "中": 136,
+        "易": 91,
+        "中": 145,
         "難": 22
       },
       "sources": {
@@ -184,7 +192,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "workbook": 19,
         "quiz": 36,
         "kbook": 13,
-        "sheet": 15
+        "sheet": 15,
+        "cap": 13
       }
     },
     {
@@ -193,33 +202,33 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "有機化合物",
       "category": "理化",
       "icon": "🧴",
-      "total": 314,
+      "total": 344,
       "subSections": [
         {
           "code": "05-01",
           "name": "5-1 認識有機化合物",
-          "count": 85
+          "count": 91
         },
         {
           "code": "05-02",
           "name": "5-2 常見的有機化合物",
-          "count": 84
+          "count": 96
         },
         {
           "code": "05-03",
           "name": "5-3 肥皂與清潔劑",
-          "count": 67
+          "count": 72
         },
         {
           "code": "05-04",
           "name": "5-4 生活中的有機聚合物",
-          "count": 78
+          "count": 85
         }
       ],
       "diffs": {
-        "易": 140,
-        "中": 150,
-        "難": 24
+        "易": 153,
+        "難": 27,
+        "中": 164
       },
       "sources": {
         "bank": 126,
@@ -228,7 +237,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "quiz": 41,
         "classic": 27,
         "kbook": 35,
-        "sheet": 33
+        "sheet": 33,
+        "cap": 30
       }
     },
     {
@@ -237,33 +247,33 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "力與壓力",
       "category": "理化",
       "icon": "🏋️",
-      "total": 484,
+      "total": 516,
       "subSections": [
         {
           "code": "06-01",
           "name": "6-1 力與平衡",
-          "count": 105
+          "count": 110
         },
         {
           "code": "06-02",
           "name": "6-2 摩擦力",
-          "count": 117
+          "count": 122
         },
         {
           "code": "06-03",
           "name": "6-3 壓力",
-          "count": 143
+          "count": 153
         },
         {
           "code": "06-04",
           "name": "6-4 浮力",
-          "count": 119
+          "count": 131
         }
       ],
       "diffs": {
-        "易": 153,
-        "中": 286,
-        "難": 45
+        "中": 311,
+        "易": 157,
+        "難": 48
       },
       "sources": {
         "bank": 290,
@@ -272,7 +282,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "quiz": 70,
         "classic": 8,
         "kbook": 33,
-        "sheet": 33
+        "sheet": 33,
+        "cap": 32
       }
     },
     {
@@ -281,17 +292,17 @@ window.SHUATI_MANIFESTS["b4"] = {
       "title": "低碳減塑護地球",
       "category": "跨科",
       "icon": "♻️",
-      "total": 53,
+      "total": 54,
       "subSections": [
         {
           "code": "09-01",
           "name": "跨科 9-1 低碳減塑護地球",
-          "count": 53
+          "count": 54
         }
       ],
       "diffs": {
+        "中": 23,
         "易": 18,
-        "中": 22,
         "難": 13
       },
       "sources": {
@@ -300,7 +311,8 @@ window.SHUATI_MANIFESTS["b4"] = {
         "literacy": 10,
         "quiz": 3,
         "kbook": 10,
-        "sheet": 7
+        "sheet": 7,
+        "cap": 1
       }
     }
   ],

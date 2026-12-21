@@ -3,7 +3,7 @@ window.SHUATI_MANIFESTS["b2"] = {
   "bookId": "b2",
   "bookTitle": "國一下學期（第 2 冊・生物）",
   "shortTitle": "國一下（2冊）",
-  "totalQuestions": 2030,
+  "totalQuestions": 2126,
   "categories": [
     {
       "id": "bank",
@@ -34,6 +34,11 @@ window.SHUATI_MANIFESTS["b2"] = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -43,28 +48,28 @@ window.SHUATI_MANIFESTS["b2"] = {
       "title": "生殖",
       "category": "生物",
       "icon": "🧬",
-      "total": 361,
+      "total": 381,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 細胞的分裂",
-          "count": 108
+          "count": 112
         },
         {
           "code": "01-02",
           "name": "1-2 無性生殖",
-          "count": 91
+          "count": 98
         },
         {
           "code": "01-03",
           "name": "1-3 有性生殖",
-          "count": 162
+          "count": 171
         }
       ],
       "diffs": {
-        "易": 143,
-        "中": 178,
-        "難": 40
+        "難": 41,
+        "中": 187,
+        "易": 153
       },
       "sources": {
         "literacy": 24,
@@ -72,7 +77,8 @@ window.SHUATI_MANIFESTS["b2"] = {
         "bank": 191,
         "quiz": 53,
         "sheet": 49,
-        "kbook": 27
+        "kbook": 27,
+        "cap": 20
       }
     },
     {
@@ -81,33 +87,33 @@ window.SHUATI_MANIFESTS["b2"] = {
       "title": "遺傳",
       "category": "生物",
       "icon": "👨‍👩‍👧‍👦",
-      "total": 359,
+      "total": 382,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 解開遺傳的奧祕",
-          "count": 118
+          "count": 131
         },
         {
           "code": "02-02",
           "name": "2-2 人類的遺傳",
-          "count": 94
+          "count": 101
         },
         {
           "code": "02-03",
           "name": "2-3 突變",
-          "count": 71
+          "count": 72
         },
         {
           "code": "02-04",
           "name": "2-4 生物技術的應用",
-          "count": 76
+          "count": 78
         }
       ],
       "diffs": {
-        "易": 136,
-        "中": 150,
-        "難": 73
+        "中": 164,
+        "難": 75,
+        "易": 143
       },
       "sources": {
         "literacy": 39,
@@ -115,7 +121,8 @@ window.SHUATI_MANIFESTS["b2"] = {
         "bank": 142,
         "quiz": 66,
         "sheet": 58,
-        "kbook": 31
+        "kbook": 31,
+        "cap": 23
       }
     },
     {
@@ -124,43 +131,43 @@ window.SHUATI_MANIFESTS["b2"] = {
       "title": "地球上的生物",
       "category": "生物",
       "icon": "🦕",
-      "total": 555,
+      "total": 585,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 持續改變的生命",
-          "count": 57
+          "count": 66
         },
         {
           "code": "03-02",
           "name": "3-2 生物的命名與分類",
-          "count": 122
+          "count": 128
         },
         {
           "code": "03-03",
           "name": "3-3 原核生物與原生生物",
-          "count": 80
+          "count": 82
         },
         {
           "code": "03-04",
           "name": "3-4 真菌界",
-          "count": 80
+          "count": 84
         },
         {
           "code": "03-05",
           "name": "3-5 植物界",
-          "count": 106
+          "count": 113
         },
         {
           "code": "03-06",
           "name": "3-6 動物界",
-          "count": 110
+          "count": 112
         }
       ],
       "diffs": {
-        "易": 268,
-        "中": 238,
-        "難": 49
+        "中": 254,
+        "難": 50,
+        "易": 281
       },
       "sources": {
         "literacy": 34,
@@ -168,7 +175,8 @@ window.SHUATI_MANIFESTS["b2"] = {
         "bank": 271,
         "quiz": 86,
         "sheet": 77,
-        "kbook": 53
+        "kbook": 53,
+        "cap": 30
       }
     },
     {
@@ -177,33 +185,33 @@ window.SHUATI_MANIFESTS["b2"] = {
       "title": "生物與環境",
       "category": "生物",
       "icon": "🌿",
-      "total": 441,
+      "total": 462,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 生物生存的環境",
-          "count": 102
+          "count": 104
         },
         {
           "code": "04-02",
           "name": "4-2 能量的流動與物質的循環",
-          "count": 145
+          "count": 158
         },
         {
           "code": "04-03",
           "name": "4-3 生物的交互關係",
-          "count": 79
+          "count": 83
         },
         {
           "code": "04-04",
           "name": "4-4 多采多姿的生態系",
-          "count": 115
+          "count": 117
         }
       ],
       "diffs": {
-        "易": 168,
-        "中": 215,
-        "難": 58
+        "難": 59,
+        "中": 226,
+        "易": 177
       },
       "sources": {
         "literacy": 40,
@@ -211,7 +219,8 @@ window.SHUATI_MANIFESTS["b2"] = {
         "bank": 276,
         "quiz": 32,
         "sheet": 39,
-        "kbook": 37
+        "kbook": 37,
+        "cap": 21
       }
     },
     {
@@ -220,7 +229,7 @@ window.SHUATI_MANIFESTS["b2"] = {
       "title": "生物多樣性與保育",
       "category": "生物",
       "icon": "🐼",
-      "total": 247,
+      "total": 249,
       "subSections": [
         {
           "code": "05-01",
@@ -230,12 +239,12 @@ window.SHUATI_MANIFESTS["b2"] = {
         {
           "code": "05-02",
           "name": "5-2 維護生物多樣性",
-          "count": 92
+          "count": 94
         }
       ],
       "diffs": {
-        "易": 113,
         "中": 123,
+        "易": 115,
         "難": 11
       },
       "sources": {
@@ -244,7 +253,8 @@ window.SHUATI_MANIFESTS["b2"] = {
         "bank": 171,
         "quiz": 11,
         "sheet": 20,
-        "kbook": 14
+        "kbook": 14,
+        "cap": 2
       }
     },
     {

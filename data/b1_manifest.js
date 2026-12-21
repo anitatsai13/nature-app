@@ -3,7 +3,7 @@ window.SHUATI_MANIFESTS["b1"] = {
   "bookId": "b1",
   "bookTitle": "國一上學期（第 1 冊・生物）",
   "shortTitle": "國一上（1冊）",
-  "totalQuestions": 2605,
+  "totalQuestions": 2728,
   "categories": [
     {
       "id": "bank",
@@ -34,6 +34,11 @@ window.SHUATI_MANIFESTS["b1"] = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -43,24 +48,25 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "進入實驗室",
       "category": "生物",
       "icon": "🔬",
-      "total": 74,
+      "total": 90,
       "subSections": [
         {
           "code": "00-01",
           "name": "0-1 科學方法與進入實驗室",
-          "count": 74
+          "count": 90
         }
       ],
       "diffs": {
-        "易": 44,
-        "中": 15,
-        "難": 15
+        "易": 51,
+        "難": 15,
+        "中": 24
       },
       "sources": {
         "bank": 48,
         "literacy": 8,
         "workbook": 4,
-        "quiz": 14
+        "quiz": 14,
+        "cap": 16
       }
     },
     {
@@ -69,33 +75,33 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "生命世界與細胞",
       "category": "生物",
       "icon": "🦠",
-      "total": 486,
+      "total": 504,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 生命現象",
-          "count": 127
+          "count": 134
         },
         {
           "code": "01-02",
           "name": "1-2 細胞",
-          "count": 130
+          "count": 134
         },
         {
           "code": "01-03",
           "name": "1-3 細胞所需的物質",
-          "count": 106
+          "count": 112
         },
         {
           "code": "01-04",
           "name": "1-4 從細胞到個體",
-          "count": 123
+          "count": 124
         }
       ],
       "diffs": {
-        "易": 189,
-        "中": 256,
-        "難": 41
+        "中": 264,
+        "易": 198,
+        "難": 42
       },
       "sources": {
         "bank": 308,
@@ -103,7 +109,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "literacy": 15,
         "quiz": 48,
         "sheet": 60,
-        "kbook": 29
+        "kbook": 29,
+        "cap": 18
       }
     },
     {
@@ -112,33 +119,33 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "養分與能量",
       "category": "生物",
       "icon": "🍃",
-      "total": 493,
+      "total": 518,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 食物中的養分",
-          "count": 126
+          "count": 129
         },
         {
           "code": "02-02",
           "name": "2-2 酵素",
-          "count": 120
+          "count": 132
         },
         {
           "code": "02-03",
           "name": "2-3 植物如何獲得養分",
-          "count": 119
+          "count": 125
         },
         {
           "code": "02-04",
           "name": "2-4 動物如何獲得養分",
-          "count": 128
+          "count": 132
         }
       ],
       "diffs": {
-        "易": 145,
-        "中": 307,
-        "難": 41
+        "中": 321,
+        "難": 45,
+        "易": 152
       },
       "sources": {
         "bank": 281,
@@ -146,7 +153,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "literacy": 17,
         "quiz": 60,
         "sheet": 80,
-        "kbook": 33
+        "kbook": 33,
+        "cap": 25
       }
     },
     {
@@ -155,22 +163,22 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "生物的運輸與防禦",
       "category": "生物",
       "icon": "🫀",
-      "total": 493,
+      "total": 521,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 植物的運輸構造",
-          "count": 113
+          "count": 116
         },
         {
           "code": "03-02",
           "name": "3-2 植物體內物質的運輸",
-          "count": 131
+          "count": 143
         },
         {
           "code": "03-03",
           "name": "3-3 人體內物質的運輸",
-          "count": 183
+          "count": 196
         },
         {
           "code": "03-04",
@@ -179,9 +187,9 @@ window.SHUATI_MANIFESTS["b1"] = {
         }
       ],
       "diffs": {
-        "易": 127,
-        "中": 314,
-        "難": 52
+        "中": 331,
+        "易": 137,
+        "難": 53
       },
       "sources": {
         "bank": 285,
@@ -189,7 +197,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "literacy": 28,
         "quiz": 60,
         "sheet": 60,
-        "kbook": 37
+        "kbook": 37,
+        "cap": 28
       }
     },
     {
@@ -198,27 +207,27 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "生物的協調作用",
       "category": "生物",
       "icon": "🧠",
-      "total": 414,
+      "total": 432,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 神經系統",
-          "count": 164
+          "count": 174
         },
         {
           "code": "04-02",
           "name": "4-2 內分泌系統",
-          "count": 137
+          "count": 141
         },
         {
           "code": "04-03",
           "name": "4-3 生物的感應",
-          "count": 113
+          "count": 117
         }
       ],
       "diffs": {
-        "易": 162,
-        "中": 211,
+        "中": 222,
+        "易": 169,
         "難": 41
       },
       "sources": {
@@ -227,7 +236,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "literacy": 19,
         "quiz": 53,
         "sheet": 30,
-        "kbook": 25
+        "kbook": 25,
+        "cap": 18
       }
     },
     {
@@ -236,32 +246,32 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "生物的恆定性",
       "category": "生物",
       "icon": "⚖️",
-      "total": 575,
+      "total": 592,
       "subSections": [
         {
           "code": "05-01",
           "name": "5-1 恆定性與體溫的恆定",
-          "count": 180
+          "count": 184
         },
         {
           "code": "05-02",
           "name": "5-2 呼吸與氣體的恆定",
-          "count": 143
+          "count": 148
         },
         {
           "code": "05-03",
           "name": "5-3 血糖的恆定",
-          "count": 114
+          "count": 118
         },
         {
           "code": "05-04",
           "name": "5-4 排泄作用與水分的恆定",
-          "count": 138
+          "count": 142
         }
       ],
       "diffs": {
-        "易": 172,
-        "中": 378,
+        "中": 383,
+        "易": 184,
         "難": 25
       },
       "sources": {
@@ -270,7 +280,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "literacy": 27,
         "quiz": 82,
         "sheet": 60,
-        "kbook": 33
+        "kbook": 33,
+        "cap": 17
       }
     },
     {
@@ -279,12 +290,12 @@ window.SHUATI_MANIFESTS["b1"] = {
       "title": "尺度的表示與比較",
       "category": "跨科",
       "icon": "📏",
-      "total": 70,
+      "total": 71,
       "subSections": [
         {
           "code": "09-01",
           "name": "跨科 9-1 巨觀尺度與微觀尺度",
-          "count": 22
+          "count": 23
         },
         {
           "code": "09-02",
@@ -293,9 +304,9 @@ window.SHUATI_MANIFESTS["b1"] = {
         }
       ],
       "diffs": {
-        "易": 38,
         "中": 24,
-        "難": 8
+        "難": 8,
+        "易": 39
       },
       "sources": {
         "bank": 31,
@@ -303,7 +314,8 @@ window.SHUATI_MANIFESTS["b1"] = {
         "quiz": 11,
         "sheet": 10,
         "kbook": 11,
-        "workbook": 2
+        "workbook": 2,
+        "cap": 1
       }
     }
   ],

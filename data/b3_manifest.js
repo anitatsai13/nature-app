@@ -3,7 +3,7 @@ window.SHUATI_MANIFESTS["b3"] = {
   "bookId": "b3",
   "bookTitle": "國二上學期（第 3 冊・理化）",
   "shortTitle": "國二上（3冊）",
-  "totalQuestions": 2719,
+  "totalQuestions": 2843,
   "categories": [
     {
       "id": "bank",
@@ -39,6 +39,11 @@ window.SHUATI_MANIFESTS["b3"] = {
       "id": "sheet",
       "name": "同步練習卷",
       "badge": "同步卷"
+    },
+    {
+      "id": "cap",
+      "name": "歷屆會考",
+      "badge": "會考"
     }
   ],
   "chapters": [
@@ -48,23 +53,24 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "進入實驗室",
       "category": "理化",
       "icon": "🧪",
-      "total": 89,
+      "total": 94,
       "subSections": [
         {
           "code": "00-01",
           "name": "0-1 科學方法跟實驗室守則",
-          "count": 89
+          "count": 94
         }
       ],
       "diffs": {
-        "易": 54,
+        "易": 59,
         "中": 33,
         "難": 2
       },
       "sources": {
         "bank": 75,
         "literacy": 1,
-        "sheet": 13
+        "sheet": 13,
+        "cap": 5
       }
     },
     {
@@ -73,23 +79,23 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "基本測量與密度",
       "category": "理化",
       "icon": "📐",
-      "total": 232,
+      "total": 243,
       "subSections": [
         {
           "code": "01-01",
           "name": "1-1 長度與體積的測量",
-          "count": 113
+          "count": 114
         },
         {
           "code": "01-02",
           "name": "1-2 質量與密度的測量",
-          "count": 119
+          "count": 129
         }
       ],
       "diffs": {
-        "易": 74,
-        "中": 133,
-        "難": 25
+        "中": 140,
+        "難": 26,
+        "易": 77
       },
       "sources": {
         "bank": 161,
@@ -98,7 +104,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "quiz": 8,
         "sheet": 21,
         "kbook": 14,
-        "classic": 7
+        "classic": 7,
+        "cap": 11
       }
     },
     {
@@ -107,28 +114,28 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "物質的世界",
       "category": "理化",
       "icon": "🫧",
-      "total": 401,
+      "total": 425,
       "subSections": [
         {
           "code": "02-01",
           "name": "2-1 認識物質",
-          "count": 160
+          "count": 168
         },
         {
           "code": "02-02",
           "name": "2-2 水溶液",
-          "count": 144
+          "count": 155
         },
         {
           "code": "02-03",
           "name": "2-3 空氣的組成",
-          "count": 97
+          "count": 102
         }
       ],
       "diffs": {
-        "易": 152,
-        "中": 205,
-        "難": 44
+        "中": 214,
+        "難": 48,
+        "易": 163
       },
       "sources": {
         "bank": 218,
@@ -137,7 +144,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "quiz": 8,
         "classic": 88,
         "sheet": 32,
-        "kbook": 18
+        "kbook": 18,
+        "cap": 24
       }
     },
     {
@@ -146,33 +154,33 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "波動與聲音",
       "category": "理化",
       "icon": "🔊",
-      "total": 533,
+      "total": 548,
       "subSections": [
         {
           "code": "03-01",
           "name": "3-1 波的傳播",
-          "count": 194
+          "count": 200
         },
         {
           "code": "03-02",
           "name": "3-2 聲波的產生與傳播",
-          "count": 109
+          "count": 113
         },
         {
           "code": "03-03",
           "name": "3-3 聲波的反射與超聲波",
-          "count": 124
+          "count": 125
         },
         {
           "code": "03-04",
           "name": "3-4 多變的聲音",
-          "count": 106
+          "count": 110
         }
       ],
       "diffs": {
-        "易": 246,
-        "中": 242,
-        "難": 45
+        "易": 255,
+        "中": 247,
+        "難": 46
       },
       "sources": {
         "bank": 344,
@@ -181,7 +189,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "quiz": 48,
         "sheet": 36,
         "kbook": 43,
-        "classic": 15
+        "classic": 15,
+        "cap": 15
       }
     },
     {
@@ -190,22 +199,22 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "光、影像與顏色",
       "category": "理化",
       "icon": "🌈",
-      "total": 546,
+      "total": 561,
       "subSections": [
         {
           "code": "04-01",
           "name": "4-1 光的傳播與光速",
-          "count": 94
+          "count": 95
         },
         {
           "code": "04-02",
           "name": "4-2 光的反射與面鏡",
-          "count": 112
+          "count": 116
         },
         {
           "code": "04-03",
           "name": "4-3 光的折射與透鏡",
-          "count": 145
+          "count": 149
         },
         {
           "code": "04-04",
@@ -215,13 +224,13 @@ window.SHUATI_MANIFESTS["b3"] = {
         {
           "code": "04-05",
           "name": "4-5 光與顏色",
-          "count": 105
+          "count": 111
         }
       ],
       "diffs": {
-        "易": 217,
-        "中": 257,
-        "難": 72
+        "易": 222,
+        "中": 266,
+        "難": 73
       },
       "sources": {
         "bank": 319,
@@ -230,7 +239,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "quiz": 48,
         "classic": 14,
         "sheet": 48,
-        "kbook": 42
+        "kbook": 42,
+        "cap": 15
       }
     },
     {
@@ -239,7 +249,7 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "溫度與熱",
       "category": "理化",
       "icon": "🌡️",
-      "total": 441,
+      "total": 471,
       "subSections": [
         {
           "code": "05-01",
@@ -249,23 +259,23 @@ window.SHUATI_MANIFESTS["b3"] = {
         {
           "code": "05-02",
           "name": "5-2 熱量與比熱",
-          "count": 143
+          "count": 153
         },
         {
           "code": "05-03",
           "name": "5-3 熱對物質的影響",
-          "count": 115
+          "count": 127
         },
         {
           "code": "05-04",
           "name": "5-4 熱的傳播方式",
-          "count": 110
+          "count": 118
         }
       ],
       "diffs": {
-        "易": 178,
-        "中": 202,
-        "難": 61
+        "易": 186,
+        "中": 220,
+        "難": 65
       },
       "sources": {
         "bank": 250,
@@ -274,7 +284,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "classic": 16,
         "quiz": 43,
         "sheet": 36,
-        "kbook": 34
+        "kbook": 34,
+        "cap": 30
       }
     },
     {
@@ -283,33 +294,33 @@ window.SHUATI_MANIFESTS["b3"] = {
       "title": "探索物質的組成",
       "category": "理化",
       "icon": "⚛️",
-      "total": 428,
+      "total": 452,
       "subSections": [
         {
           "code": "06-01",
           "name": "6-1 元素的探索",
-          "count": 114
+          "count": 116
         },
         {
           "code": "06-02",
           "name": "6-2 元素週期表",
-          "count": 96
+          "count": 102
         },
         {
           "code": "06-03",
           "name": "6-3 化合物與原子概念的發展",
-          "count": 121
+          "count": 129
         },
         {
           "code": "06-04",
           "name": "6-4 分子與化學式",
-          "count": 97
+          "count": 105
         }
       ],
       "diffs": {
-        "易": 199,
-        "中": 210,
-        "難": 19
+        "中": 222,
+        "易": 210,
+        "難": 20
       },
       "sources": {
         "bank": 208,
@@ -318,7 +329,8 @@ window.SHUATI_MANIFESTS["b3"] = {
         "quiz": 44,
         "classic": 71,
         "sheet": 28,
-        "kbook": 38
+        "kbook": 38,
+        "cap": 24
       }
     },
     {
