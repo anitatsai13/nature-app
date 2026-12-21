@@ -1,4 +1,4 @@
-const CACHE_NAME = "nature-app-shuati-v11";
+const CACHE_NAME = "nature-app-shuati-v12";
 const PRECACHE = [
   "./",
   "./index.html",
