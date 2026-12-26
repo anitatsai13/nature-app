@@ -892,6 +892,13 @@
       }
     }
 
+    if (!document.getElementById("st-cap-css")) {
+      const st = document.createElement("style");
+      st.id = "st-cap-css";
+      st.textContent = `.st-cap-row{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}.st-cap-btn{font:inherit;font-size:.76rem;font-weight:800;padding:3px 10px;border-radius:999px;cursor:pointer;background:var(--surface-muted,rgba(255,255,255,.05));border:1.5px solid var(--line,#334155);color:var(--ink,inherit);transition:border-color .15s,transform .1s}.st-cap-btn:hover{border-color:var(--brand,#60a5fa);transform:translateY(-1px)}.st-cap-btn.hot{background:rgba(234,179,8,.16);border-color:#eab308;color:#facc15}:root:has(meta[name="color-scheme"][content="light"]) .st-cap-btn.hot{color:#a16207}@media(prefers-color-scheme:light){:root:has(meta[name="color-scheme"][content="light dark"]) .st-cap-btn.hot{color:#a16207}}`;
+      document.head.appendChild(st);
+    }
+
     const chGrid = document.createElement("div");
     chGrid.className = "st-ch-grid";
     for (const ch of chapters) {
@@ -899,6 +906,11 @@
       const ok = chRight[ch.id] || 0;
       const pct = ch.total ? Math.round((d / ch.total) * 100) : 0;
       const accTxt = d ? `答對率 ${Math.round((ok / d) * 100)}%` : "尚未作答";
+      const capCnt = (ch.sources && ch.sources.cap) || 0;
+      const classicCnt = (ch.sources && ch.sources.classic) || 0;
+      const examCnt = capCnt || classicCnt;
+      const examSrc = capCnt ? "cap" : "classic";
+      const examLabel = capCnt ? `會考 ${capCnt} 題` : `歷屆經典 ${classicCnt} 題`;
 
       const card = document.createElement("div");
       card.className = "st-ch-card";
@@ -908,6 +920,7 @@
           <span class="stat" style="font-size:0.76rem">${def.badge}・${ch.category}</span>
         </div>
         <div style="font-size:1.05rem;font-weight:900">${ch.icon} ${ch.title}</div>
+        ${examCnt ? `<div class="st-cap-row"><button type="button" class="st-cap-btn${examCnt >= 15 ? " hot" : ""}" title="點擊只刷本章${capCnt ? "歷屆會考" : "歷屆經典"}題">${examLabel}</button></div>` : ""}
         <div class="st-subsec-wrap"></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--muted)">
@@ -915,6 +928,12 @@
           <button type="button" class="btn primary sm">刷本章 →</button>
         </div>
       `;
+      const capBtn = card.querySelector(".st-cap-btn");
+      if (capBtn) {
+        capBtn.addEventListener("click", () =>
+          startFilteredQuiz({ chIds: [ch.id], forceSource: examSrc, titlePrefix: `${ch.code}｜${ch.title}（${capCnt ? "歷屆會考" : "歷屆經典"}）` })
+        );
+      }
       const subWrap = card.querySelector(".st-subsec-wrap");
       for (const s of ch.subSections || []) {
         const sb = document.createElement("button");

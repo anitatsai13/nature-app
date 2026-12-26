@@ -135,19 +135,22 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-ap
 
 /* ===== Sticky Frosted-Glass App Topbar ===== */
 header.app-topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--card) 88%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
-.topbar-inner{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar-inner{max-width:min(1440px,97vw);margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand-box{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;display:grid;place-items:center;font-size:1.25rem;flex:none;box-shadow:0 4px 12px rgba(37,99,235,.32)}
 header.app-topbar h1{font-size:1.12rem;font-weight:900;letter-spacing:.02em;color:var(--ink);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.app-topbar .sub{color:var(--muted);font-size:.76rem;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrap{max-width:980px;margin:0 auto;padding:16px 16px 44px}
+.wrap{max-width:min(1440px,97vw);margin:0 auto;padding:12px 14px 44px}
 
-/* ===== 科目切換膠囊卡片 ===== */
-.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
-.unit{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:11px 14px;font-size:.98rem;cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:var(--shadow-sm);transition:transform .16s,border-color .16s,box-shadow .16s,background .16s}
-.unit:hover{border-color:var(--sub-c,var(--brand));transform:translateY(-1px)}
-.unit.active{background:var(--sub-c,var(--brand));border-color:transparent;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--sub-c,var(--brand)) 34%,transparent)}
-.unit .cx{margin-left:2px;font-size:.76rem;opacity:.9;background:rgba(255,255,255,.2);border-radius:999px;padding:1px 7px}
+/* ===== 科目切換膠囊卡片 (Segmented Bar) ===== */
+.units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px;padding:5px;background:var(--surface-muted);border:1.5px solid var(--line);border-radius:999px}
+.unit{border:none;background:transparent;color:var(--muted);border-radius:999px;padding:9px 12px;font-size:.92rem;cursor:pointer;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .16s,color .16s,box-shadow .16s}
+.unit:hover{color:var(--ink)}
+.unit.active{background:var(--sub-c,var(--brand));color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--sub-c,var(--brand)) 34%,transparent)}
+.unit .ucnt{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.unit.active .ucnt{background:rgba(255,255,255,.22);color:#fff;border-color:transparent}
+.unit .cx{font-size:.72rem;opacity:.9}
+@media(max-width:600px){.units{border-radius:18px;grid-template-columns:1fr}.unit{border-radius:12px}}
 
 /* ===== 搜尋列與桌面導覽列 ===== */
 .sbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:var(--shadow-sm)}
@@ -195,24 +198,66 @@ header.app-topbar .sub{color:var(--muted);font-size:.76rem;font-weight:600;margi
 .bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:7px 0 2px}
 .bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
 
-/* ===== 快速跳轉目錄卡 (.toc) ===== */
-.toc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
-.toc .tv{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:.86rem;font-weight:900;color:var(--sub-t,var(--brand))}
+/* ===== 快速跳轉目錄卡 (.toc - 三欄卡片版面) ===== */
+.toc{background:transparent;border:none;border-radius:0;padding:0;margin:0 0 18px;box-shadow:none}
+.toc-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:640px){.toc-quick{grid-template-columns:1fr}}
+.tq-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;text-align:left;transition:border-color .15s,transform .12s}
+.tq-card:hover{border-color:var(--sub-t,var(--brand));transform:translateY(-1px)}
+.tq-card.resume{background:color-mix(in srgb,#eab308 10%,var(--card));border-color:color-mix(in srgb,#eab308 45%,var(--line))}
+.tq-card .tq-go{font-weight:900;color:var(--sub-t,var(--brand));white-space:nowrap}
+.toc .tv{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font-size:.88rem;font-weight:900;color:var(--sub-t,var(--brand))}
 .toc .tv:first-child{margin-top:0}
 .toc .tv .vb{background:var(--sub-t,var(--brand));color:#fff;border-radius:8px;padding:2px 11px;font-size:.78rem}
 .toc .tv .vn{font-weight:700;font-size:.76rem;color:var(--muted)}
-.toc .tl{display:flex;flex-wrap:wrap;gap:7px}
-.toc .tu{display:inline-flex;align-items:center;gap:7px;background:var(--surface-muted);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);line-height:1.4;transition:border-color .15s,background .15s,transform .15s}
-.toc .tu:hover{border-color:var(--sub-t,var(--brand));background:var(--chip);transform:translateY(-1px)}
-.toc .tu .n{background:var(--sub-t,var(--brand));color:#fff;border-radius:7px;padding:1px 7px;font-size:.73rem;font-weight:900;flex:none}
-.toc .tu .c{color:var(--muted);font-size:.73rem;font-weight:700;white-space:nowrap}
-.toc .tu .c b{color:var(--ok)}
-.toc .tu .cap-pill{font-size:.72rem;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
-.toc .tu .cap-pill.hot{border-color:#eab308;background:rgba(234,179,8,.16);color:#b45309}
+.toc .tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.toc .tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.toc .tl{grid-template-columns:1fr}}
+.toc .tu{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left;box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s,transform .15s,box-shadow .15s}
+.toc .tu:hover{border-color:var(--sub-t,var(--brand));background:var(--chip);transform:translateY(-2px);box-shadow:var(--shadow)}
+.toc .tu .n{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--surface-muted);border:1.5px solid var(--line);color:var(--ink);font-size:.9rem;font-weight:900;flex:none}
+.toc .tu.has-done .n{background:color-mix(in srgb,#eab308 20%,var(--card));border-color:#eab308;color:var(--ink)}
+.toc .tu-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.toc .tu-title{font-size:.95rem;font-weight:900;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .tu-sub{font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toc .tu-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.toc .tu .cap-pill{font-size:.73rem;font-weight:800;padding:2px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-muted);color:var(--ink);white-space:nowrap}
+.toc .tu .cap-pill.hot{border-color:#eab308;background:rgba(234,179,8,.18);color:#b45309}
 @media(prefers-color-scheme:dark){:root:not(:has(meta[name="color-scheme"][content="light"])) .toc .tu .cap-pill.hot{color:#fde047}}
 :root:has(meta[name="color-scheme"][content="dark"]) .toc .tu .cap-pill.hot{color:#fde047}
+.toc .tu .c{color:var(--muted);font-size:.73rem;font-weight:700;white-space:nowrap}
+.toc .tu .c b{color:var(--ok)}
 .toc .tx{display:block;margin:14px auto 0;background:var(--surface-muted);border:1px solid var(--line);border-radius:999px;padding:5px 18px;font-size:.78rem;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit}
 .toc .tx:hover{border-color:var(--sub-t,var(--brand));color:var(--sub-t,var(--brand))}
+
+/* ===== 單一單元聚焦檢視（重點卡 / 一頁捲完） ===== */
+.uv-head{background:transparent;margin:0 0 14px;display:flex;flex-direction:column;gap:12px}
+.uv-back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:900;cursor:pointer}
+.uv-back i{width:24px;height:24px;border-radius:999px;background:rgba(234,179,8,.28);border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.85rem}
+.uv-back:hover{background:var(--chip)}
+.uv-title{margin:0;font-size:1.35rem;font-weight:900;color:var(--ink)}
+.uv-sub{font-size:.84rem;color:var(--muted);font-weight:600;margin-top:-6px}
+.uv-sec-lbl{font-size:.82rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;margin-top:2px}
+.uv-sec-lbl span{font-weight:600;color:var(--muted);font-size:.78rem}
+.uv-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.uv-prac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.uv-modes,.uv-prac{grid-template-columns:1fr}}
+.uv-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .15s}
+.uv-card:hover{border-color:var(--brand);transform:translateY(-1px)}
+.uv-card.active{border-color:var(--ink);box-shadow:0 3px 0 var(--ink);background:var(--card)}
+.uv-badge{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:900;border:1.5px solid var(--ink);background:var(--surface-muted);flex:none}
+.uv-badge.y{background:rgba(234,179,8,.25)}
+.uv-badge.b{background:rgba(59,130,246,.16)}
+.uv-badge.p{background:rgba(236,72,153,.14)}
+.uv-c-t{font-size:.94rem;font-weight:900;line-height:1.25}
+.uv-c-s{font-size:.76rem;color:var(--muted);font-weight:600;margin-top:2px}
+.uv-deck-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 6px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.uv-deck-nav button{padding:7px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-muted);color:var(--ink);font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}
+.uv-deck-nav button:hover:not(:disabled){border-color:var(--brand)}
+.uv-deck-nav button:disabled{opacity:.4;cursor:not-allowed}
+.uv-dots{display:flex;gap:6px;flex-wrap:wrap;flex-wrap:balance;justify-content:center}
+.uv-dot{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-muted);color:var(--ink);font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+.uv-dot.on{background:var(--brand);border-color:var(--brand);color:#fff}
 
 /* ===== 冊別橫幅與單元標題卡片 ===== */
 .volhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 12px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);font-weight:900;color:var(--sub,var(--brand))}
@@ -270,7 +315,7 @@ h2.sec .un{display:inline-flex;align-items:center;background:color-mix(in srgb,v
 /* ===== 重點講義卡片 (.kp-card) ===== */
 .kp-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin:16px 0;overflow:hidden;scroll-margin-top:78px}
 .kp-card-head{padding:14px 20px;background:linear-gradient(180deg,color-mix(in srgb,var(--sub,var(--brand)) 7%,var(--card)) 0%,var(--card) 100%);border-bottom:1px solid var(--line)}
-.kp-card-body{padding:14px 20px 18px;overflow-x:auto}
+.kp-card-body{padding:16px 22px 20px;overflow-x:auto;font-size:1.08rem;font-weight:600;line-height:1.82}
 @media(max-width:560px){.kp-card-head{padding:13px 15px}.kp-card-body{padding:12px 14px 16px}}
 h3.sub{margin:0;font-size:1.05rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .lpane>h3.sub{margin:20px 0 8px}
@@ -320,16 +365,18 @@ h3.sub .pgt{margin-left:auto;background:var(--surface-muted);border:1px solid va
 /* ===== 科學圖表與化學式固定淺色畫布（遵循 component-specific-light-dark-theme） ===== */
 .fig,.qfo,.cb{color-scheme:only light;background:#ffffff;color:#1e293b;accent-color:#2563eb}
 .cb{display:inline-block;border:1.5px solid #38bdf8;border-radius:8px;padding:2px 9px;margin:3px 2px;vertical-align:middle}
-.fig{border:1px solid #dbe4f0;border-radius:14px;padding:11px 10px;margin:9px 0;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.04)}
-.fig svg{max-width:100%;height:auto;display:block;margin:0 auto}
-.fig .mt{font-size:.86rem;font-weight:900;color:#1d4ed8;margin-bottom:4px}
-.fig .cap{font-size:.77rem;color:#475569;margin-top:6px;line-height:1.5}
-.figrow{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
-.figrow>.fig{flex:1 1 210px;margin:0;display:flex;flex-direction:column;justify-content:flex-start}
-.figrow>.fig svg{max-width:185px}
-.ctab .fig{margin:0;border:none;padding:4px;box-shadow:none}
-.ctab .fig svg{max-width:195px}
-.fig svg[width]{max-width:100%;height:auto}
+.fig{border:1px solid #dbe4f0;border-radius:14px;padding:8px 10px;margin:8px 0;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.fig svg{display:block;inline-size:100%;max-inline-size:100%;block-size:auto;margin:0 auto;shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.fig svg text{font-weight:700}
+.fig .mt{font-size:1.05rem;font-weight:900;color:#1d4ed8;margin-bottom:6px}
+.fig .cap{font-size:.95rem;font-weight:600;color:#334155;margin-top:8px;line-height:1.6}
+.figrow{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.figrow>.fig{flex:1 1 260px;margin:0;display:flex;flex-direction:column;justify-content:flex-start}
+.figrow>.fig svg{width:100%;max-width:340px}
+.ctab td:has(>.fig){background:#fff;vertical-align:middle;padding:8px}
+.ctab .fig{margin:0;border:none;padding:4px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ctab .fig svg{width:100%;max-width:100%}
+.fig svg[width]{width:100%;max-width:100%;height:auto}
 .ctab .fig svg[width]{max-width:none}
 
 .c-red{background:#fbe0e0!important;color:#b0342f!important;font-weight:800}
@@ -568,20 +615,21 @@ tr[data-org-row]:hover td{background:rgba(56,189,248,.10)}
 @keyframes bblUp{0%{transform:translateY(0);opacity:.75}100%{transform:translateY(-54px);opacity:0}}
 .story-deck{background:#FDFBF5;color:#242736;border:3px solid #2E3240;border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 14px 36px rgba(0,0,0,.35)}
 .sd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.sd-title{font-size:1.15rem;font-weight:900;color:#242736}
+.sd-title{font-size:1.32rem;font-weight:900;color:#242736}
 .sd-dots{display:flex;gap:5px;align-items:center}
 .sd-dot{width:7px;height:7px;border-radius:99px;background:#D4D4D8;cursor:pointer;transition:.25s}
 .sd-dot.active{width:20px;background:#4F46E5}
-.sd-stage{background:#FFFFFF;border:2px solid #EFECE6;border-radius:18px;padding:12px;display:flex;justify-content:center;align-items:center;min-height:220px;box-shadow:0 4px 12px rgba(0,0,0,.03)}
-.sd-stage svg{width:100%;max-width:520px;height:auto;display:block}
-.sd-pills{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 6px}
-.sd-pill{border:1.6px solid #D4D4D8;background:#FFF;color:#475569;border-radius:999px;padding:4px 12px;font-size:.86rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
+.sd-stage{background:#FFFFFF;border:2px solid #EFECE6;border-radius:18px;padding:12px;display:flex;justify-content:center;align-items:center;min-height:220px;box-shadow:0 4px 12px rgba(0,0,0,.03);overflow:hidden}
+.sd-stage svg{width:100%;max-width:100%;height:auto;display:block}
+.sd-stage svg text{font-weight:800}
+.sd-pills{display:flex;gap:6px;flex-wrap:wrap;flex-wrap:balance;padding:10px 2px 6px}
+.sd-pill{border:1.6px solid #D4D4D8;background:#FFF;color:#334155;border-radius:999px;padding:5px 14px;font-size:.96rem;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
 .sd-pill.active{background:#4F46E5;border-color:#4F46E5;color:#FFF}
-.sd-cap{background:#F8FAFC;border:1.8px solid #E2E8F0;border-radius:14px;padding:11px 14px;margin-top:4px;font-size:.97rem;line-height:1.65;color:#1E293B}
-.sd-cap .sd-badge{display:inline-block;background:#242736;color:#FFF;font-size:.76rem;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:5px}
-.sd-cap .hl{background:#FDE68A;padding:0 4px;border-radius:4px;font-weight:800;color:#1E293B}
-.sd-ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-.sd-btn{border:1.8px solid #CBD5E1;background:#FFF;color:#242736;border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:800;cursor:pointer;transition:.15s}
+.sd-cap{background:#F8FAFC;border:1.8px solid #E2E8F0;border-radius:14px;padding:12px 16px;margin-top:6px;font-size:1.12rem;font-weight:700;line-height:1.75;color:#0F172A}
+.sd-cap .sd-badge{display:inline-block;background:#242736;color:#FFF;font-size:.86rem;font-weight:900;padding:3px 11px;border-radius:999px;margin-bottom:6px}
+.sd-cap .hl{background:#FDE68A;padding:1px 5px;border-radius:4px;font-weight:900;color:#0F172A}
+.sd-ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.sd-btn{border:1.8px solid #CBD5E1;background:#FFF;color:#242736;border-radius:999px;padding:7px 16px;font-size:.96rem;font-weight:900;cursor:pointer;transition:.15s}
 .sd-btn:hover{background:#EEF2FF;border-color:#4F46E5;color:#4F46E5}
 .sd-btn.playing{background:#FEF3C7;border-color:#D97706;color:#92400E}
 @keyframes sdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -662,6 +710,7 @@ tr[data-org-row]:hover td{background:rgba(56,189,248,.10)}
   <div class="toc" id="toc" hidden></div>
 
 <div class="pane show" id="pane-learn">
+<div id="unitViewHead" hidden></div>
   <div class="lpane" id="learn-bio"></div>
   <div class="lpane" id="learn-phy"></div>
   <div class="lpane" id="learn-ear"></div>
@@ -4258,7 +4307,7 @@ const U11_1=`<div class="blk">
 <tr><td class="c"><div class="fig"><svg viewBox="0 0 240 160" role="img" aria-label="外力對彈簧全長的關係圖">
 <line x1="44" y1="130" x2="226" y2="130" stroke="#b9c8c0" stroke-width="1.5"/>
 <line x1="44" y1="14" x2="44" y2="130" stroke="#b9c8c0" stroke-width="1.5"/>
-<text x="176" y="146" font-size="10" fill="#5a6b62" text-anchor="middle">外力 F</text>
+<text x="228" y="134" font-size="10" fill="#5a6b62" text-anchor="start">外力 F</text>
 <text x="14" y="60" font-size="10" fill="#5a6b62" text-anchor="middle">全長</text>
 <line x1="44" y1="104" x2="160" y2="46" stroke="#3d9bd4" stroke-width="2.4"/>
 <path d="M 160 46 C 178 38 190 28 198 18" fill="none" stroke="#3d9bd4" stroke-width="2.4"/>
@@ -4268,13 +4317,13 @@ const U11_1=`<div class="blk">
 <text x="36" y="108" font-size="10" fill="#d4548a" text-anchor="end">L₀</text>
 <rect x="2" y="112" width="40" height="15" rx="4" fill="#fbe0e0"/>
 <text x="22" y="123" font-size="8.5" fill="#d4548a" text-anchor="middle">彈簧原長</text>
-<line x1="73" y1="130" x2="73" y2="134" stroke="#b9c8c0"/><text x="73" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₁</text><line x1="95" y1="130" x2="95" y2="134" stroke="#b9c8c0"/><text x="95" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₂</text><line x1="117" y1="130" x2="117" y2="134" stroke="#b9c8c0"/><text x="117" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₃</text><line x1="160" y1="130" x2="160" y2="134" stroke="#b9c8c0"/><text x="160" y="144" font-size="9" fill="#e8663c" text-anchor="middle">F₄</text>
+<line x1="73" y1="130" x2="73" y2="134" stroke="#b9c8c0"/><text x="73" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₁</text><line x1="95" y1="130" x2="95" y2="134" stroke="#b9c8c0"/><text x="95" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₂</text><line x1="117" y1="130" x2="117" y2="134" stroke="#b9c8c0"/><text x="117" y="144" font-size="9" fill="#5a6b62" text-anchor="middle">F₃</text><line x1="160" y1="130" x2="160" y2="134" stroke="#b9c8c0"/>
 <rect x="146" y="136" width="28" height="13" rx="4" fill="#fde8cf"/><text x="160" y="146" font-size="9" fill="#e8663c" text-anchor="middle">F₄</text>
-<text x="196" y="146" font-size="9" fill="#e8663c" text-anchor="start">彈性限度</text>
-</svg></div></td><td class="c"><div class="fig"><svg viewBox="0 0 240 160" role="img" aria-label="外力對彈簧伸長量的關係圖">
+<text x="180" y="146" font-size="9" fill="#e8663c" text-anchor="start">彈性限度</text>
+</svg></div></td><td class="c"><div class="fig"><svg viewBox="0 0 260 160" role="img" aria-label="外力對彈簧伸長量的關係圖">
 <line x1="44" y1="130" x2="226" y2="130" stroke="#b9c8c0" stroke-width="1.5"/>
 <line x1="44" y1="14" x2="44" y2="130" stroke="#b9c8c0" stroke-width="1.5"/>
-<text x="176" y="146" font-size="10" fill="#5a6b62" text-anchor="middle">外力 F</text>
+<text x="228" y="134" font-size="10" fill="#5a6b62" text-anchor="start">外力 F</text>
 <text x="14" y="60" font-size="10" fill="#5a6b62" text-anchor="middle">伸長量</text>
 <line x1="44" y1="130" x2="160" y2="52" stroke="#3d9bd4" stroke-width="2.4"/>
 <path d="M 160 52 C 178 42 190 30 198 18" fill="none" stroke="#3d9bd4" stroke-width="2.4"/>
@@ -4462,8 +4511,8 @@ const U11_2=`<div class="blk">
 <tr><td class="h">圖示<br>與說明</td><td colspan="3"><div class="fig"><svg viewBox="0 0 260 170" role="img" aria-label="摩擦力與施力的關係圖">
 <line x1="46" y1="126" x2="246" y2="126" stroke="#b9c8c0" stroke-width="1.5"/>
 <line x1="46" y1="16" x2="46" y2="126" stroke="#b9c8c0" stroke-width="1.5"/>
-<text x="196" y="142" font-size="9.5" fill="#5a6b62" text-anchor="middle">施力（kgw）</text>
-<text x="16" y="56" font-size="9.5" fill="#5a6b62" text-anchor="middle">摩擦力（kgw）</text>
+<text x="248" y="130" font-size="9.5" fill="#5a6b62" text-anchor="start">施力（kgw）</text>
+<text x="46" y="12" font-size="9.5" fill="#5a6b62" text-anchor="middle">摩擦力（kgw）</text>
 <line x1="46" y1="126" x2="146" y2="36" stroke="#3d9bd4" stroke-width="2.4"/>
 <line x1="146" y1="66" x2="236" y2="66" stroke="#e03b3b" stroke-width="2.4"/>
 <line x1="46" y1="36" x2="146" y2="36" stroke="#8d9a93" stroke-width="0.9" stroke-dasharray="3 2"/>
@@ -5160,10 +5209,10 @@ a ＝ <span class="fr"><i>Δv</i><i>Δt</i></span> ＝ <span class="fr"><i>v₂ 
 <rect x="2" y="36" width="94" height="26" rx="6" fill="#dceaf7" stroke="#3d9bd4"/><text x="49" y="47" font-size="8" fill="#3d9bd4" text-anchor="middle">兩區域面積相同時，</text><text x="49" y="57" font-size="8" fill="#3d9bd4" text-anchor="middle">表示回到起點</text>
 <rect x="276" y="140" width="116" height="26" rx="6" fill="#dceaf7" stroke="#3d9bd4"/><text x="334" y="151" font-size="8" fill="#3d9bd4" text-anchor="middle">曲線代表加速度有改變，朝</text><text x="334" y="161" font-size="8" fill="#3d9bd4" text-anchor="middle">上彎曲代表加速度越來越大</text>
 <rect x="118" y="178" width="132" height="26" rx="6" fill="#fdeee8" stroke="#e8663c"/><text x="184" y="189" font-size="8" fill="#e8663c" text-anchor="middle">斜直線代表等加速度運動，傾斜</text><text x="184" y="199" font-size="8" fill="#e8663c" text-anchor="middle">程度越大加速度越大，朝上為正</text>
-<rect x="2" y="150" width="98" height="26" rx="6" fill="#fdf3cf" stroke="#c9a227"/><text x="51" y="161" font-size="8" fill="#8f7415" text-anchor="middle">位移方向與速度方向</text><text x="51" y="171" font-size="8" fill="#8f7415" text-anchor="middle">相同，故往負方向前進</text>
+<rect x="2" y="154" width="98" height="26" rx="6" fill="#fdf3cf" stroke="#c9a227"/><text x="51" y="165" font-size="8" fill="#8f7415" text-anchor="middle">位移方向與速度方向</text><text x="51" y="175" font-size="8" fill="#8f7415" text-anchor="middle">相同，故往負方向前進</text>
 <circle cx="104" cy="120" r="3.5" fill="#e03b3b"/><text x="92" y="112" font-size="8.5" fill="#e03b3b" text-anchor="end">折返點</text>
 <circle cx="286" cy="120" r="3.5" fill="#e03b3b"/><text x="268" y="112" font-size="8.5" fill="#e03b3b" text-anchor="middle">回到起點</text>
-<text x="66" y="170" font-size="8.5" fill="#e8663c" text-anchor="middle">等加速度運動</text><text x="252" y="96" font-size="8.5" fill="#2f8f5f" text-anchor="middle">等加速度運動</text><text x="352" y="78" font-size="8.5" fill="#3d9bd4" text-anchor="middle">加速度運動</text>
+<text x="96" y="102" font-size="8.5" fill="#e8663c" text-anchor="middle">等加速度運動</text><text x="252" y="96" font-size="8.5" fill="#2f8f5f" text-anchor="middle">等加速度運動</text><text x="352" y="78" font-size="8.5" fill="#3d9bd4" text-anchor="middle">加速度運動</text>
 </svg></div>
 </div>
 
@@ -6054,7 +6103,7 @@ const B6_4=`<div class="blk">
 <ellipse cx="46" cy="12" rx="9" ry="4" fill="#a8d8a8" stroke="#4f9e62" stroke-width="1.2"/>
 <ellipse cx="46" cy="54" rx="6" ry="7" fill="#f0d878" stroke="#c8ad4a" stroke-width="1"/>
 <line x1="58" y1="54" x2="76" y2="54" stroke="#9aa8a0" stroke-width="0.8"/><text x="90" y="57" font-size="8" fill="#5a6b62" text-anchor="middle">胚珠</text>
-<line x1="34" y1="44" x2="16" y2="40" stroke="#9aa8a0" stroke-width="0.8"/><text x="10" y="43" font-size="8" fill="#5a6b62" text-anchor="start">子房</text>
+<line x1="34" y1="44" x2="18" y2="40" stroke="#475569" stroke-width="1.2"/><text x="16" y="36" font-size="9" fill="#1e293b" text-anchor="middle">子房</text>
 <path d="M104,54 q10,0 18,0" fill="none" stroke="#e8663c" stroke-width="2.4" marker-end="url(#p1)"/>
 <circle cx="150" cy="54" r="20" fill="#c62f4a" stroke="#8f2436" stroke-width="1.2"/>
 <ellipse cx="150" cy="54" rx="6" ry="8" fill="#e5cfa0" stroke="#b8975c" stroke-width="0.9"/>
@@ -6067,7 +6116,7 @@ const B6_4=`<div class="blk">
 <ellipse cx="46" cy="12" rx="9" ry="4" fill="#a8d8a8" stroke="#4f9e62" stroke-width="1.2"/>
 <circle cx="41" cy="48" r="3.4" fill="#f0d878" stroke="#c8ad4a" stroke-width="0.9"/><circle cx="51" cy="48" r="3.4" fill="#f0d878" stroke="#c8ad4a" stroke-width="0.9"/><circle cx="41" cy="58" r="3.4" fill="#f0d878" stroke="#c8ad4a" stroke-width="0.9"/><circle cx="51" cy="58" r="3.4" fill="#f0d878" stroke="#c8ad4a" stroke-width="0.9"/><circle cx="46" cy="64" r="3.4" fill="#f0d878" stroke="#c8ad4a" stroke-width="0.9"/>
 <line x1="58" y1="54" x2="76" y2="54" stroke="#9aa8a0" stroke-width="0.8"/><text x="90" y="57" font-size="8" fill="#5a6b62" text-anchor="middle">胚珠</text>
-<line x1="34" y1="44" x2="16" y2="40" stroke="#9aa8a0" stroke-width="0.8"/><text x="10" y="43" font-size="8" fill="#5a6b62" text-anchor="start">子房</text>
+<line x1="34" y1="44" x2="18" y2="40" stroke="#475569" stroke-width="1.2"/><text x="16" y="36" font-size="9" fill="#1e293b" text-anchor="middle">子房</text>
 <path d="M104,54 q10,0 18,0" fill="none" stroke="#e8663c" stroke-width="2.4" marker-end="url(#p1)"/>
 <circle cx="150" cy="54" r="20" fill="#e8574a" stroke="#8f2436" stroke-width="1.2"/>
 <ellipse cx="143" cy="48" rx="3" ry="4" fill="#f5e6b0"/><ellipse cx="157" cy="48" rx="3" ry="4" fill="#f5e6b0"/><ellipse cx="143" cy="60" rx="3" ry="4" fill="#f5e6b0"/><ellipse cx="157" cy="60" rx="3" ry="4" fill="#f5e6b0"/><ellipse cx="150" cy="54" rx="3" ry="4" fill="#f5e6b0"/>
@@ -6101,27 +6150,53 @@ const B6_5=`<div class="blk">
 <iframe src="reels/09_human.html?cards" title="動畫圖卡：一個受精卵怎麼變成寶寶？" loading="lazy" style="width:100%;aspect-ratio:9/16;border:1px solid var(--line,#ccc);border-radius:18px;background:#f7f1e6;display:block"></iframe>
 <figcaption style="font-size:.82rem;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><span style="opacity:.75">動畫圖卡：一個受精卵怎麼變成寶寶？（11 頁｜點右邊或 ▶ 下一頁）</span><button type="button" class="chip reel-fs" title="全螢幕看圖卡，按 Esc 回來" onclick="var i=this.closest('figure').querySelector('iframe');var q=i.requestFullscreen||i.webkitRequestFullscreen;if(q){q.call(i)}else{window.open(i.src,'_blank')}">⛶ 全螢幕</button></figcaption>
 </figure>
-<div class="fig"><svg width="330" viewBox="0 0 330 184" role="img" aria-label="女性生殖器官：輸卵管、卵巢、子宮與陰道的位置">
-<defs>
-<marker id="p1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#e8663c"/></marker>
-<marker id="p2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#8d9a93"/></marker>
-<marker id="p3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#3d9bd4"/></marker>
-</defs>
-<path d="M132,54 q33,-22 66,0 q10,8 14,20 q-16,-16 -30,-12 q-18,6 -22,24 l-6,0 q-4,-18 -22,-24 q-16,-4 -30,12 q4,-12 14,-20 z" fill="#f3cfc6" stroke="#c98d80" stroke-width="1.3"/>
-<path d="M142,86 q23,16 46,0 l-7,44 q-2,10 -16,10 q-14,0 -16,-10 z" fill="#f3cfc6" stroke="#c98d80" stroke-width="1.4"/>
-<path d="M156,140 l18,0 l-2,32 l-14,0 z" fill="#f0bfb4" stroke="#c98d80" stroke-width="1.3"/>
-<ellipse cx="102" cy="76" rx="14" ry="10" fill="#efd9a8" stroke="#bf9a55" stroke-width="1.3"/>
-<ellipse cx="228" cy="76" rx="14" ry="10" fill="#efd9a8" stroke="#bf9a55" stroke-width="1.3"/>
-<line x1="126" y1="48" x2="88" y2="30" stroke="#9aa8a0" stroke-width="0.8"/><text x="66" y="26" font-size="9.5" fill="#3d9bd4" text-anchor="middle">輸卵管</text>
-<text x="66" y="40" font-size="8" fill="#5a6b62" text-anchor="middle">1. 輸送卵</text>
-<text x="66" y="51" font-size="8" fill="#5a6b62" text-anchor="middle">2. 受精的場所</text>
-<line x1="100" y1="86" x2="74" y2="104" stroke="#9aa8a0" stroke-width="0.8"/><text x="52" y="108" font-size="9.5" fill="#3d9bd4" text-anchor="middle">卵巢</text>
-<text x="52" y="121" font-size="8" fill="#5a6b62" text-anchor="middle">產生、儲存、排出卵</text>
-<text x="52" y="132" font-size="8" fill="#5a6b62" text-anchor="middle">並分泌雌性激素</text>
-<line x1="186" y1="110" x2="240" y2="104" stroke="#9aa8a0" stroke-width="0.8"/><text x="274" y="107" font-size="9.5" fill="#3d9bd4" text-anchor="middle">子宮</text>
-<text x="274" y="120" font-size="8" fill="#5a6b62" text-anchor="middle">胚胎著床、胎兒發育</text>
-<line x1="172" y1="160" x2="222" y2="158" stroke="#9aa8a0" stroke-width="0.8"/><text x="258" y="161" font-size="9.5" fill="#3d9bd4" text-anchor="middle">陰道</text>
-<text x="258" y="174" font-size="8" fill="#5a6b62" text-anchor="middle">精液進入、胎兒產出</text>
+<div class="fig"><svg width="680" viewBox="0 0 680 340" role="img" aria-label="女性生殖器官：輸卵管、卵巢、子宮與陰道的位置">
+  <!-- 陰道 -->
+  <path d="M322,226 L358,226 L362,312 Q340,316 318,312 Z" fill="#f3c6be" stroke="#b96d62" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M331,228 L349,228 L351,310 L329,310 Z" fill="#e59e93" opacity="0.55"/>
+  <!-- 輸卵管（左右連續平滑連接子宮） -->
+  <path d="M312,96 C272,62 222,68 198,108 C192,118 192,126 198,132 L208,125 C212,114 218,108 226,112 C230,100 264,84 304,116 Z" fill="#f7d5cf" stroke="#b96d62" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M368,96 C408,62 458,68 482,108 C488,118 488,126 482,132 L472,125 C468,114 462,108 454,112 C450,100 416,84 376,116 Z" fill="#f7d5cf" stroke="#b96d62" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- 傘狀開口（輸卵管漏斗部） -->
+  <path d="M196,126 Q188,138 196,144 Q202,136 206,142 Q212,132 216,136" fill="none" stroke="#b96d62" stroke-width="2" stroke-linecap="round"/>
+  <path d="M484,126 Q492,138 484,144 Q478,136 474,142 Q468,132 464,136" fill="none" stroke="#b96d62" stroke-width="2" stroke-linecap="round"/>
+  <!-- 卵巢韌帶 -->
+  <line x1="248" y1="146" x2="298" y2="142" stroke="#c98d80" stroke-width="3" stroke-linecap="round"/>
+  <line x1="432" y1="146" x2="382" y2="142" stroke="#c98d80" stroke-width="3" stroke-linecap="round"/>
+  <!-- 子宮（梨形主體 + 子宮內膜腔） -->
+  <path d="M294,104 C294,80 386,80 386,104 C394,142 380,192 362,226 L318,226 C300,192 286,142 294,104 Z" fill="#f7d5cf" stroke="#b96d62" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M312,114 C324,106 356,106 368,114 C362,146 352,188 346,222 L334,222 C328,188 318,146 312,114 Z" fill="#e59e93" stroke="#c97b70" stroke-width="1.4"/>
+  <!-- 左、右卵巢 -->
+  <ellipse cx="224" cy="148" rx="26" ry="18" fill="#f3dba4" stroke="#b68a35" stroke-width="2.2"/>
+  <circle cx="215" cy="144" r="3.5" fill="#e3bc69"/><circle cx="228" cy="152" r="4.5" fill="#e3bc69"/><circle cx="233" cy="141" r="2.8" fill="#e3bc69"/>
+  <ellipse cx="456" cy="148" rx="26" ry="18" fill="#f3dba4" stroke="#b68a35" stroke-width="2.2"/>
+  <circle cx="448" cy="144" r="3.5" fill="#e3bc69"/><circle cx="461" cy="152" r="4.5" fill="#e3bc69"/><circle cx="466" cy="141" r="2.8" fill="#e3bc69"/>
+  <!-- 標示線與文字：輸卵管 -->
+  <line x1="252" y1="78" x2="174" y2="52" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="252" cy="78" r="3.5" fill="#0284c7"/>
+  <rect x="44" y="24" width="126" height="68" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+  <text x="107" y="47" font-size="17" font-weight="800" fill="#0284c7" text-anchor="middle">輸卵管</text>
+  <text x="107" y="67" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">1. 輸送卵</text>
+  <text x="107" y="84" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">2. 受精的場所</text>
+  <!-- 標示線與文字：卵巢 -->
+  <line x1="205" y1="162" x2="148" y2="198" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="205" cy="162" r="3.5" fill="#b45309"/>
+  <rect x="24" y="200" width="166" height="68" rx="10" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+  <text x="107" y="223" font-size="17" font-weight="800" fill="#b45309" text-anchor="middle">卵巢</text>
+  <text x="107" y="243" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">產生、儲存、排出卵</text>
+  <text x="107" y="260" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">並分泌雌性激素</text>
+  <!-- 標示線與文字：子宮 -->
+  <line x1="382" y1="158" x2="490" y2="158" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="382" cy="158" r="3.5" fill="#be123c"/>
+  <rect x="492" y="130" width="164" height="54" rx="10" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+  <text x="574" y="153" font-size="17" font-weight="800" fill="#be123c" text-anchor="middle">子宮</text>
+  <text x="574" y="174" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">胚胎著床、胎兒發育</text>
+  <!-- 標示線與文字：陰道 -->
+  <line x1="360" y1="268" x2="490" y2="268" stroke="#475569" stroke-width="1.8"/>
+  <circle cx="360" cy="268" r="3.5" fill="#0284c7"/>
+  <rect x="492" y="240" width="164" height="54" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+  <text x="574" y="263" font-size="17" font-weight="800" fill="#0284c7" text-anchor="middle">陰道</text>
+  <text x="574" y="284" font-size="13.5" font-weight="600" fill="#334155" text-anchor="middle">精液進入、胎兒產出</text>
 </svg></div>
 </div>
 
@@ -8079,7 +8154,7 @@ const B1_1=`
 <rect x="10" y="8" width="540" height="57" rx="8" fill="#fdeee4" stroke="#e8a070" stroke-width="1.3"/><text x="80" y="40.5" font-size="10" fill="#e8663c" text-anchor="middle" font-weight="bold">步驟 1：變因設定</text><line x1="150" y1="12" x2="150" y2="61" stroke="#e8a070" stroke-width="1"/><text x="200" y="26" font-size="9" fill="#3d9bd4" text-anchor="middle" font-weight="bold">操縱變因</text><text x="240" y="26" font-size="9" fill="#5a6b62" text-anchor="start">實驗時，唯一改變的變因</text><text x="200" y="41" font-size="9" fill="#3d9bd4" text-anchor="middle" font-weight="bold">控制變因</text><text x="240" y="41" font-size="9" fill="#5a6b62" text-anchor="start">除操縱變因外，其他保持不變的變因</text><text x="200" y="56" font-size="9" fill="#3d9bd4" text-anchor="middle" font-weight="bold">應變變因</text><text x="240" y="56" font-size="9" fill="#5a6b62" text-anchor="start">隨操縱變因而得到的實驗結果</text><rect x="10" y="68" width="540" height="42" rx="8" fill="#fdeee4" stroke="#e8a070" stroke-width="1.3"/><text x="80" y="93" font-size="10" fill="#e8663c" text-anchor="middle" font-weight="bold">步驟 2：設計實驗</text><line x1="150" y1="72" x2="150" y2="106" stroke="#e8a070" stroke-width="1"/><text x="200" y="86" font-size="9" fill="#3d9bd4" text-anchor="middle" font-weight="bold">實驗組</text><text x="240" y="86" font-size="9" fill="#5a6b62" text-anchor="start">處理方式與假設相符</text><text x="200" y="101" font-size="9" fill="#3d9bd4" text-anchor="middle" font-weight="bold">對照組</text><text x="240" y="101" font-size="9" fill="#5a6b62" text-anchor="start">與實驗組作為比對之用</text><rect x="10" y="118" width="540" height="27" rx="8" fill="#fdeee4" stroke="#e8a070" stroke-width="1.3"/><text x="80" y="135.5" font-size="10" fill="#e8663c" text-anchor="middle" font-weight="bold">步驟 3：重複實驗</text><line x1="150" y1="122" x2="150" y2="141" stroke="#e8a070" stroke-width="1"/><text x="170" y="136" font-size="9" fill="#5a6b62" text-anchor="start">多次重複相同的實驗有助於減少實驗誤差，增加實驗結果的可信度</text>
 <path d="M80,54 l8,0 l0,8 l6,0 l-10,10 l-10,-10 l6,0 l0,-8 z" fill="#e8663c"/>
 <path d="M80,104 l8,0 l0,8 l6,0 l-10,10 l-10,-10 l6,0 l0,-8 z" fill="#e8663c"/>
-<text x="420" y="86" font-size="8.5" fill="#b03a6a" text-anchor="middle">註　實驗組與對照組之間只能有一項變因（操縱變因）不同。</text>
+<text x="280" y="166" font-size="9" fill="#b03a6a" text-anchor="middle">註：實驗組與對照組之間只能有一項變因（操縱變因）不同。</text>
 </svg></div>
 </div>
 
@@ -8639,10 +8714,10 @@ const B2_3=`<div class="blk">
 <ellipse cx="378" cy="206" rx="3.4" ry="2.4" fill="#4f8f3a"/><ellipse cx="379" cy="218" rx="3.4" ry="2.4" fill="#4f8f3a"/><ellipse cx="402" cy="206" rx="3.4" ry="2.4" fill="#4f8f3a"/><ellipse cx="401" cy="218" rx="3.4" ry="2.4" fill="#4f8f3a"/>
 <line x1="150" y1="37" x2="142" y2="20" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="23" font-size="9" fill="#5a6b62" text-anchor="end">角質層</text><line x1="150" y1="52" x2="142" y2="44" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="47" font-size="9" fill="#5a6b62" text-anchor="end">上表皮</text><line x1="152" y1="86" x2="142" y2="80" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="83" font-size="9" fill="#5a6b62" text-anchor="end">柵狀組織</text><line x1="168" y1="124" x2="142" y2="124" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="127" font-size="9" fill="#5a6b62" text-anchor="end">海綿組織</text><line x1="150" y1="210" x2="142" y2="186" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="189" font-size="9" fill="#5a6b62" text-anchor="end">下表皮</text><line x1="150" y1="226" x2="142" y2="212" stroke="#9aa8a0" stroke-width="0.8"/><text x="138" y="215" font-size="9" fill="#5a6b62" text-anchor="end">角質層</text>
 <line x1="342" y1="134" x2="458" y2="112" stroke="#9aa8a0" stroke-width="0.8"/><text x="462" y="115" font-size="9" fill="#5a6b62" text-anchor="start">木質部（運輸水分）</text><line x1="342" y1="162" x2="458" y2="140" stroke="#9aa8a0" stroke-width="0.8"/><text x="462" y="143" font-size="9" fill="#5a6b62" text-anchor="start">韌皮部（運輸養分）</text><line x1="232" y1="212" x2="458" y2="196" stroke="#9aa8a0" stroke-width="0.8"/><text x="462" y="199" font-size="9" fill="#5a6b62" text-anchor="start">保衛細胞</text><line x1="210" y1="211" x2="458" y2="222" stroke="#9aa8a0" stroke-width="0.8"/><text x="462" y="225" font-size="9" fill="#5a6b62" text-anchor="start">氣孔</text><line x1="348" y1="148" x2="458" y2="168" stroke="#9aa8a0" stroke-width="0.8"/><text x="462" y="171" font-size="9" fill="#5a6b62" text-anchor="start">葉脈（輸導組織）</text>
-<rect x="28" y="92" width="92" height="22" rx="6" fill="#dff0d8" stroke="#2f8f5f" stroke-width="1.2"/><text x="74" y="107" font-size="9.5" fill="#2f8f5f" text-anchor="middle">具有葉綠體</text>
+<rect x="4" y="102" width="92" height="22" rx="6" fill="#dff0d8" stroke="#2f8f5f" stroke-width="1.2"/><text x="50" y="117" font-size="9.5" fill="#2f8f5f" text-anchor="middle">具有葉綠體</text>
 <rect x="462" y="34" width="92" height="22" rx="6" fill="#fdeadf" stroke="#c0683a" stroke-width="1.2"/><text x="508" y="49" font-size="9.5" fill="#c0683a" text-anchor="middle">不具有葉綠體</text>
-<text x="74" y="130" font-size="8" fill="#5a6b62" text-anchor="middle">葉肉組織（柵狀＋海綿）</text>
-<text x="74" y="142" font-size="8" fill="#5a6b62" text-anchor="middle">為光合作用主要場所</text>
+<text x="50" y="140" font-size="8" fill="#5a6b62" text-anchor="middle">葉肉組織（柵狀＋海綿）</text>
+<text x="50" y="152" font-size="8" fill="#5a6b62" text-anchor="middle">為光合作用主要場所</text>
 <text x="74" y="160" font-size="8" fill="#5a6b62" text-anchor="middle">保衛細胞也有葉綠體</text>
 </svg></div>
 <div class="mtabwrap"><table class="ctab">
@@ -10464,7 +10539,7 @@ const B5_1=`<div class="blk">
 <text x="60" y="284" font-size="9" fill="#5a6b62" text-anchor="end">每</text><text x="60" y="296" font-size="9" fill="#5a6b62" text-anchor="end">百</text><text x="60" y="308" font-size="9" fill="#5a6b62" text-anchor="end">毫</text><text x="60" y="320" font-size="9" fill="#5a6b62" text-anchor="end">升</text>
 <text x="620" y="368" font-size="11" fill="#5a6b62" text-anchor="middle">時間（時）</text>
 <line x1="100" y1="240" x2="640" y2="240" stroke="#8fb050" stroke-width="1.4" stroke-dasharray="6 4"/>
-<text x="644" y="244" font-size="10" fill="#4f7a20" text-anchor="end">正常血糖濃度</text>
+<text x="344" y="256" font-size="10" fill="#4f7a20" text-anchor="middle">正常血糖濃度</text>
 <polyline points="108.0,255.6 134.0,276.4 160.0,286.8 180.8,271.2 201.6,182.8 212.0,125.6 232.8,151.6 253.6,214.0 274.4,234.8 305.6,245.2 336.8,237.4 368.0,245.2 388.8,214.0 409.6,198.4 430.4,224.4 451.2,245.2 472.0,250.4 492.8,234.8 513.6,172.4 534.4,130.8 555.2,156.8 576.0,208.8" fill="none" stroke="#7a5bb0" stroke-width="2.6"/>
 <rect x="101" y="104" width="150" height="48" rx="7" fill="#fbdce6" stroke="#d87a9a" stroke-width="1.3"/><text x="176" y="125" font-size="10" fill="#b0407a" text-anchor="middle">進食後醣類消化為</text><text x="176" y="140" font-size="10" fill="#b0407a" text-anchor="middle">葡萄糖，血糖升高</text>
 <line x1="200" y1="152" x2="212.0" y2="119.6" stroke="#d87a9a" stroke-width="1"/>
@@ -11737,11 +11812,11 @@ const U2_1=`<div class="blk">
 <path d="M388,62 L416,62" stroke="#b9c8c0" stroke-width="1.3" fill="none"/><path d="M388,128 L416,128" stroke="#b9c8c0" stroke-width="1.3" fill="none"/>
 <rect x="424" y="46" width="84" height="32" rx="7" fill="#deecfa" stroke="#9fc1e2" stroke-width="1.3"/><text x="466" y="66" font-size="12" fill="#2a5f9e" text-anchor="middle">元素</text>
 <rect x="424" y="112" width="84" height="32" rx="7" fill="#deecfa" stroke="#9fc1e2" stroke-width="1.3"/><text x="466" y="132" font-size="12" fill="#2a5f9e" text-anchor="middle">化合物</text>
-<text x="560" y="62" font-size="9.5" fill="#2a5f9e" text-anchor="start">氬氣、氮氣</text>
-<text x="560" y="128" font-size="9.5" fill="#2a5f9e" text-anchor="start">食鹽、水</text>
-<text x="372" y="30" font-size="9.5" fill="#b5651d" text-anchor="start">空氣、食鹽水</text>
-<text x="236" y="150" font-size="9.5" fill="#b23a6e" text-anchor="start">電能、熱能、光能</text>
-<text x="310" y="200" font-size="10" fill="#2b3a33" text-anchor="middle">各類別的定義、性質與舉例詳見下表</text>
+<text x="518" y="66" font-size="12" fill="#2a5f9e" text-anchor="start">氬氣、氮氣</text>
+<text x="518" y="132" font-size="12" fill="#2a5f9e" text-anchor="start">食鹽、水</text>
+<text x="374" y="34" font-size="12" fill="#b5651d" text-anchor="start">空氣、食鹽水</text>
+<text x="228" y="150" font-size="12" fill="#b23a6e" text-anchor="start">電能、熱能、光能</text>
+<text x="300" y="190" font-size="12" fill="#2b3a33" text-anchor="middle">各類別的定義、性質與舉例詳見下表</text>
 </svg></div>
 <div class="mtabwrap"><table class="ctab">
 <tr><th>類　別</th><th>定　義</th><th>性　質</th><th>舉　例</th></tr>
@@ -11761,21 +11836,21 @@ const U2_1=`<div class="blk">
 <line x1="86" y1="60" x2="62" y2="126" stroke="#dce8ee" stroke-width="4" stroke-linecap="round"/>
 <line x1="86" y1="60" x2="62" y2="126" stroke="#7fa8bd" stroke-width="1" />
 <circle cx="60" cy="130" r="2.6" fill="#c7a177"/><circle cx="76" cy="136" r="2.2" fill="#c7a177"/><circle cx="66" cy="142" r="2.4" fill="#c7a177"/>
-<text x="72" y="44" font-size="10.5" fill="#2b3a33" text-anchor="middle">食鹽＋沙子</text>
-<text x="72" y="172" font-size="10" fill="#2b3a33" text-anchor="middle">加水攪拌</text>
+<text x="72" y="42" font-size="13.5" fill="#1e293b" text-anchor="middle">食鹽＋沙子</text>
+<text x="72" y="174" font-size="13" fill="#1e293b" text-anchor="middle">加水攪拌</text>
 <path d="M118,112 L156,112" stroke="#3d9bd4" stroke-width="2.6" marker-end="url(#s2a)"/>
-<text x="138" y="134" font-size="10.5" fill="#e03b3b" text-anchor="middle">溶解法</text>
+<text x="138" y="136" font-size="13" fill="#dc2626" text-anchor="middle">溶解法</text>
 <!-- 2 過濾 -->
 <path d="M212,66 L286,66 L249,112 Z" fill="#f4fafd" stroke="#7fa8bd" stroke-width="1.5"/>
 <path d="M219,70 L279,70 L249,106 Z" fill="#fff" stroke="#c8c0a8" stroke-width="1.2"/>
 <line x1="249" y1="112" x2="249" y2="130" stroke="#7fa8bd" stroke-width="1.5"/>
 <circle cx="249" cy="138" r="3" fill="#cfe9f7"/>
 <g transform="translate(249,190)"><path d="M-30,-50 L-30,0 L30,0 L30,-50" fill="none" stroke="#7fa8bd" stroke-width="1.5"/><path d="M-29,-26 L29,-26 L29,-1 L-29,-1 Z" fill="#cfe9f7"/><path d="M30,-50 L36,-53" stroke="#7fa8bd" stroke-width="1.5" fill="none"/></g>
-<text x="249" y="48" font-size="10.5" fill="#2b3a33" text-anchor="middle">濾紙＋漏斗</text>
-<text x="292" y="176" font-size="10" fill="#d4548a" text-anchor="start">濾液</text>
+<text x="249" y="42" font-size="13.5" fill="#1e293b" text-anchor="middle">濾紙＋漏斗</text>
+<text x="292" y="176" font-size="13" fill="#d4548a" text-anchor="start">濾液</text>
 <path d="M290,174 L274,174" stroke="#b9c8c0" stroke-width="1.3" fill="none"/>
 <path d="M318,112 L356,112" stroke="#3d9bd4" stroke-width="2.6" marker-end="url(#s2a)"/>
-<text x="338" y="134" font-size="10.5" fill="#e03b3b" text-anchor="middle">過濾法</text>
+<text x="338" y="136" font-size="13" fill="#dc2626" text-anchor="middle">過濾法</text>
 <!-- 3 沿玻璃棒倒入蒸發皿 -->
 <g transform="translate(404,96) rotate(38)"><g transform="translate(0,0)"><path d="M-26,-44 L-26,0 L26,0 L26,-44" fill="none" stroke="#7fa8bd" stroke-width="1.5"/><path d="M-25,-22 L25,-22 L25,-1 L-25,-1 Z" fill="#cfe9f7"/><path d="M26,-44 L32,-47" stroke="#7fa8bd" stroke-width="1.5" fill="none"/></g></g>
 <line x1="424" y1="92" x2="452" y2="148" stroke="#dce8ee" stroke-width="4" stroke-linecap="round"/>
@@ -11783,11 +11858,12 @@ const U2_1=`<div class="blk">
 <path d="M418,130 Q432,140 444,150" stroke="#9ec9e8" stroke-width="2.4" fill="none" marker-end="url(#s2b)"/>
 <path d="M420,152 Q458,176 496,152 L496,150 L420,150 Z" fill="#cfe9f7"/>
 <path d="M414,150 Q458,180 502,150" fill="none" stroke="#7fa8bd" stroke-width="1.6"/>
-<text x="458" y="72" font-size="10.5" fill="#2b3a33" text-anchor="start">沿玻璃棒倒入</text>
-<text x="458" y="196" font-size="10.5" fill="#2b3a33" text-anchor="middle">蒸發皿</text>
+<text x="458" y="42" font-size="13.5" fill="#1e293b" text-anchor="middle">沿玻璃棒倒入</text>
+<text x="458" y="196" font-size="13" fill="#1e293b" text-anchor="middle">蒸發皿</text>
 <path d="M524,112 L562,112" stroke="#3d9bd4" stroke-width="2.6" marker-end="url(#s2a)"/>
-<text x="543" y="134" font-size="10.5" fill="#e03b3b" text-anchor="middle">蒸發結晶法</text>
+<text x="543" y="136" font-size="13" fill="#dc2626" text-anchor="middle">蒸發結晶法</text>
 <!-- 4 蒸發結晶 -->
+<g transform="translate(0,-38)">
 <path d="M600,146 L728,146" stroke="#8d9a93" stroke-width="2.6"/>
 <rect x="612" y="138" width="104" height="9" rx="3" fill="#e8ded0" stroke="#b5a68f" stroke-width="1.2"/>
 <path d="M608,112 L608,206 M720,112 L720,206" stroke="#8d9a93" stroke-width="2.6" stroke-linecap="round"/>
@@ -11797,9 +11873,10 @@ const U2_1=`<div class="blk">
 <circle cx="664" cy="126" r="2.4" fill="#fff" stroke="#9aa5a0" stroke-width=".9"/>
 <circle cx="678" cy="122" r="2.4" fill="#fff" stroke="#9aa5a0" stroke-width=".9"/>
 <g transform="translate(664,202) scale(0.8)"><path d="M-20,0 L-20,-24 Q-20,-32 -11,-34 L11,-34 Q20,-32 20,-24 L20,0 Z" fill="#eef6fb" stroke="#7fa8bd" stroke-width="1.4"/><path d="M-19,-1 L-19,-16 Q0,-13 19,-16 L19,-1 Z" fill="#f7d2e0"/><rect x="-6" y="-43" width="12" height="10" rx="2" fill="#e4edf1" stroke="#7fa8bd" stroke-width="1.2"/><path d="M0,-68 Q-7,-56 0,-49 Q7,-56 0,-68 Z" fill="#f8b03e" stroke="#e07b25" stroke-width="1"/></g>
-<text x="664" y="84" font-size="10.5" fill="#2b3a33" text-anchor="middle">加熱蒸發</text>
-<text x="740" y="144" font-size="9.5" fill="#2b3a33" text-anchor="start">陶瓷纖維網</text>
-<text x="664" y="232" font-size="10" fill="#2f8f5f" text-anchor="middle">水先蒸發，皿內留下食鹽結晶</text>
+<text x="736" y="144" font-size="12.5" fill="#1e293b" text-anchor="start">陶瓷纖維網</text>
+<text x="664" y="232" font-size="13" fill="#15803d" text-anchor="middle">水先蒸發，皿內留下食鹽結晶</text>
+</g>
+<text x="664" y="42" font-size="13.5" fill="#1e293b" text-anchor="middle">加熱蒸發</text>
 </svg></div>
 <div class="box hot"><span class="bt">麻辣比一比</span>
 <p><b>分離物質的方法</b></p>
@@ -11916,20 +11993,18 @@ const U2_1=`<div class="blk">
 <path d="M216,8 Q196,42 216,62 Q236,42 216,8 Z" fill="#f8b03e" stroke="#e07b25" stroke-width="1.2"/>
 <path d="M216,24 Q206,44 216,56 Q226,44 216,24 Z" fill="#fde9b0"/>
 <path d="M248,30 L312,24" stroke="#e8863c" stroke-width="1.6" marker-end="url(#k2o)" marker-start="url(#k2o)"/>
-<path d="M248,80 L312,74" stroke="#2f8f5f" stroke-width="1.6" marker-end="url(#k2g)" marker-start="url(#k2g)"/>
-<path d="M248,120 L312,128" stroke="#2f8f5f" stroke-width="1.6" marker-end="url(#k2g)" marker-start="url(#k2g)"/>
+<path d="M248,80 L312,80" stroke="#2f8f5f" stroke-width="1.6" marker-end="url(#k2g)" marker-start="url(#k2g)"/>
+<path d="M248,120 L312,140" stroke="#2f8f5f" stroke-width="1.6" marker-end="url(#k2g)" marker-start="url(#k2g)"/>
 <rect x="196" y="12" width="40" height="52" rx="6" fill="none" stroke="#e8863c" stroke-width="1.2" stroke-dasharray="4 3"/>
 <rect x="200" y="58" width="32" height="40" rx="6" fill="none" stroke="#2f8f5f" stroke-width="1.2" stroke-dasharray="4 3"/>
 <rect x="186" y="92" width="60" height="42" rx="6" fill="none" stroke="#2f8f5f" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="318" y="20" font-size="10.5" fill="#2b3a33" text-anchor="start">蠟蒸氣燃燒，產生水、二氧化碳</text>
-<rect x="423" y="35" width="86" height="26" rx="7" fill="#fdebd8" stroke="#e3b183" stroke-width="1.3"/><text x="466" y="52" font-size="11" fill="#b5651d" text-anchor="middle">化學變化</text>
-<path d="M420,26 L466,36" stroke="#e8863c" stroke-width="1.3" fill="none"/>
-<text x="318" y="70" font-size="10.5" fill="#2b3a33" text-anchor="start">液態蠟油沿著燭芯上升，</text>
-<text x="318" y="84" font-size="10.5" fill="#2b3a33" text-anchor="start">並汽化成蠟蒸氣</text>
-<text x="318" y="128" font-size="10.5" fill="#2b3a33" text-anchor="start">固態蠟熔化成液態蠟油</text>
-<rect x="423" y="161" width="86" height="26" rx="7" fill="#e4f1e6" stroke="#9ec8ab" stroke-width="1.3"/><text x="466" y="178" font-size="11" fill="#2f7a58" text-anchor="middle">物理變化</text>
-<path d="M438,84 L466,162" stroke="#2f8f5f" stroke-width="1.3" fill="none"/>
-<path d="M448,130 L466,162" stroke="#2f8f5f" stroke-width="1.3" fill="none"/>
+<text x="318" y="20" font-size="11.5" fill="#1e293b" text-anchor="start">蠟蒸氣燃燒，產生水、二氧化碳</text>
+<rect x="318" y="28" width="84" height="24" rx="7" fill="#fdebd8" stroke="#e8863c" stroke-width="1.6"/><text x="360" y="44" font-size="11.5" fill="#b5651d" text-anchor="middle">化學變化</text>
+<text x="318" y="76" font-size="11.5" fill="#1e293b" text-anchor="start">液態蠟油沿著燭芯上升，</text>
+<text x="318" y="91" font-size="11.5" fill="#1e293b" text-anchor="start">並汽化成蠟蒸氣</text>
+<rect x="318" y="99" width="84" height="24" rx="7" fill="#e4f1e6" stroke="#2f8f5f" stroke-width="1.6"/><text x="360" y="115" font-size="11.5" fill="#2f7a58" text-anchor="middle">物理變化</text>
+<text x="318" y="144" font-size="11.5" fill="#1e293b" text-anchor="start">固態蠟熔化成液態蠟油</text>
+<rect x="318" y="152" width="84" height="24" rx="7" fill="#e4f1e6" stroke="#2f8f5f" stroke-width="1.6"/><text x="360" y="168" font-size="11.5" fill="#2f7a58" text-anchor="middle">物理變化</text>
 </svg><div class="cap">蠟燭燃燒的過程中，同時有物理變化與化學變化。</div></div>
 <div class="box myth"><span class="bt">迷思問答</span>
 <p><b>Q　二氧化碳溶於水屬於物理變化還是化學變化？</b></p>
@@ -12065,7 +12140,7 @@ const U2_3=`<div class="blk">
 <rect x="258" y="16" width="68" height="28" rx="7" fill="#fdebd8" stroke="#e3b183" stroke-width="1.3"/><text x="292" y="34" font-size="11" fill="#b5651d" text-anchor="middle">氮氣</text>
 <rect x="258" y="64" width="68" height="28" rx="7" fill="#fdebd8" stroke="#e3b183" stroke-width="1.3"/><text x="292" y="82" font-size="11" fill="#b5651d" text-anchor="middle">氧氣</text>
 <rect x="258" y="112" width="68" height="28" rx="7" fill="#fdebd8" stroke="#e3b183" stroke-width="1.3"/><text x="292" y="130" font-size="11" fill="#b5651d" text-anchor="middle">鈍氣</text>
-<text x="292" y="148" font-size="9" fill="#2b3a33" text-anchor="middle">極不易與其他物質反應</text>
+<text x="332" y="154" font-size="9" fill="#2b3a33" text-anchor="end">極不易與其他物質反應</text>
 <path d="M326,126 L340,126" stroke="#b9c8c0" stroke-width="1.3" fill="none"/><path d="M340,104 L340,148" stroke="#b9c8c0" stroke-width="1.3" fill="none"/><path d="M340,104 L388,104" stroke="#b9c8c0" stroke-width="1.3" fill="none"/><path d="M340,148 L388,148" stroke="#b9c8c0" stroke-width="1.3" fill="none"/>
 <rect x="387" y="91" width="62" height="26" rx="7" fill="#d9eef0" stroke="#8ec4ca" stroke-width="1.3"/><text x="418" y="108" font-size="11" fill="#1f6f78" text-anchor="middle">氬氣</text>
 <rect x="387" y="135" width="62" height="26" rx="7" fill="#d9eef0" stroke="#8ec4ca" stroke-width="1.3"/><text x="418" y="152" font-size="11" fill="#1f6f78" text-anchor="middle">氦氣</text>
@@ -13226,8 +13301,8 @@ const U4_2=`<div class="blk">
 <path d="M358,78.3 L286,78.3" stroke="#2f8f5f" stroke-width="1.8" marker-end="url(#o4d2)"/>
 <path d="M360,78.3 L424,78.3" stroke="#2f8f5f" stroke-width="1.2" stroke-dasharray="5 3"/>
 <path d="M424.6,130 L424.6,78.3" stroke="#b23a6e" stroke-width="2.6" marker-end="url(#o4a2)"/><text x="424.6" y="70.3" font-size="10.5" fill="#b23a6e" text-anchor="middle">像</text>
-<text x="60" y="36" font-size="10" fill="#e03b3b" text-anchor="start">平行主軸的光線反射後通過焦點 F</text>
-<text x="60" y="52" font-size="10" fill="#2f8f5f" text-anchor="start">通過焦點的光線反射後平行主軸</text>
+<text x="80" y="24" font-size="10" fill="#e03b3b" text-anchor="start">平行主軸的光線反射後通過焦點 F</text>
+<text x="80" y="40" font-size="10" fill="#2f8f5f" text-anchor="start">通過焦點的光線反射後平行主軸</text>
 <text x="260" y="200" font-size="10.5" fill="#2f8f5f" text-anchor="middle">物在焦點內 → 鏡後、與物體不同側，成「放大正立虛像」</text>
 </svg></div></td><td><div class="fig"><svg width="520" viewBox="0 0 520 216" role="img" aria-label="凹面鏡成像，物體在焦點外：成像在鏡前、與物體同側，為倒立實像">
 <defs><marker id="o4a3" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#7a5bb0"/></marker><marker id="o4c3" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#e03b3b"/></marker><marker id="o4d3" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2f8f5f"/></marker></defs>
@@ -13245,8 +13320,8 @@ const U4_2=`<div class="blk">
 <path d="M304,130 L356,155.4" stroke="#2f8f5f" stroke-width="1.8"/>
 <path d="M358,157.4 L274,157.4" stroke="#2f8f5f" stroke-width="1.8" marker-end="url(#o4d3)"/>
 <path d="M270.6,130 L270.6,157.4" stroke="#b23a6e" stroke-width="2.6" marker-end="url(#o4a3)"/><text x="270.6" y="173.4" font-size="10.5" fill="#b23a6e" text-anchor="middle">像</text>
-<text x="60" y="36" font-size="10" fill="#e03b3b" text-anchor="start">平行主軸的光線反射後通過焦點 F</text>
-<text x="60" y="52" font-size="10" fill="#2f8f5f" text-anchor="start">通過焦點的光線反射後平行主軸</text>
+<text x="80" y="24" font-size="10" fill="#e03b3b" text-anchor="start">平行主軸的光線反射後通過焦點 F</text>
+<text x="80" y="40" font-size="10" fill="#2f8f5f" text-anchor="start">通過焦點的光線反射後平行主軸</text>
 <text x="260" y="204" font-size="10.5" fill="#2f8f5f" text-anchor="middle">物在焦點外 → 鏡前、與物體同側，成「倒立實像」</text>
 </svg></div></td></tr>
 </table></div>
@@ -13370,9 +13445,9 @@ const U4_4=`<div class="blk">
 <rect x="131" y="38" width="90" height="24" rx="6" fill="#deecfa" stroke="#9fc1e2" stroke-width="1.2"/><text x="176" y="54" font-size="10.5" fill="#2a5f9e" text-anchor="middle">鏡頭組</text>
 <path d="M176,62 L190,98" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
 <text x="176" y="206" font-size="9.5" fill="#2b3a33" text-anchor="middle">主要由凸透鏡組成</text>
-<rect x="237" y="32" width="70" height="24" rx="6" fill="#fdebd8" stroke="#e3b183" stroke-width="1.2"/><text x="272" y="48" font-size="10.5" fill="#b5651d" text-anchor="middle">光圈</text>
-<path d="M268,56 L258,98" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
-<text x="300" y="212" font-size="9.5" fill="#9a6b14" text-anchor="middle">調整進入相機內的光線多寡</text>
+<text x="272" y="20" font-size="9.5" fill="#9a6b14" text-anchor="middle">調整進入相機內的光線多寡</text>
+<rect x="237" y="28" width="70" height="24" rx="6" fill="#fdebd8" stroke="#e3b183" stroke-width="1.2"/><text x="272" y="44" font-size="10.5" fill="#b5651d" text-anchor="middle">光圈</text>
+<path d="M268,52 L258,98" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
 <rect x="295" y="197" width="70" height="22" rx="6" fill="#eceff0" stroke="#aab5b0" stroke-width="1.2"/><text x="330" y="212" font-size="10" fill="#2b3a33" text-anchor="middle">快門</text>
 <path d="M322,197 L304,162" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
 <text x="330" y="228" font-size="9.5" fill="#2b3a33" text-anchor="middle">控制曝光時間</text>
@@ -13405,14 +13480,14 @@ const U4_4=`<div class="blk">
 <path d="M156,182 L224,138" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
 <text x="262" y="32" font-size="10.5" fill="#2b3a33" text-anchor="middle">角膜</text>
 <path d="M258,38 L230,94" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
-<text x="214" y="212" font-size="10.5" fill="#2b3a33" text-anchor="end">睫狀肌</text>
-<path d="M218,206 L228,186" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
+<text x="212" y="42" font-size="10.5" fill="#2b3a33" text-anchor="end">睫狀肌</text>
+<path d="M215,42 L226,50" stroke="#b9c8c0" stroke-width="1.2" fill="none"/>
 <text x="84" y="92" font-size="9.5" fill="#2b3a33" text-anchor="start">使進入眼睛的光線會聚，</text>
 <text x="84" y="106" font-size="9.5" fill="#2b3a33" text-anchor="start">而成像在視網膜上</text>
 <text x="430" y="100" font-size="9.5" fill="#2b3a33" text-anchor="start">光線使視網膜的視神經受到</text>
 <text x="430" y="114" font-size="9.5" fill="#2b3a33" text-anchor="start">刺激，這些刺激再傳入大腦</text>
 <text x="430" y="128" font-size="9.5" fill="#2b3a33" text-anchor="start">中產生視覺</text>
-<text x="40" y="226" font-size="9.5" fill="#5a3f94" text-anchor="start">調節進入眼睛的光量：外界光線強時瞳孔縮小、光線弱時瞳孔放大</text>
+<text x="66" y="224" font-size="9.5" fill="#5a3f94" text-anchor="start">調節進入眼睛的光量：外界光線強時瞳孔縮小、光線弱時瞳孔放大</text>
 </svg></div>
 <div class="mtabwrap"><table class="ctab">
 <tr><td class="h">水晶體</td><td>使進入眼睛的光線<i class="hl">會聚</i>，而成像在視網膜上</td></tr>
@@ -15194,42 +15269,217 @@ document.addEventListener("click",function(e){
 function renderUnits(){
   const box=$("#unitChips");box.innerHTML="";
   Object.keys(UNITS).forEach(k=>{
+    const sj=SUBJECTS.find(s=>s.k===k);
+    const allU=sj?sj.vols.flatMap(v=>v.us):[];
+    const doneU=allU.filter(u=>u.ps.length&&u.ps.every(p=>p.c)).length;
     const b=document.createElement("button");
     b.className="unit"+(unit===k?" active":"");
     b.innerHTML=esc((UNITS[k].icon?UNITS[k].icon+" ":"")+UNITS[k].name)+
+      (allU.length?'<span class="ucnt">完成 '+doneU+'/'+allU.length+'</span>':'')+
       (unit===k?'<span class="cx">'+(tocOpen?"\u25b4":"\u25be")+'</span>':'');
     if(UNITS[k].color) b.style.setProperty("--sub-c",UNITS[k].color);
     b.onclick=()=>{
-      if(unit===k){tocOpen=!tocOpen;renderUnits();renderToc();return;}
-      unit=k;secSel="all";QSEL.clear();diffSel="all";tocOpen=true;qQuit();
+      if(unit===k){if(activeLearnUnit>=0){activeLearnUnit=-1;tocOpen=true;}else{tocOpen=!tocOpen;}renderUnits();renderToc();renderLearn();return;}
+      unit=k;activeLearnUnit=-1;secSel="all";QSEL.clear();diffSel="all";tocOpen=true;qQuit();
       renderUnits();renderLearn();renderChips();renderList();renderToc();
     };
     box.appendChild(b);
   });
   $("#subT").textContent="學習重點＋題庫測驗｜"+UNITS[unit].name+"（"+UNITS[unit].qs.length+" 題）";
 }
-let tocOpen=true;
+let tocOpen=true, activeLearnUnit=-1, learnViewMode="card", activeKpIdx=0;
+function getUnitGroups(subjKey){
+  const pane=$("#learn-"+subjKey); if(!pane)return[];
+  const groups=[]; let curG=null;
+  pane.querySelectorAll(".vol-sec").forEach(vs=>{
+    [...vs.children].forEach(el=>{
+      if(el.classList&&el.classList.contains("volhd"))return;
+      if(el.tagName==="H2"&&el.classList.contains("sec")){
+        curG={sec:el,volSec:vs,cards:[]}; groups.push(curG);
+      }else if(curG){curG.cards.push(el);}
+    });
+  });
+  return groups;
+}
+function upgradeFigSvgs(root){
+  if(!root)return;
+  const paleRe=/^#(8d9a93|7fa8bd|b5a68f|9aa5a0|b9c8c0|94a3b8|64748b|cbd5e1|9fc1e2|e3b183|5a6b62|8ec4ca|9ec8ab|8ec39e|bca4df|c6b6df|888|999|aaa|bbb|ccc)$/i;
+  root.querySelectorAll(".fig svg:not([data-svg-up])").forEach(svg=>{
+    if(!svg.getAttribute("data-svg-styled")){
+      svg.setAttribute("data-svg-styled","1");
+      svg.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line").forEach(el=>{
+        if(el.getAttribute("stroke-dasharray"))return;
+        const st=(el.getAttribute("stroke")||"").trim();
+        if(st&&st!=="none"){
+          if(paleRe.test(st))el.setAttribute("stroke","#1e293b");
+          const sw=parseFloat(el.getAttribute("stroke-width")||"1.2");
+          if(sw>0&&sw<1.8)el.setAttribute("stroke-width","1.8");
+        }
+      });
+      svg.querySelectorAll("text").forEach(t=>{
+        const fs=parseFloat(t.getAttribute("font-size")||"12");
+        if(fs>0&&fs<13.5){
+          t.setAttribute("font-size",String(Math.min(14.5,+(fs+2.2).toFixed(1))));
+        }
+        t.setAttribute("font-weight","700");
+      });
+    }
+    try{
+      const vb=(svg.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+      const vbW=vb.length===4?vb[2]:0, vbH=vb.length===4?vb[3]:0;
+      [...svg.children].forEach(ch=>{
+        if(ch.tagName==="rect"&&vbW&&vbH){
+          const rw=parseFloat(ch.getAttribute("width")||0), rh=parseFloat(ch.getAttribute("height")||0);
+          if(rw>=vbW*0.9&&rh>=vbH*0.9)ch.style.display="none";
+        }
+      });
+      const b=svg.getBBox();
+      if(b&&b.width>0&&b.height>0){
+        svg.setAttribute("data-svg-up","1");
+        svg.setAttribute("viewBox",`${(b.x-14).toFixed(1)} ${(b.y-12).toFixed(1)} ${(b.width+28).toFixed(1)} ${(b.height+24).toFixed(1)}`);
+        svg.removeAttribute("width");svg.removeAttribute("height");
+      }
+    }catch(_){}
+  });
+}
+function applyUnitView(){
+  const head=$("#unitViewHead"), pane=$("#learn-"+unit);
+  if(!pane||!head)return;
+  const groups=getUnitGroups(unit);
+  if(activeLearnUnit<0||activeLearnUnit>=groups.length){
+    head.hidden=true;
+    pane.style.display="none";
+    return;
+  }
+  pane.style.display="";
+  pane.querySelectorAll(".bkhd,.volhd,.learn-tools").forEach(el=>el.style.display="none");
+  pane.querySelectorAll(".uv-deck-nav").forEach(el=>el.remove());
+  const curVolSec=groups[activeLearnUnit].volSec;
+  pane.querySelectorAll(".vol-sec").forEach(vs=>vs.style.display=(vs===curVolSec)?"":"none");
+  let visibleKpCard=null;
+  groups.forEach((g,idx)=>{
+    const isCur=(idx===activeLearnUnit);
+    g.sec.style.display=isCur?"":"none";
+    const kpList=g.cards.filter(el=>el.classList&&el.classList.contains("kp-card"));
+    if(!isCur){g.cards.forEach(el=>el.style.display="none");return;}
+    if(learnViewMode==="card"){
+      if(activeKpIdx>=kpList.length)activeKpIdx=0;
+      let kIdx=0;
+      g.cards.forEach(el=>{
+        if(el.classList&&el.classList.contains("kp-card")){
+          const show=(kIdx===activeKpIdx);
+          el.style.display=show?"":"none";
+          if(show)visibleKpCard=el;
+          kIdx++;
+        }else{el.style.display="none";}
+      });
+    }else{
+      g.cards.forEach(el=>el.style.display="");
+    }
+  });
+  const sj=SUBJECTS.find(s=>s.k===unit);
+  const flatU=sj?sj.vols.flatMap(v=>v.us.map(u=>({v,u}))):[];
+  const item=flatU[activeLearnUnit];
+  const uTitle=item?`${item.u.n}. ${item.u.t}`:groups[activeLearnUnit].sec.textContent;
+  const uSub=item?`${item.v.name} · ${item.u.ps.map(p=>p.t).join("、")}`:"";
+  let T=null; try{T=qTree();}catch(_){}
+  const capCnt=(T&&item)?((T.vols.flatMap(V=>V.units).find(U=>U.id===String(item.u.n))||{}).cap||0):0;
+  const kpTotal=groups[activeLearnUnit].cards.filter(el=>el.classList&&el.classList.contains("kp-card")).length;
+  head.hidden=false;
+  head.innerHTML=`<div class="uv-head">
+    <button type="button" class="uv-back" id="uvBack"><i>‹</i> 全部單元</button>
+    <h2 class="uv-title">${esc(uTitle)}</h2>
+    ${uSub?`<div class="uv-sub">${esc(uSub)}</div>`:""}
+    <div class="uv-sec-lbl">先看重點 <span>兩種選一種看，也可以都看</span></div>
+    <div class="uv-modes">
+      <button type="button" class="uv-card${learnViewMode==="card"?" active":""}" id="uvModeCard">
+        <span class="uv-badge b">1</span>
+        <div><div class="uv-c-t">重點卡</div><div class="uv-c-s">一張一個觀念（共 ${kpTotal} 張）</div></div>
+      </button>
+      <button type="button" class="uv-card${learnViewMode==="scroll"?" active":""}" id="uvModeScroll">
+        <span class="uv-badge y">筆</span>
+        <div><div class="uv-c-t">重點筆記</div><div class="uv-c-s">全部展開，一頁捲完</div></div>
+      </button>
+    </div>
+    <div class="uv-sec-lbl">開始練習 <span>直接針對本單元刷題</span></div>
+    <div class="uv-prac">
+      <button type="button" class="uv-card" id="uvPrBasic"><span class="uv-badge y">2</span><div><div class="uv-c-t">基礎題</div><div class="uv-c-s">從簡單觀念題開始</div></div></button>
+      <button type="button" class="uv-card" id="uvPrAdv"><span class="uv-badge">3</span><div><div class="uv-c-t">進階題</div><div class="uv-c-s">挑戰中・難題型</div></div></button>
+      <button type="button" class="uv-card" id="uvPrCap"><span class="uv-badge p">4</span><div><div class="uv-c-t">會考真題</div><div class="uv-c-s">${capCnt?`本單元共 ${capCnt} 題會考`:"綜合測驗"}</div></div></button>
+    </div>
+  </div>`;
+  if(learnViewMode==="card"&&kpTotal>1){
+    const mkNav=()=>{
+      const nav=document.createElement("div");
+      nav.className="uv-deck-nav";
+      nav.innerHTML=`
+        <button type="button" class="uv-prev-kp"${activeKpIdx<=0?" disabled":""}>⬅ 上一張</button>
+        <div class="uv-dots">${Array.from({length:kpTotal},(_,k)=>`<button type="button" class="uv-dot${k===activeKpIdx?" on":""}" data-k="${k}">${k+1}</button>`).join("")}</div>
+        <button type="button" class="uv-next-kp"${activeKpIdx>=kpTotal-1?" disabled":""}>下一張 ➡</button>
+      `;
+      nav.querySelector(".uv-prev-kp").onclick=()=>{if(activeKpIdx>0){activeKpIdx--;applyUnitView();}};
+      nav.querySelector(".uv-next-kp").onclick=()=>{if(activeKpIdx<kpTotal-1){activeKpIdx++;applyUnitView();}};
+      nav.querySelectorAll(".uv-dot").forEach(d=>d.onclick=()=>{activeKpIdx=+d.dataset.k;applyUnitView();});
+      return nav;
+    };
+    groups[activeLearnUnit].sec.insertAdjacentElement("afterend",mkNav());
+    if(visibleKpCard)visibleKpCard.insertAdjacentElement("afterend",mkNav());
+  }
+  upgradeFigSvgs(visibleKpCard||groups[activeLearnUnit].volSec);
+  $("#uvBack").onclick=()=>{activeLearnUnit=-1;tocOpen=true;renderUnits();renderToc();renderLearn();};
+  $("#uvModeCard").onclick=()=>{learnViewMode="card";activeKpIdx=0;applyUnitView();};
+  $("#uvModeScroll").onclick=()=>{learnViewMode="scroll";applyUnitView();};
+  const launchUnitQuiz=(diffVal,onlyCap)=>{
+    QSEL.clear();
+    if(T&&item){
+      const U=T.vols.flatMap(V=>V.units).find(x=>x.id===String(item.u.n));
+      if(U)U.keys.forEach(k=>{if(!onlyCap||k.cap>0)QSEL.add(k.key);});
+    }
+    diffSel=diffVal||"all";
+    const qt=document.querySelector('.tab[data-tab="quiz"]');if(qt)qt.click();
+    renderChips();renderList();
+    if(typeof qStart==="function")qStart();
+  };
+  $("#uvPrBasic").onclick=()=>launchUnitQuiz("易",false);
+  $("#uvPrAdv").onclick=()=>launchUnitQuiz("中",false);
+  $("#uvPrCap").onclick=()=>launchUnitQuiz("all",true);
+}
 function renderToc(){
   const box=$("#toc"); if(!box) return;
   const sj=SUBJECTS.find(s=>s.k===unit);
   const at=document.querySelector(".tab.active");
   const onLearn=!at||at.dataset.tab==="learn";
-  if(!sj||!tocOpen||!onLearn){box.hidden=true;return;}
+  if(!sj||activeLearnUnit>=0||!tocOpen||!onLearn){box.hidden=true;return;}
   box.hidden=false;
   box.style.setProperty("--sub-t",sj.color);
-  let T=null; try{T=qTree();}catch(_){}
+  let T=null; try{T=qTree();}catch(_){setTimeout(renderToc,0);}
   const capById={};
   if(T)T.vols.forEach(V=>V.units.forEach(U=>{capById[U.id]=U.cap||0;}));
-  let h="",i=0;
+  const allUnits=sj.vols.flatMap(v=>v.us);
+  const nextUnitIdx=Math.max(0,allUnits.findIndex(u=>u.ps.some(p=>!p.c)));
+  const nextUnit=allUnits[nextUnitIdx]||allUnits[0];
+  const wrongCnt=typeof loadMAll==="function"?loadMAll().filter(b=>!b.done).length:0;
+  let h='<div class="toc-quick">'+
+    (nextUnit?'<button type="button" class="tq-card resume" id="tqResume"><span>▶ 繼續學習：'+esc(nextUnit.n+'. '+nextUnit.t)+'</span><span class="tq-go">GO →</span></button>':'')+
+    '<button type="button" class="tq-card" id="tqWrong"><span>📕 錯題複習</span><span class="tq-go">錯題本 '+wrongCnt+' 題</span></button>'+
+  '</div>';
+  let i=0;
   sj.vols.forEach(v=>{
     h+='<div class="tv"><span class="vb">'+esc(v.name)+'</span><span class="vn">'+v.us.length+' 個單元</span></div><div class="tl">';
     v.us.forEach(u=>{
       const done=u.ps.filter(p=>p.c).length;
       const capCnt=capById[String(u.n)]||0;
-      h+='<button class="tu" data-i="'+i+'" title="'+esc(u.t)+'">'+
-         '<span class="n">'+esc(typeof u.n==="number"?String(u.n):u.n)+'</span>'+esc(u.t)+
-         (capCnt?'<span class="cap-pill'+(capCnt>=10?' hot':'')+'">會考 '+capCnt+' 題</span>':'')+
-         '<span class="c">'+(done?'<b>\u2713'+done+'</b>/':'')+u.ps.length+' 重點</span></button>';
+      const subTxt=esc(v.name)+' · '+u.ps.slice(0,3).map(p=>p.t).join('、')+(u.ps.length>3?'…':'');
+      h+='<button class="tu'+(done?' has-done':'')+'" data-i="'+i+'" title="'+esc(u.t)+'">'+
+         '<span class="n">'+esc(typeof u.n==="number"?String(u.n):u.n)+'</span>'+
+         '<div class="tu-body">'+
+           '<div class="tu-title">'+esc(u.t)+'</div>'+
+           '<div class="tu-sub">'+subTxt+'</div>'+
+           '<div class="tu-meta">'+
+             (capCnt?'<span class="cap-pill'+(capCnt>=8?' hot':'')+'">會考 '+capCnt+' 題</span>':'')+
+             '<span class="c">'+(done?'<b>\u2713'+done+'</b>/':'')+u.ps.length+' 重點</span>'+
+           '</div>'+
+         '</div></button>';
       i++;
     });
     h+='</div>';
@@ -15237,6 +15487,8 @@ function renderToc(){
   h+='<button class="tx" id="tocX">收起目錄 \u25b4</button>';
   box.innerHTML=h;
   box.querySelectorAll(".tu").forEach(b=>b.onclick=()=>jumpUnit(+b.dataset.i));
+  const tr=$("#tqResume"); if(tr)tr.onclick=()=>jumpUnit(nextUnitIdx);
+  const tw=$("#tqWrong"); if(tw)tw.onclick=()=>{const wb=document.querySelector('.tab[data-tab="wrong"]');if(wb)wb.click();};
   $("#tocX").onclick=()=>{tocOpen=false;renderUnits();renderToc();};
 }
 function syncMnav(tabName){
@@ -15251,18 +15503,21 @@ function toLearnTab(){
 }
 function flashSec(h){
   if(!h) return;
+  const groups=getUnitGroups(unit);
+  const idx=groups.findIndex(g=>g.sec===h||g.cards.includes(h)||g.cards.some(c=>c.contains(h)));
+  if(idx>=0){activeLearnUnit=idx;learnViewMode="scroll";tocOpen=false;renderUnits();renderToc();renderLearn();}
   h.scrollIntoView({block:"start",behavior:"smooth"});
   h.classList.remove("secflash"); void h.offsetWidth; h.classList.add("secflash");
 }
 function jumpUnit(i){
   toLearnTab();
-  const hs=document.querySelectorAll("#learn-"+unit+" h2.sec");
-  tocOpen=false; renderUnits(); renderToc();
-  flashSec(hs[i]);
+  activeLearnUnit=i; learnViewMode="card"; activeKpIdx=0;
+  tocOpen=false; renderUnits(); renderToc(); renderLearn();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderLearn(){
   document.querySelectorAll(".lpane").forEach(p=>p.style.display="none");
-  $("#learn-"+unit).style.display="";
+  applyUnitView();
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));t.classList.add("active");
@@ -16311,7 +16566,7 @@ renderWrong();renderLog();
     const c=document.getElementById("kp-bio-1-2");if(!c)return;
     const box=document.createElement("div");box.className="lab-box";box.style.borderTopColor="#fb923c";
     box.innerHTML='<div class="lab-hd"><b>🧬 動植物細胞構造互動對照圖 <span class="lab-pill">LIVE LAB</span></b><span>點擊構造名稱（或直接點圖），比較「共有構造」vs「植物特有」！</span></div>'+
-      '<div class="lab-grid"><div class="lab-stage"><svg id="ncell-svg" viewBox="0 0 460 280"></svg></div>'+
+      '<div class="lab-grid"><div class="lab-stage"><svg id="ncell-svg" viewBox="0 0 560 286"></svg></div>'+
       '<div class="lab-panel"><div class="lab-ctrl" id="ncell-btns">'+
       '<button type="button" class="chip active" data-org="nuc">🟣 細胞核</button>'+
       '<button type="button" class="chip" data-org="cyt">🟡 細胞質</button>'+
@@ -16340,60 +16595,114 @@ renderWrong();renderLog();
       const mk=(t,a)=>{const el=document.createElementNS(ns,t);for(const k in a)el.setAttribute(k,a[k]);return el;};
       const txt=(x,y,s,col,sz=11,an="middle")=>{const t=mk("text",{x,y,fill:col,"font-size":sz,"font-weight":800,"text-anchor":an});t.textContent=s;return t;};
       const hi=(k)=>cur===k;
-      const op=(k)=>hi(k)?1:0.52;
+      const op=(k)=>hi(k)?1:0.78;
       const glowCls=(k)=>hi(k)?"org-glow":"";
+      const ink="#1e293b";
+      const stCol=(k,defCol)=>hi(k)?"#eab308":defCol;
+      const stW=(k,defW)=>hi(k)?defW+1.4:defW;
+      const addMit=(cx,cy,rot)=>{
+        const g=mk("g",{transform:`translate(${cx},${cy}) rotate(${rot})`,opacity:op("mit"),class:glowCls("mit"),style:"cursor:pointer"});
+        g.appendChild(mk("ellipse",{cx:0,cy:0,rx:15,ry:8.5,fill:"#fb923c",stroke:stCol("mit",ink),"stroke-width":stW("mit",1.8)}));
+        g.appendChild(mk("path",{d:"M-10,0 Q-6,-4 -2,0 T6,0 T11,0",fill:"none",stroke:ink,"stroke-width":"1.5","stroke-linecap":"round"}));
+        g.onclick=()=>{cur="mit";upd();};
+        svg.appendChild(g);
+      };
+      const addChl=(cx,cy,rot)=>{
+        const g=mk("g",{transform:`translate(${cx},${cy}) rotate(${rot})`,opacity:op("chl"),class:glowCls("chl"),style:"cursor:pointer"});
+        g.appendChild(mk("ellipse",{cx:0,cy:0,rx:15,ry:9.5,fill:"#86efac",stroke:stCol("chl",ink),"stroke-width":stW("chl",1.8)}));
+        g.appendChild(mk("path",{d:"M-8,-3.5 H8 M-9,0 H9 M-8,3.5 H8",stroke:ink,"stroke-width":"1.6","stroke-linecap":"round"}));
+        g.onclick=()=>{cur="chl";upd();};
+        svg.appendChild(g);
+      };
+      const addCallout=(x1,y1,x2,y2,label,key,an)=>{
+        const active=hi(key);
+        const l=mk("line",{x1,y1,x2,y2,stroke:active?"#eab308":"#475569","stroke-width":active?1.8:1.1});
+        const dot=mk("circle",{cx:x1,cy:y1,r:2.4,fill:active?"#eab308":"#1e293b"});
+        const tx=mk("text",{x:x2+(an==="end"?-4:4),y:y2+3.5,fill:active?"#b45309":"#1e293b","font-size":10.5,"font-weight":active?900:700,"text-anchor":an,style:"cursor:pointer"});
+        tx.textContent=label;
+        tx.onclick=()=>{cur=key;upd();};
+        svg.appendChild(l);svg.appendChild(dot);svg.appendChild(tx);
+      };
 
-      // 左：動物細胞
-      svg.appendChild(txt(116,28,"動物細胞模式圖","#fb923c",12));
-      const aMem=mk("path",{d:"M38,140 C38,76 74,52 116,56 C164,60 198,92 194,148 C190,198 156,226 112,224 C66,222 38,192 38,140 Z",fill:hi("cyt")?"rgba(251,191,36,0.34)":"rgba(245,158,11,0.12)",stroke:hi("mem")?"#fde047":"#fb923c","stroke-width":hi("mem")?4.5:2.2,class:hi("mem")||hi("cyt")?"org-glow":"",style:"cursor:pointer"});
+      // ===== 左：動物細胞 =====
+      const aPath="M68,132 C66,92 84,66 112,62 C136,58 158,64 176,82 C196,102 204,130 198,158 C192,190 166,214 134,214 C104,214 70,192 68,132 Z";
+      // 細胞膜外粉圈
+      const aMem=mk("path",{d:aPath,fill:hi("mem")?"#fde68a":"#f9a8d4",stroke:stCol("mem",ink),"stroke-width":stW("mem",2.4),class:glowCls("mem"),style:"cursor:pointer"});
       aMem.onclick=()=>{cur="mem";upd();};
       svg.appendChild(aMem);
+      // 細胞質內層
+      const aCyt=mk("path",{d:"M75,132 C73,97 89,74 114,70 C135,67 154,72 170,88 C188,106 195,131 190,156 C185,184 162,206 134,206 C108,206 77,186 75,132 Z",fill:hi("cyt")?"#fef08a":"#fce7f3",stroke:ink,"stroke-width":"1.5",class:glowCls("cyt"),style:"cursor:pointer"});
+      aCyt.onclick=()=>{cur="cyt";upd();};
+      svg.appendChild(aCyt);
       // 動物細胞核
-      const aNuc=mk("circle",{cx:96,cy:122,r:26,fill:hi("nuc")?"#c084fc":"#9333ea",stroke:hi("nuc")?"#fde047":"#e9d5ff","stroke-width":hi("nuc")?3.5:1.6,opacity:op("nuc"),class:glowCls("nuc"),style:"cursor:pointer"});
-      aNuc.onclick=()=>{cur="nuc";upd();};
-      svg.appendChild(aNuc);
-      svg.appendChild(mk("circle",{cx:96,cy:122,r:9,fill:"#581c87",opacity:op("nuc"),style:"pointer-events:none"}));
-      // 動物粒線體
-      const aMit=mk("ellipse",{cx:148,cy:168,rx:16,ry:9,fill:hi("mit")?"#fb7185":"#ea580c",stroke:hi("mit")?"#fde047":"#fed7aa","stroke-width":hi("mit")?3:1.4,opacity:op("mit"),class:glowCls("mit"),transform:"rotate(-20 148 168)",style:"cursor:pointer"});
-      aMit.onclick=()=>{cur="mit";upd();};
-      svg.appendChild(aMit);
-      // 動物小液泡
-      const aVac=mk("circle",{cx:154,cy:112,r:8,fill:hi("vac")?"#38bdf8":"#0ea5e9",stroke:hi("vac")?"#fde047":"#bae6fd","stroke-width":hi("vac")?3:1.2,opacity:op("vac"),class:glowCls("vac"),style:"cursor:pointer"});
-      aVac.onclick=()=>{cur="vac";upd();};
-      svg.appendChild(aVac);
+      const aNucG=mk("g",{opacity:op("nuc"),class:glowCls("nuc"),style:"cursor:pointer"});
+      aNucG.appendChild(mk("circle",{cx:135,cy:135,r:29,fill:"#c084fc",stroke:stCol("nuc",ink),"stroke-width":stW("nuc",2)}));
+      [[124,126],[143,122],[136,136],[125,147],[146,144]].forEach(([dx,dy])=>aNucG.appendChild(mk("circle",{cx:dx,cy:dy,r:2.6,fill:"#581c87"})));
+      aNucG.onclick=()=>{cur="nuc";upd();};
+      svg.appendChild(aNucG);
+      // 動物粒線體 (4顆)
+      addMit(112,90,-28);
+      addMit(154,84,18);
+      addMit(174,128,72);
+      addMit(102,175,32);
+      // 動物小液泡 (3顆)
+      [[88,136],[174,162],[138,186]].forEach(([vx,vy])=>{
+        const v=mk("circle",{cx:vx,cy:vy,r:6.2,fill:"#7dd3fc",stroke:stCol("vac",ink),"stroke-width":stW("vac",1.6),opacity:op("vac"),class:glowCls("vac"),style:"cursor:pointer"});
+        v.onclick=()=>{cur="vac";upd();};
+        svg.appendChild(v);
+      });
+      svg.appendChild(txt(134,234,"動物細胞","#1e293b",12));
 
-      // 右：植物細胞
-      svg.appendChild(txt(342,28,"植物細胞模式圖","#34d399",12));
-      // 植物細胞壁（六角形）
-      const pWall=mk("polygon",{points:"270,56 414,56 436,140 414,224 270,224 248,140",fill:"rgba(16,185,129,0.06)",stroke:hi("wall")?"#fde047":"#10b981","stroke-width":hi("wall")?6:4,opacity:hi("wall")?1:0.7,class:glowCls("wall"),style:"cursor:pointer"});
+      // ===== 右：植物細胞 =====
+      // 細胞壁外框（圓角矩形）
+      const pWall=mk("rect",{x:322,y:60,width:162,height:152,rx:32,ry:32,fill:hi("wall")?"#fde68a":"#f5b067",stroke:stCol("wall",ink),"stroke-width":stW("wall",2.4),class:glowCls("wall"),style:"cursor:pointer"});
       pWall.onclick=()=>{cur="wall";upd();};
       svg.appendChild(pWall);
-      // 植物細胞膜（內框）
-      const pMem=mk("polygon",{points:"277,65 407,65 426,140 407,215 277,215 258,140",fill:hi("cyt")?"rgba(251,191,36,0.32)":"rgba(245,158,11,0.08)",stroke:hi("mem")?"#fde047":"#fb923c","stroke-width":hi("mem")?3.8:1.8,class:hi("mem")||hi("cyt")?"org-glow":"",style:"cursor:pointer"});
+      // 細胞膜粉圈
+      const pMem=mk("rect",{x:330,y:68,width:146,height:136,rx:26,ry:26,fill:hi("mem")?"#fde68a":"#f9a8d4",stroke:stCol("mem",ink),"stroke-width":stW("mem",1.8),class:glowCls("mem"),style:"cursor:pointer"});
       pMem.onclick=()=>{cur="mem";upd();};
       svg.appendChild(pMem);
-      // 植物大液泡
-      const pVac=mk("ellipse",{cx:354,cy:148,rx:46,ry:32,fill:hi("vac")?"rgba(56,189,248,0.72)":"rgba(56,189,248,0.26)",stroke:hi("vac")?"#fde047":"#7dd3fc","stroke-width":hi("vac")?3.5:1.6,opacity:op("vac"),class:glowCls("vac"),style:"cursor:pointer"});
+      // 細胞質內層
+      const pCyt=mk("rect",{x:336,y:74,width:134,height:124,rx:22,ry:22,fill:hi("cyt")?"#fef08a":"#fce7f3",stroke:ink,"stroke-width":"1.4",class:glowCls("cyt"),style:"cursor:pointer"});
+      pCyt.onclick=()=>{cur="cyt";upd();};
+      svg.appendChild(pCyt);
+      // 植物大液泡（不規則有機藍色）
+      const pVac=mk("path",{d:"M386,120 C392,102 422,94 446,108 C464,118 466,148 450,168 C436,184 398,184 374,174 C354,166 352,146 370,136 C379,131 383,128 386,120 Z",fill:"#7dd3fc",stroke:stCol("vac",ink),"stroke-width":stW("vac",1.8),opacity:op("vac"),class:glowCls("vac"),style:"cursor:pointer"});
       pVac.onclick=()=>{cur="vac";upd();};
       svg.appendChild(pVac);
       // 植物細胞核
-      const pNuc=mk("circle",{cx:304,cy:104,r:22,fill:hi("nuc")?"#c084fc":"#9333ea",stroke:hi("nuc")?"#fde047":"#e9d5ff","stroke-width":hi("nuc")?3.5:1.6,opacity:op("nuc"),class:glowCls("nuc"),style:"cursor:pointer"});
-      pNuc.onclick=()=>{cur="nuc";upd();};
-      svg.appendChild(pNuc);
-      // 植物葉綠體（2顆）
-      [[306,186],[394,102]].forEach(([gx,gy])=>{
-        const chl=mk("ellipse",{cx:gx,cy:gy,rx:16,ry:9,fill:hi("chl")?"#4ade80":"#16a34a",stroke:hi("chl")?"#fde047":"#bbf7d0","stroke-width":hi("chl")?3:1.4,opacity:op("chl"),class:glowCls("chl"),style:"cursor:pointer"});
-        chl.onclick=()=>{cur="chl";upd();};
-        svg.appendChild(chl);
-      });
-      // 植物粒線體
-      const pMit=mk("ellipse",{cx:396,cy:192,rx:14,ry:8,fill:hi("mit")?"#fb7185":"#ea580c",stroke:hi("mit")?"#fde047":"#fed7aa","stroke-width":hi("mit")?3:1.4,opacity:op("mit"),class:glowCls("mit"),style:"cursor:pointer"});
-      pMit.onclick=()=>{cur="mit";upd();};
-      svg.appendChild(pMit);
+      const pNucG=mk("g",{opacity:op("nuc"),class:glowCls("nuc"),style:"cursor:pointer"});
+      pNucG.appendChild(mk("circle",{cx:362,cy:106,r:21,fill:"#c084fc",stroke:stCol("nuc",ink),"stroke-width":stW("nuc",1.9)}));
+      [[354,99],[369,97],[362,108],[355,116]].forEach(([dx,dy])=>pNucG.appendChild(mk("circle",{cx:dx,cy:dy,r:2.3,fill:"#581c87"})));
+      pNucG.onclick=()=>{cur="nuc";upd();};
+      svg.appendChild(pNucG);
+      // 植物葉綠體 (3顆)
+      addChl(434,88,6);
+      addChl(348,162,72);
+      addChl(446,182,-18);
+      // 植物粒線體 (2顆)
+      addMit(398,86,0);
+      addMit(388,186,12);
+      svg.appendChild(txt(403,234,"植物細胞","#1e293b",12));
+
+      // ===== 指標線與標籤 =====
+      addCallout(84,122,48,108,"細胞質","cyt","end");
+      addCallout(71,146,48,146,"細胞膜","mem","end");
+      addCallout(102,175,48,186,"粒線體","mit","end");
+      addCallout(144,132,206,100,"細胞核","nuc","start");
+      addCallout(174,162,208,168,"液胞","vac","start");
+
+      addCallout(354,99,312,78,"細胞核","nuc","end");
+      addCallout(322,108,312,108,"細胞壁","wall","end");
+      addCallout(330,132,312,134,"細胞膜","mem","end");
+      addCallout(340,154,312,158,"細胞質","cyt","end");
+      addCallout(382,186,312,186,"粒線體","mit","end");
+      addCallout(442,88,496,88,"葉綠體","chl","start");
+      addCallout(426,144,496,144,"液胞","vac","start");
 
       // 底部狀態提示
       const info=ORGS[cur];
-      svg.appendChild(txt(230,262,`已選取：${box.querySelector('[data-org="'+cur+'"]').textContent}（可直接點圖上構造切換！）`,info.col,11));
+      svg.appendChild(txt(280,266,`已選取：${box.querySelector('[data-org="'+cur+'"]').textContent}（可直接點圖上構造或標籤切換！）`,info.col,11));
     }
     const blk2=c.querySelectorAll(".kp-card-body > .blk")[1];
     const rowMap={mem:"細胞膜",cyt:"細胞質",nuc:"細胞核",mit:"粒線體",vac:"液泡",chl:"葉綠體",wall:"細胞壁"};
@@ -17394,20 +17703,24 @@ renderWrong();renderLog();
     };
     function renderLv(){
       svg.innerHTML="";
+      const ink="#1e293b";
       const arr=DATA[org];
       if(sel>=arr.length) sel=arr.length-1;
       const w=Math.floor(410/arr.length)-8;
-      svg.appendChild(txt(230,24,org==="ani"?"動物 5 層：細胞 → 組織 → 器官 → 器官系統 → 個體":"植物 4 層：細胞 → 組織 → 器官 → 個體（跳過器官系統！）",org==="ani"?"#7dd3fc":"#86efac",12));
+      svg.appendChild(txt(230,26,org==="ani"?"動物 5 層：細胞 → 組織 → 器官 → 器官系統 → 個體":"植物 4 層：細胞 → 組織 → 器官 → 個體（跳過器官系統！）",ink,12));
+      const fills=org==="ani"?["#bae6fd","#c7d2fe","#e9d5ff","#fbcfe8","#fde68a"]:["#bbf7d0","#a7f3d0","#fde68a","#86efac"];
       arr.forEach((it,i)=>{
         const x=26+i*(w+10), on=sel===i;
-        const r=mk("rect",{x:x,y:76,width:w,height:90,rx:12,fill:on?"rgba(255,255,255,.14)":"rgba(15,23,42,.65)",stroke:on?"#fde047":it.col,"stroke-width":on?3:1.8,class:on?"org-glow":"",style:"cursor:pointer"});
+        const r=mk("rect",{x:x,y:70,width:w,height:94,rx:14,fill:fills[i]||"#e2e8f0",stroke:on?"#eab308":ink,"stroke-width":on?3.2:2,class:on?"org-glow":"",style:"cursor:pointer"});
         r.onclick=()=>{sel=i;renderLv();};
         svg.appendChild(r);
-        svg.appendChild(txt(x+w/2,114,it.k,it.col,13));
-        svg.appendChild(txt(x+w/2,140,`第 ${i+1} 層`,"#cbd5e1",10));
-        if(i<arr.length-1) svg.appendChild(txt(x+w+5,122,"→","#94a3b8",13));
+        svg.appendChild(txt(x+w/2,110,it.k,ink,13));
+        const sub=mk("rect",{x:x+10,y:126,width:w-20,height:20,rx:10,fill:"#fff",stroke:ink,"stroke-width":1.2,style:"pointer-events:none"});
+        svg.appendChild(sub);
+        svg.appendChild(txt(x+w/2,140,`第 ${i+1} 層`,ink,10));
+        if(i<arr.length-1) svg.appendChild(txt(x+w+5,120,"→",ink,13));
       });
-      svg.appendChild(txt(230,206,"⚠️ 單細胞生物（如變形蟲）：一個細胞＝整個個體，沒有組織與器官！","#fde047",11));
+      svg.appendChild(txt(230,206,"單細胞生物（如變形蟲）：一個細胞＝整個個體，沒有組織與器官！","#b45309",11));
       const d=arr[sel];
       panel.innerHTML=`
         <div class="lab-meter">
@@ -17431,7 +17744,7 @@ renderWrong();renderLog();
         <div class="lab-title">🍽️ 動物消化系統與養分分解圖 <span class="lab-badge">LIVE LAB</span></div>
       </div>
       <div class="lab-body">
-        <div class="lab-vis"><svg id="ndig-svg" viewBox="0 0 460 250" style="max-height:250px"></svg></div>
+        <div class="lab-vis"><svg id="ndig-svg" viewBox="-16 0 492 250" style="max-height:250px"></svg></div>
         <div class="lab-ctrl" id="ndig-panel"></div>
       </div>`;
     const svg=box.querySelector("#ndig-svg"), panel=box.querySelector("#ndig-panel");
@@ -17446,25 +17759,56 @@ renderWrong();renderLog();
     };
     function renderDig(){
       svg.innerHTML="";
-      const nodes=[
-        {k:"mouth",x:230,y:34,w:96,h:28,lb:"👄 口腔"},
-        {k:"stomach",x:265,y:102,w:92,h:38,lb:"🟠 胃"},
-        {k:"liver",x:120,y:96,w:106,h:34,lb:"💚 肝/膽"},
-        {k:"pancreas",x:120,y:146,w:106,h:32,lb:"💛 胰臟"},
-        {k:"small",x:255,y:166,w:122,h:36,lb:"🌀 小腸(絨毛)"},
-        {k:"large",x:255,y:218,w:122,h:26,lb:"🟣 大腸"}
-      ];
-      svg.appendChild(mk("line",{x1:230,y1:48,x2:265,y2:102,stroke:"#64748b","stroke-width":4}));
-      svg.appendChild(mk("line",{x1:265,y1:121,x2:255,y2:166,stroke:"#64748b","stroke-width":4}));
-      svg.appendChild(mk("line",{x1:173,y1:113,x2:255,y2:178,stroke:"#4ade80","stroke-width":2,"stroke-dasharray":"4 3"}));
-      svg.appendChild(mk("line",{x1:173,y1:162,x2:255,y2:182,stroke:"#fde047","stroke-width":2,"stroke-dasharray":"4 3"}));
-      nodes.forEach(n=>{
-        const on=cur===n.k, d=ORG[n.k];
-        const r=mk("rect",{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:10,fill:on?"rgba(255,255,255,.15)":"rgba(15,23,42,.8)",stroke:on?"#fde047":d.col,"stroke-width":on?3:1.8,class:on?"org-glow":"",style:"cursor:pointer"});
-        r.onclick=()=>{cur=n.k;renderDig();};
-        svg.appendChild(r);
-        svg.appendChild(txt(n.x,n.y+4,n.lb,"#f8fafc",11));
-      });
+      const ink="#1e293b";
+      const stCol=(k)=>cur===k?"#eab308":ink;
+      const stW=(k,w)=>cur===k?w+1.4:w;
+      const gl=(k)=>cur===k?"org-glow":"";
+      // 食道管路
+      svg.appendChild(mk("path",{d:"M226,42 V88",fill:"none",stroke:"#f9a8d4","stroke-width":10,"stroke-linecap":"round"}));
+      svg.appendChild(mk("path",{d:"M221,42 V88 M231,42 V88",fill:"none",stroke:ink,"stroke-width":1.8}));
+      // 大腸外框（U形倒扣）
+      const lg=mk("path",{d:"M176,214 V156 Q176,144 190,144 H270 Q284,144 284,156 V218",fill:"none",stroke:"#c084fc","stroke-width":18,"stroke-linecap":"round","stroke-linejoin":"round",class:gl("large"),style:"cursor:pointer"});
+      lg.onclick=()=>{cur="large";renderDig();};
+      svg.appendChild(lg);
+      const lgOut=mk("path",{d:"M176,214 V156 Q176,144 190,144 H270 Q284,144 284,156 V218",fill:"none",stroke:stCol("large"),"stroke-width":stW("large",2.2),"stroke-linecap":"round","stroke-linejoin":"round",style:"pointer-events:none"});
+      svg.appendChild(lgOut);
+      // 小腸（中央盤曲）
+      const sm=mk("rect",{x:192,y:156,width:76,height:54,rx:18,fill:"#7dd3fc",stroke:stCol("small"),"stroke-width":stW("small",2.2),class:gl("small"),style:"cursor:pointer"});
+      sm.onclick=()=>{cur="small";renderDig();};
+      svg.appendChild(sm);
+      svg.appendChild(mk("path",{d:"M204,172 Q230,162 256,172 Q230,184 204,194 Q230,204 256,194",fill:"none",stroke:ink,"stroke-width":1.6,"stroke-linecap":"round",style:"pointer-events:none"}));
+      // 口腔
+      const mo=mk("ellipse",{cx:226,cy:32,rx:32,ry:14,fill:"#fbcfe8",stroke:stCol("mouth"),"stroke-width":stW("mouth",2.2),class:gl("mouth"),style:"cursor:pointer"});
+      mo.onclick=()=>{cur="mouth";renderDig();};
+      svg.appendChild(mo);
+      // 肝臟（左上方三角形）
+      const lv=mk("path",{d:"M140,86 Q140,66 198,74 Q212,78 206,96 Q178,108 148,106 Q138,104 140,86 Z",fill:"#86efac",stroke:stCol("liver"),"stroke-width":stW("liver",2.2),class:gl("liver"),style:"cursor:pointer"});
+      lv.onclick=()=>{cur="liver";renderDig();};
+      svg.appendChild(lv);
+      // 胃（J形橘色）
+      const st=mk("path",{d:"M224,84 C252,78 272,96 266,118 C260,136 226,138 214,122 C206,112 212,92 224,84 Z",fill:"#fb923c",stroke:stCol("stomach"),"stroke-width":stW("stomach",2.2),class:gl("stomach"),style:"cursor:pointer"});
+      st.onclick=()=>{cur="stomach";renderDig();};
+      svg.appendChild(st);
+      // 胰臟（葉片狀黃色）
+      const pa=mk("path",{d:"M158,126 Q190,118 220,128 Q190,138 158,132 Z",fill:"#fde047",stroke:stCol("pancreas"),"stroke-width":stW("pancreas",1.8),class:gl("pancreas"),style:"cursor:pointer"});
+      pa.onclick=()=>{cur="pancreas";renderDig();};
+      svg.appendChild(pa);
+      // 指標線與標籤
+      const call=(x1,y1,x2,y2,lb,k,an)=>{
+        const on=cur===k;
+        svg.appendChild(mk("line",{x1,y1,x2,y2,stroke:on?"#eab308":"#475569","stroke-width":on?1.8:1.1}));
+        svg.appendChild(mk("circle",{cx:x1,cy:y1,r:2.3,fill:on?"#eab308":ink}));
+        const t=txt(x2+(an==="end"?-4:4),y2+3.5,lb,on?"#b45309":ink,10.5,an);
+        t.setAttribute("font-weight",on?"900":"700");
+        t.style.cursor="pointer"; t.onclick=()=>{cur=k;renderDig();};
+        svg.appendChild(t);
+      };
+      call(256,32,310,32,"口腔（澱粉）","mouth","start");
+      call(168,88,110,82,"肝臟/膽囊（乳化脂質）","liver","end");
+      call(186,128,110,128,"胰臟（全能胰液）","pancreas","end");
+      call(258,108,310,104,"胃（蛋白質）","stomach","start");
+      call(250,180,310,174,"小腸（吸收養分/絨毛）","small","start");
+      call(284,208,310,214,"大腸（吸收剩餘水分）","large","start");
       const d=ORG[cur];
       panel.innerHTML=`
         <div class="lab-ctrl">
@@ -17508,38 +17852,69 @@ renderWrong();renderLog();
     let mode="dicot";
     function renderVb(){
       svg.innerHTML="";
+      const ink="#1e293b";
+      const addCall=(x1,y1,x2,y2,lb,an)=>{
+        svg.appendChild(mk("line",{x1,y1,x2,y2,stroke:"#475569","stroke-width":1.2}));
+        svg.appendChild(mk("circle",{cx:x1,cy:y1,r:2.3,fill:ink}));
+        const t=txt(x2+(an==="end"?-4:4),y2+3.5,lb,ink,10.5,an);
+        t.setAttribute("font-weight","700");
+        svg.appendChild(t);
+      };
       if(mode==="dicot"){
-        svg.appendChild(txt(230,22,"雙子葉植物莖橫切面：維管束「環狀排列」（內木外韌）","#fde047",12));
-        svg.appendChild(mk("circle",{cx:230,cy:128,r:86,fill:"rgba(34,197,94,.14)",stroke:"#4ade80","stroke-width":2.5}));
-        svg.appendChild(mk("circle",{cx:230,cy:128,r:56,fill:"none",stroke:"#fde047","stroke-width":2,"stroke-dasharray":"4 3"}));
+        svg.appendChild(txt(230,22,"雙子葉植物莖橫切面：維管束「環狀排列」（內木外韌）",ink,12));
+        // 表皮與皮層（綠色外圈）
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:84,fill:"#bbf7d0",stroke:ink,"stroke-width":2.4}));
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:76,fill:"#fef9c3",stroke:ink,"stroke-width":1.4}));
+        // 髓（中央淡色）
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:36,fill:"#fffbeb",stroke:"#d97706","stroke-width":1,"stroke-dasharray":"3 3"}));
+        // 形成層虛線環
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:56,fill:"none",stroke:"#eab308","stroke-width":2.2,"stroke-dasharray":"5 3"}));
+        // 8 個維管束（內木質部藍、外韌皮部橘，帶深色描邊）
         for(let a=0;a<360;a+=45){
-          const rad=a*Math.PI/180, mx=230+Math.cos(rad)*46, my=128+Math.sin(rad)*46, px=230+Math.cos(rad)*67, py=128+Math.sin(rad)*67;
-          svg.appendChild(mk("circle",{cx:mx,cy:my,r:9,fill:"#38bdf8",class:"org-glow"}));
-          svg.appendChild(mk("circle",{cx:px,cy:py,r:9,fill:"#fb923c",class:"org-glow"}));
+          const rad=a*Math.PI/180;
+          const mx=230+Math.cos(rad)*46, my=128+Math.sin(rad)*46;
+          const px=230+Math.cos(rad)*65, py=128+Math.sin(rad)*65;
+          svg.appendChild(mk("circle",{cx:mx,cy:my,r:8.5,fill:"#7dd3fc",stroke:ink,"stroke-width":1.8}));
+          svg.appendChild(mk("circle",{cx:px,cy:py,r:8.5,fill:"#fb923c",stroke:ink,"stroke-width":1.8}));
         }
-        svg.appendChild(txt(230,232,"🔵 內側：木質部（運水↑） ｜ 🟡 中間：形成層 ｜ 🟠 外側：韌皮部（運養分↕）","#bae6fd",11));
+        addCall(295,128,332,96,"外：韌皮部（養分↕）","start");
+        addCall(286,128,332,128,"中：形成層（可增粗）","start");
+        addCall(276,128,332,160,"內：木質部（水分↑）","start");
+        addCall(148,110,118,96,"表皮・皮層","end");
+        svg.appendChild(txt(230,232,"記憶口訣：內木（水向上）、外韌（養分上下）、中形成層","#15803d",11));
         panel.innerHTML=`
           <div class="lab-meter"><div class="lab-mrow"><span>記憶口訣</span><b style="color:#4ade80">內木（水向上）、外韌（養分上下）、中形成層！</b></div></div>
           <div class="lab-takeaway"><b>🌳 雙子葉木本植物：</b>因為有<b>形成層</b>可進行細胞分裂，莖才會一年比一年粗（年輪＝木質部細胞大小交替）。</div>`;
       }else if(mode==="monocot"){
-        svg.appendChild(txt(230,22,"單子葉植物莖橫切面：維管束「散生」（無形成層）","#fde047",12));
-        svg.appendChild(mk("circle",{cx:230,cy:128,r:86,fill:"rgba(34,197,94,.14)",stroke:"#4ade80","stroke-width":2.5}));
-        [[190,95],[240,85],[275,115],[180,145],[225,130],[265,165],[210,175],[245,190]].forEach(p=>{
-          svg.appendChild(mk("circle",{cx:p[0],cy:p[1],r:8,fill:"#38bdf8",stroke:"#fb923c","stroke-width":3,class:"org-glow"}));
+        svg.appendChild(txt(230,22,"單子葉植物莖橫切面：維管束「散生」（無形成層）",ink,12));
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:84,fill:"#bbf7d0",stroke:ink,"stroke-width":2.4}));
+        svg.appendChild(mk("circle",{cx:230,cy:128,r:76,fill:"#fef9c3",stroke:ink,"stroke-width":1.4}));
+        [[190,94],[242,84],[276,116],[180,144],[224,130],[266,164],[208,174],[246,188]].forEach(p=>{
+          svg.appendChild(mk("circle",{cx:p[0],cy:p[1],r:9,fill:"#fb923c",stroke:ink,"stroke-width":1.8}));
+          svg.appendChild(mk("circle",{cx:p[0],cy:p[1],r:4.5,fill:"#7dd3fc",stroke:ink,"stroke-width":1.3}));
         });
-        svg.appendChild(txt(230,232,"玉米、水稻、竹子等單子葉植物：沒有形成層，莖不會逐年加粗！","#fde047",11));
+        addCall(276,116,332,108,"散生維管束","start");
+        addCall(266,164,332,150,"無形成層（不增粗）","start");
+        svg.appendChild(txt(230,232,"玉米、水稻、竹子等單子葉植物：沒有形成層，莖不會逐年加粗！","#b45309",11));
         panel.innerHTML=`
           <div class="lab-meter"><div class="lab-mrow"><span>代表植物</span><b style="color:#fde047">玉米、水稻、小麥、竹子（散生・無形成層）</b></div></div>
           <div class="lab-takeaway"><b>🌽 考題比較：</b>葉脈通常為<b>平行脈</b>，花瓣為 3 的倍數，莖內維管束呈<b>散生排列</b>。</div>`;
       }else{
-        svg.appendChild(txt(230,22,"💥 樹皮環狀剝皮：剝掉外層「韌皮部」，養分下不去！","#f87171",12));
-        svg.appendChild(mk("rect",{x:195,y:44,width:70,height:150,rx:6,fill:"#38bdf8",opacity:0.45}));
-        svg.appendChild(mk("rect",{x:178,y:44,width:17,height:54,fill:"#fb923c"}));
-        svg.appendChild(mk("rect",{x:265,y:44,width:17,height:54,fill:"#fb923c"}));
-        svg.appendChild(mk("rect",{x:178,y:132,width:17,height:62,fill:"#fb923c"}));
-        svg.appendChild(mk("rect",{x:265,y:132,width:17,height:62,fill:"#fb923c"}));
-        svg.appendChild(txt(230,118,"✂️ 剝皮處（斷了韌皮部）","#fca5a5",11));
-        svg.appendChild(txt(230,220,"養分堆積在剝皮處上方→根部餓死→整棵樹死亡！","#fde047",11));
+        svg.appendChild(txt(230,22,"樹皮環狀剝皮：剝掉外層「韌皮部」，養分下不去！","#b91c1c",12));
+        // 內層木質部（藍色柱狀，仍暢通）
+        svg.appendChild(mk("rect",{x:196,y:44,width:68,height:152,rx:6,fill:"#7dd3fc",stroke:ink,"stroke-width":2}));
+        svg.appendChild(mk("path",{d:"M216,176 V64 M244,176 V64",stroke:"#0369a1","stroke-width":2,"stroke-dasharray":"4 3"}));
+        // 外層樹皮（韌皮部，橘色上下兩段、中間被剝除）
+        svg.appendChild(mk("rect",{x:176,y:44,width:20,height:54,rx:4,fill:"#fb923c",stroke:ink,"stroke-width":2}));
+        svg.appendChild(mk("rect",{x:264,y:44,width:20,height:54,rx:4,fill:"#fb923c",stroke:ink,"stroke-width":2}));
+        svg.appendChild(mk("rect",{x:176,y:134,width:20,height:62,rx:4,fill:"#fb923c",stroke:ink,"stroke-width":2}));
+        svg.appendChild(mk("rect",{x:264,y:134,width:20,height:62,rx:4,fill:"#fb923c",stroke:ink,"stroke-width":2}));
+        // 剝皮缺口標記
+        svg.appendChild(mk("rect",{x:174,y:98,width:112,height:36,fill:"rgba(239,68,68,.12)",stroke:"#dc2626","stroke-width":1.5,"stroke-dasharray":"4 3"}));
+        addCall(284,70,326,70,"外：韌皮部（養分受阻）","start");
+        addCall(230,116,326,116,"✂️ 環狀剝皮處","start");
+        addCall(244,160,326,160,"內：木質部（暫可吸水）","start");
+        svg.appendChild(txt(230,222,"養分堆積在剝皮處上方 → 根部餓死 → 整棵樹死亡！","#b91c1c",11));
         panel.innerHTML=`
           <div class="lab-meter"><div class="lab-mrow"><span>死亡順序</span><b style="color:#f87171">葉製造養分無法送到根 → 根先死 → 無法吸水 → 整株死</b></div></div>
           <div class="lab-takeaway" style="border-left-color:#f87171"><b>🪵 必考原因：</b>樹皮包含<b>韌皮部</b>（外側），環狀剝皮破壞了韌皮部，但內側<b>木質部</b>一開始還能吸水；直到根部因得不到養分而死亡，才無法吸水使全株枯死！</div>`;
