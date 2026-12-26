@@ -239,17 +239,17 @@ const SCENES = [
     let s = eqStrip(0);
     const drop = Math.min(.32, Math.max(0, (lt - .6) * .07));
     s += fadeIn(lt, .2, card(110, 625, 415, 595, '#fff', C.ink, 4) +
-      pill(318, 668, '未加蓋', 'rev', 28) +
+      pill(318, 668, '未加蓋', 'rev', 36) +
       waterCup(318, 845, .62 - drop, false, [{ x: -28, ph: 0, spd: .45 }, { x: 0, ph: .33, spd: .55 }, { x: 26, ph: .66, spd: .5 }], lt) +
-      T(318, 995, '水蒸氣飄出杯外，水量減少', 24, C.ink, 'middle', 800) +
-      T(318, 1048, '蒸發速率 ＞ 凝結速率', 28, F.rev.txt) +
-      cross(318, 1118, .95) + T(318, 1185, '無法達到平衡', 28, C.exc));
+      T(318, 995, '水蒸氣飄出杯外，水量減少', 31, C.ink, 'middle', 800) +
+      T(318, 1048, '蒸發速率 ＞ 凝結速率', 36, F.rev.txt) +
+      cross(318, 1118, .95) + T(318, 1185, '無法達到平衡', 36, C.exc));
     s += fadeIn(lt, 1.2, card(555, 625, 415, 595, F.eq.light, F.eq.col, 4) +
-      pill(762, 668, '有加蓋', 'eq', 28) +
+      pill(762, 668, '有加蓋', 'eq', 36) +
       waterCup(762, 845, .62, true, [{ x: -28, ph: 0, spd: .55 }, { x: 0, ph: .33, spd: .6 }, { x: 26, ph: .66, spd: .5 }], lt) +
-      T(762, 995, '水蒸氣留在杯內、又凝結落回', 24, C.ink, 'middle', 800) +
-      T(762, 1048, '蒸發速率 ＝ 凝結速率', 28, F.eq.txt) +
-      check(762, 1118, .95) + T(762, 1185, '一段時間後達到平衡', 26, F.eq.txt));
+      T(762, 995, '水蒸氣留在杯內、又凝結落回', 31, C.ink, 'middle', 800) +
+      T(762, 1048, '蒸發速率 ＝ 凝結速率', 36, F.eq.txt) +
+      check(762, 1118, .95) + T(762, 1185, '一段時間後達到平衡', 33, F.eq.txt));
     s += caption(lt, '加蓋與未加蓋', F.eq.txt, [{ at: 1.8, segs: [['加蓋：'], seg('eq', '蒸發＝凝結', 2.2)] }, { at: 3.8, segs: [['水量看起來不變']] }]);
     return s;
   } },
@@ -268,8 +268,8 @@ const SCENES = [
     // 下方飽和食鹽水小卡
     s += fadeIn(lt, 2.5, card(110, 1090, 860, 130, '#fff', C.ink, 4) +
       `<g transform="translate(180,1155)"><rect x="-32" y="-38" width="64" height="76" rx="8" fill="#fff" ${SW}/><rect x="-28" y="-12" width="56" height="46" rx="4" fill="${MAT.water}"/><rect x="-22" y="24" width="44" height="8" rx="3" fill="#fff" stroke="#9a9a9a" stroke-width="2"/></g>` +
-      T(250, 1142, '飽和食鹽水：杯底有未溶完的鹽', 26, C.ink, 'start') +
-      T(250, 1188, `氯化鈉的${ts('解離', F.fwd.txt)}速率＝${ts('結合', F.rev.txt)}速率，也是${ts('動態平衡', F.eq.txt)}`, 25, C.ink, 'start', 800));
+      T(250, 1142, '飽和食鹽水：杯底有未溶完的鹽', 30, C.ink, 'start') +
+      T(250, 1188, `氯化鈉的${ts('解離', F.fwd.txt)}速率＝${ts('結合', F.rev.txt)}速率，也是${ts('動態平衡', F.eq.txt)}`, 32, C.ink, 'start', 800));
     s += caption(lt, '動態平衡', F.eq.txt, [{ at: 1.5, segs: [['看起來不變']] }, { at: 3.2, segs: [['其實兩邊'], seg('eq', '都還在跑', 3.6)] }]);
     return s;
   } },
@@ -290,11 +290,11 @@ const SCENES = [
     }));
     if (lt >= .8 && !isRev) {
       s += fadeIn(lt, .8, dropper(300, 745, MAT.water, (lt - .8) % 1) +
-        pill(780, 760, '放熱！', 'heat', 26));
+        pill(780, 760, '放熱！', 'heat', 33));
     }
     if (isRev) {
       s += fadeIn(lt, 4.5, `<g transform="translate(905,945)"><rect x="-26" y="0" width="52" height="32" rx="8" fill="#d9cdbd" ${SW}/>${flame(0, 0, 44, lt)}</g>` +
-        pill(300, 780, '吸熱！', 'heat', 26));
+        pill(300, 780, '吸熱！', 'heat', 33));
     }
     s += fadeIn(lt, .4, card(140, 1110, 800, 95, F.heat.light, F.heat.col, 3.5) +
       T(540, 1168, isRev ? '加熱含水硫酸銅 → 變回白色無水硫酸銅（吸熱）' : '無水硫酸銅（白）加水 → 變藍色含水硫酸銅（放熱）', 26, C.ink, 'middle', 800));
@@ -305,34 +305,34 @@ const SCENES = [
     let s = eqStrip(1);
     const pRev = k(lt, 1.0, .6);
     s += fadeIn(lt, .15, card(110, 608, 860, 68, '#fff', C.ink, 4) +
-      T(340, 651, '無水硫酸銅 ＋ 水', 28) +
+      T(340, 651, '無水硫酸銅 ＋ 水', 36) +
       `<path d="M495 638 h80 l-12 -10" fill="none" stroke="${F.fwd.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
       (pRev > 0 ? `<g opacity="${pRev}"><path d="M${575 - (1 - pRev) * 40} 650 H495 l12 10" fill="none" stroke="${F.rev.col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>` : '') +
-      T(755, 651, '含水硫酸銅 ＋ 熱', 28));
+      T(755, 651, '含水硫酸銅 ＋ 熱', 36));
     s += fadeIn(lt, .5, balance(lt, {
       left: '反應物', right: '生成物', vf: .5, vr: .5, fwdY: 730, pivY: 875, revY: 985,
       leftIcon: dish(MAT.cuWhite), rightIcon: dish(MAT.cuBlue),
     }));
     s += fadeIn(lt, 2.2, card(110, 1068, 860, 76, F.fwd.light, F.fwd.col, 3.5) +
-      T(540, 1116, `產物可變回反應物，正與逆反應${ts('同時進行', F.fwd.txt)}＝${ts('可逆反應', F.fwd.txt)}`, 25, C.ink, 'middle', 800));
+      T(540, 1116, `產物可變回反應物，正與逆反應${ts('同時進行', F.fwd.txt)}＝${ts('可逆反應', F.fwd.txt)}`, 32, C.ink, 'middle', 800));
     s += fadeIn(lt, 4.2, card(110, 1156, 860, 76, F.eq.light, F.eq.col, 3.5) +
-      T(540, 1204, `密閉時，正反應速率＝逆反應速率 → 達到${ts('化學平衡', F.eq.txt)}`, 25, C.ink, 'middle', 800));
+      T(540, 1204, `密閉時，正反應速率＝逆反應速率 → 達到${ts('化學平衡', F.eq.txt)}`, 32, C.ink, 'middle', 800));
     s += caption(lt, '可逆反應', F.fwd.txt, [{ at: 1.4, segs: [['正、逆反應']] }, { at: 2.6, segs: [seg('fwd', '同時', 2.8), ['進行']] }]);
     return s;
   } },
   { dur: 9, ch: '濃度', f: lt => {   // 6 鉻酸鉀
     let s = eqStrip(2);
-    s += fadeIn(lt, .2, testTube(168, 705, MAT.yellow) + T(168, 784, '鉻酸鉀溶液', 20, C.ink));
+    s += fadeIn(lt, .2, testTube(168, 705, MAT.yellow) + T(168, 784, '鉻酸鉀溶液', 26, C.ink));
     s += fadeIn(lt, .4, balance(lt, {
       left: '2CrO₄²⁻ ＋ 2H⁺', right: 'Cr₂O₇²⁻ ＋ H₂O', vf: .5, vr: .5, cy: 15,
       leftBadge: { t: '黃色', col: MAT.yellow, darkTxt: true },
       rightBadge: { t: '橘紅', col: MAT.orange },
     }));
     s += fadeIn(lt, 2.0, card(110, 1070, 860, 74, '#fff', C.ink, 3.5) +
-      T(540, 1116, `平衡不是永久不變，${ts('濃度、溫度', C.exc)}改變，平衡就會改變`, 27, C.ink, 'middle', 800));
+      T(540, 1116, `平衡不是永久不變，${ts('濃度、溫度', C.exc)}改變，平衡就會改變`, 35, C.ink, 'middle', 800));
     s += fadeIn(lt, 3.6, card(110, 1156, 860, 64, F.heat.light, F.heat.col, 3) +
       warnTri(160, 1188, .95) +
-      T(555, 1197, '鉻酸鉀、二鉻酸鉀有毒性，使用要小心', 25, C.ink, 'middle', 800));
+      T(555, 1197, '鉻酸鉀、二鉻酸鉀有毒性，使用要小心', 32, C.ink, 'middle', 800));
     s += caption(lt, '鉻酸鉀', '#e08a3c', [{ at: 1.5, segs: [['黃色的鉻酸根']] }, { at: 3.0, segs: [['橘紅的'], ['二鉻酸根', MAT.orange, '#fde5d4']] }]);
     return s;
   } },
@@ -351,11 +351,11 @@ const SCENES = [
     });
     if (lt >= 1.0 && !isBase) {
       s += fadeIn(lt, 1.0, dropper(300, 740, C.exc, Math.min(1, (lt - 1) * .9)) +
-        pill(540, 1094, '加酸：H⁺ 變多 → 有利正反應', 'fwd', 26));
+        pill(540, 1094, '加酸：H⁺ 變多 → 有利正反應', 'fwd', 33));
     }
     if (isBase) {
       s += fadeIn(lt, 5.0, dropper(300, 740, F.fwd.col, Math.min(1, (lt - 5) * .9)) +
-        pill(540, 1094, '加鹼：H⁺ 減少 → 有利逆反應', 'rev', 26));
+        pill(540, 1094, '加鹼：H⁺ 減少 → 有利逆反應', 'rev', 33));
     }
     s += fadeIn(lt, 1.2, card(110, 1140, 860, 82, '#fff', C.ink, 3.5) +
       T(540, 1190, isBase ? '鹼性溶液減少 H⁺ → 反應向左移動 → 橘紅變黃色' : '酸性溶液增加 H⁺ → 反應向右移動 → 黃色變橘紅', 26, C.ink, 'middle', 800));
@@ -376,8 +376,8 @@ const SCENES = [
     s += fadeIn(lt, .4, gasBottle(240, 1140, MAT.no2, .18, '冰水（淺）', isCold));
     s += fadeIn(lt, .8, gasBottle(540, 1140, MAT.no2, .48, '室溫', false));
     s += fadeIn(lt, 1.2, gasBottle(840, 1140, MAT.no2, .88, '熱水（深）', isHot));
-    if (isHot) s += fadeIn(lt, 2.0, pill(540, 1018, '升溫：熱增加 → 正反應 → NO₂ 變多（變深）', 'rev', 24));
-    if (isCold) s += fadeIn(lt, 5.5, pill(540, 1018, '降溫：熱減少 → 逆反應 → N₂O₄ 變多（變淺）', 'fwd', 24));
+    if (isHot) s += fadeIn(lt, 2.0, pill(540, 1018, '升溫：熱增加 → 正反應 → NO₂ 變多（變深）', 'rev', 31));
+    if (isCold) s += fadeIn(lt, 5.5, pill(540, 1018, '降溫：熱減少 → 逆反應 → N₂O₄ 變多（變淺）', 'fwd', 31));
     s += caption(lt, '溫度改變', F.heat.txt, [{ at: 2.2, segs: [['熱水'], ['變深', MAT.no2, '#f2dfd6']] }, { at: 5.7, segs: [['冰水'], seg('fwd', '變淺', 6.0)] }]);
     return s;
   } },
@@ -389,11 +389,11 @@ const SCENES = [
     if (lt >= 5.0) s += popIn(lt, 5.0, pill(0, 0, '新的平衡！', 'eq', 32), 540, 760);
     // 下方練習卡
     s += fadeIn(lt, 1.8, card(110, 1068, 860, 162, '#fff', C.ink, 4) +
-      pill(225, 1106, 'A＋熱 ⇌ B', 'neutral', 24) +
-      T(355, 1114, '1. 平衡時正、逆反應都不會停：', 24, C.ink, 'start', 800) +
-      check(730, 1106, .65) + T(762, 1114, '都會繼續', 24, F.eq.txt, 'start') +
-      T(355, 1178, '2. 升溫有利吸熱的哪一邊？：', 24, C.ink, 'start', 800) +
-      check(730, 1170, .65) + T(762, 1178, '正反應', 24, F.fwd.txt, 'start'));
+      pill(225, 1106, 'A＋熱 ⇌ B', 'neutral', 31) +
+      T(355, 1114, '1. 平衡時正、逆反應都不會停：', 29, C.ink, 'start', 800) +
+      check(730, 1106, .65) + T(762, 1114, '都會繼續', 31, F.eq.txt, 'start') +
+      T(355, 1178, '2. 升溫有利吸熱的哪一邊？：', 31, C.ink, 'start', 800) +
+      check(730, 1170, .65) + T(762, 1178, '正反應', 31, F.fwd.txt, 'start'));
     s += caption(lt, '新平衡', F.eq.txt, [{ at: 1.5, segs: [['條件改變後']] }, { at: 5.0, segs: [['會達到'], seg('eq', '新的平衡', 5.2)] }]);
     return s;
   } },
@@ -408,13 +408,13 @@ const SCENES = [
     </g>`;
     // 1秒：冰塊袋放瓶底（朝上那端）
     if (lt >= 1.0) {
-      s += popIn(lt, 1.0, `<rect x="-66" y="-26" width="132" height="52" rx="18" fill="#d6eefc" stroke="${F.fwd.col}" stroke-width="4"/>${T(0, 10, '冰塊袋', 26, F.fwd.txt)}`, 460, 705);
+      s += popIn(lt, 1.0, `<rect x="-66" y="-26" width="132" height="52" rx="18" fill="#d6eefc" stroke="${F.fwd.col}" stroke-width="4"/>${T(0, 10, '冰塊袋', 33, F.fwd.txt)}`, 460, 705);
       // 水蒸氣凝結水滴
       for (let i = 0; i < 4; i++) {
         const y = 765 + ((lt * 45 + i * 22) % 85);
         s += `<circle cx="${410 + i * 34}" cy="${y}" r="5.5" fill="${F.fwd.col}" opacity=".85"/>`;
       }
-      s += fadeIn(lt, 1.4, pill(760, 745, '水蒸氣凝結 → 氣壓降低', 'fwd', 24));
+      s += fadeIn(lt, 1.4, pill(760, 745, '水蒸氣凝結 → 氣壓降低', 'fwd', 31));
     }
     // 3.5秒：水中冒泡
     if (lt >= 3.5) {
@@ -422,10 +422,10 @@ const SCENES = [
         const by = 990 - ((lt * 70 + i * 18) % 90);
         s += `<circle cx="${410 + (i % 3) * 45}" cy="${by}" r="7" fill="#fff" stroke="${F.rev.col}" stroke-width="2.5"/>`;
       }
-      s += fadeIn(lt, 3.8, pill(760, 910, '水再汽化 → 達到新平衡', 'rev', 24));
+      s += fadeIn(lt, 3.8, pill(760, 910, '水再汽化 → 達到新平衡', 'rev', 31));
     }
     s += fadeIn(lt, 5.2, card(110, 1128, 860, 92, F.eq.light, F.eq.col, 3.5) +
-      T(540, 1184, '提示：這是物理變化（狀態改變），不是水分解！', 28, F.eq.txt));
+      T(540, 1184, '提示：這是物理變化（狀態改變），不是水分解！', 36, F.eq.txt));
     s += caption(lt, '練習', F.eq.txt, [{ at: 1.5, segs: [['冰塊讓水蒸氣'], seg('fwd', '凝結', 1.8)] }, { at: 4.0, segs: [['水再'], seg('rev', '汽化', 4.3), ['補回來']] }]);
     return s;
   } },
@@ -438,9 +438,9 @@ const SCENES = [
     ];
     traps.forEach((tr, i) => {
       s += fadeIn(lt, .3 + i * 1.6, card(110, tr.y, 860, 185, '#fff', C.exc, 4) +
-        pillL(135, tr.y + 42, tr.n, 'exc', 26) +
-        T(140, tr.y + 104, tr.t1, 26, C.ink, 'start', 800) +
-        T(140, tr.y + 152, tr.t2, 26, C.ink, 'start'));
+        pillL(135, tr.y + 42, tr.n, 'exc', 33) +
+        T(140, tr.y + 104, tr.t1, 33, C.ink, 'start', 800) +
+        T(140, tr.y + 152, tr.t2, 33, C.ink, 'start'));
     });
     s += carbChar({ x: 905, y: 700, s: .2, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['平衡'], ['不是停止', C.exc, C.excL]] }, { at: 2.5, segs: [['正、逆速率相等']] }]);
@@ -458,8 +458,8 @@ const SCENES = [
     rows.forEach(([kNm, desc, bg, kCol], i) => {
       const y = 635 + i * 102;
       s += fadeIn(lt, .2 + i * .45, card(110, y, 860, 88, '#fff', C.ink, 3.5, 18) +
-        card(126, y + 14, 190, 60, bg, kCol, 3, 14) + T(221, y + 54, kNm, 28, kCol) +
-        T(345, y + 55, desc, 28, C.ink, 'start', 800));
+        card(126, y + 14, 190, 60, bg, kCol, 3, 14) + T(221, y + 54, kNm, 36, kCol) +
+        T(345, y + 55, desc, 36, C.ink, 'start', 800));
     });
     s += carbChar({ x: 875, y: 1180, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', F.eq.txt, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

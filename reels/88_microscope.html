@@ -206,9 +206,9 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '顯微鏡下的字', 76, C.ink);
     s += T(540, 725, `為什麼${ts('上下顛倒', F.comp.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.comp.txt);
+    s += T(540, 815, FOOT, 36, F.comp.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
-    s += card(250, 990, 120, 140, '#fff', C.ink, 4, 14) + T(310, 1080, 'DF', 52, C.ink) + T(310, 1160, '紙片', 20, C.mute);
+    s += card(250, 990, 120, 140, '#fff', C.ink, 4, 14) + T(310, 1080, 'DF', 52, C.ink) + T(310, 1160, '紙片', 26, C.mute);
     s += arrowR(405, 1060, 110);
     const rot = ease(k(lt, .6, 2.2)) * 180;
     s += `<g transform="translate(710,1060)"><circle r="102" fill="#fff" stroke="${F.comp.col}" stroke-width="5"/><g transform="rotate(${rot})">${T(0, 22, 'DF', 62, F.comp.txt)}</g></g>`;
@@ -226,14 +226,14 @@ const SCENES = [
   { dur: 9, ch: '兩種顯微鏡', f(lt) {
     let s = scopes(lt);
     s += fadeIn(lt, .8, card(110, 1018, 415, 118, F.comp.light, F.comp.col, 3.5, 18) +
-      T(318, 1054, '放大可達 800 倍以上', 21, F.comp.txt) +
-      T(318, 1088, '看可透光的玻片標本｜影像平面', 20, C.ink));
+      T(318, 1054, '放大可達 800 倍以上', 27, F.comp.txt) +
+      T(318, 1088, '看可透光的玻片標本｜影像平面', 26, C.ink));
     s += fadeIn(lt, 1.6, card(555, 1018, 415, 118, F.diss.light, F.diss.col, 3.5, 18) +
-      T(762, 1054, '倍率較低｜看表面構造', 21, F.diss.txt) +
-      T(762, 1088, '可看實物不透光｜影像立體', 20, C.ink));
+      T(762, 1054, '倍率較低｜看表面構造', 27, F.diss.txt) +
+      T(762, 1088, '可看實物不透光｜影像立體', 26, C.ink));
     s += fadeIn(lt, 2.6, card(110, 1152, 860, 84, '#fff', C.ink, 3.5, 18) +
-      T(540, 1186, `萼片細胞的${ts('葉綠體', F.comp.txt)}（百合葉綠體）→ ${ts('複式', F.comp.txt)}`, 21, C.ink) +
-      T(540, 1220, `數花的${ts('雄蕊', F.diss.txt)}（花瓣紋路）→ ${ts('解剖', F.diss.txt)}`, 21, C.ink));
+      T(540, 1186, `萼片細胞的${ts('葉綠體', F.comp.txt)}（百合葉綠體）→ ${ts('複式', F.comp.txt)}`, 27, C.ink) +
+      T(540, 1220, `數花的${ts('雄蕊', F.diss.txt)}（花瓣紋路）→ ${ts('解剖', F.diss.txt)}`, 27, C.ink));
     s += caption(lt, '兩種顯微鏡', F.comp.col, [
       { at: .8, segs: [['細胞內部用'], seg('comp', '複式', .8)] },
       { at: 1.6, segs: [['表面立體用'], seg('diss', '解剖', 1.6)] },
@@ -244,21 +244,21 @@ const SCENES = [
   // P3 倍率與構造 (10s)
   { dur: 10, ch: '構造', f(lt) {
     let s = scopes(lt, { only: 'comp', x: 270, y: 890, s: 1.55, hl: ['目鏡', '物鏡', '鏡筒', '旋轉盤'] });
-    s += pill(170, 670, '目鏡', 'mag', 22) + `<line x1="205" y1="670" x2="232" y2="700" stroke="${F.mag.col}" stroke-width="3"/>`;
-    s += pill(170, 742, '鏡筒', 'mag', 22) + `<line x1="205" y1="742" x2="232" y2="765" stroke="${F.mag.col}" stroke-width="3"/>`;
-    s += pill(170, 814, '旋轉盤', 'mag', 22) + `<line x1="215" y1="814" x2="230" y2="850" stroke="${F.mag.col}" stroke-width="3"/>`;
-    s += pill(170, 886, '物鏡', 'mag', 22) + `<line x1="205" y1="886" x2="238" y2="880" stroke="${F.mag.col}" stroke-width="3"/>`;
+    s += pill(170, 670, '目鏡', 'mag', 28) + `<line x1="205" y1="670" x2="232" y2="700" stroke="${F.mag.col}" stroke-width="3"/>`;
+    s += pill(170, 742, '鏡筒', 'mag', 28) + `<line x1="205" y1="742" x2="232" y2="765" stroke="${F.mag.col}" stroke-width="3"/>`;
+    s += pill(170, 814, '旋轉盤', 'mag', 28) + `<line x1="215" y1="814" x2="230" y2="850" stroke="${F.mag.col}" stroke-width="3"/>`;
+    s += pill(170, 886, '物鏡', 'mag', 28) + `<line x1="205" y1="886" x2="238" y2="880" stroke="${F.mag.col}" stroke-width="3"/>`;
     s += fadeIn(lt, .8, card(470, 640, 500, 180, '#fff', F.mag.col, 3.5, 20) +
-      pillL(490, 680, '目鏡', 'mag', 22) + T(615, 686, '越長倍率越小', 22, F.mag.txt, 'start') +
+      pillL(490, 680, '目鏡', 'mag', 28) + T(615, 686, '越長倍率越小', 28, F.mag.txt, 'start') +
       `<rect x="520" y="715" width="24" height="58" rx="4" fill="#3b2f2a"/><text x="532" y="798" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}">10X</text>` +
       `<rect x="610" y="728" width="24" height="45" rx="4" fill="#3b2f2a"/><text x="622" y="798" text-anchor="middle" font-size="20" font-weight="800" fill="${F.mag.txt}">20X</text>`);
     s += fadeIn(lt, 1.8, card(470, 836, 500, 180, '#fff', F.mag.col, 3.5, 20) +
-      pillL(490, 876, '物鏡', 'mag', 22) + T(615, 882, '越長倍率越大', 22, F.mag.txt, 'start') +
+      pillL(490, 876, '物鏡', 'mag', 28) + T(615, 882, '越長倍率越大', 28, F.mag.txt, 'start') +
       `<rect x="520" y="925" width="20" height="32" rx="3" fill="${F.comp.body}" stroke="${C.ink}" stroke-width="2.5"/><text x="530" y="984" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}">4X</text>` +
       `<rect x="600" y="916" width="20" height="44" rx="3" fill="${F.comp.body}" stroke="${C.ink}" stroke-width="2.5"/><text x="610" y="984" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}">10X</text>` +
       `<rect x="680" y="906" width="20" height="56" rx="3" fill="${F.mag.body}" stroke="${C.ink}" stroke-width="2.5"/><text x="690" y="984" text-anchor="middle" font-size="20" font-weight="800" fill="${F.mag.txt}">40X</text>`);
     s += fadeIn(lt, 3.0, card(470, 1034, 500, 190, F.mag.light, F.mag.col, 4, 22) +
-      T(720, 1102, `放大倍率 ＝ ${ts('目鏡 × 物鏡', F.mag.txt)}`, 28, C.ink) +
+      T(720, 1102, `放大倍率 ＝ ${ts('目鏡 × 物鏡', F.mag.txt)}`, 36, C.ink) +
       T(720, 1168, `10 × 10 ＝ ${ts('100 倍', F.mag.txt)}`, 32, C.ink));
     s += caption(lt, '放大倍率', F.mag.col, [
       { at: 3.0, segs: [['目鏡'], seg('mag', '乘', 3.0), ['物鏡']] },
@@ -272,20 +272,20 @@ const SCENES = [
     const useMir = lt >= 5.2;
     let s = scopes(lt, { only: 'comp', x: 245, y: 890, s: 1.5, mirror: useMir, hl: useMir ? ['光圈', '反光鏡'] : ['粗調節輪', '細調節輪'] });
     s += fadeIn(lt, .4, card(430, 640, 540, 130, '#fff', F.comp.col, 3.5, 18) +
-      pillL(450, 678, '支撐', 'comp', 22) +
-      T(450, 722, '鏡臂（拿取時握這裡）、鏡座', 20, C.ink, 'start') +
-      T(450, 754, '載物臺（中央圓孔）、玻片夾', 20, C.ink, 'start'));
+      pillL(450, 678, '支撐', 'comp', 28) +
+      T(450, 722, '鏡臂（拿取時握這裡）、鏡座', 26, C.ink, 'start') +
+      T(450, 754, '載物臺（中央圓孔）、玻片夾', 26, C.ink, 'start'));
     s += fadeIn(lt, 2.2, card(430, 786, 540, 128, '#fff', F.mag.col, 3.5, 18) +
-      pillL(450, 824, '清晰', 'mag', 22) +
-      T(450, 868, `${ts('粗調節輪', F.mag.txt)}（調物鏡和載物臺距離）`, 20, C.ink, 'start') +
-      T(450, 898, `${ts('細調節輪', F.mag.txt)}（微調）`, 20, C.ink, 'start'));
+      pillL(450, 824, '清晰', 'mag', 28) +
+      T(450, 868, `${ts('粗調節輪', F.mag.txt)}（調物鏡和載物臺距離）`, 26, C.ink, 'start') +
+      T(450, 898, `${ts('細調節輪', F.mag.txt)}（微調）`, 26, C.ink, 'start'));
     s += fadeIn(lt, 4.2, card(430, 930, 540, 140, F.light.light, F.light.col, 3.5, 18) +
-      pillL(450, 968, '亮度', 'light', 22) +
-      T(450, 1012, `光源、光源調整鈕、${ts('光圈', F.light.txt)}（控制光量）`, 20, C.ink, 'start') +
-      T(450, 1044, '反光鏡（平面鏡＋凹面鏡：反射、聚光）', 20, C.ink, 'start'));
+      pillL(450, 968, '亮度', 'light', 28) +
+      T(450, 1012, `光源、光源調整鈕、${ts('光圈', F.light.txt)}（控制光量）`, 23, C.ink, 'start') +
+      T(450, 1044, '反光鏡（平面鏡＋凹面鏡：反射、聚光）', 23, C.ink, 'start'));
     s += fadeIn(lt, 5.4, card(430, 1086, 540, 140, '#fff', C.ink, 3.5, 18) +
-      T(700, 1138, `骨董顯微鏡用${ts('反光鏡', F.light.txt)}調光線角度`, 22, C.ink) +
-      T(700, 1188, `光圈只能調${ts('光量', F.light.txt)}`, 24, C.ink));
+      T(700, 1138, `骨董顯微鏡用${ts('反光鏡', F.light.txt)}調光線角度`, 28, C.ink) +
+      T(700, 1188, `光圈只能調${ts('光量', F.light.txt)}`, 31, C.ink));
     s += caption(lt, '複式構造', F.light.col, [
       { at: 4.2, segs: [['光圈只管']] },
       { at: 5.2, segs: [seg('light', '光量多少', 5.2)] },
@@ -308,10 +308,10 @@ const SCENES = [
     rows.forEach(([txt, at, hi], i) => {
       const y = 636 + i * 70;
       s += fadeIn(lt, at, card(430, y, 540, 58, hi ? F.diss.light : '#fff', F.diss.col, hi ? 4 : 3, 14) +
-        T(450, y + 37, txt, 20, hi ? F.diss.txt : C.ink, 'start'));
+        T(450, y + 37, txt, 26, hi ? F.diss.txt : C.ink, 'start'));
     });
     s += fadeIn(lt, 7.2, card(430, 1136, 540, 90, '#fff', C.ink, 3, 16) +
-      T(700, 1190, '眼焦調整器在左或右，依機型不同', 21, C.ink));
+      T(700, 1190, '眼焦調整器在左或右，依機型不同', 27, C.ink));
     s += caption(lt, '解剖構造', F.diss.col, [
       { at: 2.4, segs: [['兩眼合一']] },
       { at: 3.4, segs: [['調'], seg('diss', '眼距調整器', 3.4)] },
@@ -333,9 +333,9 @@ const SCENES = [
     steps.forEach(([hd, l1, l2, col, row, at]) => {
       const x = 110 + col * 294, y = 640 + row * 298;
       s += fadeIn(lt, at, card(x, y, 272, 276, '#fff', row === 1 && col === 1 ? F.comp.col : C.ink, 3.5, 20) +
-        pillL(x + 14, y + 36, hd, row === 1 && col === 1 ? 'comp' : 'neutral', 20) +
-        T(x + 136, y + 128, l1, 20, C.ink) +
-        T(x + 136, y + 170, l2, 20, row === 1 && col === 1 ? F.comp.txt : '#555'));
+        pillL(x + 14, y + 36, hd, row === 1 && col === 1 ? 'comp' : 'neutral', 26) +
+        T(x + 136, y + 128, l1, 26, C.ink) +
+        T(x + 136, y + 170, l2, 26, row === 1 && col === 1 ? F.comp.txt : '#555'));
     });
     // 小圖示點綴各格
     s += fadeIn(lt, 1.3, `<circle cx="480" cy="706" r="10" fill="none" stroke="${C.ink}" stroke-width="3"/>` + `<line x1="590" y1="686" x2="624" y2="710" stroke="#7aa8cc" stroke-width="4"/>`);
@@ -349,18 +349,18 @@ const SCENES = [
   // P7 成像方向比較 (10s)
   { dur: 10, ch: '成像', f(lt) {
     let s = view(lt, { x: 310, y: 745, r: 90, flip: true, move: { dx: 42, dy: -32 }, label: '複式（上下顛倒、左右相反）', labelCol: F.comp.txt });
-    s += fadeIn(lt, .8, T(310, 892, '玻片往左→影像往右｜往下一→往上', 20, F.comp.txt));
+    s += fadeIn(lt, .8, T(310, 892, '玻片往左→影像往右｜往下一→往上', 26, F.comp.txt));
     s += view(lt, { x: 770, y: 745, r: 90, flip: false, move: { dx: -42, dy: 0 }, label: '解剖（正立、左右相同）', labelCol: F.diss.txt });
-    s += fadeIn(lt, 1.6, T(770, 892, '玻片往左→影像往左', 20, F.diss.txt));
+    s += fadeIn(lt, 1.6, T(770, 892, '玻片往左→影像往左', 26, F.diss.txt));
     s += fadeIn(lt, 2.4, card(110, 922, 860, 180, '#fff', C.ink, 3.5, 20) +
       `<line x1="110" y1="982" x2="970" y2="982" stroke="#ddd" stroke-width="2"/><line x1="110" y1="1042" x2="970" y2="1042" stroke="#ddd" stroke-width="2"/>` +
       `<line x1="340" y1="922" x2="340" y2="1102" stroke="#ddd" stroke-width="2"/><line x1="655" y1="922" x2="655" y2="1102" stroke="#ddd" stroke-width="2"/>` +
-      T(225, 960, '方向', 22, C.ink) + T(498, 960, '解剖：相同', 22, F.diss.txt) + T(812, 960, '複式：相反', 22, F.comp.txt) +
-      T(225, 1020, '倍率', 22, C.ink) + T(498, 1020, '小', 22, F.diss.txt) + T(812, 1020, '大', 22, F.comp.txt) +
-      T(225, 1080, '影像', 22, C.ink) + T(498, 1080, '立體', 22, F.diss.txt) + T(812, 1080, '平面', 22, F.comp.txt));
+      T(225, 960, '方向', 28, C.ink) + T(498, 960, '解剖：相同', 28, F.diss.txt) + T(812, 960, '複式：相反', 28, F.comp.txt) +
+      T(225, 1020, '倍率', 28, C.ink) + T(498, 1020, '小', 28, F.diss.txt) + T(812, 1020, '大', 28, F.comp.txt) +
+      T(225, 1080, '影像', 28, C.ink) + T(498, 1080, '立體', 28, F.diss.txt) + T(812, 1080, '平面', 28, F.comp.txt));
     s += fadeIn(lt, 3.8, card(110, 1118, 860, 112, F.comp.light, F.comp.col, 3.5, 18) +
-      T(540, 1162, '40 倍解剖換目鏡 10X、物鏡 4X 的複式 → 一樣 40 倍', 22, C.ink) +
-      T(540, 1204, '但圖形變為上下左右顛倒', 22, F.comp.txt));
+      T(540, 1162, '40 倍解剖換目鏡 10X、物鏡 4X 的複式 → 一樣 40 倍', 28, C.ink) +
+      T(540, 1204, '但圖形變為上下左右顛倒', 28, F.comp.txt));
     s += caption(lt, '成像方向', F.comp.col, [
       { at: .8, segs: [['複式'], seg('comp', '全相反', .8)] },
       { at: 1.6, segs: [['解剖'], seg('diss', '都相同', 1.6)] },
@@ -380,11 +380,11 @@ const SCENES = [
       const y = 640 + i * 162;
       s += fadeIn(lt, at, card(110, y, 860, 146, '#fff', isComp ? F.comp.col : F.diss.col, 3.5, 20) +
         view(lt, { x: 210, y: y + 73, r: 54, flip: isComp, move: mv, str: isComp ? 'DF' : '蟲' }) +
-        T(305, y + 60, l1, 22, C.ink, 'start') +
-        T(305, y + 104, l2, 22, isComp ? F.comp.txt : F.diss.txt, 'start'));
+        T(305, y + 60, l1, 28, C.ink, 'start') +
+        T(305, y + 104, l2, 28, isComp ? F.comp.txt : F.diss.txt, 'start'));
     });
     s += fadeIn(lt, 4.6, card(110, 1136, 860, 96, F.comp.light, F.comp.col, 4, 22) +
-      T(540, 1194, `複式口訣：影像${ts('在哪邊，玻片就往哪邊推', F.comp.txt)}`, 26, C.ink));
+      T(540, 1194, `複式口訣：影像${ts('在哪邊，玻片就往哪邊推', F.comp.txt)}`, 33, C.ink));
     s += caption(lt, '移動玻片', F.comp.col, [
       { at: .8, segs: [['影像在右上']] },
       { at: 4.6, segs: [['玻片往'], seg('comp', '右上', 4.6)] },
@@ -406,12 +406,12 @@ const SCENES = [
         view(lt, { x: cx, y: 815, r: 92, cells, dark, label: lbl, labelCol: F.mag.txt }));
     });
     s += fadeIn(lt, 3.6, card(110, 956, 860, 76, F.mag.light, F.mag.col, 3.5, 18) +
-      T(540, 1003, `倍率越${ts('高', F.mag.txt)} → 細胞數目越少、視野越小、亮度越暗`, 24, C.ink));
+      T(540, 1003, `倍率越${ts('高', F.mag.txt)} → 細胞數目越少、視野越小、亮度越暗`, 31, C.ink));
     s += fadeIn(lt, 4.6, card(110, 1046, 860, 68, '#fff', C.ink, 3, 16) +
-      T(540, 1088, `順序：先用${ts('低倍', F.mag.txt)}找，再換${ts('高倍', F.mag.txt)}看`, 22, C.ink));
+      T(540, 1088, `順序：先用${ts('低倍', F.mag.txt)}找，再換${ts('高倍', F.mag.txt)}看`, 28, C.ink));
     s += fadeIn(lt, 5.6, card(110, 1128, 860, 102, '#fff', F.comp.col, 3.5, 18) +
-      T(540, 1168, '100 倍下一隻原生生物占滿視野，要看游動路徑', 21, C.ink) +
-      T(540, 1206, `→ 改${ts('低倍', F.comp.txt)}（10X × 4X ＝ 40 倍）`, 22, F.comp.txt));
+      T(540, 1168, '100 倍下一隻原生生物占滿視野，要看游動路徑', 27, C.ink) +
+      T(540, 1206, `→ 改${ts('低倍', F.comp.txt)}（10X × 4X ＝ 40 倍）`, 28, F.comp.txt));
     s += caption(lt, '倍率與視野', F.mag.col, [
       { at: 2.4, segs: [['倍率越高']] },
       { at: 3.6, segs: [['視野'], seg('mag', '越小越暗', 3.6)] },
@@ -422,24 +422,24 @@ const SCENES = [
   // P10 解剖調整 + 手機顯微鏡 (10s)
   { dur: 10, ch: '操作', f(lt) {
     s = fadeIn(lt, .4, card(110, 640, 415, 210, '#fff', F.diss.col, 3.5, 20) +
-      pillL(132, 680, '步驟 ①', 'diss', 22) +
-      T(318, 742, '閉右眼、左眼看', 22, C.ink) +
-      T(318, 788, `轉${ts('調節輪', F.diss.txt)}`, 24, C.ink));
+      pillL(132, 680, '步驟 ①', 'diss', 28) +
+      T(318, 742, '閉右眼、左眼看', 28, C.ink) +
+      T(318, 788, `轉${ts('調節輪', F.diss.txt)}`, 31, C.ink));
     s += fadeIn(lt, 1.4, card(555, 640, 415, 210, '#fff', F.diss.col, 3.5, 20) +
-      pillL(577, 680, '步驟 ②', 'diss', 22) +
-      T(762, 742, '閉左眼、右眼看', 22, C.ink) +
-      T(762, 788, `轉${ts('眼焦調整器', F.diss.txt)}`, 24, C.ink) +
-      T(762, 826, '（調整器在左邊就反過來）', 20, '#666'));
+      pillL(577, 680, '步驟 ②', 'diss', 28) +
+      T(762, 742, '閉左眼、右眼看', 28, C.ink) +
+      T(762, 788, `轉${ts('眼焦調整器', F.diss.txt)}`, 31, C.ink) +
+      T(762, 826, '（調整器在左邊就反過來）', 26, '#666'));
     s += fadeIn(lt, 2.6, card(110, 872, 415, 196, '#fff', C.exc, 3.5, 20) +
       `<circle cx="275" cy="952" r="40" fill="none" stroke="${C.ink}" stroke-width="3.5"/><circle cx="360" cy="952" r="40" fill="none" stroke="${C.ink}" stroke-width="3.5"/>` +
-      T(318, 1034, '眼距沒調 → 兩圓不重疊', 20, C.exc));
+      T(318, 1034, '眼距沒調 → 兩圓不重疊', 26, C.exc));
     s += fadeIn(lt, 3.6, card(555, 872, 415, 196, '#fff', C.exc, 3.5, 20) +
-      `<circle cx="718" cy="952" r="40" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>${T(718, 962, 'DF', 28, C.ink)}<circle cx="806" cy="952" r="40" fill="#eee" stroke="${C.ink}" stroke-width="3.5"/>${T(806, 962, 'DF', 28, '#aaa')}` +
-      T(762, 1034, '眼焦沒調 → 一邊清楚一邊模糊', 20, C.exc));
+      `<circle cx="718" cy="952" r="40" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>${T(718, 962, 'DF', 36, C.ink)}<circle cx="806" cy="952" r="40" fill="#eee" stroke="${C.ink}" stroke-width="3.5"/>${T(806, 962, 'DF', 36, '#aaa')}` +
+      T(762, 1034, '眼焦沒調 → 一邊清楚一邊模糊', 26, C.exc));
     s += fadeIn(lt, 4.8, card(110, 1090, 860, 144, F.diss.light, F.diss.col, 3.5, 20) +
-      pillL(136, 1134, '手機顯微鏡', 'diss', 22) +
-      T(310, 1142, '雷射筆凸透鏡貼手機鏡頭 → 影像放大、方向相同', 21, C.ink, 'start') +
-      T(540, 1200, '方便拍照，但倍率小、較不清楚', 22, F.diss.txt));
+      pillL(136, 1134, '手機顯微鏡', 'diss', 28) +
+      T(310, 1142, '雷射筆凸透鏡貼手機鏡頭 → 影像放大、方向相同', 27, C.ink, 'start') +
+      T(540, 1200, '方便拍照，但倍率小、較不清楚', 28, F.diss.txt));
     s += caption(lt, '解剖調整', F.diss.col, [
       { at: .8, segs: [['先調節輪']] },
       { at: 1.8, segs: [['再調'], seg('diss', '眼焦', 1.8)] },
@@ -460,11 +460,11 @@ const SCENES = [
     traps.forEach(([hd, l1, l2, at], i) => {
       const y = 636 + i * 130;
       s += fadeIn(lt, at, card(110, y, 710, 118, '#fff', C.exc, 4, 20) +
-        pillL(132, y + 38, hd, 'exc', 22) +
-        T(250, y + 48, l1, 25, C.ink, 'start') + T(132, y + 98, l2, 26, C.ink, 'start'));
+        pillL(132, y + 38, hd, 'exc', 28) +
+        T(250, y + 48, l1, 32, C.ink, 'start') + T(132, y + 98, l2, 33, C.ink, 'start'));
     });
     s += fadeIn(lt, 4.4, card(110, 1166, 860, 68, F.mag.light, F.mag.col, 3.5, 16) +
-      T(540, 1208, `目鏡越長倍率越${ts('小', F.mag.txt)}、物鏡越長倍率越${ts('大', F.mag.txt)}`, 22, C.ink));
+      T(540, 1208, `目鏡越長倍率越${ts('小', F.mag.txt)}、物鏡越長倍率越${ts('大', F.mag.txt)}`, 28, C.ink));
     s += popIn(lt, .6, cellChar({ x: 0, y: 0, s: .18, t: lt, mood: 'surprise' }) + slide(29, 6, .35), 905, 700);
     s += popIn(lt, .6, warnSign(.6), 888, 710);
     s += caption(lt, '陷阱', C.exc, [
@@ -485,7 +485,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 43, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 43, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + slide(42, 10 - hop, .55), 540, 905);

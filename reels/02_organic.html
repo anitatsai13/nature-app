@@ -275,7 +275,7 @@ const SCENES = [
       if (open < 1) s += `<g transform="translate(0,${-70 * open})" opacity="${1 - open}"><path d="M${x - 92} 884 Q${x - 84} 808 ${x} 804 Q${x + 84} 808 ${x + 92} 884 Z" fill="#cfd6dc" stroke="${C.ink}" stroke-width="5"/><path d="M${x - 50} 846 l16 -10 M${x + 10} 826 l14 10 M${x + 46} 852 l-14 -10" stroke="#9aa4ad" stroke-width="4" stroke-linecap="round"/></g>`;
       if (org && open > 0) {
         [0, 1, 2].forEach(j => { const ph = ((lt * 50 + j * 40) % 120) / 120; s += `<circle cx="${x - 30 + j * 30}" cy="${840 - ph * 70}" r="${14 + ph * 10}" fill="#9a9a9a" opacity="${open * (1 - ph) * .6}"/>`; });
-        const q = back(lt, 4.9 + i * .15, .4); if (q > 0) s += `<g transform="translate(${x + 62},790) scale(${q})">${pill(0, 0, '焦味', 'ino', 26)}</g>`;
+        const q = back(lt, 4.9 + i * .15, .4); if (q > 0) s += `<g transform="translate(${x + 62},790) scale(${q})">${pill(0, 0, '焦味', 'ino', 33)}</g>`;
       }
       const r = back(lt, 5.6 + i * .2, .4);
       if (r > 0) s += `<g transform="translate(${x},1205) scale(${r})">${pill(0, 0, org ? '有機' : '無機', org ? 'org' : 'ino', 36)}</g>`;
@@ -314,7 +314,7 @@ const SCENES = [
     const hole = [290, 1010 - 207 * .7];
     [0, 1, 2, 3].forEach(j => { const ph = ((lt * .5 + j * .25) % 1); s += `<circle cx="${hole[0] + Math.sin(ph * 6 + j) * 16}" cy="${hole[1] - 20 - ph * 170}" r="${10 + ph * 16}" fill="#c9c9c9" opacity="${(1 - ph) * .55}"/>`; });
     const fz = back(lt, 6.6, .4);
-    if (fz > 0) s += `<g transform="translate(${hole[0]},${hole[1] - 4})">${flame(0, 0, 60 * Math.min(1.2, fz), lt)}</g><g opacity="${k(lt, 6.8, .3)}">${pill(hole[0], hole[1] - 110, '點火可燃', 'fire', 28)}</g>`;
+    if (fz > 0) s += `<g transform="translate(${hole[0]},${hole[1] - 4})">${flame(0, 0, 60 * Math.min(1.2, fz), lt)}</g><g opacity="${k(lt, 6.8, .3)}">${pill(hole[0], hole[1] - 110, '點火可燃', 'fire', 36)}</g>`;
     const head = (y, str, col, a) => { const q = k(lt, a, .35); return `<g opacity="${q}"><circle cx="490" cy="${y - 14}" r="14" fill="${col}"/>${text(514, y, str, 44, col, 'start')}</g>`; };
     const pop = (a, inner) => { const q = back(lt, a, .4); return q > 0 ? `<g opacity="${Math.min(1, q)}" transform="translate(0,${(1 - Math.min(1, q)) * 20})">${inner}</g>` : ''; };
     s += head(640, '氣體', C.fire, 1.0);
@@ -354,7 +354,7 @@ const SCENES = [
       const fade = bad ? 1 - .6 * k(lt, 4.0, .4) : 1, good = !bad ? k(lt, 4.2, .4) : 0;
       s += `<g opacity="${p * fade}"><rect x="${xs[0]}" y="${y}" width="840" height="${rh}" fill="${good > 0 ? lerpC('#ffffff', C.orgL, good) : '#fff'}" stroke="${C.ink}" stroke-width="5"/>`;
       [0, 1, 2].forEach(j => s += text((xs[j] + xs[j + 1]) / 2, y + (bad ? 56 : 70), r[j], j ? 38 : 40));
-      if (bad) { const c = k(lt, 2.4 + i * .3, .3); if (c > 0) s += `<path d="M${xs[1] + 20} ${y + 44} L${xs[1] + 20 + (xs[3] - xs[1] - 40) * c} ${y + 44}" stroke="${C.exc}" stroke-width="8" stroke-linecap="round"/><g opacity="${c}">${text(xs[3] - 20, y + 96, r[3], 28, C.exc, 'end')}</g>`; }
+      if (bad) { const c = k(lt, 2.4 + i * .3, .3); if (c > 0) s += `<path d="M${xs[1] + 20} ${y + 44} L${xs[1] + 20 + (xs[3] - xs[1] - 40) * c} ${y + 44}" stroke="${C.exc}" stroke-width="8" stroke-linecap="round"/><g opacity="${c}">${text(xs[3] - 20, y + 96, r[3], 36, C.exc, 'end')}</g>`; }
       s += `</g>`;
       if (good > 0) s += `<g transform="translate(${xs[3] - 40},${y + 56}) scale(${back(lt, 4.2, .4)})"><circle r="30" fill="${C.org}" stroke="${C.ink}" stroke-width="4"/><path d="M-13 1 l9 10 l17 -20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     });

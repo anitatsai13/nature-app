@@ -164,7 +164,7 @@ const SCENES = [
       else if (i === 1) { const g = 14 * k(lt, a + .5, .6); ic = `<clipPath id="cv0"><rect x="${cx - 100}" y="${cy - 60}" width="66" height="120"/></clipPath><clipPath id="cv1"><rect x="${cx - 34}" y="${cy - 60}" width="66" height="120"/></clipPath><clipPath id="cv2"><rect x="${cx + 32}" y="${cy - 60}" width="80" height="120"/></clipPath>` +
         [0, 1, 2].map(j => `<g clip-path="url(#cv${j})" transform="translate(${(j - 1) * g},0)">${worm(cx - 96, cy, 200, PAR)}</g>`).join('') + `<path d="M${cx - 34} ${cy - 50} v100 M${cx + 32} ${cy - 50} v100" stroke="${C.exc}" stroke-width="3" stroke-dasharray="6 5"/>`; }
       else { const r = k(lt, a + .4, 1); ic = `<path d="M${cx - 90} ${cy + 50} H${cx + 100}" stroke="#a07a4e" stroke-width="5"/>${leaf(cx - 60, cy + 10, 50, 20, -120)}${leaf(cx - 60, cy + 10, 50, 20, -60)}<circle cx="${cx - 82}" cy="${cy + 26}" r="12" fill="#e0565b" stroke="${C.ink}" stroke-width="3"/><path d="M${cx - 55} ${cy + 20} Q${cx} ${cy - 30} ${cx - 55 + 130 * r} ${cy + 40}" fill="none" stroke="${PLANTD}" stroke-width="5"/>${r > .9 ? sprout(cx + 75, cy + 46, 30, .9) : ''}`; }
-      s += fadeIn(lt, a, card(x, 900, 260, 250) + ic + text(cx, 1130, nm, 28, C.ink, 'middle', 800) + text(x + 230, 940, '?', 44, C.exc));
+      s += fadeIn(lt, a, card(x, 900, 260, 250) + ic + text(cx, 1130, nm, 36, C.ink, 'middle', 800) + text(x + 230, 940, '?', 44, C.exc));
     });
     s += caption(lt, '封面', C.ink, [{ at: 1.4, segs: [['發霉、切段、草莓亂跑']] }, { at: 2.2, segs: [['都是'], ['複製', F.par.txt, F.par.light], ['魔法？']] }]);
     return s;
@@ -175,13 +175,13 @@ const SCENES = [
     s += popIn(lt, .8, `<circle r="70" fill="none" stroke="${C.exc}" stroke-width="12"/><path d="M-50 -50 L50 50" stroke="${C.exc}" stroke-width="12"/>`, 230, 750);
     s += fadeIn(lt, 1.4, card(110, 910, 400, 320) + amoeba(180, 1040, 46, PAR, 1) + arrowR(236, 1040, 80) + lab(276, 1010, '細胞分裂', 24, F.mit.txt) + amoeba(400, 990, 36, KID, 2) + amoeba(400, 1092, 36, KID, 3) + lab(180, 1130, '單一親代', 26) + lab(400, 1180, '子代', 26, F.par.txt));
     const T = [['① 只做細胞分裂', '快速方便'], ['② 遺傳物質 100% 相同', '像影印機一樣'], ['③ 好特徵保留下來', '農業超愛用']];
-    T.forEach(([a, b], i) => s += fadeIn(lt, 2.2 + i * .8, card(540, 640 + i * 200, 430, 180, i === 1 ? F.par.light : '#fff', i === 1 ? PAR : C.ink) + text(565, 712 + i * 200, a, 32, C.ink, 'start') + text(565, 770 + i * 200, b, 28, C.mute, 'start', 800)));
+    T.forEach(([a, b], i) => s += fadeIn(lt, 2.2 + i * .8, card(540, 640 + i * 200, 430, 180, i === 1 ? F.par.light : '#fff', i === 1 ? PAR : C.ink) + text(565, 712 + i * 200, a, 32, C.ink, 'start') + text(565, 770 + i * 200, b, 36, C.mute, 'start', 800)));
     s += caption(lt, '無性生殖', PAR, [{ at: .8, segs: [['不需要精卵結合']] }, { at: 1.6, segs: [['只靠'], seg('mit', '細胞分裂')] }, { at: 3.0, segs: [['子代和親代'], ['完全相同', F.par.txt, F.par.light]] }]);
     return s;
   } },
   { dur: 8, ch: '分裂出芽', f: lt => {   // 3 分裂生殖
     let s = doors(lt, 0);
-    s += fadeIn(lt, .2, text(110, 680, '變形蟲', 32, C.ink, 'start') + text(240, 680, '（單細胞生物）', 26, C.mute, 'start', 800));
+    s += fadeIn(lt, .2, text(110, 680, '變形蟲', 32, C.ink, 'start') + text(240, 680, '（單細胞生物）', 33, C.mute, 'start', 800));
     const Y = 790;
     s += popIn(lt, .4, amoeba(0, 0, 54, PAR, 1), 170, Y) + fadeIn(lt, .5, lab(170, 890, '1 長大'));
     s += fadeIn(lt, 1.0, arrowR(236, Y, 40) + `<path d="${blob(390, Y, 66, .14, 4)}" fill="${PAR}" stroke="${C.ink}" stroke-width="4"/><circle cx="374" cy="${Y}" r="14" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/><circle cx="406" cy="${Y}" r="14" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/>` + lab(390, 890, '2 細胞核分裂'));
@@ -189,7 +189,7 @@ const SCENES = [
     s += fadeIn(lt, 1.8, arrowR(470, Y, 40) + `<path d="${blob(590, Y, 44, .12, 5)}" fill="${PAR}" stroke="${C.ink}" stroke-width="4"/><path d="${blob(664, Y, 44, .12, 6)}" fill="${PAR}" stroke="${C.ink}" stroke-width="4"/><rect x="606" y="${Y - 30 + 18 * pinch}" width="42" height="${60 - 36 * pinch}" fill="${PAR}"/><circle cx="590" cy="${Y}" r="12" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/><circle cx="664" cy="${Y}" r="12" fill="#efe6fb" stroke="${C.ink}" stroke-width="3"/>` + lab(627, 890, '3 細胞膜內凹'));
     s += fadeIn(lt, 2.8, arrowR(724, Y, 40) + amoeba(840, Y - 50, 38, KID, 7) + amoeba(910, Y + 40, 38, KID, 8) + lab(870, 890, '4 一分為二', 26, F.par.txt));
     // 草履蟲分裂樹
-    s += fadeIn(lt, 3.6, card(110, 920, 860, 320, '#fffdf8', '#d9cdbd', 3) + text(140, 966, '草履蟲分裂 3 次會變幾隻？', 28, C.ink, 'start'));
+    s += fadeIn(lt, 3.6, card(110, 920, 860, 320, '#fffdf8', '#d9cdbd', 3) + text(140, 966, '草履蟲分裂 3 次會變幾隻？', 36, C.ink, 'start'));
     const L = [[1, 230], [2, 430], [4, 630], [8, 830]];
     L.forEach(([n, x], j) => {
       const a = 4.0 + j * .6;
@@ -207,7 +207,7 @@ const SCENES = [
     s += fadeIn(lt, 1.6, `<path d="M${330} 900 L380 830" stroke="${C.mute}" stroke-width="3"/>` + lab(450, 820, '芽體', 30, F.par.txt));
     s += fadeIn(lt, 1.0, card(630, 640, 340, 440) + yeast(800, 840, 1.3, k(lt, 1.4, 1.4)) + lab(800, 1060, '酵母菌（單細胞）', 28));
     s += fadeIn(lt, 4.4, card(110, 1100, 860, 140, '#fffdf8', '#d9cdbd', 3) +
-      text(150, 1158, '分裂生殖：親代「不見了」', 30, C.mute, 'start', 800) + text(150, 1212, ts('出芽生殖：母體還在，芽體比較小', F.par.txt), 32, C.ink, 'start'));
+      text(150, 1158, '分裂生殖：親代「不見了」', 36, C.mute, 'start', 800) + text(150, 1212, ts('出芽生殖：母體還在，芽體比較小', F.par.txt), 32, C.ink, 'start'));
     s += caption(lt, '出芽生殖', PAR, [{ at: 1.6, segs: [['長出'], ['芽體', F.par.txt, F.par.light], ['，長大後脫離']] }, { at: 4.6, segs: [['母體'], ['還在', F.par.txt, F.par.light]] }]);
     return s;
   } },
@@ -255,7 +255,7 @@ const SCENES = [
     s += fadeIn(lt, 1.8, `<path d="M${BX - 200} 800 L${BX - 140} 815" stroke="${C.mute}" stroke-width="3"/>` + lab(BX - 260, 795, '孢子囊', 28) + `<path d="M${BX - 240} 1110 L${BX - 160} 1080" stroke="${C.mute}" stroke-width="3"/>` + lab(BX - 250, 1140, '菌絲', 28));
     s += fadeIn(lt, 3.0, lab(780, 700, '孢子隨風飄', 28, F.par.txt));
     s += fadeIn(lt, 5.2, card(700, 780, 270, 230) + `<circle cx="835" cy="880" r="66" fill="#f5a03a" stroke="${C.ink}" stroke-width="4"/><path d="${blob(810, 870, 30, .2, 2)}" fill="#7fbf8a" stroke="${C.ink}" stroke-width="3"/>` + lab(835, 990, '青黴菌（橘子）', 24));
-    s += fadeIn(lt, 5.8, lab(380, 1222, '黑黴菌（麵包）', 26) + text(980, 1240, '＊香菇等蕈類、蕨類也會產生孢子', 22, C.mute, 'end', 700));
+    s += fadeIn(lt, 5.8, lab(380, 1222, '黑黴菌（麵包）', 26) + text(980, 1240, '＊香菇等蕈類、蕨類也會產生孢子', 28, C.mute, 'end', 700));
     s += caption(lt, '孢子繁殖', PAR, [{ at: 2.8, segs: [['孢子囊放出大量'], ['孢子', F.par.txt, F.par.light]] }, { at: 5.2, segs: [['黑黴菌、青黴菌']] }]);
     return s;
   } },
@@ -266,7 +266,7 @@ const SCENES = [
     // 根：番薯塊根
     s += fadeIn(lt, .6, `<path d="M150 920 H350" stroke="#a07a4e" stroke-width="5"/><ellipse cx="250" cy="980" rx="90" ry="44" fill="#b8506a" stroke="${C.ink}" stroke-width="4" transform="rotate(-12 250 980)"/>` + sprout(215, 945, 60 * k(lt, 1.0, .8) + 1) + sprout(275, 935, 80 * k(lt, 1.2, .8) + 1) + lab(250, 1070, '番薯（塊根）', 26) + lab(250, 1104, '塊根長出新芽', 22, C.mute));
     // 莖：馬鈴薯、草莓、番薯的莖
-    s += fadeIn(lt, 2.3, `<ellipse cx="490" cy="790" rx="56" ry="38" fill="#d8b071" stroke="${C.ink}" stroke-width="4"/><circle cx="470" cy="780" r="4" fill="${C.ink}"/><circle cx="505" cy="800" r="4" fill="${C.ink}"/>` + sprout(500, 755, 30 * k(lt, 2.6, .6) + 1, .8) + text(560, 790, '馬鈴薯', 24, C.ink, 'start', 800) + text(560, 818, '塊莖', 22, C.mute, 'start', 800));
+    s += fadeIn(lt, 2.3, `<ellipse cx="490" cy="790" rx="56" ry="38" fill="#d8b071" stroke="${C.ink}" stroke-width="4"/><circle cx="470" cy="780" r="4" fill="${C.ink}"/><circle cx="505" cy="800" r="4" fill="${C.ink}"/>` + sprout(500, 755, 30 * k(lt, 2.6, .6) + 1, .8) + text(560, 790, '馬鈴薯', 31, C.ink, 'start', 800) + text(560, 818, '塊莖', 28, C.mute, 'start', 800));
     const run = k(lt, 3.0, 1.0);
     s += fadeIn(lt, 2.8, `<path d="M420 960 H660" stroke="#a07a4e" stroke-width="4"/>${leaf(450, 930, 36, 14, -120)}${leaf(450, 930, 36, 14, -60)}<path d="M462 940 Q530 880 ${462 + 160 * run} 958" fill="none" stroke="${PLANTD}" stroke-width="4"/>${run > .9 ? sprout(622, 958, 22, .8) : ''}` + lab(540, 996, '草莓的匍匐莖', 24));
     s += fadeIn(lt, 3.6, `<path d="M440 1080 H640" stroke="#a07a4e" stroke-width="4"/><path d="M540 1080 V1030" stroke="${PLANTD}" stroke-width="6"/>${leaf(540, 1036, 30, 12, -40)}${leaf(540, 1046, 30, 12, -140)}<path d="M540 1080 l-14 22 M540 1080 l12 24" stroke="#8a6a4a" stroke-width="3"/>` + lab(540, 1124, '番薯的莖（扦插）', 22));
@@ -287,7 +287,7 @@ const SCENES = [
     s += fadeIn(lt, 2.2, arrowR(500, Y, 50) + flask(650, Y + 20, 1, [-14, 0, 14, -7, 7].map((dx, i) => `<circle cx="${dx}" cy="${8 - (i > 2 ? 10 : 0)}" r="8" fill="#e7d9a8" stroke="${C.ink}" stroke-width="2"/>`).join('')) + lab(650, 920, '3 細胞分裂長大', 24));
     s += fadeIn(lt, 3.2, arrowR(730, Y, 50) + [[-36, 0], [36, 0], [0, -30]].map(([dx, dy], i) => popIn(lt, 3.3 + i * .15, flask(0, 0, .55, sprout(0, 14, 24, 1)), 880 + dx, Y + 30 + dy)).join('') + lab(880, 920, '4 量產小苗', 24, F.par.txt));
     s += fadeIn(lt, 4.2, card(110, 970, 860, 120, C.okL, C.ok) + check(160, 1030, .8) + text(200, 1042, '速度快、數量多、品質跟母株一樣', 32, C.ink, 'start'));
-    s += fadeIn(lt, 5.2, card(110, 1110, 860, 120, C.excL, C.exc) + `<g transform="translate(160,1170)"><path d="M0 -24 L24 18 H-24Z" fill="#ffd34d" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>${text(0, 14, '!', 26, C.ink)}</g>` + text(200, 1182, '母株有病毒 → 小苗全部生病', 32, C.ink, 'start'));
+    s += fadeIn(lt, 5.2, card(110, 1110, 860, 120, C.excL, C.exc) + `<g transform="translate(160,1170)"><path d="M0 -24 L24 18 H-24Z" fill="#ffd34d" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>${text(0, 14, '!', 33, C.ink)}</g>` + text(200, 1182, '母株有病毒 → 小苗全部生病', 32, C.ink, 'start'));
     s += caption(lt, '組織培養', PLANTD, [{ at: 1.4, segs: [['組織放進'], ['無菌培養基', F.par.txt, F.par.light]] }, { at: 4.4, segs: [['快、多、品質一樣']] }]);
     return s;
   } },
@@ -298,10 +298,10 @@ const SCENES = [
       const y = 560 + i * 74, a = .2 + i * .5, hot = i === 6;
       s += fadeIn(lt, a, (i === 0 ? `<rect x="110" y="${y}" width="200" height="66" rx="14" fill="#ececec" stroke="${C.ink}" stroke-width="3"/><rect x="318" y="${y}" width="326" height="66" rx="14" fill="${F.par.light}" stroke="${PAR}" stroke-width="4"/><rect x="652" y="${y}" width="318" height="66" rx="14" fill="${F.sex.light}" stroke="${F.sex.col}" stroke-width="4"/>`
         : `<rect x="110" y="${y}" width="860" height="66" rx="14" fill="${hot && lt > a + .5 ? C.excL : '#fff'}" stroke="${hot ? C.exc : '#d9cdbd'}" stroke-width="${hot ? 4 : 3}"/>`) +
-        text(210, y + 44, r[0], 28, C.ink, 'middle', i ? 800 : 900) + text(481, y + 44, r[1], 28, i === 0 ? F.par.txt : (i === 4 || hot ? F.par.txt : C.ink), 'middle', i === 0 || i === 4 || hot ? 900 : 800) + text(811, y + 44, r[2], 28, i === 0 ? F.sex.txt : C.ink, 'middle', i ? 800 : 900));
+        text(210, y + 44, r[0], 36, C.ink, 'middle', i ? 800 : 900) + text(481, y + 44, r[1], 36, i === 0 ? F.par.txt : (i === 4 || hot ? F.par.txt : C.ink), 'middle', i === 0 || i === 4 || hot ? 900 : 800) + text(811, y + 44, r[2], 36, i === 0 ? F.sex.txt : C.ink, 'middle', i ? 800 : 900));
     });
     s += fadeIn(lt, 4.4, card(110, 1090, 860, 140, '#fffdf8', '#d9cdbd', 3) + `<g transform="translate(180,1160)"><path d="M-30 -10 Q0 40 40 -6" fill="none" stroke="#f2c230" stroke-width="16" stroke-linecap="round"/><path d="M-26 6 Q4 50 44 10" fill="none" stroke="#f2c230" stroke-width="14" stroke-linecap="round"/></g>` +
-      text(250, 1148, '香蕉多用地下莖繁殖，基因都一樣', 28, C.ink, 'start', 800) + text(250, 1196, ts('新病毒一來，整片一起倒', C.exc), 30, C.ink, 'start'));
+      text(250, 1148, '香蕉多用地下莖繁殖，基因都一樣', 36, C.ink, 'start', 800) + text(250, 1196, ts('新病毒一來，整片一起倒', C.exc), 36, C.ink, 'start'));
     s += caption(lt, '有性 vs 無性', '#6f8aa0', [{ at: 2.2, segs: [['無性：子代'], ['完全相同', F.par.txt, F.par.light]] }, { at: 3.4, segs: [['環境劇變容易'], ['全滅', C.exc, C.excL]] }]);
     return s;
   } },
@@ -315,7 +315,7 @@ const SCENES = [
     });
     s += fadeIn(lt, 3.8, lab(540, 965, '種子＝精卵受精後才產生 → 有性生殖', 30, F.sex.txt));
     s += fadeIn(lt, 4.8, card(110, 1000, 860, 240, '#fff', C.ink) + hydra(200, 1210, .8, PAR, 1, 0) + text(300, 1056, '水螅不是只有無性生殖！', 32, C.exc, 'start') +
-      text(300, 1118, `環境好 → ${ts('出芽（無性）', F.par.txt)}`, 30, C.ink, 'start', 800) + text(300, 1176, `環境不好 → ${ts('產生精卵（有性）', F.sex.txt)}`, 30, C.ink, 'start', 800));
+      text(300, 1118, `環境好 → ${ts('出芽（無性）', F.par.txt)}`, 36, C.ink, 'start', 800) + text(300, 1176, `環境不好 → ${ts('產生精卵（有性）', F.sex.txt)}`, 36, C.ink, 'start', 800));
     const q = back(lt, 5.4, .45);
     if (q > 0) s += cellChar({ x: 920, y: 1180, s: .32 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱一', C.exc, [{ at: 3.8, segs: [['種子繁殖是'], ['有性', F.sex.txt, F.sex.light], ['生殖']] }, { at: 5.0, segs: [['水螅兩種都會']] }]);
@@ -324,14 +324,14 @@ const SCENES = [
   { dur: 9, ch: '陷阱', f: lt => {   // 11 陷阱二：104 會考茭白筍
     let s = badge(lt, '104 會考', 870, 572);
     s += fadeIn(lt, .2, card(110, 610, 860, 150) + `<g transform="translate(190,690) rotate(-20)"><path d="M-14 -60 Q0 -70 14 -60 L18 50 Q0 62 -18 50Z" fill="#f4f1e4" stroke="${C.ink}" stroke-width="4"/>${[[-4, -20], [6, 6], [-6, 26]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#3b3b3b"/>`).join('')}<path d="M-14 -60 Q-30 -100 -10 -120 M14 -60 Q30 -100 20 -126" stroke="${PLANT}" stroke-width="6" fill="none"/></g>` +
-      text(260, 670, '菰草的莖被真菌感染、膨大成茭白筍；', 28, C.ink, 'start', 800) + text(260, 720, '農民切嫩莖去種，太晚採收會有黑點。', 28, C.ink, 'start', 800));
+      text(260, 670, '菰草的莖被真菌感染、膨大成茭白筍；', 36, C.ink, 'start', 800) + text(260, 720, '農民切嫩莖去種，太晚採收會有黑點。', 36, C.ink, 'start', 800));
     const S3 = [['莖膨大（細胞增生）', '細胞分裂', F.mit.txt], ['切嫩莖種植', '營養器官繁殖，基因和親代完全相同', F.par.txt], ['裡面的黑點', '真菌的孢子', F.par.txt]];
     S3.forEach(([a, b, col], i) => {
       const y = 790 + i * 100, at = 1.4 + i * 1.0;
-      s += fadeIn(lt, at, card(110, y, 860, 86, '#fff', '#d9cdbd', 3) + text(140, y + 54, a, 28, C.ink, 'start', 800) + text(140 + W(a) * 28 + 20, y + 54, `→ ${ts(b, col)}`, 28, C.ink, 'start'));
+      s += fadeIn(lt, at, card(110, y, 860, 86, '#fff', '#d9cdbd', 3) + text(140, y + 54, a, 36, C.ink, 'start', 800) + text(140 + W(a) * 28 + 20, y + 54, `→ ${ts(b, col)}`, 36, C.ink, 'start'));
       s += popIn(lt, at + .4, check(0, 0, .7), 935, y + 43);
     });
-    s += fadeIn(lt, 4.8, card(110, 1100, 860, 140, F.mit.light, F.mit.col) + text(140, 1150, '114 會考：葉片長成幼苗、種子萌芽長大', 28, C.ink, 'start', 800) + text(140, 1204, ts('都只做細胞分裂', F.mit.txt), 32, C.ink, 'start'));
+    s += fadeIn(lt, 4.8, card(110, 1100, 860, 140, F.mit.light, F.mit.col) + text(140, 1150, '114 會考：葉片長成幼苗、種子萌芽長大', 36, C.ink, 'start', 800) + text(140, 1204, ts('都只做細胞分裂', F.mit.txt), 32, C.ink, 'start'));
     s += caption(lt, '陷阱二', C.exc, [{ at: 4.8, segs: [['長大、萌芽、無性生殖']] }, { at: 5.2, segs: [['都只做'], seg('mit', '細胞分裂')] }]);
     return s;
   } },
@@ -340,7 +340,7 @@ const SCENES = [
     const R = [['分裂生殖', '變形蟲、草履蟲'], ['出芽生殖', '水螅、酵母菌'], ['斷裂生殖', '水綿、渦蟲、海星'], ['孢子繁殖', '黑黴菌、青黴菌'], ['營養器官繁殖', '番薯、馬鈴薯、草莓、落地生根'], ['組織培養', '蘭花']];
     R.forEach(([a, b], i) => {
       const y = 640 + i * 92;
-      s += fadeIn(lt, .2 + i * .25, card(110, y, 860, 80, '#fff', '#d9cdbd', 3) + `<rect x="110" y="${y}" width="270" height="80" rx="22" fill="${i > 3 ? '#d9efd5' : F.par.light}" stroke="${i > 3 ? PLANT : PAR}" stroke-width="4"/>` + text(245, y + 52, a, 30, i > 3 ? PLANTD : F.par.txt) + text(410, y + 52, b, 30, C.ink, 'start', 800));
+      s += fadeIn(lt, .2 + i * .25, card(110, y, 860, 80, '#fff', '#d9cdbd', 3) + `<rect x="110" y="${y}" width="270" height="80" rx="22" fill="${i > 3 ? '#d9efd5' : F.par.light}" stroke="${i > 3 ? PLANT : PAR}" stroke-width="4"/>` + text(245, y + 52, a, 36, i > 3 ? PLANTD : F.par.txt) + text(410, y + 52, b, 36, C.ink, 'start', 800));
     });
     s += fadeIn(lt, 1.8, lab(540, 1222, '共同點：只做細胞分裂，子代和親代相同', 28, F.par.txt));
     const q = back(lt, 2.2, .45);

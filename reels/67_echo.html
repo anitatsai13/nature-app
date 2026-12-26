@@ -166,19 +166,19 @@ const SCENES = [
     s += goggles(210, 790, .24, 'happy', lt);
     s += `<path d="M290,710 Q520,650 760,710" fill="none" stroke="${F.out.col}" stroke-width="5"/>`;
     s += `<path d="M760,740 Q520,800 290,740" fill="none" stroke="${F.echo.col}" stroke-width="5" stroke-dasharray="8,6"/>`;
-    s += T(520, 668, '發出的聲波 →', 22, F.out.txt) + T(520, 804, '← 反射的回聲', 22, F.echo.txt);
+    s += T(520, 668, '發出的聲波 →', 28, F.out.txt) + T(520, 804, '← 反射的回聲', 28, F.echo.txt);
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 130, F.echo.light, F.echo.col, 4, 22) +
-      T(540, 938, '聲波碰到障礙物會「反射」回來', 25, C.ink) +
-      T(540, 988, '反射回來被耳朵聽到的聲音 ＝ 回聲', 25, F.echo.txt));
+      T(540, 938, '聲波碰到障礙物會「反射」回來', 32, C.ink) +
+      T(540, 988, '反射回來被耳朵聽到的聲音 ＝ 回聲', 32, F.echo.txt));
 
     s += fadeIn(lt, 2.6, card(100, 1034, 426, 196, '#fff', F.echo.col, 4, 22) +
-      pill(313, 1084, '浴室唱歌', 'echo', 22) +
-      T(313, 1146, '牆面硬且近 → 一直反射', 22, C.ink) + T(313, 1192, '聲音比較大聲！', 23, F.echo.txt));
+      pill(313, 1084, '浴室唱歌', 'echo', 28) +
+      T(313, 1146, '牆面硬且近 → 一直反射', 28, C.ink) + T(313, 1192, '聲音比較大聲！', 29, F.echo.txt));
 
     s += fadeIn(lt, 3.2, card(554, 1034, 426, 196, '#fff', C.mute, 4, 22) +
-      pill(767, 1084, '空曠海邊', 'grey', 22) +
-      T(767, 1146, '沒有牆面反射聲波', 22, C.ink) + T(767, 1192, '聲音聽起來比較弱', 23, C.mute));
+      pill(767, 1084, '空曠海邊', 'grey', 28) +
+      T(767, 1146, '沒有牆面反射聲波', 28, C.ink) + T(767, 1192, '聲音聽起來比較弱', 29, C.mute));
 
     s += caption(lt, '反射', F.echo.col, [
       { at: .6, segs: [['彈回來的聲音']] },
@@ -190,18 +190,18 @@ const SCENES = [
   // P3 傳聲筒與聽診器 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 550, 880, 320, '#fff', F.echo.col, 4, 24);
-    s += pillL(126, 604, '① 傳聲筒', 'echo', 24);
+    s += pillL(126, 604, '① 傳聲筒', 'echo', 31);
     s += `<polygon points="160,690 420,650 420,780 160,740" fill="${F.echo.light}" stroke="${C.ink}" stroke-width="4"/>`;
     s += `<path d="M180,715 L390,674 L390,756 L180,715" fill="none" stroke="${F.echo.col}" stroke-width="4"/>`;
-    s += T(460, 704, '筒壁不斷反射聲波，路徑集中在同一方向', 24, C.ink, 'start');
-    s += T(460, 756, '→ 聲音傳得比較遠！', 25, F.echo.txt, 'start');
+    s += T(460, 704, '筒壁不斷反射聲波，路徑集中在同一方向', 31, C.ink, 'start');
+    s += T(460, 756, '→ 聲音傳得比較遠！', 32, F.echo.txt, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 900, 880, 320, '#fff', F.out.col, 4, 24) +
-      pillL(126, 954, '② 聽診器', 'out', 24) +
+      pillL(126, 954, '② 聽診器', 'out', 31) +
       `<circle cx="240" cy="1080" r="34" fill="${F.out.light}" stroke="${C.ink}" stroke-width="4"/>` +
       `<path d="M274,1080 Q360,1080 390,1040 Q410,1010 430,1040" fill="none" stroke="${C.ink}" stroke-width="5"/>` +
-      T(460, 1064, '聲波沿細管內壁反射，減少能量散失', 24, C.ink, 'start') +
-      T(460, 1116, '→ 醫生就能聽得清清楚楚！', 25, F.out.txt, 'start'));
+      T(460, 1064, '聲波沿細管內壁反射，減少能量散失', 31, C.ink, 'start') +
+      T(460, 1116, '→ 醫生就能聽得清清楚楚！', 32, F.out.txt, 'start'));
 
     s += caption(lt, '應用', F.echo.col, [
       { at: .6, segs: [['讓聲音']] },
@@ -215,10 +215,10 @@ const SCENES = [
     const p = Math.min(1, Math.max(0, (lt - .4) / 4));
     let s = sonar(lt, { y: 610, p, depth: true });
     s += fadeIn(lt, 1.8, card(100, 930, 880, 116, F.out.light, F.out.col, 4, 22) +
-      T(540, 998, `聲納 Sonar ＝ ${ts('So', F.out.txt)}und ${ts('N', F.out.txt)}avigation ${ts('A', F.out.txt)}nd ${ts('R', F.out.txt)}anging`, 28, C.ink));
+      T(540, 998, `聲納 Sonar ＝ ${ts('So', F.out.txt)}und ${ts('N', F.out.txt)}avigation ${ts('A', F.out.txt)}nd ${ts('R', F.out.txt)}anging`, 31, C.ink));
     s += fadeIn(lt, 2.8, card(100, 1068, 880, 162, '#fff', F.echo.col, 4, 22) +
-      T(540, 1126, '聲波下去＋反彈回來 ＝ 走了「來回一趟」', 25, C.ink) +
-      pill(540, 1184, '海深 ＝ ½ × 聲速 × 來回時間', 'echo', 25));
+      T(540, 1126, '聲波下去＋反彈回來 ＝ 走了「來回一趟」', 32, C.ink) +
+      pill(540, 1184, '海深 ＝ ½ × 聲速 × 來回時間', 'echo', 32));
 
     s += caption(lt, '聲納', F.out.col, [
       { at: .6, segs: [['來回時間']] },
@@ -231,10 +231,10 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = sonar(lt, { y: 630, floor: [8, 10, 8, 6, 10] });
     s += fadeIn(lt, 2.2, card(100, 960, 880, 270, F.echo.light, F.echo.col, 4, 24) +
-      pillL(126, 1012, '船從西往東移動測繪', 'echo', 22) +
-      T(126, 1080, '• 回聲時間越長 → 海越深；時間越短 → 海越淺', 24, C.ink, 'start') +
-      T(126, 1134, '• 6 秒處最淺，10 秒處最深（8 → 10 → 8 → 6 → 10 秒）', 24, F.echo.txt, 'start') +
-      T(126, 1186, '• 海底輪廓：中 → 深 → 中 → 淺 → 深', 23, C.mute, 'start'));
+      pillL(126, 1012, '船從西往東移動測繪', 'echo', 28) +
+      T(126, 1080, '• 回聲時間越長 → 海越深；時間越短 → 海越淺', 31, C.ink, 'start') +
+      T(126, 1134, '• 6 秒處最淺，10 秒處最深（8 → 10 → 8 → 6 → 10 秒）', 31, F.echo.txt, 'start') +
+      T(126, 1186, '• 海底輪廓：中 → 深 → 中 → 淺 → 深', 24, C.mute, 'start'));
 
     s += caption(lt, '練習', F.echo.col, [
       { at: .6, segs: [['回聲越慢']] },
@@ -246,16 +246,16 @@ const SCENES = [
   // P6 吸音材料 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 426, 360, '#fff', F.echo.col, 4, 22);
-    s += pill(313, 590, '堅硬光滑牆面', 'echo', 22);
+    s += pill(313, 590, '堅硬光滑牆面', 'echo', 28);
     // 硬牆（磚面）＋入射、反射箭頭
     s += `<rect x="420" y="636" width="56" height="176" fill="#d5dbe2" stroke="${C.ink}" stroke-width="4"/>`
       + [0, 1, 2, 3, 4, 5].map(r => `<line x1="420" y1="${665 + r * 29}" x2="476" y2="${665 + r * 29}" stroke="#8b96a3" stroke-width="2.5"/><line x1="${r % 2 ? 448 : 434}" y1="${636 + r * 29}" x2="${r % 2 ? 448 : 434}" y2="${665 + r * 29}" stroke="#8b96a3" stroke-width="2.5"/>`).join('')
       + `<line x1="150" y1="680" x2="404" y2="718" stroke="${F.echo.col}" stroke-width="6" stroke-linecap="round"/><path d="M404,718 l-20,-14 l-4,22 z" fill="${F.echo.col}"/>`
       + `<line x1="404" y1="736" x2="160" y2="790" stroke="${F.echo.col}" stroke-width="6" stroke-linecap="round"/><path d="M152,792 l22,-14 l3,22 z" fill="${F.echo.col}"/>`;
-    s += T(313, 854, '聲波大量反射（回聲大）', 22, F.echo.txt);
+    s += T(313, 854, '聲波大量反射（回聲大）', 28, F.echo.txt);
 
     s += fadeIn(lt, 1.2, card(554, 540, 426, 360, F.absorb.light, F.absorb.col, 4, 22) +
-      pill(767, 590, '柔軟多孔材料', 'absorb', 22) +
+      pill(767, 590, '柔軟多孔材料', 'absorb', 28) +
       // 吸音板（多孔）｜窗簾（皺褶）｜地毯（流蘇）
       `<rect x="608" y="664" width="96" height="96" rx="6" fill="#fff" stroke="${F.absorb.col}" stroke-width="4"/>` +
       [0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => `<circle cx="${626 + c * 20}" cy="${682 + r * 20}" r="5" fill="${F.absorb.col}" opacity=".55"/>`).join('')).join('') +
@@ -264,15 +264,15 @@ const SCENES = [
       [748, 770, 792].map(x => `<path d="M${x},662 Q${x + 6},714 ${x},764" fill="none" stroke="${F.absorb.col}" stroke-width="3"/>`).join('') +
       `<rect x="836" y="726" width="112" height="34" rx="6" fill="#c9a26b" stroke="${C.ink}" stroke-width="4"/>` +
       [0, 1, 2, 3, 4, 5, 6].map(i => `<line x1="${842 + i * 16}" y1="760" x2="${842 + i * 16}" y2="772" stroke="${C.ink}" stroke-width="3"/>`).join('') +
-      T(656, 806, '吸音板', 21, F.absorb.txt) + T(770, 806, '窗簾', 21, F.absorb.txt) + T(892, 806, '地毯', 21, F.absorb.txt) +
-      T(767, 854, '聲波被吸收（減少回聲）', 22, F.absorb.txt));
+      T(656, 806, '吸音板', 27, F.absorb.txt) + T(770, 806, '窗簾', 27, F.absorb.txt) + T(892, 806, '地毯', 27, F.absorb.txt) +
+      T(767, 854, '聲波被吸收（減少回聲）', 28, F.absorb.txt));
 
     s += fadeIn(lt, 2.4, card(100, 924, 880, 306, '#fff', F.absorb.col, 4, 24) +
-      pillL(126, 976, '音樂教室回聲太大怎麼辦？', 'absorb', 22) +
+      pillL(126, 976, '音樂教室回聲太大怎麼辦？', 'absorb', 28) +
       card(126, 1020, 828, 78, F.absorb.light, F.absorb.col, 3, 14) +
-      T(150, 1068, '✔ 窗戶加裝「窗簾或絨布幔」→ 吸音減少回聲！', 24, F.absorb.txt, 'start') +
+      T(150, 1068, '✔ 窗戶加裝「窗簾或絨布幔」→ 吸音減少回聲！', 31, F.absorb.txt, 'start') +
       card(126, 1118, 828, 84, C.excL, C.exc, 3, 14) +
-      T(150, 1168, '✘ 牆壁弄平滑、清空書櫃、天花板加高 → 回聲反而更大！', 22, C.exc, 'start'));
+      T(150, 1168, '✘ 牆壁弄平滑、清空書櫃、天花板加高 → 回聲反而更大！', 28, C.exc, 'start'));
 
     s += caption(lt, '吸音', F.absorb.col, [
       { at: .6, segs: [['柔軟多孔']] },
@@ -287,18 +287,18 @@ const SCENES = [
     s += ruler(lt, { y: 630, bars: [{ name: '人類', lo: 20, hi: 20000 }] });
 
     s += fadeIn(lt, 1.4, card(100, 820, 880, 110, F.ultra.light, F.ultra.col, 4, 20) +
-      T(540, 886, `人耳聽覺範圍：${ts('20～20,000 Hz', F.absorb.txt)} ｜ 高於 20,000 Hz ＝ ${ts('超聲波', F.ultra.txt)}`, 24, C.ink));
+      T(540, 886, `人耳聽覺範圍：${ts('20～20,000 Hz', F.absorb.txt)} ｜ 高於 20,000 Hz ＝ ${ts('超聲波', F.ultra.txt)}`, 31, C.ink));
 
     s += fadeIn(lt, 2.2, card(100, 950, 426, 128, '#fff', F.ultra.col, 3.5, 20) +
-      T(313, 1004, '狗、貓、蝙蝠、海豚', 22, F.ultra.txt) +
-      T(313, 1048, '能聽見部分超聲波！', 22, C.ink) +
+      T(313, 1004, '狗、貓、蝙蝠、海豚', 28, F.ultra.txt) +
+      T(313, 1048, '能聽見部分超聲波！', 28, C.ink) +
       card(554, 950, 426, 128, '#fff', C.ink, 3.5, 20) +
-      T(767, 1004, '年紀越大', 22, C.ink) +
-      T(767, 1048, '越聽不到「高頻」聲音', 22, C.exc));
+      T(767, 1004, '年紀越大', 28, C.ink) +
+      T(767, 1048, '越聽不到「高頻」聲音', 28, C.exc));
 
     s += fadeIn(lt, 3.0, card(100, 1098, 880, 132, '#fff', C.mute, 4, 22) +
-      T(130, 1152, '• 蝴蝶拍翅膀聽不到 → 頻率太低（＜20 Hz）', 23, C.ink, 'start') +
-      T(130, 1200, '• 超聲波聽不到 → 頻率太高（＞20,000 Hz）', 23, F.ultra.txt, 'start'));
+      T(130, 1152, '• 蝴蝶拍翅膀聽不到 → 頻率太低（＜20 Hz）', 29, C.ink, 'start') +
+      T(130, 1200, '• 超聲波聽不到 → 頻率太高（＞20,000 Hz）', 29, F.ultra.txt, 'start'));
 
     s += caption(lt, '聽覺範圍', F.ultra.col, [
       { at: .6, segs: [['超過 20000 Hz']] },
@@ -317,17 +317,17 @@ const SCENES = [
     let s = '';
     apps.forEach(([hd, desc, kind, x, at]) => {
       s += fadeIn(lt, at, card(x, 550, 276, 250, '#fff', F[kind].col, 4, 22) +
-        pill(x + 138, 608, hd, kind, 22) +
-        T(x + 138, 718, desc, 22, C.ink));
+        pill(x + 138, 608, hd, kind, 28) +
+        T(x + 138, 718, desc, 28, C.ink));
     });
 
     s += fadeIn(lt, 2.4, card(100, 826, 880, 256, F.ultra.light, F.ultra.col, 4, 24) +
-      pillL(126, 880, '孕婦產檢為什麼聽不到超聲波？', 'ultra', 22) +
-      T(150, 954, '✔ 因為超聲波「頻率過高」，超過人耳範圍！', 25, F.absorb.txt, 'start') +
-      T(150, 1018, '✘ 不是因為波速太快！', 24, C.exc, 'start'));
+      pillL(126, 880, '孕婦產檢為什麼聽不到超聲波？', 'ultra', 28) +
+      T(150, 954, '✔ 因為超聲波「頻率過高」，超過人耳範圍！', 32, F.absorb.txt, 'start') +
+      T(150, 1018, '✘ 不是因為波速太快！', 31, C.exc, 'start'));
 
     s += fadeIn(lt, 3.2, card(100, 1106, 880, 124, '#fff', C.ink, 4, 22) +
-      T(540, 1178, '同一介質中，超聲波的「波速」和一般聲音完全相同！', 25, F.ultra.txt));
+      T(540, 1178, '同一介質中，超聲波的「波速」和一般聲音完全相同！', 32, F.ultra.txt));
 
     s += caption(lt, '應用', F.ultra.col, [
       { at: .6, segs: [['聽不到是因為']] },
@@ -340,12 +340,12 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 350, '#fff', F.ultra.col, 4, 24);
     s += ruler(lt, { y: 634, bars: [{ name: '大象', lo: 16, hi: 12000 }, { name: '兔子', lo: 360, hi: 42000 }], mark: 34 });
-    s += T(540, 816, '聲速 34000 cm/s、波長 1000 cm → f ＝ 34000 ÷ 1000 ＝ 34 Hz', 22, C.ink);
-    s += T(540, 864, '✔ 大象聽得到（16～12000）　｜　✘ 兔子聽不到（360～42000）', 22, F.ultra.txt);
+    s += T(540, 816, '聲速 34000 cm/s、波長 1000 cm → f ＝ 34000 ÷ 1000 ＝ 34 Hz', 28, C.ink);
+    s += T(540, 864, '✔ 大象聽得到（16～12000）　｜　✘ 兔子聽不到（360～42000）', 28, F.ultra.txt);
 
     s += fadeIn(lt, 2.0, card(100, 912, 880, 318, '#fff', F.absorb.col, 4, 24) +
       ruler(lt, { y: 1000, bars: [{ name: '人', lo: 20, hi: 20000 }, { name: '狗', lo: 50, hi: 50000 }], mark: 30000 }) +
-      T(540, 1196, '犬笛：主人聽不見、狗聽得見 → 頻率可能是 30,000 Hz！', 24, F.absorb.txt));
+      T(540, 1196, '犬笛：主人聽不見、狗聽得見 → 頻率可能是 30,000 Hz！', 31, F.absorb.txt));
 
     s += caption(lt, '練習', F.ultra.col, [
       { at: .6, segs: [['先算頻率']] },
@@ -366,8 +366,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += goggles(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.15), 871, 722);
@@ -390,8 +390,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 134, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 46, hd, kind, 22) +
-        T(x + 20, y + 104, desc, 22, C.ink, 'start'));
+        pillL(x + 20, y + 46, hd, kind, 28) +
+        T(x + 20, y + 104, desc, 28, C.ink, 'start'));
     });
     s += caption(lt, '總整理', C.ok, [
       { at: .4, segs: [['收藏起來']] },

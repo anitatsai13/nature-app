@@ -154,17 +154,17 @@ const SCENES = [
   // P2 謎題 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 426, 210, '#fff', F.m.col, 4, 22);
-    s += pill(313, 594, '① 滿壺 vs 半壺水', 'm', 22) + T(313, 668, '一壺滿滿的水要很久才沸騰', 22, C.ink) + T(313, 714, '半壺水卻很快？', 22, F.m.txt);
+    s += pill(313, 594, '① 滿壺 vs 半壺水', 'm', 28) + T(313, 668, '一壺滿滿的水要很久才沸騰', 28, C.ink) + T(313, 714, '半壺水卻很快？', 28, F.m.txt);
 
     s += fadeIn(lt, .8, card(554, 540, 426, 210, '#fff', F.big.col, 4, 22) +
-      pill(767, 594, '② 沙灘 vs 海水', 'big', 22) +
-      T(767, 668, '沙灘晒到燙腳', 22, F.small.txt) + T(767, 714, '海水卻依然涼涼的？', 22, F.big.txt));
+      pill(767, 594, '② 沙灘 vs 海水', 'big', 28) +
+      T(767, 668, '沙灘晒到燙腳', 28, F.small.txt) + T(767, 714, '海水卻依然涼涼的？', 28, F.big.txt));
 
     s += fadeIn(lt, 1.4, beach(lt, { y: 884, time: 'rise' }));
 
     s += fadeIn(lt, 2.8, card(100, 1016, 880, 214, F.big.light, F.big.col, 4, 22) +
-      T(540, 1094, '答案一個看「質量」（水越多越難升溫）', 25, F.m.txt) +
-      T(540, 1154, '另一個就看物質天生的「比熱」大小！', 26, F.big.txt));
+      T(540, 1094, '答案一個看「質量」（水越多越難升溫）', 32, F.m.txt) +
+      T(540, 1154, '另一個就看物質天生的「比熱」大小！', 33, F.big.txt));
 
     s += caption(lt, '謎題', F.big.col, [
       { at: .6, segs: [['一個看質量']] },
@@ -176,22 +176,22 @@ const SCENES = [
   // P3 比熱定義與小杯vs大桶 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 560, 230, '#fff', F.small.col, 4, 22);
-    s += pillL(122, 588, '什麼是比熱 (S)？', 'small', 21);
-    s += T(122, 650, '使 1 公克物質上升或下降 1℃', 23, C.ink, 'start');
-    s += T(122, 694, '所需吸收或放出的熱量！', 23, F.small.txt, 'start');
-    s += T(122, 740, '單位：cal / (g·℃)', 22, C.mute, 'start');
+    s += pillL(122, 588, '什麼是比熱 (S)？', 'small', 27);
+    s += T(122, 650, '使 1 公克物質上升或下降 1℃', 29, C.ink, 'start');
+    s += T(122, 694, '所需吸收或放出的熱量！', 29, F.small.txt, 'start');
+    s += T(122, 740, '單位：cal / (g·℃)', 28, C.mute, 'start');
     s += formula(lt);
 
     s += fadeIn(lt, 1.6, card(100, 794, 426, 436, F.small.light, F.small.col, 4, 24) +
-      pill(313, 854, '比熱小（小杯子）', 'small', 24) +
-      T(313, 960, '裝一點熱量溫度就飆升', 24, C.ink) +
-      T(313, 1020, '易升易降、脾氣暴躁！', 24, F.small.txt) +
-      T(313, 1110, '代表：沙、鐵、銅', 22, C.mute) +
+      pill(313, 854, '比熱小（小杯子）', 'small', 31) +
+      T(313, 960, '裝一點熱量溫度就飆升', 31, C.ink) +
+      T(313, 1020, '易升易降、脾氣暴躁！', 31, F.small.txt) +
+      T(313, 1110, '代表：沙、鐵、銅', 28, C.mute) +
       card(554, 794, 426, 436, F.big.light, F.big.col, 4, 24) +
-      pill(767, 854, '比熱大（大水桶）', 'big', 24) +
-      T(767, 960, '要裝很多熱量才升一點點', 24, C.ink) +
-      T(767, 1020, '難升難降、脾氣溫和！', 24, F.big.txt) +
-      T(767, 1110, '代表：水 (比熱 1.0)', 22, C.mute));
+      pill(767, 854, '比熱大（大水桶）', 'big', 31) +
+      T(767, 960, '要裝很多熱量才升一點點', 31, C.ink) +
+      T(767, 1020, '難升難降、脾氣溫和！', 31, F.big.txt) +
+      T(767, 1110, '代表：水 (比熱 1.0)', 28, C.mute));
 
     s += caption(lt, '比熱', F.small.col, [
       { at: .6, segs: [['1 g 升 1℃']] },
@@ -204,18 +204,18 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = formula(lt, { big: true });
     s += fadeIn(lt, 1.2, card(100, 764, 880, 110, F.dt.light, F.dt.col, 4, 20) +
-      T(540, 828, '注意：ΔT 是「溫度變化量」（高溫 − 低溫），不是原來的溫度！', 24, F.dt.txt));
+      T(540, 828, '注意：ΔT 是「溫度變化量」（高溫 − 低溫），不是原來的溫度！', 31, F.dt.txt));
 
     s += fadeIn(lt, 2.2, card(100, 896, 426, 334, '#fff', F.m.col, 4, 22) +
-      pill(313, 954, '同物質（比熱 S 相同）', 'm', 22) +
-      T(313, 1044, '熱量相同時：', 23, C.ink) +
-      T(313, 1104, '質量 (M) 越大 → ΔT 越小', 24, F.m.txt) +
-      T(313, 1164, '（滿壺比半壺難煮滾）', 21, C.mute) +
+      pill(313, 954, '同物質（比熱 S 相同）', 'm', 28) +
+      T(313, 1044, '熱量相同時：', 29, C.ink) +
+      T(313, 1104, '質量 (M) 越大 → ΔT 越小', 31, F.m.txt) +
+      T(313, 1164, '（滿壺比半壺難煮滾）', 27, C.mute) +
       card(554, 896, 426, 334, '#fff', F.big.col, 4, 22) +
-      pill(767, 954, '同質量 (M 相同)', 'big', 22) +
-      T(767, 1044, '熱量相同時：', 23, C.ink) +
-      T(767, 1104, '比熱 (S) 越大 → ΔT 越小', 24, F.big.txt) +
-      T(767, 1164, '（海水比沙難升溫）', 21, C.mute));
+      pill(767, 954, '同質量 (M 相同)', 'big', 28) +
+      T(767, 1044, '熱量相同時：', 29, C.ink) +
+      T(767, 1104, '比熱 (S) 越大 → ΔT 越小', 31, F.big.txt) +
+      T(767, 1164, '（海水比沙難升溫）', 27, C.mute));
 
     s += caption(lt, '公式', F.dt.col, [
       { at: .6, segs: [['H＝M×S']] },
@@ -229,19 +229,19 @@ const SCENES = [
     let s = card(100, 540, 880, 320, '#fff', F.big.col, 4, 24);
     s += `<line x1="220" y1="810" x2="860" y2="810" stroke="${C.ink}" stroke-width="3.5"/>`;
     s += `<line x1="220" y1="580" x2="220" y2="810" stroke="${C.ink}" stroke-width="3.5"/>`;
-    s += `<line x1="220" y1="810" x2="620" y2="600" stroke="${F.small.col}" stroke-width="5"/>` + T(636, 610, 'A (陡)', 22, F.small.txt, 'start');
-    s += `<line x1="220" y1="810" x2="780" y2="710" stroke="${F.big.col}" stroke-width="5"/>` + T(796, 718, 'B (緩)', 22, F.big.txt, 'start');
-    s += T(540, 842, '橫軸：加熱時間（提供熱量）｜ 縱軸：上升溫度', 20, C.mute);
+    s += `<line x1="220" y1="810" x2="620" y2="600" stroke="${F.small.col}" stroke-width="5"/>` + T(636, 610, 'A (陡)', 28, F.small.txt, 'start');
+    s += `<line x1="220" y1="810" x2="780" y2="710" stroke="${F.big.col}" stroke-width="5"/>` + T(796, 718, 'B (緩)', 28, F.big.txt, 'start');
+    s += T(540, 842, '橫軸：加熱時間（提供熱量）｜ 縱軸：上升溫度', 26, C.mute);
 
     s += fadeIn(lt, 1.4, card(100, 882, 426, 200, F.m.light, F.m.col, 4, 22) +
-      pill(313, 932, '① 若 A、B 都是水', 'm', 21) +
-      T(313, 1004, '升溫較少的 B', 23, C.ink) + T(313, 1048, '代表「質量比較大」！', 23, F.m.txt) +
+      pill(313, 932, '① 若 A、B 都是水', 'm', 27) +
+      T(313, 1004, '升溫較少的 B', 29, C.ink) + T(313, 1048, '代表「質量比較大」！', 29, F.m.txt) +
       card(554, 882, 426, 200, F.big.light, F.big.col, 4, 22) +
-      pill(767, 932, '② 若 A、B 質量相同', 'big', 21) +
-      T(767, 1004, '升溫較少的 B', 23, C.ink) + T(767, 1048, '代表「比熱比較大」！', 23, F.big.txt));
+      pill(767, 932, '② 若 A、B 質量相同', 'big', 27) +
+      T(767, 1004, '升溫較少的 B', 29, C.ink) + T(767, 1048, '代表「比熱比較大」！', 29, F.big.txt));
 
     s += fadeIn(lt, 2.8, card(100, 1104, 880, 126, '#fff', C.ink, 4, 22) +
-      T(540, 1176, '口訣：同一加熱時間，斜線越陡 → 升溫快 → 比熱越小（或質量越小）！', 23, F.small.txt));
+      T(540, 1176, '口訣：同一加熱時間，斜線越陡 → 升溫快 → 比熱越小（或質量越小）！', 29, F.small.txt));
 
     s += caption(lt, '例題', F.big.col, [
       { at: .6, segs: [['升溫少的']] },
@@ -253,24 +253,24 @@ const SCENES = [
   // P6 常見物質比熱表 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 290, '#fff', F.big.col, 4, 24);
-    s += T(540, 594, '常見物質比熱表 [單位：cal / (g·℃)]', 24, C.ink);
+    s += T(540, 594, '常見物質比熱表 [單位：cal / (g·℃)]', 31, C.ink);
     const tbl = [['鐵', '0.107', 'small'], ['沙', '≒0.2', 'small'], ['玻璃', '0.2', 'neutral'], ['甘油', '0.58', 'neutral'], ['海水', '0.93', 'big'], ['水', '1.0', 'big']];
     tbl.forEach(([nm, v, kind], i) => {
       const bx = 122 + i * 140;
       const bg = kind === 'neutral' ? '#f5f5f5' : F[kind].light, col = kind === 'neutral' ? C.ink : F[kind].col, txt = kind === 'neutral' ? C.ink : F[kind].txt;
-      s += card(bx, 624, 128, 174, bg, col, 3, 14) + T(bx + 64, 684, nm, 24, C.ink) + T(bx + 64, 750, v, 24, txt);
+      s += card(bx, 624, 128, 174, bg, col, 3, 14) + T(bx + 64, 684, nm, 31, C.ink) + T(bx + 64, 750, v, 31, txt);
     });
 
     s += fadeIn(lt, 1.4, card(100, 852, 880, 140, F.big.light, F.big.col, 4, 22) +
-      T(540, 908, '水的比熱 (1.0) 比大多數物質都大！', 25, F.big.txt) +
-      T(540, 958, '吸收同樣熱量升溫少；放出同樣熱量降溫也少！', 23, C.ink));
+      T(540, 908, '水的比熱 (1.0) 比大多數物質都大！', 32, F.big.txt) +
+      T(540, 958, '吸收同樣熱量升溫少；放出同樣熱量降溫也少！', 29, C.ink));
 
     s += fadeIn(lt, 2.6, card(100, 1014, 426, 216, '#fff', F.small.col, 4, 22) +
-      pill(313, 1068, '比熱小（易升易降）', 'small', 22) +
-      T(313, 1144, '沙、金屬、溫度計液體', 23, C.ink) + T(313, 1190, '溫度反應超靈敏！', 22, F.small.txt) +
+      pill(313, 1068, '比熱小（易升易降）', 'small', 28) +
+      T(313, 1144, '沙、金屬、溫度計液體', 29, C.ink) + T(313, 1190, '溫度反應超靈敏！', 28, F.small.txt) +
       card(554, 1014, 426, 216, '#fff', F.big.col, 4, 22) +
-      pill(767, 1068, '比熱大（難升難降）', 'big', 22) +
-      T(767, 1144, '水 (1.0)、海水 (0.93)', 23, C.ink) + T(767, 1190, '最穩定的保溫與冷卻劑！', 22, F.big.txt));
+      pill(767, 1068, '比熱大（難升難降）', 'big', 28) +
+      T(767, 1144, '水 (1.0)、海水 (0.93)', 29, C.ink) + T(767, 1190, '最穩定的保溫與冷卻劑！', 28, F.big.txt));
 
     s += caption(lt, '比熱表', F.big.col, [
       { at: .6, segs: [['水的比熱']] },
@@ -290,8 +290,8 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 52, hd, kind, 24) +
-        T(126, y + 128, desc, 22, C.ink, 'start'));
+        pillL(126, y + 52, hd, kind, 31) +
+        T(126, y + 128, desc, 28, C.ink, 'start'));
     });
     s += caption(lt, '應用', F.big.col, [
       { at: .6, segs: [['冷卻保暖']] },
@@ -303,18 +303,18 @@ const SCENES = [
   // P8 海洋調節氣候：沿海 vs 內陸 (10s)
   { dur: 10, f(lt) {
     let s = beach(lt, { y: 650, x: 36, s: .5, time: 'day' }) + beach(lt, { y: 650, x: 504, s: .5, time: 'night' });
-    s += T(313, 570, '白天：沙熱水涼', 21, F.small.txt) + T(767, 570, '夜晚：沙冷、水比沙暖', 21, F.big.txt);
+    s += T(313, 570, '白天：沙熱水涼', 27, F.small.txt) + T(767, 570, '夜晚：沙冷、水比沙暖', 27, F.big.txt);
 
     s += fadeIn(lt, 1.2, card(100, 740, 880, 102, F.big.light, F.big.col, 4, 20) +
-      T(540, 800, '海洋約占地表 70%！海水比熱大調節氣溫 → 沿海溫差比內陸小', 24, F.big.txt));
+      T(540, 800, '海洋約占地表 70%！海水比熱大調節氣溫 → 沿海溫差比內陸小', 31, F.big.txt));
 
     s += fadeIn(lt, 2.2, card(100, 862, 880, 244, '#fff', C.ink, 4, 22) +
-      T(540, 912, '澳洲城市年均溫比較（1 月夏 vs 7 月冬）', 22, C.ink) +
-      card(130, 938, 820, 68, F.big.light, F.big.col, 2.5, 14) + T(540, 982, '洛坎普頓（沿海）：1月 27.2℃ ｜ 7月 16.6℃ → 溫差僅 10.6℃', 22, F.big.txt) +
-      card(130, 1020, 820, 68, F.small.light, F.small.col, 2.5, 14) + T(540, 1064, '愛麗絲泉（內陸）：1月 29.1℃ ｜ 7月 12.0℃ → 溫差高達 17.1℃', 22, F.small.txt));
+      T(540, 912, '澳洲城市年均溫比較（1 月夏 vs 7 月冬）', 28, C.ink) +
+      card(130, 938, 820, 68, F.big.light, F.big.col, 2.5, 14) + T(540, 982, '洛坎普頓（沿海）：1月 27.2℃ ｜ 7月 16.6℃ → 溫差僅 10.6℃', 28, F.big.txt) +
+      card(130, 1020, 820, 68, F.small.light, F.small.col, 2.5, 14) + T(540, 1064, '愛麗絲泉（內陸）：1月 29.1℃ ｜ 7月 12.0℃ → 溫差高達 17.1℃', 28, F.small.txt));
 
     s += fadeIn(lt, 3.0, card(100, 1126, 880, 104, F.small.light, F.small.col, 3.5, 20) +
-      T(540, 1188, '沙漠日夜溫差極大 → 正是因為沙子「比熱小」（白天爆熱、晚上爆冷）！', 23, F.small.txt));
+      T(540, 1188, '沙漠日夜溫差極大 → 正是因為沙子「比熱小」（白天爆熱、晚上爆冷）！', 29, F.small.txt));
 
     s += caption(lt, '海陸', F.big.col, [
       { at: .6, segs: [['沿海溫差']] },
@@ -334,8 +334,8 @@ const SCENES = [
     ];
     cards.forEach(([hd, desc, kind, y, at]) => {
       s += fadeIn(lt, at, card(100, y, 880, 138, '#fff', F[kind].col, 3.5, 18) +
-        pillL(122, y + 42, hd, kind, 20) +
-        T(122, y + 104, desc, 21, C.ink, 'start'));
+        pillL(122, y + 42, hd, kind, 26) +
+        T(122, y + 104, desc, 27, C.ink, 'start'));
     });
 
     s += caption(lt, '計算', F.m.col, [
@@ -357,8 +357,8 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 546 + i * 172;
       s += fadeIn(lt, at, card(100, y, 880, 152, '#fff', F[kind].col, 3.5, 20) +
-        pillL(122, y + 44, hd, kind, 21) +
-        T(122, y + 110, desc, 21, C.ink, 'start'));
+        pillL(122, y + 44, hd, kind, 27) +
+        T(122, y + 110, desc, 27, C.ink, 'start'));
     });
 
     s += caption(lt, '觀念', F.dt.col, [
@@ -379,16 +379,16 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 62, desc[0], 20, C.ink, 'start') + T(264, y + 108, desc[1], 20, F.big.txt, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 62, desc[0], 26, C.ink, 'start') + T(264, y + 108, desc[1], 26, F.big.txt, 'start'));
     });
     s += strawhat(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
 
     s += fadeIn(lt, 3.2, card(100, 1064, 880, 166, F.dt.light, F.dt.col, 4, 22) +
-      pillL(126, 1112, '烘烤爐：過熱水蒸氣', 'dt', 21) +
-      T(126, 1166, '水蒸氣比熱 0.48 ＞ 空氣 0.17，300℃ 烤得更快且帶走鹽分', 22, C.ink, 'start') +
-      T(126, 1208, '100 g 從 300℃ 降到 100℃ 放出 ＝ 100×0.48×200 ＝ 9600 卡！', 21, F.dt.txt, 'start'));
+      pillL(126, 1112, '烘烤爐：過熱水蒸氣', 'dt', 27) +
+      T(126, 1166, '水蒸氣比熱 0.48 ＞ 空氣 0.17，300℃ 烤得更快且帶走鹽分', 28, C.ink, 'start') +
+      T(126, 1208, '100 g 從 300℃ 降到 100℃ 放出 ＝ 100×0.48×200 ＝ 9600 卡！', 27, F.dt.txt, 'start'));
 
     s += caption(lt, '陷阱', C.exc, [
       { at: .6, segs: [['比熱大']] },
@@ -409,8 +409,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 164, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 44, hd, kind, 22) +
-        desc.map((d, j) => T(x + 20, y + 100 + j * 40, d, 21, C.ink, 'start')).join(''));
+        pillL(x + 20, y + 44, hd, kind, 28) +
+        desc.map((d, j) => T(x + 20, y + 100 + j * 40, d, 27, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, strawhat(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 900, 760);
     s += caption(lt, '總整理', C.ok, [

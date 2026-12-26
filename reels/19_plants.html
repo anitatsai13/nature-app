@@ -178,7 +178,7 @@ const SCENES = [
     s += `<g opacity="${k(lt, .4, .4)}">${T(560, 850, '國一自然｜3-5 植物界', 38, PUR, 'middle', 800)}</g>`;
     s += fadeIn(lt, .6, `<line x1="150" y1="1182" x2="930" y2="1182" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`);
     [[algDrop, '藻類', 220, .7, 1.05], [mossPatch, '蘚苔', 380, .9, 1.15], [fernIcon, '蕨類', 540, 1.1, 1.3], [pineTree, '裸子', 700, 1.3, 1.35], [flowerTree, '被子', 860, 1.5, 1.4]].forEach(([ic, nm, x, at, sc]) => {
-      s += popIn(lt, at, G(0, 0, sc, ic) + T(0, 82, nm, 24), x, 1130);
+      s += popIn(lt, at, G(0, 0, sc, ic) + T(0, 82, nm, 31), x, 1130);
     });
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' }) + popIn(lt, 1.1, magGlass, 226, 864);
@@ -189,32 +189,32 @@ const SCENES = [
     let s = routeStrip(lt, 'all', { arrowAt: .5 });
     s += [['多細胞', 'y'], ['細胞壁', 'y'], ['大多有葉綠體', 'y']].map(([nm], i) => {
       const x = 110 + i * 295;
-      return fadeIn(lt, .2 + i * .3, card(x, 630, 270, 84, '#fff', C.ok, 3.5, 18) + T(x + 26, 682, nm, 26, C.ink, 'start') + check(x + 230, 672, .75));
+      return fadeIn(lt, .2 + i * .3, card(x, 630, 270, 84, '#fff', C.ok, 3.5, 18) + T(x + 26, 682, nm, 33, C.ink, 'start') + check(x + 230, 672, .75));
     }).join('');
     s += tree(lt, { y0: 760, h: 170, upTo: 2, stepAt: 1.4 });
-    s += fadeIn(lt, 4.2, T(540, 1200, '維管束能加快水分和養分的運輸', 28, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.2, T(540, 1200, '維管束能加快水分和養分的運輸', 36, C.mute, 'middle', 700));
     s += caption(lt, '植物界', FERN, [{ at: .8, segs: [['由水中的'], ['藻類', '#666', '#ececec'], ['演化']] }, { at: 2.0, segs: [['先看有沒有'], seg('fern', '維管束')] }]);
     return s;
   } },
   { dur: 9, ch: '蘚苔', f: lt => {   // 3 蘚苔植物
     let s = routeStrip(lt, 'moss');
-    s += fadeIn(lt, .2, T(540, 646, '最早出現在陸地上的植物', 30, F.moss.txt));
+    s += fadeIn(lt, .2, T(540, 646, '最早出現在陸地上的植物', 36, F.moss.txt));
     const C3 = [
       ['角質層', '防止水分散失', 110, .6],
       ['沒有維管束', '擴散慢 → 個體矮小', 405, 1.4],
       ['潮溼環境', '土壤、岩石、樹幹', 700, 2.2],
     ];
-    s += C3.map(([a, b, x, at]) => fadeIn(lt, at, card(x, 680, 270, 210, F.moss.light, MOSS, 4) + pill(x + 135, 738, a, 'moss', 26) + T(x + 135, 816, b, 24, C.ink, 'middle', 800))).join('');
-    s += fadeIn(lt, 3.4, card(110, 930, 410, 230) + G(215, 1040, 1.8, mossPatch) + T(360, 1020, '地錢', 30, F.moss.txt) + T(360, 1070, '扁平、平鋪地面', 24, C.ink, 'middle', 800));
-    s += fadeIn(lt, 4.2, card(560, 930, 410, 230) + G(665, 1040, 1.6, fernIcon) + T(810, 1020, '土馬騌', 30, F.moss.txt) + T(810, 1070, `直立・用${ts('假根', F.moss.txt)}固著`, 24, C.ink, 'middle', 800));
-    s += fadeIn(lt, 5.2, T(540, 1215, '水苔保水性好，常用於園藝', 26, C.mute, 'middle', 700));
+    s += C3.map(([a, b, x, at]) => fadeIn(lt, at, card(x, 680, 270, 210, F.moss.light, MOSS, 4) + pill(x + 135, 738, a, 'moss', 33) + T(x + 135, 816, b, 31, C.ink, 'middle', 800))).join('');
+    s += fadeIn(lt, 3.4, card(110, 930, 410, 230) + G(215, 1040, 1.8, mossPatch) + T(360, 1020, '地錢', 36, F.moss.txt) + T(360, 1070, '扁平、平鋪地面', 31, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(560, 930, 410, 230) + G(665, 1040, 1.6, fernIcon) + T(810, 1020, '土馬騌', 36, F.moss.txt) + T(810, 1070, `直立・用${ts('假根', F.moss.txt)}固著`, 31, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.2, T(540, 1215, '水苔保水性好，常用於園藝', 33, C.mute, 'middle', 700));
     s += caption(lt, '蘚苔植物', MOSS, [{ at: 1.4, segs: [['沒有'], seg('moss', '維管束')] }, { at: 2.0, segs: [['所以長不高']] }]);
     return s;
   } },
   { dur: 9, ch: '蕨類', f: lt => {   // 4 蕨類構造
     let s = routeStrip(lt, 'fern');
     s += fadeIn(lt, .3, card(110, 630, 560, 480, F.fern.light, FERN, 4) +
-      `<line x1="130" y1="940" x2="650" y2="940" stroke="#8c6244" stroke-width="6"/>` + T(175, 926, '地面', 22, '#8c6244') +
+      `<line x1="130" y1="940" x2="650" y2="940" stroke="#8c6244" stroke-width="6"/>` + T(175, 926, '地面', 28, '#8c6244') +
       // 地下莖＋根
       `<rect x="260" y="965" width="220" height="28" rx="14" fill="#8c6244" ${SW}/>` +
       [290, 340, 390, 440].map(rx => `<path d="M${rx} 993 q-8 36 -18 58 M${rx} 993 q8 36 14 58" fill="none" stroke="#6b482f" stroke-width="3.5" stroke-linecap="round"/>`).join('') +
@@ -224,9 +224,9 @@ const SCENES = [
       // 捲曲幼葉
       `<path d="M310 965 Q275 840 295 795 Q325 785 322 815 Q306 825 304 808" fill="none" stroke="${MOSS}" stroke-width="7" stroke-linecap="round"/>`);
     const TAGS = [['維管束', '水分養分運輸快', .8], ['根・莖・葉都有', '真正的器官', 1.6], ['羽狀複葉', '成熟葉片', 2.4], ['幼葉捲曲', '像問號，莖在地下', 3.2]];
-    s += TAGS.map(([a, b, at], i) => fadeIn(lt, at, card(700, 640 + i * 118, 270, 102) + pill(835, 674 + i * 118, a, 'fern', 24) + T(835, 720 + i * 118, b, 20, C.ink, 'middle', 800))).join('');
-    s += fadeIn(lt, 4.4, T(540, 1152, '筆筒樹是高大的樹狀蕨類，可高 6～8 公尺', 24, C.mute, 'middle', 700));
-    s += fadeIn(lt, 5.0, T(540, 1200, '山蘇（鳥巢蕨）、過貓都是常見可食用的蕨類', 26, F.fern.txt, 'middle', 800));
+    s += TAGS.map(([a, b, at], i) => fadeIn(lt, at, card(700, 640 + i * 118, 270, 102) + pill(835, 674 + i * 118, a, 'fern', 31) + T(835, 720 + i * 118, b, 26, C.ink, 'middle', 800))).join('');
+    s += fadeIn(lt, 4.4, T(540, 1152, '筆筒樹是高大的樹狀蕨類，可高 6～8 公尺', 31, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.0, T(540, 1200, '山蘇（鳥巢蕨）、過貓都是常見可食用的蕨類', 33, F.fern.txt, 'middle', 800));
     s += caption(lt, '蕨類植物', FERN, [{ at: 2.0, segs: [['莖在'], seg('fern', '地下')] }, { at: 3.2, segs: [['幼葉'], seg('fern', '捲曲')] }]);
     return s;
   } },
@@ -237,24 +237,24 @@ const SCENES = [
       ['孢子囊', '放大一個囊袋', `<circle cx="0" cy="-6" r="24" fill="#d9a13b" ${SW}/><path d="M0 18 V36" stroke="${C.ink}" stroke-width="5"/>`, 405, 1.6],
       ['孢子', '散出、萌發新植株', `${[-14,0,16,-8,10].map((x,i) => `<circle cx="${x}" cy="${-16 + i * 8}" r="5" fill="#7a4f2a"/>`).join('')}`, 700, 2.8],
     ];
-    s += S3.map(([nm, sub, ic, x, at], i) => fadeIn(lt, at, card(x, 635, 270, 290, F.fern.light, FERN, 4) + G(x + 135, 735, 1.5, ic) + pill(x + 135, 830, nm, 'fern', 26) + T(x + 135, 886, sub, 22, C.ink, 'middle', 800)) + (i < 2 ? fadeIn(lt, at + .4, arrowR(x + 272, 780, 20)) : '')).join('');
-    s += fadeIn(lt, 3.8, T(540, 976, `大小順序：${ts('孢子囊堆', F.fern.txt)} ＞ 孢子囊 ＞ 孢子`, 30));
-    s += fadeIn(lt, 4.6, card(110, 1020, 860, 130) + T(210, 1094, '常見形狀：', 26, C.mute) +
-      pill(390, 1085, '線形（鳥巢蕨）', 'fern', 24) + pill(625, 1085, '圓形（筆筒樹）', 'fern', 24) + pill(850, 1085, '腎臟形（腎蕨）', 'fern', 24));
-    s += fadeIn(lt, 5.4, T(540, 1205, '古代高大蕨類埋在地下，形成現在的部分煤炭', 26, C.mute, 'middle', 700));
+    s += S3.map(([nm, sub, ic, x, at], i) => fadeIn(lt, at, card(x, 635, 270, 290, F.fern.light, FERN, 4) + G(x + 135, 735, 1.5, ic) + pill(x + 135, 830, nm, 'fern', 33) + T(x + 135, 886, sub, 28, C.ink, 'middle', 800)) + (i < 2 ? fadeIn(lt, at + .4, arrowR(x + 272, 780, 20)) : '')).join('');
+    s += fadeIn(lt, 3.8, T(540, 976, `大小順序：${ts('孢子囊堆', F.fern.txt)} ＞ 孢子囊 ＞ 孢子`, 36));
+    s += fadeIn(lt, 4.6, card(110, 1020, 860, 130) + T(210, 1094, '常見形狀：', 33, C.mute) +
+      pill(390, 1085, '線形（鳥巢蕨）', 'fern', 31) + pill(625, 1085, '圓形（筆筒樹）', 'fern', 31) + pill(850, 1085, '腎臟形（腎蕨）', 'fern', 31));
+    s += fadeIn(lt, 5.4, T(540, 1205, '古代高大蕨類埋在地下，形成現在的部分煤炭', 33, C.mute, 'middle', 700));
     s += caption(lt, '孢子囊堆', FERN, [{ at: 2.8, segs: [['用'], seg('fern', '孢子'), ['繁殖']] }, { at: 3.6, segs: [['不是種子']] }]);
     return s;
   } },
   { dur: 9, ch: '裸子', f: lt => {   // 6 種子植物（種子＋花粉管）
     let s = routeStrip(lt, 'gym', { flash: 'gym' });
-    s += fadeIn(lt, .4, card(110, 640, 410, 350, F.gym.light, GYM, 4) + pill(315, 690, '① 種子', 'gym', 28) +
+    s += fadeIn(lt, .4, card(110, 640, 410, 350, F.gym.light, GYM, 4) + pill(315, 690, '① 種子', 'gym', 36) +
       `<ellipse cx="230" cy="830" rx="52" ry="72" fill="#e8c28a" stroke="${GYM}" stroke-width="6"/><ellipse cx="230" cy="835" rx="22" ry="38" fill="#6bb36a" ${SW}/>` +
-      T(310, 795, '種皮保護', 26, F.gym.txt, 'start') + T(310, 845, '耐乾燥、可久存', 24, C.ink, 'start', 800) + T(310, 895, '內儲養分給胚', 24, C.ink, 'start', 800));
-    s += fadeIn(lt, 1.8, card(560, 640, 410, 350, F.gym.light, GYM, 4) + pill(765, 690, '② 花粉管', 'gym', 28) +
+      T(310, 795, '種皮保護', 33, F.gym.txt, 'start') + T(310, 845, '耐乾燥、可久存', 31, C.ink, 'start', 800) + T(310, 895, '內儲養分給胚', 31, C.ink, 'start', 800));
+    s += fadeIn(lt, 1.8, card(560, 640, 410, 350, F.gym.light, GYM, 4) + pill(765, 690, '② 花粉管', 'gym', 36) +
       `<circle cx="645" cy="775" r="18" fill="#ffd34d" ${SW}/><path d="M645 793 Q645 875 710 885" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round"/><circle cx="725" cy="885" r="24" fill="#fff" ${SW}/>` +
-      T(770, 795, '花粉管送精細胞', 24, F.gym.txt, 'start') + T(770, 845, '到胚珠與卵結合', 24, C.ink, 'start', 800) +
-      G(795, 920, .8, algDrop) + cross(795, 920, .8) + T(835, 928, '不需水', 26, C.exc, 'start'));
-    s += fadeIn(lt, 3.6, card(110, 1030, 860, 95, '#ececec', '#9a9a9a', 3) + T(540, 1088, '對照：蘚苔植物、蕨類植物受精需要水當媒介', 28, '#666'));
+      T(770, 795, '花粉管送精細胞', 31, F.gym.txt, 'start') + T(770, 845, '到胚珠與卵結合', 31, C.ink, 'start', 800) +
+      G(795, 920, .8, algDrop) + cross(795, 920, .8) + T(835, 928, '不需水', 33, C.exc, 'start'));
+    s += fadeIn(lt, 3.6, card(110, 1030, 860, 95, '#ececec', '#9a9a9a', 3) + T(540, 1088, '對照：蘚苔植物、蕨類植物受精需要水當媒介', 36, '#666'));
     s += fadeIn(lt, 4.8, T(540, 1185, `種子植物：陸地上分布${ts('最廣', F.gym.txt)}的植物`, 34));
     s += caption(lt, '種子植物', GYM, [{ at: 1.8, segs: [['有'], seg('gym', '花粉管')] }, { at: 3.0, segs: [['受精不需要水']] }]);
     return s;
@@ -263,16 +263,16 @@ const SCENES = [
     let s = routeStrip(lt, 'gym');
     // 雄毬果 → 風力 → 雌毬果
     s += fadeIn(lt, .4, card(110, 640, 860, 320, F.gym.light, GYM, 4) +
-      `<ellipse cx="240" cy="790" rx="28" ry="44" fill="#d9a13b" ${SW}/>` + T(240, 880, '雄毬果（小）', 28, F.gym.txt) + T(240, 920, '產生花粉', 24, C.ink, 'middle', 800) +
+      `<ellipse cx="240" cy="790" rx="28" ry="44" fill="#d9a13b" ${SW}/>` + T(240, 880, '雄毬果（小）', 36, F.gym.txt) + T(240, 920, '產生花粉', 31, C.ink, 'middle', 800) +
       `<path d="M310 790 H460" stroke="${C.ink}" stroke-width="5" stroke-dasharray="10 6"/>` + `<path d="M448 780 l14 10 l-14 10" fill="none" stroke="${C.ink}" stroke-width="5"/>` +
-      T(385, 768, '靠風力傳播', 26, C.ink) +
+      T(385, 768, '靠風力傳播', 33, C.ink) +
       `<ellipse cx="590" cy="790" rx="52" ry="74" fill="#9c6b3f" ${SW}/>` +
       [-32,-8,16].map(dy => `<path d="M550 ${790 + dy} Q590 ${810 + dy} 630 ${790 + dy}" fill="none" stroke="${C.ink}" stroke-width="3"/>`).join('') +
-      T(590, 900, '雌毬果（大）', 28, F.gym.txt) + T(780, 770, '鱗片內側有胚珠', 26, C.ink) + T(780, 816, '→ 受精後發育成種子', 26, F.gym.txt));
+      T(590, 900, '雌毬果（大）', 36, F.gym.txt) + T(780, 770, '鱗片內側有胚珠', 33, C.ink) + T(780, 816, '→ 受精後發育成種子', 33, F.gym.txt));
     s += fadeIn(lt, 2.8, card(110, 985, 860, 125) +
       `<ellipse cx="260" cy="1048" rx="14" ry="10" fill="#7a4f2a" ${SW}/><path d="M274 1044 Q306 1024 316 1048 Q290 1058 274 1052Z" fill="#e8c28a" stroke="${C.ink}" stroke-width="2.5"/>` +
-      T(360, 1056, '鱗片張開，有翅的種子隨風飄散', 30, C.ink, 'start'));
-    s += fadeIn(lt, 4.2, pill(540, 1175, '沒有花・種子裸露・沒有果實包覆', 'gym', 30));
+      T(360, 1056, '鱗片張開，有翅的種子隨風飄散', 36, C.ink, 'start'));
+    s += fadeIn(lt, 4.2, pill(540, 1175, '沒有花・種子裸露・沒有果實包覆', 'gym', 36));
     s += caption(lt, '裸子植物', GYM, [{ at: 1.4, segs: [['用'], seg('gym', '毬果'), ['繁殖']] }, { at: 4.2, segs: [['種子裸露']] }]);
     return s;
   } },
@@ -280,13 +280,13 @@ const SCENES = [
     let s = routeStrip(lt, 'gym');
     s += fadeIn(lt, .4, card(110, 640, 410, 270) +
       `<path d="M180 780 L150 710 M180 780 L180 700 M180 780 L210 710" stroke="#3a7a36" stroke-width="5" stroke-linecap="round"/>` +
-      T(180, 840, '松針（針狀葉）', 24) + T(180, 876, '多數為針葉樹', 20, C.mute) +
-      card(300, 665, 195, 220, F.gym.light, GYM, 4, 16) + G(397, 745, 1.5, ginkgo) + T(397, 835, '銀杏（闊葉）', 24, F.gym.txt));
-    s += fadeIn(lt, 1.8, card(560, 640, 410, 270, F.gym.light, GYM, 4) + T(765, 690, '常見裸子植物', 28, F.gym.txt) +
-      ['蘇鐵', '松', '杉', '柏（紅檜）'].map((nm, i) => pill(665 + (i % 2) * 200, 765 + Math.floor(i / 2) * 76, nm, 'neutral', 24)).join(''));
-    s += fadeIn(lt, 3.2, T(540, 960, '多分布在溫帶地區，臺灣多在高海拔山區', 28, C.ink, 'middle', 800));
-    s += fadeIn(lt, 4.2, card(110, 1000, 410, 175) + T(315, 1070, '松子、白果（銀杏種子）', 26, F.gym.txt) + T(315, 1122, '可以食用', 26, C.ink));
-    s += fadeIn(lt, 4.8, card(560, 1000, 410, 175) + T(765, 1070, '樹幹直、質地緻密', 26, F.gym.txt) + T(765, 1122, '優良建材與家具', 26, C.ink));
+      T(180, 840, '松針（針狀葉）', 31) + T(180, 876, '多數為針葉樹', 26, C.mute) +
+      card(300, 665, 195, 220, F.gym.light, GYM, 4, 16) + G(397, 745, 1.5, ginkgo) + T(397, 835, '銀杏（闊葉）', 31, F.gym.txt));
+    s += fadeIn(lt, 1.8, card(560, 640, 410, 270, F.gym.light, GYM, 4) + T(765, 690, '常見裸子植物', 36, F.gym.txt) +
+      ['蘇鐵', '松', '杉', '柏（紅檜）'].map((nm, i) => pill(665 + (i % 2) * 200, 765 + Math.floor(i / 2) * 76, nm, 'neutral', 31)).join(''));
+    s += fadeIn(lt, 3.2, T(540, 960, '多分布在溫帶地區，臺灣多在高海拔山區', 36, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(110, 1000, 410, 175) + T(315, 1070, '松子、白果（銀杏種子）', 33, F.gym.txt) + T(315, 1122, '可以食用', 33, C.ink));
+    s += fadeIn(lt, 4.8, card(560, 1000, 410, 175) + T(765, 1070, '樹幹直、質地緻密', 33, F.gym.txt) + T(765, 1122, '優良建材與家具', 33, C.ink));
     s += caption(lt, '裸子植物的例子', GYM, [{ at: 1.8, segs: [['松、杉、柏、蘇鐵']] }, { at: 2.8, segs: [['銀杏是'], seg('gym', '闊葉')] }]);
     return s;
   } },
@@ -296,16 +296,16 @@ const SCENES = [
       G(215, 750, 1.6, `<circle r="14" fill="#ffd34d" ${SW}/>${[0,72,144,216,288].map(a => `<ellipse cx="0" cy="-26" rx="12" ry="16" fill="${ANG}" ${SW} transform="rotate(${a})"/>`).join('')}`) +
       arrowR(285, 750, 46) +
       G(405, 750, 1.5, `<circle r="32" fill="#ff8c7a" ${SW}/><circle r="16" fill="#fff5e6"/><circle cx="-4" cy="-3" r="4" fill="${C.ink}"/><circle cx="5" cy="4" r="4" fill="${C.ink}"/>`) +
-      T(315, 860, `花＝生殖器官（開花植物）`, 26, F.ang.txt) +
-      T(315, 920, '種子包在果實裡保護', 26, C.ink) +
-      pill(315, 995, '存活率高・種類最多', 'ang', 26) +
-      T(315, 1075, '樹木、花草、蔬菜大多是', 22, C.mute, 'middle', 800));
-    s += fadeIn(lt, 2.6, card(560, 640, 410, 520) + T(765, 696, '依「子葉數目」分兩類', 28, F.ang.txt) +
+      T(315, 860, `花＝生殖器官（開花植物）`, 33, F.ang.txt) +
+      T(315, 920, '種子包在果實裡保護', 33, C.ink) +
+      pill(315, 995, '存活率高・種類最多', 'ang', 33) +
+      T(315, 1075, '樹木、花草、蔬菜大多是', 28, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.6, card(560, 640, 410, 520) + T(765, 696, '依「子葉數目」分兩類', 36, F.ang.txt) +
       `<ellipse cx="660" cy="800" rx="26" ry="38" fill="#e8c28a" ${SW}/><ellipse cx="704" cy="800" rx="26" ry="38" fill="#e8c28a" ${SW}/>` +
-      T(845, 795, '雙子葉', 30, F.ang.txt) + T(845, 835, '（花生 2 枚）', 22, C.mute) +
+      T(845, 795, '雙子葉', 36, F.ang.txt) + T(845, 835, '（花生 2 枚）', 28, C.mute) +
       `<ellipse cx="682" cy="960" rx="28" ry="36" fill="#ffd34d" ${SW}/>` +
-      T(845, 955, '單子葉', 30, F.ang.txt) + T(845, 995, '（玉米 1 枚）', 22, C.mute) +
-      T(765, 1096, '子葉可儲存養分，供種子發育', 22, C.mute, 'middle', 800));
+      T(845, 955, '單子葉', 36, F.ang.txt) + T(845, 995, '（玉米 1 枚）', 28, C.mute) +
+      T(765, 1096, '子葉可儲存養分，供種子發育', 28, C.mute, 'middle', 800));
     s += caption(lt, '被子植物', ANG, [{ at: 1.0, segs: [['有'], seg('ang', '花'), ['和'], seg('ang', '果實')] }, { at: 2.6, segs: [['看子葉分兩類']] }]);
     return s;
   } },
@@ -313,7 +313,7 @@ const SCENES = [
     let s = routeStrip(lt, 'ang');
     const Y0 = 625, RH = 76;
     s += fadeIn(lt, .2, `<rect x="110" y="${Y0}" width="860" height="60" rx="14" fill="#efe7da" stroke="${C.ink}" stroke-width="4"/>` +
-      T(210, Y0 + 40, '特徵', 26, C.mute) + T(460, Y0 + 40, '雙子葉植物', 28, F.ang.txt) + T(800, Y0 + 40, '單子葉植物', 28, '#2d68a6'));
+      T(210, Y0 + 40, '特徵', 33, C.mute) + T(460, Y0 + 40, '雙子葉植物', 36, F.ang.txt) + T(800, Y0 + 40, '單子葉植物', 36, '#2d68a6'));
     const ROWS = [
       ['子葉', '2 枚', '1 枚'],
       ['根系', '軸根系（主根＋支根）', '鬚根系（細根叢生）'],
@@ -327,7 +327,7 @@ const SCENES = [
       const y = Y0 + 60 + i * RH, at = .5 + i * .7;
       s += fadeIn(lt, at, `<rect x="110" y="${y}" width="860" height="${RH}" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` +
         `<path d="M310 ${y} V${y + RH} M640 ${y} V${y + RH}" stroke="${C.ink}" stroke-width="2.5"/>` +
-        T(210, y + 48, hd, 24, C.mute) + T(475, y + 48, d, d.length > 9 ? 22 : 25, i === 4 ? F.ang.txt : C.ink) + T(805, y + 48, m, m.length > 9 ? 22 : 25, i === 4 ? '#2d68a6' : C.ink));
+        T(210, y + 48, hd, 31, C.mute) + T(475, y + 48, d, d.length > 9 ? 22 : 25, i === 4 ? F.ang.txt : C.ink) + T(805, y + 48, m, m.length > 9 ? 22 : 25, i === 4 ? '#2d68a6' : C.ink));
     });
     s += caption(lt, '單子葉、雙子葉', ANG, [{ at: 3.5, segs: [['雙子葉：'], seg('ang', '網狀脈')] }, { at: 4.5, segs: [['單子葉：'], seg('ang', '平行脈')] }]);
     return s;
@@ -335,16 +335,16 @@ const SCENES = [
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     const Y = [625, 835, 1045];
     let s = routeStrip(lt, 'all');
-    s += Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    s += Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 31))).join('');
     // 陷阱一
-    s += fadeIn(lt, .5, G(220, Y[0] + 120, 1.4, ginkgo) + T(310, Y[0] + 98, `白果是銀杏的${ts('種子', C.exc)}，不是果實！`, 30, C.ink, 'start') +
-      T(310, Y[0] + 148, `→ 銀杏不會開花，屬於${ts('裸子植物', F.gym.txt)}`, 28, C.ink, 'start'));
+    s += fadeIn(lt, .5, G(220, Y[0] + 120, 1.4, ginkgo) + T(310, Y[0] + 98, `白果是銀杏的${ts('種子', C.exc)}，不是果實！`, 36, C.ink, 'start') +
+      T(310, Y[0] + 148, `→ 銀杏不會開花，屬於${ts('裸子植物', F.gym.txt)}`, 36, C.ink, 'start'));
     // 陷阱二
-    s += fadeIn(lt, 2.7, G(220, Y[1] + 120, 1.3, cactus) + T(310, Y[1] + 98, '仙人掌是針狀葉，但會開花結果', 30, C.ink, 'start') +
-      T(310, Y[1] + 148, `→ 看花果不看葉形，是${ts('被子植物', F.ang.txt)}`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 2.7, G(220, Y[1] + 120, 1.3, cactus) + T(310, Y[1] + 98, '仙人掌是針狀葉，但會開花結果', 36, C.ink, 'start') +
+      T(310, Y[1] + 148, `→ 看花果不看葉形，是${ts('被子植物', F.ang.txt)}`, 36, C.ink, 'start'));
     // 陷阱三
-    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, 1.4, fernIcon) + T(310, Y[2] + 98, `蕨類：${ts('幼葉捲曲', C.exc)}、成熟葉才是羽狀複葉`, 28, C.ink, 'start') +
-      T(310, Y[2] + 148, '莖在地下（地下莖），別記反囉！', 26, C.mute, 'start', 800));
+    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, 1.4, fernIcon) + T(310, Y[2] + 98, `蕨類：${ts('幼葉捲曲', C.exc)}、成熟葉才是羽狀複葉`, 36, C.ink, 'start') +
+      T(310, Y[2] + 148, '莖在地下（地下莖），別記反囉！', 28, C.mute, 'start', 800));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.2, segs: [['白果'], ['不是', C.exc, C.excL], ['果實']] }, { at: 3.4, segs: [['看'], ['花果', C.exc, C.excL], ['不看葉形']] }]);
@@ -353,8 +353,8 @@ const SCENES = [
   { dur: 7, ch: 'all', f: lt => {   // 12 總整理
     let s = routeStrip(lt, 'all');
     s += tree(lt, { y0: 625, h: 120, upTo: 5, stepAt: .2 });
-    s += fadeIn(lt, 1.6, card(110, 895, 290, 230, '#fff', PUR, 4) + T(255, 945, '三大登陸升級', 26, PUR) +
-      pill(255, 1000, '維管束（蕨類）', 'fern', 22) + pill(255, 1050, '種子＋花粉管（裸子）', 'gym', 20) + pill(255, 1100, '花＋果實（被子）', 'ang', 22));
+    s += fadeIn(lt, 1.6, card(110, 895, 290, 230, '#fff', PUR, 4) + T(255, 945, '三大登陸升級', 33, PUR) +
+      pill(255, 1000, '維管束（蕨類）', 'fern', 28) + pill(255, 1050, '種子＋花粉管（裸子）', 'gym', 26) + pill(255, 1100, '花＋果實（被子）', 'ang', 28));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

@@ -179,12 +179,12 @@ const SCENES = [
       ['寄生', '＋／－', `一方${ts('有利', F.plus.txt)}、另一方${ts('有害', F.minus.txt)}`, 5.3],
     ];
     s += fadeIn(lt, .2, `<rect x="110" y="630" width="860" height="60" rx="14" fill="#efe7da" stroke="${C.ink}" stroke-width="4"/>` +
-      T(230, 670, '關係', 28) + T(400, 670, '符號', 28) + T(720, 670, '對雙方的影響', 28));
+      T(230, 670, '關係', 36) + T(400, 670, '符號', 36) + T(720, 670, '對雙方的影響', 36));
     R5.forEach(([nm, sg, desc, at], i) => {
       const y = 690 + i * 102;
       s += fadeIn(lt, at, `<rect x="110" y="${y}" width="860" height="102" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
         `<path d="M350 ${y} V${y + 102} M460 ${y} V${y + 102}" stroke="${C.ink}" stroke-width="3"/>` +
-        T(230, y + 60, nm, 28) + T(405, y + 60, sg, 28, i === 1 ? F.res.txt : PUR) + T(490, y + 60, desc, 28, C.ink, 'start', 800));
+        T(230, y + 60, nm, 36) + T(405, y + 60, sg, 36, i === 1 ? F.res.txt : PUR) + T(490, y + 60, desc, 36, C.ink, 'start', 800));
     });
     s += caption(lt, '五種關係', PUR, [{ at: 1.0, segs: [['看雙方是'], seg('plus', '有利')] }, { at: 2.0, segs: [['還是'], seg('minus', '有害')] }]);
     return s;
@@ -193,10 +193,10 @@ const SCENES = [
     let s = relStrip('pred');
     s += fadeIn(lt, .3, relCard(110, 640, 860, 260, cheetah, '獵豹', '＋', gazelle, '瞪羚', '－', '掠食', '#e08a3c', '#fbe7d3'));
     [['良好視力', 240, 1.4], ['流線體型', 540, 2.2], ['快速奔跑', 840, 3.0]].forEach(([nm, x, at]) => {
-      s += fadeIn(lt, at, pill(x, 955, nm, 'plus', 28));
+      s += fadeIn(lt, at, pill(x, 955, nm, 'plus', 36));
     });
-    s += fadeIn(lt, 4.0, T(540, 1080, '捕捉其他動物或攝取植物作為能量來源，都叫掠食', 28, C.ink, 'middle', 800) +
-      T(540, 1140, '吃的一方有利（＋），被吃的一方有害（－）', 26, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.0, T(540, 1080, '捕捉其他動物或攝取植物作為能量來源，都叫掠食', 36, C.ink, 'middle', 800) +
+      T(540, 1140, '吃的一方有利（＋），被吃的一方有害（－）', 33, C.mute, 'middle', 700));
     s += caption(lt, '掠食', '#e08a3c', [{ at: 1.4, segs: [['捉別的生物來吃']] }, { at: 3.0, segs: [['吃的一方'], seg('plus', '有利')] }]);
     return s;
   } },
@@ -204,13 +204,13 @@ const SCENES = [
     let s = relStrip('pred');
     s += fadeIn(lt, .2, card(110, 640, 860, 460) +
       `<line x1="180" y1="1030" x2="920" y2="1030" stroke="${C.ink}" stroke-width="4"/><line x1="180" y1="1030" x2="180" y2="680" stroke="${C.ink}" stroke-width="4"/>` +
-      T(150, 760, '數', 24) + T(150, 790, '量', 24) + T(890, 1068, '時間', 24));
+      T(150, 760, '數', 31) + T(150, 790, '量', 31) + T(890, 1068, '時間', 31));
     // 雪鞋兔先升（淺灰藍），山貓落後（橘）
     s += fadeIn(lt, .6, `<path d="M200 940 C260 710 340 710 400 940 C460 1020 520 710 600 710 C680 710 740 940 860 940" fill="none" stroke="#6f8aa0" stroke-width="7" stroke-linecap="round"/>` +
-      pill(290, 700, '雪鞋兔（被掠食者）先升', 'neutral', 22));
+      pill(290, 700, '雪鞋兔（被掠食者）先升', 'neutral', 28));
     s += fadeIn(lt, 1.8, `<path d="M240 980 C320 770 400 770 460 980 C520 1020 600 770 660 770 C740 770 800 980 900 980" fill="none" stroke="#e08a3c" stroke-width="7" stroke-linecap="round"/>` +
-      pill(650, 750, '山貓（掠食者）跟著升', 'res', 22));
-    s += fadeIn(lt, 3.2, T(540, 1175, '兔子多 → 山貓多 → 兔子被吃減少 → 山貓變少（如此反覆循環）', 26, C.ink));
+      pill(650, 750, '山貓（掠食者）跟著升', 'res', 28));
+    s += fadeIn(lt, 3.2, T(540, 1175, '兔子多 → 山貓多 → 兔子被吃減少 → 山貓變少（如此反覆循環）', 33, C.ink));
     s += caption(lt, '數量一起波動', '#e08a3c', [{ at: 1.8, segs: [['兔子多，山貓'], seg('res', '跟著多')] }, { at: 3.2, segs: [['兔子少，山貓跟著少']] }]);
     return s;
   } },
@@ -224,10 +224,10 @@ const SCENES = [
       ['櫟樹 vs 其他植物', '爭陽光、土壤養分', 600, 960, 4.0, 670, 990],
     ];
     C4.forEach(([a, b, x, y, at, lx, ly]) => {
-      s += fadeIn(lt, at, card(x, y, 370, 160, F.res.light, RES, 4) + T(x + 185, y + 66, a, 26, F.res.txt) + T(x + 185, y + 118, b, 22, C.ink, 'middle', 800) +
+      s += fadeIn(lt, at, card(x, y, 370, 160, F.res.light, RES, 4) + T(x + 185, y + 66, a, 33, F.res.txt) + T(x + 185, y + 118, b, 28, C.ink, 'middle', 800) +
         `<path d="M${lx} ${ly} L${540 + (lx < 540 ? -66 : 66)} ${885 + (ly < 885 ? -36 : 36)}" stroke="${RES}" stroke-width="4" stroke-dasharray="6 4"/>`);
     });
-    s += fadeIn(lt, 5.2, T(540, 1190, '補充：人體腸道的細菌也會競爭養分和空間', 24, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.2, T(540, 1190, '補充：人體腸道的細菌也會競爭養分和空間', 31, C.mute, 'middle', 700));
     s += caption(lt, '競爭', RES, [{ at: 1.0, segs: [['爭取'], seg('res', '相同資源')] }, { at: 2.4, segs: [['同種、不同種都會']] }]);
     return s;
   } },
@@ -255,8 +255,8 @@ const SCENES = [
       ['菰黑穗菌（＋）寄生菰草', '莖膨大＝茭白筍（孢子堆）', plant, 560, 890, 3.4],
     ];
     s += P4.map(([a, b, ic, x, y, at]) => fadeIn(lt, at, card(x, y, 410, 230, '#ebdff8', PUR, 4) + G(x + 62, y + 120, 1.15, ic) +
-      signBadge(x + 368, y + 38, '＋') + T(x + 114, y + 106, a, 21, PUR, 'start') + T(x + 114, y + 154, b, 20, C.ink, 'start', 800))).join('');
-    s += fadeIn(lt, 4.6, pill(540, 1180, '寄生者通常不會讓寄主立刻死亡', 'minus', 28));
+      signBadge(x + 368, y + 38, '＋') + T(x + 114, y + 106, a, 27, PUR, 'start') + T(x + 114, y + 154, b, 26, C.ink, 'start', 800))).join('');
+    s += fadeIn(lt, 4.6, pill(540, 1180, '寄生者通常不會讓寄主立刻死亡', 'minus', 36));
     s += caption(lt, '寄生', PUR, [{ at: 1.4, segs: [['寄生者'], seg('plus', '有利')] }, { at: 2.4, segs: [['寄主'], seg('minus', '有害')] }]);
     return s;
   } },
@@ -268,33 +268,33 @@ const SCENES = [
       ['寄生蜂', '產卵在荔枝椿象卵裡', wasp, 700, 3.2],
     ];
     s += B3.map(([nm, sub, ic, x, at]) => fadeIn(lt, at, card(x, 660, 270, 340, F.plus.light, PLUS, 4) + G(x + 135, 780, 1.8, ic) +
-      pill(x + 135, 880, nm, 'plus', 26) + T(x + 135, 946, sub, 20, C.ink, 'middle', 800))).join('');
-    s += fadeIn(lt, 4.6, card(110, 1050, 860, 130, '#fff', PLUS, 4) + T(540, 1126, `利用生物間的交互關係，${ts('減少農藥', F.plus.txt)}造成的汙染`, 30));
+      pill(x + 135, 880, nm, 'plus', 33) + T(x + 135, 946, sub, 26, C.ink, 'middle', 800))).join('');
+    s += fadeIn(lt, 4.6, card(110, 1050, 860, 130, '#fff', PLUS, 4) + T(540, 1126, `利用生物間的交互關係，${ts('減少農藥', F.plus.txt)}造成的汙染`, 36));
     s += caption(lt, '生物防治', PLUS, [{ at: 1.8, segs: [['用'], seg('plus', '天敵'), ['治害蟲']] }, { at: 4.6, segs: [['少用農藥']] }]);
     return s;
   } },
   { dur: 9, ch: 'all', f: lt => {   // 10 練習：白尾八哥與麻雀
     const act = lt >= 4.0 ? 'pred' : lt >= 2.0 ? 'comp' : 'all';
     let s = relStrip(act);
-    s += fadeIn(lt, .2, card(110, 640, 860, 160) + G(260, 720, 1.3, bird('#4a4a4a')) + T(340, 730, '白尾八哥', 30, C.ink, 'start') +
-      T(540, 730, 'vs', 32, C.mute) + G(670, 720, 1.2, bird('#b08960')) + T(735, 730, '麻雀', 30, C.ink, 'start'));
-    s += fadeIn(lt, 1.2, card(110, 840, 270, 180, F.res.light, RES, 4) + T(245, 905, '築巢位置相近', 24) + pill(245, 970, '競爭', 'res', 26));
-    s += fadeIn(lt, 2.2, card(405, 840, 270, 180, F.res.light, RES, 4) + T(540, 905, '食物種類相似', 24) + pill(540, 970, '競爭', 'res', 26));
-    s += fadeIn(lt, 3.6, card(700, 840, 270, 180, F.minus.light, MINUS, 4) + T(835, 905, '會吃麻雀幼鳥', 24) + pill(835, 970, '掠食', 'minus', 26));
-    s += fadeIn(lt, 5.0, pill(540, 1110, '同一對生物，可以同時有兩種關係！', 'neutral', 28));
+    s += fadeIn(lt, .2, card(110, 640, 860, 160) + G(260, 720, 1.3, bird('#4a4a4a')) + T(340, 730, '白尾八哥', 36, C.ink, 'start') +
+      T(540, 730, 'vs', 32, C.mute) + G(670, 720, 1.2, bird('#b08960')) + T(735, 730, '麻雀', 36, C.ink, 'start'));
+    s += fadeIn(lt, 1.2, card(110, 840, 270, 180, F.res.light, RES, 4) + T(245, 905, '築巢位置相近', 31) + pill(245, 970, '競爭', 'res', 33));
+    s += fadeIn(lt, 2.2, card(405, 840, 270, 180, F.res.light, RES, 4) + T(540, 905, '食物種類相似', 31) + pill(540, 970, '競爭', 'res', 33));
+    s += fadeIn(lt, 3.6, card(700, 840, 270, 180, F.minus.light, MINUS, 4) + T(835, 905, '會吃麻雀幼鳥', 31) + pill(835, 970, '掠食', 'minus', 33));
+    s += fadeIn(lt, 5.0, pill(540, 1110, '同一對生物，可以同時有兩種關係！', 'neutral', 36));
     s += caption(lt, '是哪一種？', RES, [{ at: 2.2, segs: [['搶食物＝'], seg('res', '競爭')] }, { at: 3.6, segs: [['吃幼鳥＝'], seg('minus', '掠食')] }]);
     return s;
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     const Y = [625, 835, 1045];
     let s = relStrip('all');
-    s += Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.0, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
-    s += fadeIn(lt, .5, T(150, Y[0] + 100, `牛背鷺站在牛背上吃寄生蟲：`, 28, C.ink, 'start') +
-      T(150, Y[0] + 150, `牛背鷺和牛＝${ts('共生', F.plus.txt)}；牛背鷺和寄生蟲＝${ts('掠食', C.exc)}（不是共生）`, 26, C.ink, 'start'));
-    s += fadeIn(lt, 2.5, T(150, Y[1] + 100, '鳥巢蕨附生在樹上，大樹沒有受害：', 28, C.ink, 'start') +
-      T(150, Y[1] + 150, `→ 是${ts('片利共生', F.zero.txt)}，不是寄生！`, 28, C.ink, 'start'));
-    s += fadeIn(lt, 4.5, T(150, Y[2] + 100, '掠食數量波動曲線裡：', 28, C.ink, 'start') +
-      T(150, Y[2] + 150, `${ts('先', C.exc)}增加的是被掠食者（兔子），山貓跟在後面`, 28, C.ink, 'start'));
+    s += Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.0, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 31))).join('');
+    s += fadeIn(lt, .5, T(150, Y[0] + 100, `牛背鷺站在牛背上吃寄生蟲：`, 36, C.ink, 'start') +
+      T(150, Y[0] + 150, `牛背鷺和牛＝${ts('共生', F.plus.txt)}；牛背鷺和寄生蟲＝${ts('掠食', C.exc)}（不是共生）`, 32, C.ink, 'start'));
+    s += fadeIn(lt, 2.5, T(150, Y[1] + 100, '鳥巢蕨附生在樹上，大樹沒有受害：', 36, C.ink, 'start') +
+      T(150, Y[1] + 150, `→ 是${ts('片利共生', F.zero.txt)}，不是寄生！`, 36, C.ink, 'start'));
+    s += fadeIn(lt, 4.5, T(150, Y[2] + 100, '掠食數量波動曲線裡：', 36, C.ink, 'start') +
+      T(150, Y[2] + 150, `${ts('先', C.exc)}增加的是被掠食者（兔子），山貓跟在後面`, 36, C.ink, 'start'));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['牛背鷺吃寄生蟲']] }, { at: 1.8, segs: [['是'], ['掠食', C.exc, C.excL], ['，不是共生']] }]);
@@ -311,9 +311,9 @@ const SCENES = [
     ];
     C5.forEach(([nm, sub, ic, bg, col], i) => {
       const x = 110 + i * 176;
-      s += fadeIn(lt, .2 + i * .25, card(x, 635, 156, 360, bg, col, 4, 18) + T(x + 78, 686, nm, 28, col) + G(x + 78, 790, 1.3, ic) + T(x + 78, 910, sub.split(' × ')[0], 22) + T(x + 78, 945, '× ' + sub.split(' × ')[1], 20, C.mute, 'middle', 800));
+      s += fadeIn(lt, .2 + i * .25, card(x, 635, 156, 360, bg, col, 4, 18) + T(x + 78, 686, nm, 36, col) + G(x + 78, 790, 1.3, ic) + T(x + 78, 910, sub.split(' × ')[0], 28) + T(x + 78, 945, '× ' + sub.split(' × ')[1], 26, C.mute, 'middle', 800));
     });
-    s += fadeIn(lt, 1.5, pill(540, 1060, '生物防治：鴨稻農法・瓢蟲・寄生蜂', 'plus', 28));
+    s += fadeIn(lt, 1.5, pill(540, 1060, '生物防治：鴨稻農法・瓢蟲・寄生蜂', 'plus', 36));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

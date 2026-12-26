@@ -168,8 +168,8 @@ const SCENES = [
     // 近視眼鏡：兩片圓鏡片＋鼻橋＋鏡腳，鏡片裡的字變小
     s += `<path d="M793,890 Q800,878 807,890" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
          `<line x1="697" y1="890" x2="672" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><line x1="903" y1="890" x2="928" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
-         [745, 855].map(cx => `<circle cx="${cx}" cy="900" r="48" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="7"/>` + T(cx, 909, '字', 24, F.ccv.txt)).join('');
-    s += T(560, 1045, '放大鏡（凸透鏡）', 24, F.cvx.txt) + T(800, 1045, '近視眼鏡（凹透鏡）', 24, F.ccv.txt);
+         [745, 855].map(cx => `<circle cx="${cx}" cy="900" r="48" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="7"/>` + T(cx, 909, '字', 31, F.ccv.txt)).join('');
+    s += T(560, 1045, '放大鏡（凸透鏡）', 31, F.cvx.txt) + T(800, 1045, '近視眼鏡（凹透鏡）', 31, F.ccv.txt);
     s += magnifier(270, 1060, .72, 'surprise', lt);
     s += caption(lt, '封面', F.cvx.col, [
       { at: .4, segs: [['放大鏡為什麼']] },
@@ -188,27 +188,27 @@ const SCENES = [
     let s = '';
     top.forEach(([hd, desc, kind, x, at]) => {
       const col = kind === 'neutral' ? C.ink : F[kind].col, txt = kind === 'neutral' ? C.ink : F[kind].txt;
-      s += fadeIn(lt, at, card(x, 540, 276, 174, '#fff', col, 4, 20) + pill(x + 138, 594, hd, kind, 22) + T(x + 138, 672, desc, 25, txt));
+      s += fadeIn(lt, at, card(x, 540, 276, 174, '#fff', col, 4, 20) + pill(x + 138, 594, hd, kind, 28) + T(x + 138, 672, desc, 32, txt));
     });
 
     s += fadeIn(lt, 2.0, card(100, 738, 880, 150, '#fff', C.ink, 4, 22) +
-      T(540, 796, '表面是「曲面」的透明鏡片 ＝ 透鏡（使光線發生「折射」）', 25, C.ink) +
-      T(540, 848, '透明玻璃或塑膠做成，表面光滑、多為球面', 23, C.ink));
+      T(540, 796, '表面是「曲面」的透明鏡片 ＝ 透鏡（使光線發生「折射」）', 32, C.ink) +
+      T(540, 848, '透明玻璃或塑膠做成，表面光滑、多為球面', 29, C.ink));
 
     s += fadeIn(lt, 2.8, card(100, 912, 426, 318, F.cvx.light, F.cvx.col, 4, 22) +
-      pill(313, 968, '凸透鏡（中間厚、邊緣薄）', 'cvx', 22) +
+      pill(313, 968, '凸透鏡（中間厚、邊緣薄）', 'cvx', 28) +
       `<path d="M196 1006 Q216 1038 196 1070 Q176 1038 196 1006 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
       `<path d="M306 1006 H316 Q332 1038 316 1070 H306 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
       `<path d="M416 1006 Q436 1038 416 1070 H428 Q442 1038 428 1006 Z" fill="#fff" stroke="${F.cvx.col}" stroke-width="3"/>` +
-      T(313, 1110, '雙凸 ｜ 平凸 ｜ 凹凸透鏡', 22, F.cvx.txt) +
-      T(313, 1172, '會使平行光「會聚」', 25, C.ink) +
+      T(313, 1110, '雙凸 ｜ 平凸 ｜ 凹凸透鏡', 28, F.cvx.txt) +
+      T(313, 1172, '會使平行光「會聚」', 32, C.ink) +
       card(554, 912, 426, 318, F.ccv.light, F.ccv.col, 4, 22) +
-      pill(767, 968, '凹透鏡（中間薄、邊緣厚）', 'ccv', 22) +
+      pill(767, 968, '凹透鏡（中間薄、邊緣厚）', 'ccv', 28) +
       `<path d="M640 1006 Q652 1038 640 1070 H670 Q658 1038 670 1006 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
       `<path d="M758 1006 H782 Q768 1038 782 1070 H758 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
       `<path d="M862 1006 Q880 1038 862 1070 H882 Q892 1038 882 1006 Z" fill="#fff" stroke="${F.ccv.col}" stroke-width="3"/>` +
-      T(767, 1110, '雙凹 ｜ 平凹 ｜ 凸凹透鏡', 22, F.ccv.txt) +
-      T(767, 1172, '會使平行光「發散」', 25, C.ink));
+      T(767, 1110, '雙凹 ｜ 平凹 ｜ 凸凹透鏡', 28, F.ccv.txt) +
+      T(767, 1172, '會使平行光「發散」', 32, C.ink));
 
     s += caption(lt, '透鏡', F.ccv.col, [
       { at: .6, segs: [['中間厚＝凸']] },
@@ -222,19 +222,19 @@ const SCENES = [
     let s = card(100, 540, 880, 260, '#fff', F.cvx.col, 4, 24);
     s += `<polygon points="540,584 440,760 640,760" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="4"/>`;
     s += `<polyline points="200,680 484,680 596,698 860,746" fill="none" stroke="${F.real.col}" stroke-width="5"/>`;
-    s += T(540, 788, '雷射光進出三稜鏡兩次折射，都往「厚度大（底部）」的方向偏折！', 22, F.cvx.txt);
+    s += T(540, 788, '雷射光進出三稜鏡兩次折射，都往「厚度大（底部）」的方向偏折！', 28, F.cvx.txt);
 
     s += fadeIn(lt, 1.4, card(100, 822, 426, 254, F.cvx.light, F.cvx.col, 4, 22) +
-      pill(313, 874, '底對底 ＝ 凸透鏡', 'cvx', 22) +
-      T(313, 954, '中間較厚 → 光往中間彎', 23, C.ink) +
-      T(313, 1012, '平行光「會聚」在一起！', 24, F.cvx.txt) +
+      pill(313, 874, '底對底 ＝ 凸透鏡', 'cvx', 28) +
+      T(313, 954, '中間較厚 → 光往中間彎', 29, C.ink) +
+      T(313, 1012, '平行光「會聚」在一起！', 31, F.cvx.txt) +
       card(554, 822, 426, 254, F.ccv.light, F.ccv.col, 4, 22) +
-      pill(767, 874, '尖對尖 ＝ 凹透鏡', 'ccv', 22) +
-      T(767, 954, '邊緣較厚 → 光往外邊彎', 23, C.ink) +
-      T(767, 1012, '平行光「發散」開來！', 24, F.ccv.txt));
+      pill(767, 874, '尖對尖 ＝ 凹透鏡', 'ccv', 28) +
+      T(767, 954, '邊緣較厚 → 光往外邊彎', 29, C.ink) +
+      T(767, 1012, '平行光「發散」開來！', 31, F.ccv.txt));
 
     s += fadeIn(lt, 2.8, card(100, 1098, 880, 132, '#fff', F.cvx.col, 4, 22) +
-      T(540, 1174, '必背口訣：光穿過透鏡，永遠往「比較厚」的那一邊彎！', 26, F.cvx.txt));
+      T(540, 1174, '必背口訣：光穿過透鏡，永遠往「比較厚」的那一邊彎！', 33, F.cvx.txt));
 
     s += caption(lt, '三稜鏡', F.cvx.col, [
       { at: .6, segs: [['光往']] },
@@ -249,12 +249,12 @@ const SCENES = [
     s += bench(lt, { y: 700, lens: 'cvx', parallel: true });
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 156, F.cvx.light, F.cvx.col, 4, 22) +
-      T(126, 938, '• 穿過「鏡心」的光不偏折', 23, C.ink, 'start') +
-      T(126, 994, '• 平行光會聚交會於「焦點 (F)」＝ 實焦點（焦點到鏡心 ＝ 焦距 f）', 23, F.cvx.txt, 'start'));
+      T(126, 938, '• 穿過「鏡心」的光不偏折', 29, C.ink, 'start') +
+      T(126, 994, '• 平行光會聚交會於「焦點 (F)」＝ 實焦點（焦點到鏡心 ＝ 焦距 f）', 28, F.cvx.txt, 'start'));
 
     s += fadeIn(lt, 2.6, card(100, 1060, 880, 170, '#fff', F.real.col, 4, 22) +
-      pillL(126, 1110, '正午陽光聚光點火', 'real', 22) +
-      T(126, 1178, '正午拿鏡片對準太陽，火柴棒燃燒 → 鏡片是「凸透鏡」，火柴在「焦點」上！', 22, C.ink, 'start'));
+      pillL(126, 1110, '正午陽光聚光點火', 'real', 28) +
+      T(126, 1178, '正午拿鏡片對準太陽，火柴棒燃燒 → 鏡片是「凸透鏡」，火柴在「焦點」上！', 25, C.ink, 'start'));
 
     s += caption(lt, '凸透鏡', F.cvx.col, [
       { at: .6, segs: [['平行光']] },
@@ -269,11 +269,11 @@ const SCENES = [
     s += bench(lt, { y: 710, lens: 'ccv', parallel: true });
 
     s += fadeIn(lt, 1.4, card(100, 902, 880, 160, F.ccv.light, F.ccv.col, 4, 22) +
-      T(126, 960, '• 穿過鏡心的光一樣「不偏折」', 24, C.ink, 'start') +
-      T(126, 1018, '• 平行光折射後偏離主軸（發散），反向延伸虛線交在同側焦點 F', 23, F.ccv.txt, 'start'));
+      T(126, 960, '• 穿過鏡心的光一樣「不偏折」', 30, C.ink, 'start') +
+      T(126, 1018, '• 平行光折射後偏離主軸（發散），反向延伸虛線交在同側焦點 F', 29, F.ccv.txt, 'start'));
 
     s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, '#fff', F.virt.col, 4, 22) +
-      T(540, 1166, '這個焦點和光源在同一側，不是實際光線會聚 → 稱為「虛焦點」', 24, F.virt.txt));
+      T(540, 1166, '這個焦點和光源在同一側，不是實際光線會聚 → 稱為「虛焦點」', 31, F.virt.txt));
 
     s += caption(lt, '凹透鏡', F.ccv.col, [
       { at: .6, segs: [['平行光']] },
@@ -293,8 +293,8 @@ const SCENES = [
     let s = '';
     steps.forEach(([hd, desc, kind, y, h, at]) => {
       s += fadeIn(lt, at, card(100, y, 880, h, '#fff', F[kind].col, 4, 20) +
-        pillL(126, y + 46, hd, kind, 21) +
-        T(126, y + 110, desc, 21, C.ink, 'start'));
+        pillL(126, y + 46, hd, kind, 27) +
+        T(126, y + 110, desc, 27, C.ink, 'start'));
     });
     s += caption(lt, '實驗', F.real.col, [
       { at: .6, segs: [['改變']] },
@@ -309,13 +309,13 @@ const SCENES = [
     s += bench(lt, { y: 700, lens: 'cvx', obj: 'out2f' });
 
     s += fadeIn(lt, 1.4, card(100, 880, 880, 196, F.cvx.light, F.cvx.col, 4, 22) +
-      pillL(126, 930, '三條特殊光線（任兩條交點＝像）', 'cvx', 21) +
-      T(126, 988, '① 平行主軸 → 折射通過「另一側焦點」（紅）', 22, F.real.txt, 'start') +
-      T(126, 1038, '② 通過「鏡心」→ 方向不變（綠）　③ 通過焦點 → 折射平行主軸', 21, F.virt.txt, 'start'));
+      pillL(126, 930, '三條特殊光線（任兩條交點＝像）', 'cvx', 27) +
+      T(126, 988, '① 平行主軸 → 折射通過「另一側焦點」（紅）', 28, F.real.txt, 'start') +
+      T(126, 1038, '② 通過「鏡心」→ 方向不變（綠）　③ 通過焦點 → 折射平行主軸', 27, F.virt.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1094, 880, 136, F.ccv.light, F.ccv.col, 4, 22) +
-      T(126, 1148, '凹透鏡作圖：① 平行主軸→反向延伸過同側焦點 ② 過鏡心不變', 22, F.ccv.txt, 'start') +
-      T(126, 1196, '③ 指向另一側焦點→折射後平行主軸（延長線交於同側虛像）', 21, C.ink, 'start'));
+      T(126, 1148, '凹透鏡作圖：① 平行主軸→反向延伸過同側焦點 ② 過鏡心不變', 28, F.ccv.txt, 'start') +
+      T(126, 1196, '③ 指向另一側焦點→折射後平行主軸（延長線交於同側虛像）', 27, C.ink, 'start'));
 
     s += caption(lt, '作圖', F.real.col, [
       { at: .6, segs: [['兩條光線']] },
@@ -339,18 +339,18 @@ const SCENES = [
       ['f 上', '—', '無法成像 (平行光)', 'neutral'],
       ['f 內', '鏡前同側', '正立放大虛像 (放大鏡)', 'virt'],
     ];
-    s += T(210, 836, '物體位置', 21, C.mute) + T(450, 836, '成像位置', 21, C.mute) + T(760, 836, '像的性質', 21, C.mute);
+    s += T(210, 836, '物體位置', 27, C.mute) + T(450, 836, '成像位置', 27, C.mute) + T(760, 836, '像的性質', 27, C.mute);
     rows.forEach(([a, b, c, kind], i) => {
       const yy = 848 + i * 51;
       const col = kind === 'neutral' ? C.mute : F[kind].col, bg = kind === 'neutral' ? '#f5f5f5' : F[kind].light, txt = kind === 'neutral' ? C.ink : F[kind].txt;
       s += fadeIn(lt, .6 + i * .35, card(100, yy, 880, 45, bg, col, 2.5, 12) +
-        T(210, yy + 31, a, 21, txt) + T(450, yy + 31, b, 21, C.ink) + T(760, yy + 31, c, 21, txt));
+        T(210, yy + 31, a, 27, txt) + T(450, yy + 31, b, 27, C.ink) + T(760, yy + 31, c, 27, txt));
     });
     // 蠟燭移到哪，表格就亮哪一列
     const hy = 848 + [1, 2, 3, 5][idx] * 51;
     s += `<rect x="102" y="${hy - 1}" width="876" height="47" rx="12" fill="none" stroke="#f0b52a" stroke-width="6"/>`;
     s += fadeIn(lt, 3.0, card(100, 1160, 880, 70, '#fff', F.real.col, 3, 14) +
-      T(540, 1204, '成實像時，物體越靠近透鏡，像越「遠」、越「大」', 22, F.real.txt));
+      T(540, 1204, '成實像時，物體越靠近透鏡，像越「遠」、越「大」', 28, F.real.txt));
 
     s += caption(lt, '凸透鏡成像', F.virt.col, [
       { at: .6, segs: [['焦距內']] },
@@ -365,18 +365,18 @@ const SCENES = [
     s += bench(lt, { y: 690, lens: 'ccv', obj: 'out2f' });
 
     s += fadeIn(lt, 1.4, card(100, 854, 426, 250, F.cvx.light, F.cvx.col, 4, 22) +
-      pill(313, 906, '凸透鏡（會聚）', 'cvx', 22) +
-      T(313, 976, '實像、虛像都有', 23, C.ink) +
-      T(313, 1024, '放大、縮小、等大都有', 22, F.cvx.txt) +
-      T(313, 1072, '例：放大鏡、老花眼鏡', 21, C.mute) +
+      pill(313, 906, '凸透鏡（會聚）', 'cvx', 28) +
+      T(313, 976, '實像、虛像都有', 29, C.ink) +
+      T(313, 1024, '放大、縮小、等大都有', 28, F.cvx.txt) +
+      T(313, 1072, '例：放大鏡、老花眼鏡', 27, C.mute) +
       card(554, 854, 426, 250, F.ccv.light, F.ccv.col, 4, 22) +
-      pill(767, 906, '凹透鏡（發散）', 'ccv', 22) +
-      T(767, 976, '「只有虛像」', 24, F.ccv.txt) +
-      T(767, 1024, '「永遠正立縮小」', 24, F.ccv.txt) +
-      T(767, 1072, '例：近視眼鏡', 21, C.mute));
+      pill(767, 906, '凹透鏡（發散）', 'ccv', 28) +
+      T(767, 976, '「只有虛像」', 31, F.ccv.txt) +
+      T(767, 1024, '「永遠正立縮小」', 31, F.ccv.txt) +
+      T(767, 1072, '例：近視眼鏡', 27, C.mute));
 
     s += fadeIn(lt, 2.8, card(100, 1126, 880, 104, '#fff', C.ink, 4, 20) +
-      T(540, 1188, '凸透鏡的實像「上下顛倒、左右相反」；所有的虛像都是正立！', 23, C.ink));
+      T(540, 1188, '凸透鏡的實像「上下顛倒、左右相反」；所有的虛像都是正立！', 29, C.ink));
 
     s += caption(lt, '凹透鏡成像', F.ccv.col, [
       { at: .6, segs: [['凹透鏡永遠']] },
@@ -397,9 +397,9 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, x, y, at]) => {
       const ls = desc.split('\n'), y0 = y + 203 - (ls.length - 1) * 23;
       s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
-        pillL(x + 22, y + 54, hd, kind, 20) +
+        pillL(x + 22, y + 54, hd, kind, 26) +
         card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
-        ls.map((l, j) => T(x + 213, y0 + j * 46 + 8, l, 20, j === ls.length - 1 ? F[kind].txt : C.ink)).join(''));
+        ls.map((l, j) => T(x + 213, y0 + j * 46 + 8, l, 26, j === ls.length - 1 ? F[kind].txt : C.ink)).join(''));
     });
     s += caption(lt, '會考題', F.virt.col, [
       { at: .6, segs: [['虛像要用']] },
@@ -420,8 +420,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += magnifier(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
@@ -448,9 +448,9 @@ const SCENES = [
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       const [l1, l2] = desc.split('\n');
       s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 44, hd, kind, 22) +
-        T(x + 20, y + 98, l1, 20, C.ink, 'start') +
-        (l2 ? T(x + 20, y + 130, l2, 20, C.ink, 'start') : ''));
+        pillL(x + 20, y + 44, hd, kind, 28) +
+        T(x + 20, y + 98, l1, 26, C.ink, 'start') +
+        (l2 ? T(x + 20, y + 130, l2, 26, C.ink, 'start') : ''));
     });
     s += caption(lt, '總整理', C.ok, [
       { at: .4, segs: [['收藏起來']] },

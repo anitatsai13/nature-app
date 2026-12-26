@@ -120,7 +120,7 @@ const SCENES = [
     s += `<polygon points="616,780 744,780 840,1040 520,1040" fill="#9fd0a8" opacity=".45"/>`;
     s += `<circle cx="625" cy="1000" r="46" fill="${F.g.col}" stroke="${C.ink}" stroke-width="4.5"/>`;
     s += `<circle cx="735" cy="1000" r="46" fill="${F.g.col}" stroke="${C.ink}" stroke-width="4.5"/>`;
-    s += T(680, 1110, '看起來特別鮮綠！', 28, F.g.txt);
+    s += T(680, 1110, '看起來特別鮮綠！', 36, F.g.txt);
     s += prismAcc(270, 1060, .72, 'surprise', lt);
     s += caption(lt, '封面', F.g.col, [
       { at: .4, segs: [['綠色燈光下']] },
@@ -140,11 +140,11 @@ const SCENES = [
     rows.forEach(([hd, desc, kind, at], i) => {
       const y = 546 + i * 184;
       s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 48, hd, kind, 22) +
-        T(126, y + 114, desc, 24, C.ink, 'start'));
+        pillL(126, y + 48, hd, kind, 28) +
+        T(126, y + 114, desc, 31, C.ink, 'start'));
     });
     s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.r.light, F.r.col, 4, 22) +
-      T(540, 1178, '顏色的祕密都藏在「光」裡', 25, F.r.txt));
+      T(540, 1178, '顏色的祕密都藏在「光」裡', 32, F.r.txt));
     s += caption(lt, '謎題', F.r.col, [
       { at: .6, segs: [['顏色藏在']] },
       { at: 2.0, segs: [seg('r', '光', 2.0), ['裡']] }
@@ -155,22 +155,22 @@ const SCENES = [
   // P3 色散與彩虹 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 320, '#fff', F.r.col, 4, 24);
-    s += T(540, 588, '牛頓實驗：白光通過三稜鏡 → 紅、橙、黃、綠、藍、靛、紫（可見光譜）', 22, C.ink);
+    s += T(540, 588, '牛頓實驗：白光通過三稜鏡 → 紅、橙、黃、綠、藍、靛、紫（可見光譜）', 28, C.ink);
     s += `<polygon points="440,620 350,790 530,790" fill="${F.b.light}" stroke="${C.ink}" stroke-width="4"/>`;
     s += `<line x1="150" y1="710" x2="392" y2="710" stroke="#e0a800" stroke-width="8"/>`;
     const cols = ['#d9534f', '#e07a2a', '#e0a800', '#4a9a5a', '#3a7fc4', '#4b5cc4', '#8a5cc2'];
     cols.forEach((col, i) => {
       s += `<line x1="484" y1="704" x2="860" y2="${640 + i * 24}" stroke="${col}" stroke-width="6"/>`;
     });
-    s += T(880, 718, '七色光帶', 20, C.ink, 'start');
+    s += T(880, 718, '七色光帶', 26, C.ink, 'start');
 
     s += fadeIn(lt, 1.4, card(100, 884, 880, 196, F.b.light, F.b.col, 4, 22) +
-      pillL(126, 936, '雨後為什麼會出現彩虹？', 'b', 22) +
-      T(126, 1004, '雨後空氣中的小水滴就像無數個小三稜鏡，把陽光色散分開！', 24, C.ink, 'start') +
-      T(126, 1052, '（彩虹常見順序：外紅內紫）', 21, F.b.txt, 'start'));
+      pillL(126, 936, '雨後為什麼會出現彩虹？', 'b', 28) +
+      T(126, 1004, '雨後空氣中的小水滴就像無數個小三稜鏡，把陽光色散分開！', 31, C.ink, 'start') +
+      T(126, 1052, '（彩虹常見順序：外紅內紫）', 27, F.b.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1102, 880, 128, '#fff', F.g.col, 4, 22) +
-      T(540, 1176, '七種色光再重新混合在一起 → 又會變回原來的「白光」！', 25, F.g.txt));
+      T(540, 1176, '七種色光再重新混合在一起 → 又會變回原來的「白光」！', 32, F.g.txt));
 
     s += caption(lt, '色散', F.r.col, [
       { at: .6, segs: [['白光拆成']] },
@@ -185,16 +185,16 @@ const SCENES = [
     // 色光相加：用 screen 混色 → 紅＋綠＝黃、綠＋藍＝青、紅＋藍＝洋紅、三色＝白
     s += `<g style="isolation:isolate">` +
       [[480, 670, '#ff3b30', .3], [600, 670, '#2fd158', .9], [540, 760, '#2f6bff', 1.5]].map(([cx, cy, col, at]) => { const q = k(lt, at, .4); return q > 0 ? `<circle cx="${cx}" cy="${cy}" r="${(88 * q).toFixed(1)}" fill="${col}" style="mix-blend-mode:screen"/>` : ''; }).join('') + `</g>`;
-    s += fadeIn(lt, 2.0, `<circle cx="540" cy="704" r="30" fill="#fff"/>` + T(540, 714, '白', 26, C.ink));
-    s += T(340, 640, '紅 (R)', 24, '#ff8a80') + T(740, 640, '綠 (G)', 24, '#8fe3a5') + T(700, 820, '藍 (B)', 24, '#9cc0ff', 'start');
+    s += fadeIn(lt, 2.0, `<circle cx="540" cy="704" r="30" fill="#fff"/>` + T(540, 714, '白', 33, C.ink));
+    s += T(340, 640, '紅 (R)', 31, '#ff8a80') + T(740, 640, '綠 (G)', 31, '#8fe3a5') + T(700, 820, '藍 (B)', 31, '#9cc0ff', 'start');
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 198, '#fff', F.g.col, 4, 22) +
-      pillL(126, 932, '手機螢幕顯色原理', 'g', 22) +
-      T(126, 998, '每個像素由「紅、綠、藍」三個小格組成，用不同亮度比例混合', 23, C.ink, 'start') +
-      T(126, 1048, '人眼能分辨約「一千萬種」不同的顏色！', 24, F.g.txt, 'start'));
+      pillL(126, 932, '手機螢幕顯色原理', 'g', 28) +
+      T(126, 998, '每個像素由「紅、綠、藍」三個小格組成，用不同亮度比例混合', 29, C.ink, 'start') +
+      T(126, 1048, '人眼能分辨約「一千萬種」不同的顏色！', 31, F.g.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1102, 880, 128, F.g.light, F.g.col, 4, 22) +
-      T(540, 1176, '注意：顏料混在一起會越來越暗，但「色光三原色」混在一起是白光！', 23, F.g.txt));
+      T(540, 1176, '注意：顏料混在一起會越來越暗，但「色光三原色」混在一起是白光！', 29, F.g.txt));
 
     s += caption(lt, '三原色', F.g.col, [
       { at: .6, segs: [['紅綠藍']] },
@@ -207,18 +207,18 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 290, '#fff', F.b.col, 4, 24);
     s += `<rect x="500" y="576" width="38" height="218" rx="8" fill="${F.b.light}" stroke="${F.b.col}" stroke-width="4"/>`;
-    s += T(519, 820, '藍色壓克力', 20, F.b.txt);
-    s += `<line x1="180" y1="636" x2="500" y2="636" stroke="${F.r.col}" stroke-width="6"/>` + T(560, 644, '✘ 紅光被吸收', 20, F.abs.txt, 'start');
-    s += `<line x1="180" y1="686" x2="500" y2="686" stroke="${F.g.col}" stroke-width="6"/>` + T(560, 694, '✘ 綠光被吸收', 20, F.abs.txt, 'start');
-    s += `<line x1="180" y1="736" x2="880" y2="736" stroke="${F.b.col}" stroke-width="6"/>` + T(760, 718, '✔ 只有藍光穿透！', 20, F.b.txt);
+    s += T(519, 820, '藍色壓克力', 26, F.b.txt);
+    s += `<line x1="180" y1="636" x2="500" y2="636" stroke="${F.r.col}" stroke-width="6"/>` + T(560, 644, '✘ 紅光被吸收', 26, F.abs.txt, 'start');
+    s += `<line x1="180" y1="686" x2="500" y2="686" stroke="${F.g.col}" stroke-width="6"/>` + T(560, 694, '✘ 綠光被吸收', 26, F.abs.txt, 'start');
+    s += `<line x1="180" y1="736" x2="880" y2="736" stroke="${F.b.col}" stroke-width="6"/>` + T(760, 718, '✔ 只有藍光穿透！', 26, F.b.txt);
 
     s += fadeIn(lt, 1.4, card(100, 852, 880, 176, F.b.light, F.b.col, 4, 22) +
-      T(540, 916, '透明物體只讓「同色」的光通過，其他色光全被吸收！', 25, F.b.txt) +
-      T(540, 976, '（就像門口警衛，只放跟自己衣服同色的人進去）', 22, C.ink));
+      T(540, 916, '透明物體只讓「同色」的光通過，其他色光全被吸收！', 32, F.b.txt) +
+      T(540, 976, '（就像門口警衛，只放跟自己衣服同色的人進去）', 28, C.ink));
 
     s += fadeIn(lt, 2.8, card(100, 1050, 880, 180, '#2b2b30', C.ink, 4, 22) +
-      T(540, 1126, '紅、綠、藍三張玻璃紙「疊在一起」看日光燈：', 24, '#fff') +
-      T(540, 1180, '沒有任何色光能通過 → 眼前一片全黑！', 24, '#ec9f9d'));
+      T(540, 1126, '紅、綠、藍三張玻璃紙「疊在一起」看日光燈：', 31, '#fff') +
+      T(540, 1180, '沒有任何色光能通過 → 眼前一片全黑！', 31, '#ec9f9d'));
 
     s += caption(lt, '透明', F.b.col, [
       { at: .6, segs: [['透明物體']] },
@@ -238,8 +238,8 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 52, hd, kind, 24) +
-        T(126, y + 128, desc, 22, C.ink, 'start'));
+        pillL(126, y + 52, hd, kind, 31) +
+        T(126, y + 128, desc, 28, C.ink, 'start'));
     });
     s += caption(lt, '練習', F.r.col, [
       { at: .6, segs: [['紅色看出去']] },
@@ -254,17 +254,17 @@ const SCENES = [
     let s = darkbox(lt, { y: 690, light: step2 ? 'white' : 'none' });
 
     s += fadeIn(lt, 1.2, card(100, 864, 880, 146, '#fff', F.abs.col, 4, 22) +
-      T(126, 920, '• 上蓋洞 15×15 cm、側面觀察孔 3×3 cm、箱內貼白紙、五張色紙', 22, C.ink, 'start') +
-      T(126, 974, '• 檯燈＋玻璃紙做色光，在「暗室」進行實驗', 22, F.abs.txt, 'start'));
+      T(126, 920, '• 上蓋洞 15×15 cm、側面觀察孔 3×3 cm、箱內貼白紙、五張色紙', 28, C.ink, 'start') +
+      T(126, 974, '• 檯燈＋玻璃紙做色光，在「暗室」進行實驗', 28, F.abs.txt, 'start'));
 
     s += fadeIn(lt, 2.4, card(100, 1032, 426, 198, '#2b2b30', C.ink, 4, 22) +
-      pill(313, 1084, '① 不開燈', 'abs', 22) +
-      T(313, 1152, '沒有光反射進眼睛', 22, '#fff') +
-      T(313, 1196, '→ 色紙什麼都看不見！', 22, '#ec9f9d') +
+      pill(313, 1084, '① 不開燈', 'abs', 28) +
+      T(313, 1152, '沒有光反射進眼睛', 28, '#fff') +
+      T(313, 1196, '→ 色紙什麼都看不見！', 28, '#ec9f9d') +
       card(554, 1032, 426, 198, '#fff', F.g.col, 4, 22) +
-      pill(767, 1084, '② 開白燈', 'g', 22) +
-      T(767, 1152, '五張色紙呈現原本顏色', 22, C.ink) +
-      T(767, 1196, '（紅、綠、藍、白、黑）', 22, F.g.txt));
+      pill(767, 1084, '② 開白燈', 'g', 28) +
+      T(767, 1152, '五張色紙呈現原本顏色', 28, C.ink) +
+      T(767, 1196, '（紅、綠、藍、白、黑）', 28, F.g.txt));
 
     s += caption(lt, '實驗', F.abs.col, [
       { at: .6, segs: [['沒有光']] },
@@ -278,7 +278,7 @@ const SCENES = [
     let s = darkbox(lt, { y: 680, cycle: true });
 
     s += card(100, 840, 880, 316, '#fff', C.ink, 4, 22);
-    s += T(200, 882, '色紙', 21, C.ink) + T(400, 882, '紅光下', 21, F.r.txt) + T(620, 882, '綠光下', 21, F.g.txt) + T(840, 882, '藍光下', 21, F.b.txt);
+    s += T(200, 882, '色紙', 27, C.ink) + T(400, 882, '紅光下', 27, F.r.txt) + T(620, 882, '綠光下', 27, F.g.txt) + T(840, 882, '藍光下', 27, F.b.txt);
     const tbl = [
       ['紅紙', ['紅', F.r.col], ['黑', '#2b2b30'], ['黑', '#2b2b30']],
       ['綠紙', ['黑', '#2b2b30'], ['綠', F.g.col], ['黑', '#2b2b30']],
@@ -288,15 +288,15 @@ const SCENES = [
     ];
     tbl.forEach(([nm, r1, g1, b1], i) => {
       const yy = 900 + i * 48;
-      s += T(200, yy + 30, nm, 20, C.ink);
+      s += T(200, yy + 30, nm, 26, C.ink);
       [r1, g1, b1].forEach(([lb, bg], j) => {
         const bx = 330 + j * 220;
-        s += `<rect x="${bx}" y="${yy}" width="140" height="40" rx="10" fill="${bg}"/>` + T(bx + 70, yy + 28, lb, 20, '#fff');
+        s += `<rect x="${bx}" y="${yy}" width="140" height="40" rx="10" fill="${bg}"/>` + T(bx + 70, yy + 28, lb, 26, '#fff');
       });
     });
 
     s += fadeIn(lt, 2.8, card(100, 1168, 880, 64, F.abs.light, F.abs.col, 3, 14) +
-      T(540, 1208, '紅紙只有在「白光或紅光」下才是紅色，在綠光或藍光下都變黑色！', 22, F.abs.txt));
+      T(540, 1208, '紅紙只有在「白光或紅光」下才是紅色，在綠光或藍光下都變黑色！', 28, F.abs.txt));
 
     s += caption(lt, '結果表', F.abs.col, [
       { at: .6, segs: [['紅紙在綠光下']] },
@@ -315,19 +315,19 @@ const SCENES = [
     let s = '';
     top.forEach(([hd, desc, kind, x, at]) => {
       s += fadeIn(lt, at, card(x, 540, 276, 174, F[kind].light, F[kind].col, 4, 20) +
-        pill(x + 138, 594, hd, kind, 20) + T(x + 138, 672, desc, 21, F[kind].txt));
+        pill(x + 138, 594, hd, kind, 26) + T(x + 138, 672, desc, 27, F[kind].txt));
     });
 
     s += fadeIn(lt, 2.0, card(100, 738, 880, 270, '#fff', F.g.col, 4, 22) +
-      pillL(126, 788, '顏色判斷四口訣', 'g', 22) +
-      T(126, 850, '• 白色物體 → 照什麼光就變什麼顏色（全部反射）', 23, C.ink, 'start') +
-      T(126, 902, '• 黑色物體 → 永遠呈現黑色（全部吸收）', 23, F.abs.txt, 'start') +
-      T(126, 954, '• 有色物體：同色光 → 呈現該色 ｜ 不同色光 → 變黑色！', 23, F.g.txt, 'start'));
+      pillL(126, 788, '顏色判斷四口訣', 'g', 28) +
+      T(126, 850, '• 白色物體 → 照什麼光就變什麼顏色（全部反射）', 29, C.ink, 'start') +
+      T(126, 902, '• 黑色物體 → 永遠呈現黑色（全部吸收）', 29, F.abs.txt, 'start') +
+      T(126, 954, '• 有色物體：同色光 → 呈現該色 ｜ 不同色光 → 變黑色！', 29, F.g.txt, 'start'));
 
     s += fadeIn(lt, 3.0, card(100, 1032, 880, 198, F.g.light, F.g.col, 4, 24) +
-      pillL(126, 1084, '開頭謎題揭曉！', 'g', 22) +
-      T(126, 1148, '• 綠光照紅蘋果 → 紅蘋果吸收綠光 → 變黑色！', 23, F.abs.txt, 'start') +
-      T(126, 1196, '• 綠光照綠芭樂 → 只反射滿滿綠光 → 芭樂看起來更鮮綠！', 23, F.g.txt, 'start'));
+      pillL(126, 1084, '開頭謎題揭曉！', 'g', 28) +
+      T(126, 1148, '• 綠光照紅蘋果 → 紅蘋果吸收綠光 → 變黑色！', 29, F.abs.txt, 'start') +
+      T(126, 1196, '• 綠光照綠芭樂 → 只反射滿滿綠光 → 芭樂看起來更鮮綠！', 29, F.g.txt, 'start'));
 
     s += caption(lt, '不透明', F.g.col, [
       { at: .6, segs: [['不透明物體']] },
@@ -348,10 +348,10 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, x, y, at]) => {
       const [l1, l2] = desc.split('\n');
       s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
-        pillL(x + 22, y + 54, hd, kind, 20) +
+        pillL(x + 22, y + 54, hd, kind, 26) +
         card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
-        T(x + 213, y + 184, l1, 20, C.ink) +
-        T(x + 213, y + 236, l2, 20, F[kind].txt));
+        T(x + 213, y + 184, l1, 26, C.ink) +
+        T(x + 213, y + 236, l2, 26, F[kind].txt));
     });
     s += caption(lt, '會考題', F.abs.col, [
       { at: .6, segs: [['先猜顏色']] },
@@ -372,14 +372,14 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 550 + i * 142;
       s += fadeIn(lt, at, card(100, y, 690, 126, '#fff', C.exc, 4, 20) +
-        pillL(122, y + 63, hd, 'exc', 21) +
-        T(260, y + 71, desc, 21, C.ink, 'start'));
+        pillL(122, y + 63, hd, 'exc', 27) +
+        T(260, y + 71, desc, 27, C.ink, 'start'));
     });
     s += prismAcc(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
 
     s += fadeIn(lt, 3.6, card(100, 1126, 880, 104, F.b.light, F.b.col, 4, 20) +
-      T(540, 1188, '舞臺聚光燈用玻璃紙做出色光：藍光營造夜晚悲傷、紅光營造危險！', 22, F.b.txt));
+      T(540, 1188, '舞臺聚光燈用玻璃紙做出色光：藍光營造夜晚悲傷、紅光營造危險！', 28, F.b.txt));
 
     s += caption(lt, '陷阱', C.exc, [
       { at: .6, segs: [['紅紙在綠光下']] },
@@ -400,8 +400,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 164, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 44, hd, kind, 22) +
-        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 100 + j * 40 : 118), d, 21, C.ink, 'start')).join(''));
+        pillL(x + 20, y + 44, hd, kind, 28) +
+        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 100 + j * 40 : 118), d, 27, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, prismAcc(0, -Math.max(0, Math.sin(lt * 7)) * 8, .28, 'proud', lt), 900, 650);
     s += caption(lt, '總整理', C.ok, [

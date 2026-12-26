@@ -173,19 +173,19 @@ const SCENES = [
   { dur: 9, ch: null, f: lt => {   // 2 水域分類
     const act = lt < 1.7 ? 'fresh' : lt < 2.9 ? 'est' : lt < 4.1 ? 'sea' : 'all';
     let s = saltStrip(act) + section(lt, { act: 'all', labels: true });
-    s += fadeIn(lt, 4.4, T(540, 1200, '依鹽度由低到高：淡水 → 河口 → 海洋', 30));
+    s += fadeIn(lt, 4.4, T(540, 1200, '依鹽度由低到高：淡水 → 河口 → 海洋', 36));
     s += caption(lt, '水域生態系', SEA, [{ at: 1.5, segs: [['依'], seg('sea', '鹽度'), ['由低到高']] }, { at: 3.0, segs: [['分成三種']] }]);
     return s;
   } },
   { dur: 9, ch: '淡水', f: lt => {   // 3 湖泊與池塘
     let s = saltStrip('fresh');
-    s += fadeIn(lt, .2, pill(340, 645, '靜止水域（湖泊、池塘）', 'fresh', 26) + pill(740, 645, '流動水域（河川、溪流）', 'grey', 26));
+    s += fadeIn(lt, .2, pill(340, 645, '靜止水域（湖泊、池塘）', 'fresh', 33) + pill(740, 645, '流動水域（河川、溪流）', 'grey', 33));
     s += fadeIn(lt, .6, card(110, 695, 860, 440, F.fresh.light, FRESH, 4) +
       `<ellipse cx="260" cy="860" rx="40" ry="20" fill="#4f9a4a" ${SW}/><circle cx="260" cy="835" r="14" fill="#ffd34d" ${SW}/>` +
-      T(260, 920, '臺灣萍蓬草', 26, F.fresh.txt) + T(260, 956, '（特有種・花金黃）', 20, C.ink) +
-      T(540, 745, '上層透光區：藻類（小綠點）＋ 淺處水生植物', 26, F.sun.txt) +
-      [['豆娘', 480], ['螺・蝦・蟹', 620], ['吳郭魚', 760], ['草魚', 880]].map(([nm, x], i) => fadeIn(lt, 1.4 + i * .5, G(x, 900, 1.2, fish()) + T(x, 956, nm, 24))).join('') +
-      T(740, 1020, '草魚吃水草', 24, C.mute));
+      T(260, 920, '臺灣萍蓬草', 33, F.fresh.txt) + T(260, 956, '（特有種・花金黃）', 26, C.ink) +
+      T(540, 745, '上層透光區：藻類（小綠點）＋ 淺處水生植物', 33, F.sun.txt) +
+      [['豆娘', 480], ['螺・蝦・蟹', 620], ['吳郭魚', 760], ['草魚', 880]].map(([nm, x], i) => fadeIn(lt, 1.4 + i * .5, G(x, 900, 1.2, fish()) + T(x, 956, nm, 31))).join('') +
+      T(740, 1020, '草魚吃水草', 31, C.mute));
     s += caption(lt, '湖泊與池塘', FRESH, [{ at: 1.0, segs: [seg('fresh', '靜止'), ['的淡水']] }, { at: 2.4, segs: [['淺處長水生植物']] }]);
     return s;
   } },
@@ -193,18 +193,18 @@ const SCENES = [
     let s = saltStrip('fresh');
     s += fadeIn(lt, .3, card(110, 625, 380, 340, F.fresh.light, FRESH, 4) +
       `<path d="M150 675 Q260 720 280 790 T450 925" fill="none" stroke="${FRESH}" stroke-width="22" stroke-linecap="round"/>` +
-      pill(200, 680, '上游', 'fresh', 24) + pill(410, 910, '下游', 'sea', 24));
+      pill(200, 680, '上游', 'fresh', 31) + pill(410, 910, '下游', 'sea', 31));
     // 四列對照表
     const T4 = [['氧氣', '高', '低'], ['水量', '小', '大'], ['流速', '快', '慢'], ['汙染', '低', '高']];
-    s += fadeIn(lt, .8, `<rect x="520" y="625" width="450" height="54" rx="12" fill="#efe7da" stroke="${C.ink}" stroke-width="3"/>` + T(735, 662, '上游', 26, F.fresh.txt) + T(890, 662, '下游', 26, F.sea.txt));
+    s += fadeIn(lt, .8, `<rect x="520" y="625" width="450" height="54" rx="12" fill="#efe7da" stroke="${C.ink}" stroke-width="3"/>` + T(735, 662, '上游', 33, F.fresh.txt) + T(890, 662, '下游', 33, F.sea.txt));
     T4.forEach(([hd, u, d], i) => {
       const y = 679 + i * 71;
       s += fadeIn(lt, 1.0 + i * .6, `<rect x="520" y="${y}" width="450" height="71" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/>` +
-        T(590, y + 45, hd, 24, C.mute) + T(735, y + 45, u, 28, F.fresh.txt) + T(890, y + 45, d, 26, C.ink));
+        T(590, y + 45, hd, 31, C.mute) + T(735, y + 45, u, 36, F.fresh.txt) + T(890, y + 45, d, 33, C.ink));
     });
     s += fadeIn(lt, 3.8, card(110, 995, 860, 210) +
-      T(140, 1056, '生產者：藻類、水生植物、岸邊蘚苔蕨類、兩岸植物', 26, C.ink, 'start') +
-      T(140, 1116, '消費者：翠鳥（魚狗，俯衝抓魚）、粗首鱲（溪哥，特有種）', 26, F.fresh.txt, 'start') +
+      T(140, 1056, '生產者：藻類、水生植物、岸邊蘚苔蕨類、兩岸植物', 33, C.ink, 'start') +
+      T(140, 1116, '消費者：翠鳥（魚狗，俯衝抓魚）、粗首鱲（溪哥，特有種）', 32, F.fresh.txt, 'start') +
       T(140, 1168, '溪流食物鏈由岸邊植物與水中藻類共同支撐', 22, C.mute, 'start', 700));
     s += caption(lt, '溪流', FRESH, [{ at: 1.0, segs: [['上游'], seg('fresh', '氧氣多')] }, { at: 2.2, segs: [['流速快、汙染低']] }]);
     return s;
@@ -214,86 +214,86 @@ const SCENES = [
     let s = saltStrip('est');
     s += fadeIn(lt, .3, card(110, 630, 860, 320, F.est.light, EST, 4) +
       `<rect x="110" y="${tideY}" width="430" height="${950 - tideY}" fill="${F.fresh.light}" opacity=".85"/><rect x="540" y="${tideY}" width="430" height="${950 - tideY}" fill="${F.sea.light}" opacity=".85"/>` +
-      G(540, 775, 1.6, mangrove) + T(300, 710, '河海交界・淡鹹水混合', 28, F.est.txt) +
-      T(760, 710, '養分多（易沉積汙染物）', 24, C.ink) + pill(540, 910, '水位和鹽度變化很大！', 'est', 26));
-    s += fadeIn(lt, 2.4, card(110, 985, 410, 210) + G(205, 1090, 1.5, clam) + T(265, 1070, '文蛤', 30, F.est.txt, 'start') + T(265, 1120, '鹽分太多時緊閉外殼', 22, C.ink, 'start', 800));
-    s += fadeIn(lt, 3.6, card(560, 985, 410, 210) + G(655, 1090, 1.4, fish(EST)) + T(715, 1070, '彈塗魚', 30, F.est.txt, 'start') + T(715, 1120, '皮膚＋鰓室的水呼吸', 22, C.ink, 'start', 800));
+      G(540, 775, 1.6, mangrove) + T(300, 710, '河海交界・淡鹹水混合', 36, F.est.txt) +
+      T(760, 710, '養分多（易沉積汙染物）', 31, C.ink) + pill(540, 910, '水位和鹽度變化很大！', 'est', 33));
+    s += fadeIn(lt, 2.4, card(110, 985, 410, 210) + G(205, 1090, 1.5, clam) + T(265, 1070, '文蛤', 36, F.est.txt, 'start') + T(265, 1120, '鹽分太多時緊閉外殼', 28, C.ink, 'start', 800));
+    s += fadeIn(lt, 3.6, card(560, 985, 410, 210) + G(655, 1090, 1.4, fish(EST)) + T(715, 1070, '彈塗魚', 36, F.est.txt, 'start') + T(715, 1120, '皮膚＋鰓室的水呼吸', 28, C.ink, 'start', 800));
     s += caption(lt, '河口', EST, [{ at: 1.4, segs: [['鹽度'], seg('est', '變化大')] }, { at: 2.6, segs: [['養分多']] }]);
     return s;
   } },
   { dur: 9, ch: '河口', f: lt => {   // 6 水筆仔
     let s = saltStrip('est');
     s += fadeIn(lt, .3, card(110, 635, 580, 490, F.est.light, EST, 4) + G(340, 880, 3.2, mangrove));
-    s += fadeIn(lt, 1.2, pill(545, 760, '胎生苗', 'est', 28) + T(545, 810, '像筆掛在樹上', 22) + T(545, 842, '幫幼苗適應高鹽分', 20, C.mute));
-    s += fadeIn(lt, 2.4, pill(545, 960, '支持根', 'est', 28) + T(545, 1010, '固著在鬆軟泥土', 22) + T(545, 1042, '防風定沙・保護海岸', 20, C.mute));
-    s += fadeIn(lt, 3.6, card(720, 635, 250, 490) + T(845, 710, '蘆葦', 30, F.est.txt) +
+    s += fadeIn(lt, 1.2, pill(545, 760, '胎生苗', 'est', 36) + T(545, 810, '像筆掛在樹上', 28) + T(545, 842, '幫幼苗適應高鹽分', 26, C.mute));
+    s += fadeIn(lt, 2.4, pill(545, 960, '支持根', 'est', 36) + T(545, 1010, '固著在鬆軟泥土', 28) + T(545, 1042, '防風定沙・保護海岸', 26, C.mute));
+    s += fadeIn(lt, 3.6, card(720, 635, 250, 490) + T(845, 710, '蘆葦', 36, F.est.txt) +
       `<path d="M845 960 V770 M820 960 L805 790 M870 960 L885 790" stroke="${EST}" stroke-width="6" stroke-linecap="round"/>` +
-      T(845, 1030, '河口常見的', 22) + T(845, 1066, '耐鹽草本植物', 22));
-    s += fadeIn(lt, 4.6, pill(540, 1180, '生產者＝蘆葦、紅樹林', 'est', 26));
+      T(845, 1030, '河口常見的', 28) + T(845, 1066, '耐鹽草本植物', 28));
+    s += fadeIn(lt, 4.6, pill(540, 1180, '生產者＝蘆葦、紅樹林', 'est', 33));
     s += caption(lt, '水筆仔', EST, [{ at: 1.2, segs: [seg('est', '胎生苗'), ['＋'], seg('est', '支持根')] }, { at: 2.8, segs: [['適應河口']] }]);
     return s;
   } },
   { dur: 9, ch: '河口', f: lt => {   // 7 河口消費者
     let s = saltStrip('est');
-    s += fadeIn(lt, .3, card(110, 635, 860, 120, '#e2f2fa', FRESH, 3.5) + G(260, 695, 1.3, egret) + G(360, 695, 1.2, egret) + T(440, 704, '小白鷺、赤足鷸飛來吃蝦蟹貝類', 28, C.ink, 'start'));
+    s += fadeIn(lt, .3, card(110, 635, 860, 120, '#e2f2fa', FRESH, 3.5) + G(260, 695, 1.3, egret) + G(360, 695, 1.2, egret) + T(440, 704, '小白鷺、赤足鷸飛來吃蝦蟹貝類', 36, C.ink, 'start'));
     s += fadeIn(lt, 1.6, card(110, 780, 860, 240, F.est.light, EST, 4) +
       G(210, 870, 1.5, crab) + G(350, 870, 1.4, clam) + G(490, 870, 1.3, fish(EST)) +
-      T(580, 855, '沙蠶、蝦、招潮蟹、貝類、魚', 26, F.est.txt, 'start') +
-      T(580, 910, `不直接啃食生產者，吃遺體和${ts('碎屑', F.est.txt)}`, 24, C.ink, 'start'));
+      T(580, 855, '沙蠶、蝦、招潮蟹、貝類、魚', 33, F.est.txt, 'start') +
+      T(580, 910, `不直接啃食生產者，吃遺體和${ts('碎屑', F.est.txt)}`, 27, C.ink, 'start'));
     s += fadeIn(lt, 3.8, card(110, 1055, 860, 140, C.excL, C.exc, 4) +
-      T(540, 1114, '水筆仔是唯一的生產者，被砍光', 28, C.exc) +
-      T(540, 1162, `→ ${ts('所有生物', C.exc)}都有危機`, 26, C.ink));
+      T(540, 1114, '水筆仔是唯一的生產者，被砍光', 36, C.exc) +
+      T(540, 1162, `→ ${ts('所有生物', C.exc)}都有危機`, 33, C.ink));
     s += caption(lt, '河口的消費者', EST, [{ at: 1.6, segs: [['蝦蟹吃'], seg('est', '碎屑')] }, { at: 3.0, segs: [['水鳥來吃蝦蟹']] }]);
     return s;
   } },
   { dur: 9, ch: '海洋', f: lt => {   // 8 海洋分三區
     let s = saltStrip('sea') + section(lt, { oceanOnly: true, labels: false });
-    s += fadeIn(lt, 1.0, pill(510, 680, '潮間帶', 'sea', 22) + T(510, 722, '滿潮乾潮間', 18, C.ink));
-    s += fadeIn(lt, 2.0, pill(655, 680, '淺海區', 'sea', 22) + T(655, 722, '＜ 200 公尺', 18, C.ink));
-    s += fadeIn(lt, 3.0, pill(860, 680, '大洋區', 'sea', 22) + T(860, 722, '＞ 200 公尺', 18, C.ink));
-    s += fadeIn(lt, 4.2, T(540, 1195, '以水深 200 公尺（大陸棚邊緣）為界，分淺海和大洋', 28));
+    s += fadeIn(lt, 1.0, pill(510, 680, '潮間帶', 'sea', 28) + T(510, 722, '滿潮乾潮間', 24, C.ink));
+    s += fadeIn(lt, 2.0, pill(655, 680, '淺海區', 'sea', 28) + T(655, 722, '＜ 200 公尺', 24, C.ink));
+    s += fadeIn(lt, 3.0, pill(860, 680, '大洋區', 'sea', 28) + T(860, 722, '＞ 200 公尺', 24, C.ink));
+    s += fadeIn(lt, 4.2, T(540, 1195, '以水深 200 公尺（大陸棚邊緣）為界，分淺海和大洋', 36));
     s += caption(lt, '海洋分三區', SEA, [{ at: 2.0, segs: [['以水深'], seg('sea', '200公尺')] }, { at: 3.0, segs: [['分淺海和大洋']] }]);
     return s;
   } },
   { dur: 10, ch: '海洋', f: lt => {   // 9 潮間帶、淺海區
     let s = saltStrip('sea');
-    s += fadeIn(lt, .3, card(110, 635, 410, 540, F.sea.light, SEA, 4) + G(175, 695, .9, sun) + pill(330, 695, '潮間帶（礁岩）', 'sea', 26) +
-      T(315, 775, '陽光充足・受潮汐海浪影響', 24, C.ink) +
-      G(215, 890, 1.4, crab) + T(215, 955, '方蟹・藤壺', 24) +
-      G(405, 890, 1.4, clam) + T(405, 955, '紫菜・螺貝', 24));
-    s += fadeIn(lt, 2.2, card(560, 635, 410, 540, '#e2f2fa', SEA, 4) + G(625, 695, .9, sun) + pill(780, 695, '淺海區（＜200m）', 'sea', 26) +
-      T(765, 775, '陽光照到海底・生物最豐富！', 24, F.sun.txt) +
-      G(665, 890, 1.5, turtle) + T(665, 955, '海龜・海豚', 24) +
-      G(855, 890, 1.5, fish(SEA)) + T(855, 955, '昆布・龍王鯛', 24) +
-      T(765, 1080, '昆布（大型藻類）可長 10 公尺以上', 20, C.ink, 'middle', 800));
+    s += fadeIn(lt, .3, card(110, 635, 410, 540, F.sea.light, SEA, 4) + G(175, 695, .9, sun) + pill(330, 695, '潮間帶（礁岩）', 'sea', 33) +
+      T(315, 775, '陽光充足・受潮汐海浪影響', 31, C.ink) +
+      G(215, 890, 1.4, crab) + T(215, 955, '方蟹・藤壺', 31) +
+      G(405, 890, 1.4, clam) + T(405, 955, '紫菜・螺貝', 31));
+    s += fadeIn(lt, 2.2, card(560, 635, 410, 540, '#e2f2fa', SEA, 4) + G(625, 695, .9, sun) + pill(780, 695, '淺海區（＜200m）', 'sea', 33) +
+      T(765, 775, '陽光照到海底・生物最豐富！', 31, F.sun.txt) +
+      G(665, 890, 1.5, turtle) + T(665, 955, '海龜・海豚', 31) +
+      G(855, 890, 1.5, fish(SEA)) + T(855, 955, '昆布・龍王鯛', 31) +
+      T(765, 1080, '昆布（大型藻類）可長 10 公尺以上', 26, C.ink, 'middle', 800));
     s += caption(lt, '潮間帶、淺海區', SEA, [{ at: 1.2, segs: [['陽光照到底']] }, { at: 2.6, segs: [seg('sea', '淺海區'), ['生物多']] }]);
     return s;
   } },
   { dur: 10, ch: '海洋', f: lt => {   // 10 大洋區
     let s = saltStrip('sea');
-    s += fadeIn(lt, .3, card(110, 630, 860, 230, F.sun.light, SUN, 4) + pillL(135, 672, '透光區（上層）', 'sun', 24) +
+    s += fadeIn(lt, .3, card(110, 630, 860, 230, F.sun.light, SUN, 4) + pillL(135, 672, '透光區（上層）', 'sun', 31) +
       G(230, 775, 1.4, whale) + T(330, 755, '矽藻、單胞藻＝水域最基層的生產者', 26, '#226b42', 'start') +
-      T(330, 805, '→ 浮游動物、魚類、大翅鯨（吃磷蝦魚群）', 24, C.ink, 'start', 800));
-    s += fadeIn(lt, 2.4, card(110, 880, 860, 250, '#22538a', SEA, 4) + pillL(135, 922, '無光區（深海）', 'sea', 24) +
-      T(355, 932, '光越來越弱 → 藻類變少、物種變少', 25, '#fff', 'start') +
-      G(230, 1045, 1.4, crab) + T(320, 1045, '大王具足蟲＝深海清除者（吃沉落遺體）', 26, '#d6e4f4', 'start'));
-    s += fadeIn(lt, 4.4, pill(540, 1185, '海洋主要生產者是「藻類」', 'sun', 28));
+      T(330, 805, '→ 浮游動物、魚類、大翅鯨（吃磷蝦魚群）', 31, C.ink, 'start', 800));
+    s += fadeIn(lt, 2.4, card(110, 880, 860, 250, '#22538a', SEA, 4) + pillL(135, 922, '無光區（深海）', 'sea', 31) +
+      T(355, 932, '光越來越弱 → 藻類變少、物種變少', 27, '#fff', 'start') +
+      G(230, 1045, 1.4, crab) + T(320, 1045, '大王具足蟲＝深海清除者（吃沉落遺體）', 33, '#d6e4f4', 'start'));
+    s += fadeIn(lt, 4.4, pill(540, 1185, '海洋主要生產者是「藻類」', 'sun', 36));
     s += caption(lt, '大洋區', SEA, [{ at: 2.4, segs: [['越深越暗']] }, { at: 3.4, segs: [['物種'], seg('sea', '越少')] }]);
     return s;
   } },
   { dur: 10, ch: ['練習', '陷阱'], f: lt => {   // 11 練習與陷阱
     let s = saltStrip('all');
-    s += fadeIn(lt, .2, card(110, 625, 860, 270, '#fff', PUR, 4) + pillL(136, 662, '練習', 'neutral', 24) +
-      T(250, 672, '人工魚礁要放在哪裡？', 30, C.ink, 'start'));
+    s += fadeIn(lt, .2, card(110, 625, 860, 270, '#fff', PUR, 4) + pillL(136, 662, '練習', 'neutral', 31) +
+      T(250, 672, '人工魚礁要放在哪裡？', 36, C.ink, 'start'));
     [['溪流', false], ['河口', false], ['淺海區', true], ['大洋區', false]].forEach(([nm, ok], i) => {
       const x = 220 + i * 213, at = .8 + i * .35;
-      s += fadeIn(lt, at, pill(x, 760, nm, ok && lt >= 2.6 ? 'sea' : 'grey', 26)) + (lt >= 2.6 ? (ok ? check(x, 825, .85) : cross(x, 825, .7)) : '');
+      s += fadeIn(lt, at, pill(x, 760, nm, ok && lt >= 2.6 ? 'sea' : 'grey', 33)) + (lt >= 2.6 ? (ok ? check(x, 825, .85) : cross(x, 825, .7)) : '');
     });
-    s += fadeIn(lt, 2.8, T(540, 875, '藻類、珊瑚需要陽光 → 放在淺海區！', 26, F.sea.txt));
-    s += fadeIn(lt, 4.0, card(110, 920, 860, 140, '#fff', C.exc, 4) + pillL(136, 956, '陷阱一', 'exc', 22) +
-      T(270, 998, `河口的蝦蟹${ts('不直接吃植物', C.exc)}，而是吃遺體和碎屑`, 28, C.ink, 'start'));
-    s += fadeIn(lt, 5.4, card(110, 1080, 860, 140, '#fff', C.exc, 4) + pillL(136, 1116, '陷阱二', 'exc', 22) +
-      T(270, 1158, `水域是看${ts('鹽度', C.exc)}分類，不是看水深（水深分海洋三區）`, 26, C.ink, 'start'));
+    s += fadeIn(lt, 2.8, T(540, 875, '藻類、珊瑚需要陽光 → 放在淺海區！', 33, F.sea.txt));
+    s += fadeIn(lt, 4.0, card(110, 920, 860, 140, '#fff', C.exc, 4) + pillL(136, 956, '陷阱一', 'exc', 28) +
+      T(270, 998, `河口的蝦蟹${ts('不直接吃植物', C.exc)}，而是吃遺體和碎屑`, 36, C.ink, 'start'));
+    s += fadeIn(lt, 5.4, card(110, 1080, 860, 140, '#fff', C.exc, 4) + pillL(136, 1116, '陷阱二', 'exc', 28) +
+      T(270, 1158, `水域是看${ts('鹽度', C.exc)}分類，不是看水深（水深分海洋三區）`, 31, C.ink, 'start'));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 925, y: 690, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '練習與陷阱', C.exc, [{ at: 2.6, segs: [['人工魚礁放'], seg('sea', '淺海')] }, { at: 5.4, segs: [['水域看'], ['鹽度', C.exc, C.excL], ['分類']] }]);
@@ -310,7 +310,7 @@ const SCENES = [
       ['大翅鯨', 850, 835, whale],
     ];
     R6.forEach(([nm, x, y, ic], i) => {
-      s += fadeIn(lt, .4 + i * .2, G(x, y, .85, ic) + T(x, y + 48, nm, 20, i >= 2 ? '#fff' : C.ink));
+      s += fadeIn(lt, .4 + i * .2, G(x, y, .85, ic) + T(x, y + 48, nm, 26, i >= 2 ? '#fff' : C.ink));
     });
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });

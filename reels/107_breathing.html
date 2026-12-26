@@ -306,20 +306,20 @@ const SCENES = [
   // P2 呼吸作用 vs 呼吸運動 (9s)
   { dur: 9, ch: '呼吸作用', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 120, F.co2.light, F.co2.col, 4, 22) +
-      T(460, 710, `養分 ＋ ${ts('氧氣', F.o2.txt)} → ${ts('二氧化碳', F.co2.txt)} ＋ 水 ＋ ${ts('能量', F.exh.txt)}`, 27, C.ink) +
+      T(460, 710, `養分 ＋ ${ts('氧氣', F.o2.txt)} → ${ts('二氧化碳', F.co2.txt)} ＋ 水 ＋ ${ts('能量', F.exh.txt)}`, 35, C.ink) +
       `<g transform="translate(865,700)"><ellipse rx="52" ry="26" fill="#f2b483" stroke="${C.ink}" stroke-width="3.5"/><path d="M-34 0 q12 -14 22 0 t22 0 t22 0" fill="none" stroke="${C.ink}" stroke-width="3"/><text y="48" text-anchor="middle" font-size="20" font-weight="800" fill="${F.exh.txt}" font-family="${FONT}">粒線體</text></g>`);
     s += fadeIn(lt, 1.3, card(110, 780, 418, 180, F.inh.light, F.inh.col, 3.5, 20) +
-      pillL(134, 828, '呼吸運動', 'inh', 22) +
-      T(319, 905, '吸氣和呼氣的動作', 23, C.ink));
+      pillL(134, 828, '呼吸運動', 'inh', 28) +
+      T(319, 905, '吸氣和呼氣的動作', 29, C.ink));
     s += fadeIn(lt, 1.7, card(552, 780, 418, 180, F.co2.light, F.co2.col, 3.5, 20) +
-      pillL(576, 828, '呼吸作用', 'co2', 22) +
-      T(761, 905, '細胞產生能量的化學反應', 23, C.ink));
+      pillL(576, 828, '呼吸作用', 'co2', 28) +
+      T(761, 905, '細胞產生能量的化學反應', 29, C.ink));
     s += fadeIn(lt, 2.5, card(110, 980, 860, 255, '#fff', C.ink, 4, 22) +
-      T(250, 1036, '比較項目', 22, C.ink) + T(520, 1036, '功能', 22, C.ink) + T(800, 1036, '主要場所', 22, C.ink) +
+      T(250, 1036, '比較項目', 28, C.ink) + T(520, 1036, '功能', 28, C.ink) + T(800, 1036, '主要場所', 28, C.ink) +
       `<line x1="110" y1="1058" x2="970" y2="1058" stroke="#eee" stroke-width="2"/>` +
-      T(250, 1112, '呼吸作用', 23, F.co2.txt) + T(520, 1112, '提供能量', 23, F.co2.txt) + T(800, 1112, '粒線體', 23, C.ink) +
+      T(250, 1112, '呼吸作用', 29, F.co2.txt) + T(520, 1112, '提供能量', 29, F.co2.txt) + T(800, 1112, '粒線體', 29, C.ink) +
       `<line x1="110" y1="1142" x2="970" y2="1142" stroke="#eee" stroke-width="2"/>` +
-      T(250, 1196, '光合作用', 23, C.ok) + T(520, 1196, '提供養分', 23, C.ok) + T(800, 1196, '葉綠體', 23, C.ink));
+      T(250, 1196, '光合作用', 29, C.ok) + T(520, 1196, '提供養分', 29, C.ok) + T(800, 1196, '葉綠體', 29, C.ink));
     s += caption(lt, '呼吸作用', F.co2.col, [
       { at: .8, segs: [['呼吸作用']] },
       { at: 2.0, segs: [['產生'], seg('co2', '能量', 2.0)] },
@@ -341,15 +341,15 @@ const SCENES = [
     items.forEach(([who, org, kk, x, y], i) => {
       s += fadeIn(lt, .3 + i * .25, card(x, y, 270, 120, '#fff', PILL[kk].s, 3.5, 18) +
         organism(i, x + 42, y + 62) +
-        T(x + 160, y + 46, who, 20, C.ink) + T(x + 160, y + 92, org, 22, PILL[kk].t));
+        T(x + 160, y + 46, who, 26, C.ink) + T(x + 160, y + 92, org, 28, PILL[kk].t));
     });
     s += fadeIn(lt, 2.0, card(110, 910, 860, 90, F.inh.light, F.inh.col, 3.5, 18) +
-      T(540, 964, `共同點：表面${ts('溼潤', F.inh.txt)}、${ts('面積大', F.inh.txt)}、有大量血液流過`, 23, C.ink));
+      T(540, 964, `共同點：表面${ts('溼潤', F.inh.txt)}、${ts('面積大', F.inh.txt)}、有大量血液流過`, 29, C.ink));
     s += fadeIn(lt, 2.8, card(110, 1020, 860, 215, C.okL, C.ok, 4, 22) +
       // 蘆筍小圖（上綠下白）
       `<rect x="155" y="1055" width="26" height="72" rx="10" fill="#5aa454" stroke="${C.ink}" stroke-width="3"/><rect x="155" y="1125" width="26" height="72" rx="10" fill="#f8f6ee" stroke="${C.ink}" stroke-width="3"/>` +
       T(225, 1098, '上段綠（照光，有葉綠體）→ 放 O₂ ＋ CO₂', 22, C.ok, 'start') +
-      T(225, 1172, `下段白 → 只放 ${ts('CO₂', F.co2.txt)}`, 22, F.co2.txt, 'start'));
+      T(225, 1172, `下段白 → 只放 ${ts('CO₂', F.co2.txt)}`, 28, F.co2.txt, 'start'));
     s += caption(lt, '交換構造', F.inh.col, [
       { at: .8, segs: [['交換構造都']] },
       { at: 2.0, segs: [seg('inh', '溼潤、面積大', 2.0)] },
@@ -362,7 +362,7 @@ const SCENES = [
     let s = chest(lt, { tract: true, y: 650, h: 400 });
     s += fadeIn(lt, 2.5, chest(lt, { alveoli: true, y: 1070, h: 110 }));
     s += fadeIn(lt, 3.5, card(110, 1190, 860, 48, '#fff', C.exc, 3, 14) +
-      T(540, 1222, `小於 ${ts('10 微米', C.exc)}的懸浮微粒濾不掉 → 直接進到支氣管或肺`, 21, C.ink));
+      T(540, 1222, `小於 ${ts('10 微米', C.exc)}的懸浮微粒濾不掉 → 直接進到支氣管或肺`, 27, C.ink));
     s += caption(lt, '呼吸系統', F.o2.col, [
       { at: .8, segs: [['肺由許多']] },
       { at: 2.0, segs: [seg('o2', '肺泡', 2.0), ['組成']] },
@@ -385,12 +385,12 @@ const SCENES = [
         ${i >= 3 ? `<rect x="-20" y="88" width="40" height="22" rx="6" fill="#ffd24c" stroke="${C.ink}" stroke-width="4"/>` : ''}
       </g>`;
       s += fadeIn(lt, .3 + i * .35, card(x, 640, 200, 220, '#fff', F.inh.col, 3.5, 18) +
-        T(x + 100, 684, l1, 20, F.inh.txt) + (l2 ? T(x + 100, 714, l2, 20, C.ink) : '') + ic);
+        T(x + 100, 684, l1, 26, F.inh.txt) + (l2 ? T(x + 100, 714, l2, 26, C.ink) : '') + ic);
     });
     const isPull = Math.floor(lt / 2.5) % 2 === 1;
     s += bottle(lt, { pull: isPull, map: true, y: 880, h: 270 });
     s += fadeIn(lt, 2.5, card(110, 1164, 860, 72, F.exh.light, F.exh.col, 3.5, 16) +
-      T(540, 1208, `模型沒有氣管、支氣管、${ts('肋骨', C.exc)}`, 22, F.exh.txt));
+      T(540, 1208, `模型沒有氣管、支氣管、${ts('肋骨', C.exc)}`, 28, F.exh.txt));
     s += caption(lt, '呼吸模型', F.inh.col, [
       { at: .8, segs: [['氣球膜往下拉']] },
       { at: 2.0, segs: [['就是'], seg('inh', '吸氣', 2.0)] },
@@ -402,8 +402,8 @@ const SCENES = [
   { dur: 10, ch: '呼吸運動', f(lt) {
     let s = chest(lt, { phase: 'in', label: true, cy: 855, w: 480, h: 410, sc: 1.1 });
     s += fadeIn(lt, 1.8, card(110, 1080, 860, 155, F.inh.light, F.inh.col, 4, 22) +
-      T(540, 1136, `胸腔＝肋骨＋橫膈圍成的密閉空間 ｜ ${ts('肺沒有肌肉', C.exc)}，不能自己收縮舒張`, 21, C.ink) +
-      T(540, 1192, `吸氣：肋骨${ts('上舉', F.inh.txt)}、橫膈${ts('下降', F.inh.txt)} → 胸腔${ts('變大', F.inh.txt)} → 肺變大 → 空氣流入`, 22, C.ink));
+      T(540, 1136, `胸腔＝肋骨＋橫膈圍成的密閉空間 ｜ ${ts('肺沒有肌肉', C.exc)}，不能自己收縮舒張`, 27, C.ink) +
+      T(540, 1192, `吸氣：肋骨${ts('上舉', F.inh.txt)}、橫膈${ts('下降', F.inh.txt)} → 胸腔${ts('變大', F.inh.txt)} → 肺變大 → 空氣流入`, 28, C.ink));
     s += caption(lt, '吸氣', F.inh.col, [
       { at: .8, segs: [['肋骨上舉']] },
       { at: 2.0, segs: [['橫膈'], seg('inh', '下降', 2.0)] },
@@ -422,12 +422,12 @@ const SCENES = [
       ['空氣', '流入', '排出'],
     ];
     s += fadeIn(lt, 1.4, card(110, 976, 860, 204, '#fff', C.ink, 4, 20) +
-      T(240, 1012, '項目', 20, C.ink) + T(520, 1012, '吸氣', 21, F.inh.txt) + T(790, 1012, '呼氣', 21, F.exh.txt));
+      T(240, 1012, '項目', 26, C.ink) + T(520, 1012, '吸氣', 27, F.inh.txt) + T(790, 1012, '呼氣', 27, F.exh.txt));
     rows.forEach(([nm, a, b], i) => {
       const y = 1044 + i * 31;
-      s += fadeIn(lt, 1.5 + i * .2, T(240, y, nm, 20, C.ink) + T(520, y, a, 20, F.inh.txt) + T(790, y, b, 20, F.exh.txt));
+      s += fadeIn(lt, 1.5 + i * .2, T(240, y, nm, 26, C.ink) + T(520, y, a, 26, F.inh.txt) + T(790, y, b, 26, F.exh.txt));
     });
-    s += fadeIn(lt, 2.8, T(540, 1222, `氣體從肺泡往氣管走＝呼氣 → ${ts('橫膈上升', F.exh.txt)}`, 22, C.ink));
+    s += fadeIn(lt, 2.8, T(540, 1222, `氣體從肺泡往氣管走＝呼氣 → ${ts('橫膈上升', F.exh.txt)}`, 28, C.ink));
     s += caption(lt, '呼氣', F.exh.col, [
       { at: .8, segs: [['呼氣時']] },
       { at: 2.0, segs: [['橫膈'], seg('exh', '上升', 2.0)] },
@@ -438,17 +438,17 @@ const SCENES = [
   // P8 呼吸頻率 (10s)
   { dur: 10, ch: '呼吸運動', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 180, F.co2.light, F.co2.col, 4, 22) +
-      T(540, 710, `平靜時每分鐘 ${ts('15～18 次', F.co2.txt)}`, 24, C.ink) +
-      T(540, 770, `激烈運動 → 血液中${ts('二氧化碳', F.co2.txt)}增加 → 刺激${ts('腦幹', F.co2.txt)}呼吸中樞 → 呼吸${ts('變快', F.co2.txt)}`, 22, C.ink));
+      T(540, 710, `平靜時每分鐘 ${ts('15～18 次', F.co2.txt)}`, 31, C.ink) +
+      T(540, 770, `激烈運動 → 血液中${ts('二氧化碳', F.co2.txt)}增加 → 刺激${ts('腦幹', F.co2.txt)}呼吸中樞 → 呼吸${ts('變快', F.co2.txt)}`, 28, C.ink));
     s += fadeIn(lt, 1.6, card(110, 840, 860, 120, '#fff', F.o2.col, 3.5, 20) +
-      pillL(136, 900, '馬拉松', 'o2', 22) +
-      T(540, 888, '呼吸 15 → 45 次 ／ 分', 23, F.o2.txt) +
-      T(540, 932, '心跳 80 → 160 次 ／ 分', 23, C.ink));
-    s += fadeIn(lt, 2.4, T(540, 998, '戴口罩又唱又跳 → CO₂ 增加 → 呼吸急促', 21, F.inh.txt));
+      pillL(136, 900, '馬拉松', 'o2', 28) +
+      T(540, 888, '呼吸 15 → 45 次 ／ 分', 29, F.o2.txt) +
+      T(540, 932, '心跳 80 → 160 次 ／ 分', 29, C.ink));
+    s += fadeIn(lt, 2.4, T(540, 998, '戴口罩又唱又跳 → CO₂ 增加 → 呼吸急促', 27, F.inh.txt));
     s += fadeIn(lt, 3.0, card(110, 1030, 860, 205, '#fff', C.ok, 4, 22) +
-      pillL(136, 1076, '氣體與循環串連', 'ok', 20) +
-      T(540, 1136, '吸氣得 O₂ → 血液送到細胞 → 呼吸作用產生能量和 CO₂', 22, C.ink) +
-      T(540, 1190, '→ 血液送回肺 → 呼出體外！', 22, C.ok));
+      pillL(136, 1076, '氣體與循環串連', 'ok', 26) +
+      T(540, 1136, '吸氣得 O₂ → 血液送到細胞 → 呼吸作用產生能量和 CO₂', 28, C.ink) +
+      T(540, 1190, '→ 血液送回肺 → 呼出體外！', 28, C.ok));
     s += caption(lt, '呼吸頻率', F.co2.col, [
       { at: .8, segs: [['讓呼吸變快的是']] },
       { at: 2.0, segs: [seg('co2', '二氧化碳', 2.0)] },
@@ -459,28 +459,28 @@ const SCENES = [
   // P9 實驗 (10s)
   { dur: 10, ch: '實驗', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 418, 260, '#fff', F.inh.col, 4, 22) +
-      pillL(132, 682, '① 氯化亞鈷試紙', 'inh', 20) +
+      pillL(132, 682, '① 氯化亞鈷試紙', 'inh', 26) +
       `<rect x="175" y="720" width="90" height="44" rx="8" fill="${DYE.cocl2Dry}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(220, 792, '藍', 20, F.inh.txt) + T(318, 750, '→', 26, C.ink) +
+      T(220, 792, '藍', 26, F.inh.txt) + T(318, 750, '→', 33, C.ink) +
       `<rect x="355" y="720" width="90" height="44" rx="8" fill="${DYE.cocl2Wet}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(400, 792, '粉紅', 20, F.o2.txt) +
-      T(319, 858, '鼻前呼氣變粉紅 → 有水', 21, C.ink));
+      T(400, 792, '粉紅', 26, F.o2.txt) +
+      T(319, 858, '鼻前呼氣變粉紅 → 有水', 27, C.ink));
     s += fadeIn(lt, 1.3, card(552, 640, 418, 260, '#fff', F.co2.col, 4, 22) +
-      pillL(574, 682, '② 澄清石灰水', 'co2', 20) +
+      pillL(574, 682, '② 澄清石灰水', 'co2', 26) +
       `<rect x="615" y="720" width="90" height="44" rx="8" fill="${DYE.lime}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(660, 792, '澄清', 20, C.ink) + T(758, 750, '→', 26, C.ink) +
+      T(660, 792, '澄清', 26, C.ink) + T(758, 750, '→', 33, C.ink) +
       `<rect x="795" y="720" width="90" height="44" rx="8" fill="${DYE.limeCloudy}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(840, 792, '白濁', 20, F.co2.txt) +
-      T(761, 845, '橡皮管吹氣變混濁 → 有 CO₂', 20, C.ink) +
-      T(761, 882, '注意：不可吸入口中！', 20, C.exc));
+      T(840, 792, '白濁', 26, F.co2.txt) +
+      T(761, 845, '橡皮管吹氣變混濁 → 有 CO₂', 26, C.ink) +
+      T(761, 882, '注意：不可吸入口中！', 26, C.exc));
     s += fadeIn(lt, 2.5, card(110, 920, 860, 260, F.co2.light, F.co2.col, 4, 22) +
-      pillL(136, 966, '植物綠豆實驗（靜置 30 分鐘）', 'co2', 20) +
+      pillL(136, 966, '植物綠豆實驗（靜置 30 分鐘）', 'co2', 26) +
       flaskSet(185, '甲', true, lt) + flaskSet(395, '乙', false, lt) +
-      T(590, 1030, '甲：已萌芽綠豆', 22, C.ink, 'start') +
-      T(590, 1068, '乙：乾燥綠豆（對照組）', 22, C.ink, 'start') +
-      T(590, 1114, '漏斗加水把氣體擠進石灰水', 22, C.ink, 'start') +
-      T(590, 1158, `甲${ts('變混濁', F.co2.txt)} ｜ 乙仍澄清`, 23, C.ink, 'start'));
-    s += fadeIn(lt, 3.5, T(540, 1222, `運動後吹氣 → 變混濁${ts('更快', F.co2.txt)}`, 22, F.o2.txt));
+      T(590, 1030, '甲：已萌芽綠豆', 28, C.ink, 'start') +
+      T(590, 1068, '乙：乾燥綠豆（對照組）', 28, C.ink, 'start') +
+      T(590, 1114, '漏斗加水把氣體擠進石灰水', 28, C.ink, 'start') +
+      T(590, 1158, `甲${ts('變混濁', F.co2.txt)} ｜ 乙仍澄清`, 29, C.ink, 'start'));
+    s += fadeIn(lt, 3.5, T(540, 1222, `運動後吹氣 → 變混濁${ts('更快', F.co2.txt)}`, 28, F.o2.txt));
     s += caption(lt, '呼吸實驗', F.co2.col, [
       { at: .8, segs: [['石灰水變混濁']] },
       { at: 2.0, segs: [['有'], seg('co2', '二氧化碳', 2.0)] },
@@ -500,17 +500,17 @@ const SCENES = [
     grid.forEach(([hd, desc, kk, x, y], i) => {
       const [l1, l2] = desc.split('\n');
       s += fadeIn(lt, .3 + i * .4, card(x, y, 415, 180, '#fff', F[kk].col, 3.5, 20) +
-        pillL(x + 18, y + 44, hd, kk, 20) +
-        T(x + 24, y + 106, l1, 21, C.ink, 'start') +
-        (l2 ? T(x + 24, y + 148, l2, 20, F[kk].txt, 'start') : '') +
+        pillL(x + 18, y + 44, hd, kk, 26) +
+        T(x + 24, y + 106, l1, 27, C.ink, 'start') +
+        (l2 ? T(x + 24, y + 148, l2, 26, F[kk].txt, 'start') : '') +
         pigLung(x + 352, y + 110, i));
     });
     s += fadeIn(lt, 2.2, card(110, 1030, 860, 80, F.exh.light, F.exh.col, 3.5, 18) +
-      T(540, 1078, `橫膈：中間是膜、周圍是${ts('肌肉', C.exc)}`, 22, F.exh.txt));
+      T(540, 1078, `橫膈：中間是膜、周圍是${ts('肌肉', C.exc)}`, 28, F.exh.txt));
     s += fadeIn(lt, 3.0, card(110, 1120, 860, 115, '#fff', C.ok, 4, 20) +
       `<g transform="translate(185,1178)"><line x1="0" y1="-34" x2="0" y2="-10" stroke="#c9857d" stroke-width="6"/><ellipse cx="-16" cy="8" rx="16" ry="24" fill="${F.o2.body}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="16" cy="8" rx="16" ry="24" fill="${F.o2.body}" stroke="${C.ink}" stroke-width="3"/></g>` +
-      T(250, 1164, `呼氣時橫膈往${ts('上', F.exh.txt)}`, 22, C.ink, 'start') +
-      T(250, 1206, `能讓藍色氯化亞鈷試紙變色的是${ts('水', F.inh.txt)}`, 22, C.ink, 'start'));
+      T(250, 1164, `呼氣時橫膈往${ts('上', F.exh.txt)}`, 28, C.ink, 'start') +
+      T(250, 1206, `能讓藍色氯化亞鈷試紙變色的是${ts('水', F.inh.txt)}`, 25, C.ink, 'start'));
     s += caption(lt, '豬肺', F.o2.col, [
       { at: .8, segs: [['肺像海綿']] },
       { at: 2.0, segs: [['由'], seg('o2', '肺泡', 2.0), ['組成']] },
@@ -530,8 +530,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 150;
       s += fadeIn(lt, at, card(110, y, 730, 140, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 70, hd, 'exc', 22) +
-        T(264, y + 78, desc, 20, C.ink, 'start'));
+        pillL(132, y + 70, hd, 'exc', 28) +
+        T(264, y + 78, desc, 26, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += balloon(936, 706, .35);
@@ -556,9 +556,9 @@ const SCENES = [
     sum.forEach(([hd, desc, kk, x, y], i) => {
       const [l1, l2] = desc.split('\n'), tx = x + 18 + pillW(hd, 20);
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 48, hd, kk, 20) +
-        T(tx, y + 38, l1, 20, C.ink, 'start') +
-        T(tx, y + 68, l2, 20, C.ink, 'start'));
+        pillL(x + 12, y + 48, hd, kk, 26) +
+        T(tx, y + 38, l1, 26, C.ink, 'start') +
+        T(tx, y + 68, l2, 26, C.ink, 'start'));
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + balloon(42, 8 - hop, .55), 540, 1225);

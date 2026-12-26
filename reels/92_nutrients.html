@@ -160,7 +160,7 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '洋芋片點得著火', 76, C.ink);
     s += T(540, 725, `${ts('熱量', F.fat.txt)}從哪來？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.fat.txt);
+    s += T(540, 815, FOOT, 36, F.fat.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     // 鐵絲支架 + 洋芋片 + 火焰 + 錐形瓶 + 溫度計
     s += `<path d="M560 1205 v-64 h120 v64" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
@@ -185,8 +185,8 @@ const SCENES = [
     const onList = ITEMS.slice(0, nOn).map(it => it[0]);
     let s = plate(lt, { on: onList, tags: lt >= 3.2 });
     s += fadeIn(lt, 3.6, card(110, 1016, 860, 216, '#fff', F.carb.col, 4, 22) +
-      T(540, 1086, '睡覺、休息時身體也一直在消耗能量', 24, C.ink) +
-      T(540, 1142, `必須攝取食物中的${ts('醣類、蛋白質、脂質', F.carb.txt)}來維持生命`, 24, C.ink) +
+      T(540, 1086, '睡覺、休息時身體也一直在消耗能量', 31, C.ink) +
+      T(540, 1142, `必須攝取食物中的${ts('醣類、蛋白質、脂質', F.carb.txt)}來維持生命`, 31, C.ink) +
       `<rect x="340" y="1172" width="400" height="24" rx="12" fill="#eee" stroke="${C.ink}" stroke-width="3"/><rect x="344" y="1176" width="${Math.max(40, 380 - k(lt, 3.8, 3) * 180)}" height="16" rx="8" fill="${F.carb.col}"/>`);
     s += caption(lt, '六大養分', F.carb.col, [
       { at: .8, segs: [['醣類、蛋白質、脂質']] },
@@ -200,9 +200,9 @@ const SCENES = [
     let s = plate(lt, { kcal: true, on: ['醣類', '蛋白質', '脂質'] });
     s += fadeIn(lt, 1.4, card(110, 1012, 860, 104, F.fat.light, F.fat.col, 4, 20) +
       T(540, 1054, `${ts('1 卡 (cal)', F.fat.txt)} ＝ 讓 1 公克水（1 大氣壓）升高 ${ts('1℃', C.exc)} 的熱量`, 23, C.ink) +
-      T(540, 1094, '（燒杯水量 1 g，溫度計上升 1℃）', 20, '#666'));
+      T(540, 1094, '（燒杯水量 1 g，溫度計上升 1℃）', 26, '#666'));
     s += fadeIn(lt, 2.8, card(110, 1130, 860, 100, '#fff', F.fat.col, 4, 20) +
-      T(540, 1190, `1 大卡（千卡，kcal）＝ ${ts('1000 卡', F.fat.txt)}`, 28, C.ink));
+      T(540, 1190, `1 大卡（千卡，kcal）＝ ${ts('1000 卡', F.fat.txt)}`, 36, C.ink));
     s += caption(lt, '熱量', F.fat.col, [
       { at: .6, segs: [['脂質 1 公克']] },
       { at: 1.6, segs: [seg('fat', '9 大卡', 1.6)] },
@@ -222,13 +222,13 @@ const SCENES = [
     steps.forEach(([hd, l1, l2, col, row, at]) => {
       const x = 110 + col * 442, y = 640 + row * 238;
       s += fadeIn(lt, at, card(x, y, 418, 218, '#fff', F.fat.col, 3.5, 20) +
-        pillL(x + 16, y + 38, hd, 'fat', 21) +
-        T(x + 209, y + 114, l1, 22, C.ink) +
-        T(x + 209, y + 160, l2, 21, col === 1 && row === 1 ? C.exc : '#555'));
+        pillL(x + 16, y + 38, hd, 'fat', 27) +
+        T(x + 209, y + 114, l1, 28, C.ink) +
+        T(x + 209, y + 160, l2, 27, col === 1 && row === 1 ? C.exc : '#555'));
     });
     s += fadeIn(lt, 4.4, card(110, 1126, 860, 106, F.fat.light, F.fat.col, 4, 20) +
-      T(540, 1166, `熱量來自洋芋片；醣類、蛋白質、脂質${ts('越多', F.fat.txt)}，熱量越高`, 22, C.ink) +
-      T(540, 1206, '小提醒：燒完別直接摸鐵架', 20, C.exc));
+      T(540, 1166, `熱量來自洋芋片；醣類、蛋白質、脂質${ts('越多', F.fat.txt)}，熱量越高`, 28, C.ink) +
+      T(540, 1206, '小提醒：燒完別直接摸鐵架', 26, C.exc));
     s += caption(lt, '洋芋片實驗', F.fat.col, [
       { at: 3.3, segs: [['水溫上升']] },
       { at: 4.4, segs: [['熱量來自'], seg('fat', '洋芋片', 4.4)] },
@@ -239,17 +239,17 @@ const SCENES = [
   // P5 熱量計算 (10s)
   { dur: 10, ch: '熱量', f(lt) {
     s = fadeIn(lt, .4, card(110, 640, 860, 300, '#fff', F.carb.col, 4, 22) +
-      pillL(136, 680, '① 算一算總熱量', 'carb', 22) +
-      T(140, 742, `蛋白質 30 g × 4 ＝ ${ts('120', F.prot.txt)} 大卡`, 22, C.ink, 'start') +
-      T(540, 742, `脂質 5 g × 9 ＝ ${ts('45', F.fat.txt)} 大卡`, 22, C.ink, 'start') +
-      T(140, 796, `醣類 50 g × 4 ＝ ${ts('200', F.carb.txt)} 大卡`, 22, C.ink, 'start') +
-      T(540, 796, `礦物質 0.5 g → ${ts('0', F.reg.txt)} 大卡`, 22, C.ink, 'start') +
-      T(540, 886, `合計 ＝ 120 ＋ 45 ＋ 200 ＋ 0 ＝ ${ts('365 大卡', F.fat.txt)}`, 28, C.ink));
+      pillL(136, 680, '① 算一算總熱量', 'carb', 28) +
+      T(140, 742, `蛋白質 30 g × 4 ＝ ${ts('120', F.prot.txt)} 大卡`, 28, C.ink, 'start') +
+      T(540, 742, `脂質 5 g × 9 ＝ ${ts('45', F.fat.txt)} 大卡`, 28, C.ink, 'start') +
+      T(140, 796, `醣類 50 g × 4 ＝ ${ts('200', F.carb.txt)} 大卡`, 28, C.ink, 'start') +
+      T(540, 796, `礦物質 0.5 g → ${ts('0', F.reg.txt)} 大卡`, 28, C.ink, 'start') +
+      T(540, 886, `合計 ＝ 120 ＋ 45 ＋ 200 ＋ 0 ＝ ${ts('365 大卡', F.fat.txt)}`, 36, C.ink));
     s += fadeIn(lt, 3.0, card(110, 962, 860, 268, F.reg.light, F.reg.col, 4, 22) +
-      pillL(136, 1002, '② 冰淇淋營養標示（每 100 g）', 'reg', 21) +
-      T(540, 1068, '蛋白質 5 g ｜ 脂質 25 g ｜ 醣類 30 g ｜ 鈉（礦物質，不產能 ✗）', 20, C.ink) +
-      T(540, 1136, `5×4 ＋ 25×9 ＋ 30×4 ＝ ${ts('365 大卡', F.fat.txt)}`, 26, C.ink) +
-      T(540, 1190, '鈉屬於礦物質，直接劃掉不計熱量！', 21, F.reg.txt));
+      pillL(136, 1002, '② 冰淇淋營養標示（每 100 g）', 'reg', 27) +
+      T(540, 1068, '蛋白質 5 g ｜ 脂質 25 g ｜ 醣類 30 g ｜ 鈉（礦物質，不產能 ✗）', 26, C.ink) +
+      T(540, 1136, `5×4 ＋ 25×9 ＋ 30×4 ＝ ${ts('365 大卡', F.fat.txt)}`, 33, C.ink) +
+      T(540, 1190, '鈉屬於礦物質，直接劃掉不計熱量！', 27, F.reg.txt));
     s += caption(lt, '熱量計算', F.reg.col, [
       { at: 1.6, segs: [['礦物質']] },
       { at: 3.0, segs: [['熱量算'], seg('reg', '零', 3.0)] },
@@ -261,13 +261,13 @@ const SCENES = [
   { dur: 10, ch: '功能', f(lt) {
     let s = plate(lt, { zoom: '醣類' });
     s += fadeIn(lt, .8, card(110, 960, 860, 130, '#fff', F.carb.col, 3.5, 20) +
-      T(540, 1010, `產生能量（4 大卡/g）｜ 植物細胞壁的${ts('纖維素', F.carb.txt)}`, 23, C.ink) +
-      T(540, 1058, `${ts('儲存能量', F.carb.txt)}：澱粉（植物）、${ts('肝糖', F.carb.txt)}（動物）`, 24, C.ink));
+      T(540, 1010, `產生能量（4 大卡/g）｜ 植物細胞壁的${ts('纖維素', F.carb.txt)}`, 29, C.ink) +
+      T(540, 1058, `${ts('儲存能量', F.carb.txt)}：澱粉（植物）、${ts('肝糖', F.carb.txt)}（動物）`, 31, C.ink));
     const foods = ['番薯', '馬鈴薯', '米', '麵包', '麵條', '玉米'];
     s += fadeIn(lt, 2.0, card(110, 1110, 860, 120, F.carb.light, F.carb.col, 3.5, 20) +
-      T(540, 1148, '富含醣類的食物：', 20, F.carb.txt));
+      T(540, 1148, '富含醣類的食物：', 26, F.carb.txt));
     foods.forEach((nm, i) => {
-      s += fadeIn(lt, 2.2 + i * .3, pill(190 + i * 140, 1196, nm, 'carb', 22));
+      s += fadeIn(lt, 2.2 + i * .3, pill(190 + i * 140, 1196, nm, 'carb', 28));
     });
     s += caption(lt, '醣類', F.carb.col, [
       { at: .8, segs: [['澱粉、肝糖']] },
@@ -279,30 +279,30 @@ const SCENES = [
   // P7 蛋白質與脂質 (10s)
   { dur: 10, ch: '功能', f(lt) {
     let s = fadeIn(lt, .4, card(110, 640, 415, 590, '#fff', F.prot.col, 4, 24) +
-      pill(318, 684, '蛋白質（4 大卡/g）', 'prot', 24) +
-      T(318, 770, `組成${ts('肌肉、頭髮', F.prot.txt)}`, 25, C.ink) +
+      pill(318, 684, '蛋白質（4 大卡/g）', 'prot', 31) +
+      T(318, 770, `組成${ts('肌肉、頭髮', F.prot.txt)}`, 32, C.ink) +
       `<path d="M210 900 q-6 -40 26 -52 q30 -10 44 14 q30 -6 40 22 q6 26 -26 34 l-74 4 q-10 -6 -10 -22 Z" fill="#f6c3bb" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>` +
       `<path d="M370 836 q-18 30 0 60 q18 30 0 56 M394 836 q-18 30 0 60 q18 30 0 56 M418 836 q-18 30 0 60 q18 30 0 56" fill="none" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>` +
-      T(318, 1030, '食物來源：', 20, '#666') +
-      T(318, 1080, '魚肉、牛奶、牛肉', 22, C.ink) +
-      T(318, 1128, '豆腐、蝦、蛋', 22, C.ink));
+      T(318, 1030, '食物來源：', 26, '#666') +
+      T(318, 1080, '魚肉、牛奶、牛肉', 28, C.ink) +
+      T(318, 1128, '豆腐、蝦、蛋', 28, C.ink));
     s += fadeIn(lt, 1.8, card(555, 640, 415, 590, '#fff', F.fat.col, 4, 24) +
-      pill(762, 684, '脂質（9 大卡/g）', 'fat', 24) +
-      T(762, 770, `組成${ts('細胞膜', F.fat.txt)}`, 25, C.ink) +
-      T(762, 822, `${ts('皮下脂肪', F.fat.txt)}幫身體保溫`, 23, C.ink) +
+      pill(762, 684, '脂質（9 大卡/g）', 'fat', 31) +
+      T(762, 770, `組成${ts('細胞膜', F.fat.txt)}`, 32, C.ink) +
+      T(762, 822, `${ts('皮下脂肪', F.fat.txt)}幫身體保溫`, 29, C.ink) +
       // [AI協助 Claude] 於 2026-12-08 重畫皮膚剖面：表皮＋皮下脂肪，體內的熱被擋回
       `<rect x="610" y="852" width="304" height="170" rx="16" fill="#fffdf8" stroke="${F.fat.col}" stroke-width="3"/>` +
       `<rect x="622" y="864" width="280" height="34" rx="8" fill="#f7d3b5" stroke="${C.ink}" stroke-width="2.5"/>` +
       `<rect x="622" y="898" width="280" height="62" fill="#ffd97d" stroke="${C.ink}" stroke-width="2.5"/>` +
       [0, 1, 2, 3, 4, 5, 6].map(j => `<ellipse cx="${642 + j * 40}" cy="${j % 2 ? 914 : 944}" rx="17" ry="10" fill="#ffe9a8" stroke="${F.fat.col}" stroke-width="2"/>`).join('') +
       `<rect x="622" y="960" width="280" height="50" rx="8" fill="#f6c3bb" stroke="${C.ink}" stroke-width="2.5"/>` +
-      T(668, 889, '表皮', 20, C.ink) +
-      T(762, 937, '皮下脂肪', 22, F.fat.txt) +
+      T(668, 889, '表皮', 26, C.ink) +
+      T(762, 937, '皮下脂肪', 28, F.fat.txt) +
       [690, 814].map(x => `<path d="M${x} 1002 V974 q0 -10 10 -10 q10 0 10 10 V994" fill="none" stroke="${C.exc}" stroke-width="4" stroke-linecap="round"/><polygon points="${x + 20},1004 ${x + 13},992 ${x + 27},992" fill="${C.exc}"/>`).join('') +
-      T(762, 996, '熱', 22, C.exc) +
-      T(762, 1062, '食物來源：', 20, '#666') +
-      T(762, 1110, '奶油、橄欖油', 22, C.ink) +
-      T(762, 1158, '花生醬、堅果', 22, C.ink));
+      T(762, 996, '熱', 28, C.exc) +
+      T(762, 1062, '食物來源：', 26, '#666') +
+      T(762, 1110, '奶油、橄欖油', 28, C.ink) +
+      T(762, 1158, '花生醬、堅果', 28, C.ink));
     s += caption(lt, '蛋白質與脂質', F.fat.col, [
       { at: 1.8, segs: [['皮下脂肪']] },
       { at: 2.8, segs: [['幫身體'], seg('fat', '保溫', 2.8)] },
@@ -314,19 +314,19 @@ const SCENES = [
   { dur: 10, ch: '功能', f(lt) {
     let s = plate(lt, { on: ['水', '礦物質', '維生素'], mini: true, x: 110, y: 640, w: 256, h: 220 });
     s += fadeIn(lt, .4, card(386, 640, 584, 174, '#fff', F.reg.col, 3.5, 20) +
-      pillL(406, 678, '水', 'reg', 22) +
-      T(406, 730, `溶解物質成水溶液，利於體內反應與${ts('運送', F.reg.txt)}`, 20, C.ink, 'start') +
-      T(406, 774, '汗液主要是水', 20, '#555', 'start'));
+      pillL(406, 678, '水', 'reg', 28) +
+      T(406, 730, `溶解物質成水溶液，利於體內反應與${ts('運送', F.reg.txt)}`, 22, C.ink, 'start') +
+      T(406, 774, '汗液主要是水', 26, '#555', 'start'));
     s += fadeIn(lt, 1.6, card(386, 830, 584, 174, '#fff', F.reg.col, 3.5, 20) +
-      pillL(406, 868, '礦物質', 'reg', 22) +
-      T(406, 922, `${ts('鐵', F.exc)} → 造血`, 22, C.ink, 'start') +
+      pillL(406, 868, '礦物質', 'reg', 28) +
+      T(406, 922, `${ts('鐵', F.exc)} → 造血`, 28, C.ink, 'start') +
       `<path d="M552 902 C542 916 544 926 552 926 C560 926 562 916 552 902 Z" fill="${C.exc}" stroke="${C.ink}" stroke-width="2"/>` +
-      T(406, 968, `${ts('鈣', F.reg.txt)} → 構成骨頭與牙齒`, 22, C.ink, 'start'));
+      T(406, 968, `${ts('鈣', F.reg.txt)} → 構成骨頭與牙齒`, 28, C.ink, 'start'));
     s += fadeIn(lt, 2.8, card(110, 1020, 860, 212, F.reg.light, F.reg.col, 4, 22) +
-      pillL(136, 1060, '維生素', 'reg', 22) +
-      T(540, 1110, '維持正常生理機能（只需少量）', 22, C.ink) +
-      T(540, 1154, `缺 ${ts('維生素 A', F.reg.txt)} → ${ts('夜盲症', C.exc)}（夜間視力減退）`, 22, C.ink) +
-      T(540, 1198, `缺 ${ts('維生素 C', F.reg.txt)} → ${ts('壞血病', C.exc)}（牙齦、皮下出血）→ 吃水果預防`, 21, C.ink));
+      pillL(136, 1060, '維生素', 'reg', 28) +
+      T(540, 1110, '維持正常生理機能（只需少量）', 28, C.ink) +
+      T(540, 1154, `缺 ${ts('維生素 A', F.reg.txt)} → ${ts('夜盲症', C.exc)}（夜間視力減退）`, 28, C.ink) +
+      T(540, 1198, `缺 ${ts('維生素 C', F.reg.txt)} → ${ts('壞血病', C.exc)}（牙齦、皮下出血）→ 吃水果預防`, 27, C.ink));
     s += caption(lt, '調節生理', F.reg.col, [
       { at: 2.8, segs: [['缺維生素 C']] },
       { at: 3.8, segs: [seg('reg', '壞血病', 3.8)] },
@@ -337,16 +337,16 @@ const SCENES = [
   // P9 植物肉與完全蛋白質 (10s)
   { dur: 10, ch: '飲食', f(lt) {
     let s = fadeIn(lt, .4, card(110, 640, 860, 326, '#fff', F.prot.col, 4, 22) +
-      pillL(136, 680, '植物肉（黃豆 → 植物肉漢堡排）', 'prot', 22) +
-      T(540, 738, '以黃豆蛋白質為主，加植物油、澱粉 → 低油脂、低熱量', 21, C.ink) +
-      T(540, 788, `人體蛋白質由 ${ts('20 種', F.prot.txt)}胺基酸組成，其中 ${ts('9 種', F.prot.txt)}必須從食物攝取`, 21, C.ink) +
-      T(540, 842, `同時含 9 種 ＝ ${ts('完全蛋白質', F.prot.txt)}：雞蛋、黃豆`, 24, F.prot.txt) +
-      T(540, 892, '（兩者的必需胺基酸種類相同）', 20, '#555'));
+      pillL(136, 680, '植物肉（黃豆 → 植物肉漢堡排）', 'prot', 27) +
+      T(540, 738, '以黃豆蛋白質為主，加植物油、澱粉 → 低油脂、低熱量', 27, C.ink) +
+      T(540, 788, `人體蛋白質由 ${ts('20 種', F.prot.txt)}胺基酸組成，其中 ${ts('9 種', F.prot.txt)}必須從食物攝取`, 27, C.ink) +
+      T(540, 842, `同時含 9 種 ＝ ${ts('完全蛋白質', F.prot.txt)}：雞蛋、黃豆`, 31, F.prot.txt) +
+      T(540, 892, '（兩者的必需胺基酸種類相同）', 26, '#555'));
     s += fadeIn(lt, 2.4, card(110, 986, 860, 244, F.carb.light, F.carb.col, 4, 22) +
-      pillL(136, 1026, '飲食與氣候', 'carb', 22) +
-      T(540, 1086, '牛打嗝放屁產生甲烷；畜牧業溫室氣體 ＞ 交通工具', 21, C.ink) +
-      T(540, 1136, `養牛占畜牧業 ${ts('65%', F.carb.txt)} → 少吃肉可減少排放`, 22, C.ink) +
-      T(540, 1188, '提醒：仍要飲食均衡！', 21, C.ok));
+      pillL(136, 1026, '飲食與氣候', 'carb', 28) +
+      T(540, 1086, '牛打嗝放屁產生甲烷；畜牧業溫室氣體 ＞ 交通工具', 27, C.ink) +
+      T(540, 1136, `養牛占畜牧業 ${ts('65%', F.carb.txt)} → 少吃肉可減少排放`, 28, C.ink) +
+      T(540, 1188, '提醒：仍要飲食均衡！', 27, C.ok));
     s += caption(lt, '植物肉', F.prot.col, [
       { at: 1.4, segs: [['黃豆和雞蛋']] },
       { at: 2.2, segs: [['都是'], seg('prot', '完全蛋白質', 2.2)] },
@@ -368,12 +368,12 @@ const SCENES = [
     tips.forEach(([hd, desc, col, row, at]) => {
       const x = 110 + col * 294, y = 640 + row * 238;
       s += fadeIn(lt, at, card(x, y, 272, 218, '#fff', F.reg.col, 3.5, 20) +
-        pill(x + 136, y + 54, hd, col >= 1 && row === 1 ? 'reg' : 'ok', 22) +
-        T(x + 136, y + 136, desc, 20, C.ink));
+        pill(x + 136, y + 54, hd, col >= 1 && row === 1 ? 'reg' : 'ok', 28) +
+        T(x + 136, y + 136, desc, 26, C.ink));
     });
     s += fadeIn(lt, 4.2, card(110, 1126, 860, 106, F.reg.light, F.reg.col, 4, 20) +
-      T(540, 1168, `鈣、鐵都屬於${ts('礦物質', F.reg.txt)}，不產生能量`, 23, C.ink) +
-      T(540, 1208, '挑當季在地食材，水果整顆吃不切片（避免汙染）', 20, '#555'));
+      T(540, 1168, `鈣、鐵都屬於${ts('礦物質', F.reg.txt)}，不產生能量`, 29, C.ink) +
+      T(540, 1208, '挑當季在地食材，水果整顆吃不切片（避免汙染）', 26, '#555'));
     s += caption(lt, '營養師', F.reg.col, [
       { at: 2.7, segs: [['鈣和鐵']] },
       { at: 4.2, segs: [['都是'], seg('reg', '礦物質', 4.2)] },
@@ -393,8 +393,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 21, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 27, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += chips(934, 706, .35);
@@ -417,7 +417,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 46, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 46, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + chips(40, 8 - hop, .55), 540, 1225);

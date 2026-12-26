@@ -202,59 +202,59 @@ const SCENES = [
     let s = vtable(lt, { fill: 0, headAt: .4 });
     s += fadeIn(lt, 2.2, card(110, 990, 860, 230) + G(540, 1160, 1.0, spine) +
       T(540, 1054, `有${ts('脊椎骨', F.land.txt)}，屬於${ts('脊索動物門', PUR)}`, 36) +
-      T(540, 1106, '由魚類、兩生類、爬蟲類、鳥類、哺乳類組成', 26, C.mute, 'middle', 800));
+      T(540, 1106, '由魚類、兩生類、爬蟲類、鳥類、哺乳類組成', 33, C.mute, 'middle', 800));
     s += caption(lt, '脊椎動物', PUR, [{ at: 1.2, segs: [['有脊椎骨']] }, { at: 2.4, segs: [['分成'], ['五類', '#6b3fa8', '#ebdff8']] }]);
     return s;
   } },
   { dur: 9, ch: '魚類', f: lt => {   // 3 魚類
     let s = vtable(lt, { fill: 1, hi: 0 });
     s += fadeIn(lt, .8, card(110, 990, 410, 195, F.wat.light, WAT, 4) + G(205, 1085, 1.3, shark) +
-      T(275, 1044, '軟骨魚', 30, F.wat.txt, 'start') + T(275, 1090, '鯊、魟', 26, C.ink, 'start') + T(275, 1134, '有鰓裂・無鰓蓋', 22, C.mute, 'start', 800));
+      T(275, 1044, '軟骨魚', 36, F.wat.txt, 'start') + T(275, 1090, '鯊、魟', 33, C.ink, 'start') + T(275, 1134, '有鰓裂・無鰓蓋', 28, C.mute, 'start', 800));
     s += fadeIn(lt, 2.0, card(560, 990, 410, 195, '#fff', WAT, 4) + G(655, 1085, 1.3, fish()) +
-      T(725, 1044, '硬骨魚', 30, F.wat.txt, 'start') + T(725, 1090, '吳郭魚、小丑魚、海馬', 22, C.ink, 'start') + T(725, 1134, '有鰓蓋・多有鰾', 22, F.wat.txt, 'start', 800));
-    s += fadeIn(lt, 3.6, T(540, 1222, '鰾可以膨脹縮小，讓魚在水中沉浮', 26, C.mute, 'middle', 700));
+      T(725, 1044, '硬骨魚', 36, F.wat.txt, 'start') + T(725, 1090, '吳郭魚、小丑魚、海馬', 28, C.ink, 'start') + T(725, 1134, '有鰓蓋・多有鰾', 28, F.wat.txt, 'start', 800));
+    s += fadeIn(lt, 3.6, T(540, 1222, '鰾可以膨脹縮小，讓魚在水中沉浮', 33, C.mute, 'middle', 700));
     s += caption(lt, '魚類', WAT, [{ at: 1.0, segs: [['用'], seg('wat', '鰓'), ['呼吸']] }, { at: 2.2, segs: [['分軟骨魚、硬骨魚']] }]);
     return s;
   } },
   { dur: 9, ch: '兩生', f: lt => {   // 4 兩生類
     let s = vtable(lt, { fill: 2, hi: 1 });
     s += fadeIn(lt, .6, card(110, 990, 860, 240) +
-      `<circle cx="205" cy="1070" r="16" fill="#e2e2e2" stroke="${C.ink}" stroke-width="3"/>` + T(205, 1114, '卵', 26) +
+      `<circle cx="205" cy="1070" r="16" fill="#e2e2e2" stroke="${C.ink}" stroke-width="3"/>` + T(205, 1114, '卵', 33) +
       arrowR(240, 1070, 56) +
-      G(350, 1070, 1.2, tadpole) + T(350, 1114, '蝌蚪', 26) + pill(350, 1152, '鰓', 'wat', 22) +
+      G(350, 1070, 1.2, tadpole) + T(350, 1114, '蝌蚪', 33) + pill(350, 1152, '鰓', 'wat', 28) +
       arrowR(415, 1070, 56) +
-      G(530, 1068, 1.15, frog) + T(530, 1114, '青蛙', 26) + pill(530, 1152, '肺', 'land', 22) +
-      T(620, 1054, '皮膚無法防止水分散失', 24, F.wat.txt, 'start') +
-      T(620, 1098, '→ 不能住太乾燥的地方', 24, C.ink, 'start', 800) +
-      T(620, 1144, '例：山椒魚、蛙、蟾蜍', 22, C.mute, 'start', 700));
+      G(530, 1068, 1.15, frog) + T(530, 1114, '青蛙', 33) + pill(530, 1152, '肺', 'land', 28) +
+      T(620, 1054, '皮膚無法防止水分散失', 31, F.wat.txt, 'start') +
+      T(620, 1098, '→ 不能住太乾燥的地方', 31, C.ink, 'start', 800) +
+      T(620, 1144, '例：山椒魚、蛙、蟾蜍', 28, C.mute, 'start', 700));
     s += caption(lt, '兩生類', '#4f9a4a', [{ at: 1.2, segs: [['小時候用'], seg('wat', '鰓')] }, { at: 2.4, segs: [['長大用'], seg('land', '肺')] }]);
     return s;
   } },
   { dur: 9, ch: '爬蟲', f: lt => {   // 5 爬蟲類
     let s = vtable(lt, { fill: 3, hi: 2, flashLand: 2.0 });
     s += fadeIn(lt, .6, card(110, 990, 860, 240, F.land.light, LAND, 4) +
-      G(200, 1065, 1.25, snake) + G(310, 1065, 1.25, lizard) + T(255, 1126, '蛇、蜥蜴、鱷、龜', 24) +
-      `<ellipse cx="470" cy="1070" rx="28" ry="36" fill="#fff" stroke="${LAND}" stroke-width="5"/>` + T(470, 1136, '卵有外殼', 24, F.land.txt) +
-      T(550, 1060, `四項全適應陸地`, 30, F.land.txt, 'start') +
-      T(550, 1106, '能在乾燥陸地生活', 28, C.ink, 'start') +
-      T(550, 1154, '外溫動物，多分布在溫暖地區', 22, C.mute, 'start', 700));
+      G(200, 1065, 1.25, snake) + G(310, 1065, 1.25, lizard) + T(255, 1126, '蛇、蜥蜴、鱷、龜', 31) +
+      `<ellipse cx="470" cy="1070" rx="28" ry="36" fill="#fff" stroke="${LAND}" stroke-width="5"/>` + T(470, 1136, '卵有外殼', 31, F.land.txt) +
+      T(550, 1060, `四項全適應陸地`, 36, F.land.txt, 'start') +
+      T(550, 1106, '能在乾燥陸地生活', 36, C.ink, 'start') +
+      T(550, 1154, '外溫動物，多分布在溫暖地區', 28, C.mute, 'start', 700));
     s += caption(lt, '爬蟲類', '#8a7a3a', [{ at: 1.0, segs: [['鱗片、'], seg('land', '卵殼')] }, { at: 2.4, segs: [['完全適應陸地']] }]);
     return s;
   } },
   { dur: 9, ch: '鳥類', f: lt => {   // 6 鳥類
     let s = vtable(lt, { fill: 4, hi: 3 });
     s += fadeIn(lt, .5, card(110, 990, 860, 240) + G(240, 1110, 2.2, egret) +
-      pill(470, 1044, '角質化的喙', 'land', 24) + pill(740, 1044, '前肢變翅膀', 'land', 24) +
-      pill(470, 1112, '骨骼中空又輕', 'land', 24) + pill(740, 1112, '眼睛有瞬膜', 'land', 24) +
-      T(590, 1184, '企鵝也是鳥，不會飛但擅長游泳', 26, C.mute, 'middle', 700));
+      pill(470, 1044, '角質化的喙', 'land', 31) + pill(740, 1044, '前肢變翅膀', 'land', 31) +
+      pill(470, 1112, '骨骼中空又輕', 'land', 31) + pill(740, 1112, '眼睛有瞬膜', 'land', 31) +
+      T(590, 1184, '企鵝也是鳥，不會飛但擅長游泳', 33, C.mute, 'middle', 700));
     s += caption(lt, '鳥類', PUR, [{ at: 1.0, segs: [['羽毛、中空骨骼']] }, { at: 2.4, segs: [['為'], seg('land', '飛行'), ['而生']] }]);
     return s;
   } },
   { dur: 10, ch: '哺乳', f: lt => {   // 7 哺乳類
     let s = vtable(lt, { fill: 5, hi: 4 });
     const M3 = [['卵生', '鴨嘴獸、針鼴', platypus, 'egg', 130, .6], ['有袋', '袋鼠、無尾熊', rabbit, 'viv', 415, 1.8], ['胎盤完整', '鯨、蝙蝠、人', whale, 'viv', 700, 3.0]];
-    s += M3.map(([t, ex, ic, kk, x, at]) => fadeIn(lt, at, card(x, 990, 250, 145, F[kk].light, F[kk].col, 3.5, 18) + G(x + 60, 1062, 1.0, ic) + T(x + 120, 1048, t, 26, F[kk].txt, 'start') + T(x + 120, 1094, ex, 20, C.ink, 'start', 800))).join('');
-    s += fadeIn(lt, 4.2, pill(340, 1188, '共同點：母體分泌乳汁', 'viv', 26) + T(620, 1196, '毛髮可以保持體溫', 24, C.mute, 'start', 700));
+    s += M3.map(([t, ex, ic, kk, x, at]) => fadeIn(lt, at, card(x, 990, 250, 145, F[kk].light, F[kk].col, 3.5, 18) + G(x + 60, 1062, 1.0, ic) + T(x + 120, 1048, t, 33, F[kk].txt, 'start') + T(x + 120, 1094, ex, 26, C.ink, 'start', 800))).join('');
+    s += fadeIn(lt, 4.2, pill(340, 1188, '共同點：母體分泌乳汁', 'viv', 33) + T(620, 1196, '毛髮可以保持體溫', 31, C.mute, 'start', 700));
     s += caption(lt, '哺乳類', VIV, [{ at: 2.4, segs: [['母體分泌'], seg('viv', '乳汁')] }, { at: 3.6, segs: [['多數胎生']] }]);
     return s;
   } },
@@ -275,23 +275,23 @@ const SCENES = [
       const flip = lt >= at + .8;
       return fadeIn(lt, at, card(x, y, 410, 255, flip && kk === 'exc' ? C.excL : '#fff', kk === 'exc' ? C.exc : C.ink, 4) +
         T(x + 205, y + 58, nm, 38) +
-        (flip ? fadeIn(lt, at + .8, T(x + 205, y + 120, feat, 26, C.ink, 'middle', 800) + pill(x + 205, y + 190, ans, kk, 30)) : T(x + 205, y + 150, '？', 52, C.mute)));
+        (flip ? fadeIn(lt, at + .8, T(x + 205, y + 120, feat, 33, C.ink, 'middle', 800) + pill(x + 205, y + 190, ans, kk, 36)) : T(x + 205, y + 150, '？', 52, C.mute)));
     }).join('');
     s += caption(lt, '看特徵分類', LAND, [{ at: 1.6, segs: [['看'], seg('land', '特徵'), ['分類']] }, { at: 3.6, segs: [['不要看名字']] }]);
     return s;
   } },
   { dur: 9, ch: 'all', f: lt => {   // 10 比一比
     let s = fadeIn(lt, .3, card(110, 630, 860, 270, F.egg.light, EGG, 4) +
-      G(230, 740, 1.7, platypus) + T(230, 820, '鴨嘴獸（哺乳類）', 26) +
-      G(850, 740, 1.7, lizard) + T(850, 820, '鱷（爬蟲類）', 26) +
-      T(540, 690, '共同點', 26, C.mute) + pill(540, 750, '體內受精', 'egg', 28) + pill(540, 822, '卵生', 'egg', 28));
+      G(230, 740, 1.7, platypus) + T(230, 820, '鴨嘴獸（哺乳類）', 33) +
+      G(850, 740, 1.7, lizard) + T(850, 820, '鱷（爬蟲類）', 33) +
+      T(540, 690, '共同點', 33, C.mute) + pill(540, 750, '體內受精', 'egg', 36) + pill(540, 822, '卵生', 'egg', 36));
     s += fadeIn(lt, 2.4, card(110, 940, 860, 260) +
-      G(220, 1050, 1.5, frog) + T(220, 1130, '兩生類', 28, F.wat.txt) +
+      G(220, 1050, 1.5, frog) + T(220, 1130, '兩生類', 36, F.wat.txt) +
       T(350, 1060, 'vs', 32, C.mute) +
-      G(480, 1050, 1.5, lizard) + T(480, 1130, '爬蟲類', 28, F.land.txt) +
-      T(600, 1030, `爬蟲有${ts('鱗片或骨板', F.land.txt)}`, 28, C.ink, 'start') +
-      T(600, 1084, '更能防止水分散失', 28, F.land.txt, 'start') +
-      T(600, 1138, '→ 更適應乾燥陸地', 26, C.ink, 'start', 800));
+      G(480, 1050, 1.5, lizard) + T(480, 1130, '爬蟲類', 36, F.land.txt) +
+      T(600, 1030, `爬蟲有${ts('鱗片或骨板', F.land.txt)}`, 36, C.ink, 'start') +
+      T(600, 1084, '更能防止水分散失', 36, F.land.txt, 'start') +
+      T(600, 1138, '→ 更適應乾燥陸地', 33, C.ink, 'start', 800));
     s += caption(lt, '比一比', EGG, [{ at: 1.2, segs: [['鴨嘴獸和鱷']] }, { at: 2.0, segs: [['都'], seg('egg', '卵生'), ['、體內受精']] }]);
     return s;
   } },
@@ -302,8 +302,8 @@ const SCENES = [
       ['陷阱三', '鴨嘴獸會下蛋，仍是哺乳類', '（母體分泌乳汁）', platypus, 110, 935, 3.3],
       ['陷阱四', '海馬是魚類', '（用鰓呼吸、有脊椎骨）', fish(), 550, 935, 4.8],
     ];
-    let s = T4.map(([tg, a, b, ic, x, y, at]) => fadeIn(lt, at, card(x, y, 420, 280, '#fff', C.exc, 4) + pillL(x + 24, y + 36, tg, 'exc', 24) +
-      G(x + 210, y + 110, 1.45, ic) + T(x + 210, y + 190, a, 28, C.exc) + T(x + 210, y + 236, b, 24, C.ink, 'middle', 800))).join('');
+    let s = T4.map(([tg, a, b, ic, x, y, at]) => fadeIn(lt, at, card(x, y, 420, 280, '#fff', C.exc, 4) + pillL(x + 24, y + 36, tg, 'exc', 31) +
+      G(x + 210, y + 110, 1.45, ic) + T(x + 210, y + 190, a, 36, C.exc) + T(x + 210, y + 236, b, 31, C.ink, 'middle', 800))).join('');
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 930, y: 585, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['鯨是'], ['哺乳類', C.exc, C.excL]] }, { at: 3.6, segs: [['鴨嘴獸會下蛋']] }]);

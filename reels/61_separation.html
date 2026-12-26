@@ -85,11 +85,11 @@ function funnelHat(x, y, s, mood = 'happy', t = 0) {
 }
 
 function routeStrip(act) {
-  let s = ''; const w = 202, gap = 17, x0 = 540 - (4 * w + 3 * gap) / 2;
+  let s = ''; const w = 224, gap = 18, x0 = 540 - (4 * w + 3 * gap) / 2;
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
-    s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.water.light : '#f5f1ea'}" stroke="${on ? F.water.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? F.water.txt : '#a89c8e');
+    s += `<rect x="${x}" y="528" width="${w}" height="64" rx="16" fill="${on ? F.water.light : '#f5f1ea'}" stroke="${on ? F.water.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
+    s += T(x + w / 2, 571, nm, 32, on ? F.water.txt : '#a89c8e');
   });
   return s;
 }
@@ -114,20 +114,20 @@ const SCENES = [
 
   // P2 純物質 vs 混合物 (9s)
   { dur: 9, f(lt) {
-    let s = card(100, 540, 426, 676, '#fff', '#4a9a5a', 4, 24);
-    s += pill(313, 592, '純物質', 'ok', 26);
-    s += T(313, 660, '只由「一種」物質組成', 25, '#357a44');
-    [['乾冰', '固態二氧化碳', 760], ['純水', '蒸餾水', 900], ['銀', '純金屬銀', 1040]].forEach(([nm, sub, y], i) => {
-      s += fadeIn(lt, .4 + i * .5, card(134, y, 358, 116, '#dff0e2', '#4a9a5a', 3.5, 18) +
-        T(313, y + 48, nm, 26, '#357a44') + T(313, y + 90, sub, 21, C.ink));
+    let s = card(60, 520, 466, 710, '#fff', '#4a9a5a', 4, 24);
+    s += pill(293, 578, '純物質', 'ok', 42);
+    s += T(293, 662, '只由「一種」物質組成', 36, '#357a44');
+    [['乾冰', '固態二氧化碳', 710], ['純水', '蒸餾水', 880], ['銀', '純金屬銀', 1050]].forEach(([nm, sub, y], i) => {
+      s += fadeIn(lt, .4 + i * .5, card(86, y, 414, 144, '#dff0e2', '#4a9a5a', 3.5, 18) +
+        T(293, y + 62, nm, 46, '#357a44') + T(293, y + 114, sub, 34, C.ink));
     });
 
-    s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', '#e07a2a', 4, 24) +
-      pill(767, 592, '混合物', 'sand', 26) +
-      T(767, 660, '由「兩種以上」純物質混合', 24, '#b05a14'));
-    [['生理食鹽水', '食鹽 ＋ 水', 780], ['柳橙汁', '醣類・多種礦物質・水', 950]].forEach(([nm, sub, y], i) => {
-      s += fadeIn(lt, 1.8 + i * .5, card(588, y, 358, 136, '#fbe6d4', '#e07a2a', 3.5, 18) +
-        T(767, y + 54, nm, 25, '#b05a14') + T(767, y + 98, sub, 20, C.ink));
+    s += fadeIn(lt, 1.4, card(554, 520, 466, 710, '#fff', '#e07a2a', 4, 24) +
+      pill(787, 578, '混合物', 'sand', 42) +
+      T(787, 662, '由「兩種以上」純物質混合', 34, '#b05a14'));
+    [['生理食鹽水', '食鹽 ＋ 水', 740], ['柳橙汁', '醣類・多種礦物質・水', 960]].forEach(([nm, sub, y], i) => {
+      s += fadeIn(lt, 1.8 + i * .5, card(580, y, 414, 174, '#fbe6d4', '#e07a2a', 3.5, 18) +
+        T(787, y + 72, nm, 46, '#b05a14') + T(787, y + 132, sub, 32, C.ink));
     });
 
     s += caption(lt, '分類', '#4a9a5a', [
@@ -139,25 +139,26 @@ const SCENES = [
 
   // P3 沸點與混合物性質 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 320, '#fff', C.ink, 4, 24);
-    s += T(540, 582, '一大氣壓下加熱比較沸點：', 24, C.ink);
+    let s = card(60, 520, 960, 320, '#fff', C.ink, 4, 24);
+    s += T(540, 570, '一大氣壓下加熱比較沸點：', 34, C.ink);
     const cups = [
-      ['純水', '100℃', 'water', 240, .3],
+      ['純水', '100℃', 'water', 220, .3],
       ['食鹽 × 2', '約 101℃', 'salt', 540, 1.1],
-      ['食鹽 × 4', '約 102℃', 'salt', 840, 1.9],
+      ['食鹽 × 4', '約 102℃', 'salt', 860, 1.9],
     ];
     cups.forEach(([nm, temp, kind, x, at]) => {
-      s += fadeIn(lt, at, card(x - 110, 616, 220, 214, F[kind].light, F[kind].col, 3.5, 18) +
-        T(x, 680, nm, 24, C.ink) + pill(x, 760, temp, kind, 22));
+      s += fadeIn(lt, at, card(x - 134, 600, 268, 218, F[kind].light, F[kind].col, 3.5, 18) +
+        T(x, 672, nm, 36, C.ink) + pill(x, 756, temp, kind, 34));
     });
 
-    s += fadeIn(lt, 2.6, card(100, 882, 880, 140, '#fbe6d4', '#e07a2a', 4, 22) +
-      T(540, 938, `純物質有${ts('一定的特性', '#357a44')}`, 26, C.ink) +
-      T(540, 988, `混合物的性質會隨${ts('混合比例', '#b05a14')}而改變！`, 26, C.ink));
+    s += fadeIn(lt, 2.6, card(60, 860, 960, 150, '#fbe6d4', '#e07a2a', 4, 22) +
+      T(540, 922, `純物質有${ts('一定的特性', '#357a44')}`, 36, C.ink) +
+      T(540, 978, `混合物的性質會隨${ts('混合比例', '#b05a14')}而改變！`, 36, C.ink));
 
-    s += fadeIn(lt, 3.6, card(100, 1044, 880, 172, '#fff', C.ink, 4, 22) +
-      pillL(126, 1094, '常見分類練習', 'neutral', 22) +
-      T(126, 1152, `• 純物質：${ts('蒸餾水', F.water.txt)}　｜　混合物：空氣、醬油、氣泡水、糖水、${ts('沙子', F.sand.txt)}`, 22, C.ink, 'start'));
+    s += fadeIn(lt, 3.6, card(60, 1030, 960, 200, '#fff', C.ink, 4, 22) +
+      pillL(88, 1080, '常見分類練習', 'neutral', 30) +
+      T(88, 1144, `• 純物質：${ts('蒸餾水', F.water.txt)}`, 32, C.ink, 'start') +
+      T(88, 1196, `• 混合物：空氣、醬油、氣泡水、糖水、${ts('沙子', F.sand.txt)}`, 32, C.ink, 'start'));
 
     s += caption(lt, '沸點', F.water.col, [
       { at: .6, segs: [['混合物的性質']] },
@@ -168,31 +169,31 @@ const SCENES = [
 
   // P4 濾紙原理與摺法 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 270, '#fff', F.sand.col, 4, 24);
-    s += pillL(126, 586, '濾紙過濾原理（纖維孔隙放大）', 'sand', 22);
-    s += `<line x1="500" y1="620" x2="500" y2="790" stroke="${F.sand.col}" stroke-width="8" stroke-dasharray="18 14"/>`;
-    s += `<circle cx="330" cy="690" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>
-          <circle cx="380" cy="740" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>`;
-    s += T(220, 720, '大顆粒(沙子)', 22, F.sand.txt) + T(220, 756, '卡在孔外！', 22, C.exc);
-    s += `<circle cx="620" cy="700" r="10" fill="${F.water.body}" stroke="${F.water.col}" stroke-width="2.5"/>
-          <circle cx="670" cy="730" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
-    s += T(790, 720, '小顆粒(水・食鹽)', 22, F.water.txt) + T(790, 756, '順利穿過！', 22, C.ok);
+    let s = card(60, 520, 960, 276, '#fff', F.sand.col, 4, 24);
+    s += pillL(88, 570, '濾紙過濾原理（纖維孔隙放大）', 'sand', 30);
+    s += `<line x1="510" y1="612" x2="510" y2="778" stroke="${F.sand.col}" stroke-width="8" stroke-dasharray="18 14"/>`;
+    s += `<circle cx="380" cy="676" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>
+          <circle cx="430" cy="726" r="24" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="3.5"/>`;
+    s += T(216, 692, '大顆粒(沙子)', 32, F.sand.txt) + T(216, 740, '卡在孔外！', 32, C.exc);
+    s += `<circle cx="590" cy="680" r="10" fill="${F.water.body}" stroke="${F.water.col}" stroke-width="2.5"/>
+          <circle cx="634" cy="714" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
+    s += T(826, 692, '小顆粒(水・食鹽)', 30, F.water.txt) + T(826, 740, '順利穿過！', 32, C.ok);
 
     // 摺濾紙四格
-    s += fadeIn(lt, 1.4, card(100, 834, 880, 382, '#fff', F.water.col, 4, 24) +
-      pillL(126, 880, '濾紙摺法與裝法四步驟', 'water', 22));
+    s += fadeIn(lt, 1.4, card(60, 818, 960, 412, '#fff', F.water.col, 4, 24) +
+      pillL(88, 868, '濾紙摺法與裝法四步驟', 'water', 30));
     const fold = [
       ['① 對摺', '先摺成\n半圓形'],
-      ['② 再對摺', '摺成\n四分之一扇形'],
+      ['② 再對摺', '摺成四分\n之一扇形'],
       ['③ 外層撕一角', '讓濾紙貼\n更緊密'],
-      ['④ 滴蒸餾水潤溼', '讓濾紙貼緊\n漏斗內壁'],
+      ['④ 滴蒸餾水', '讓濾紙貼\n緊內壁'],
     ];
     fold.forEach(([k1, v1], i) => {
-      const x = 124 + i * 214, [l1, l2] = v1.split('\n');
-      s += fadeIn(lt, 1.8 + i * .5, card(x, 932, 198, 250, F.water.light, F.water.col, 3, 16) +
-        pill(x + 99, 986, k1, 'water', 20) +
-        T(x + 99, 1076, l1, 20, C.ink) +
-        T(x + 99, 1116, l2, 20, F.water.txt));
+      const x = 84 + i * 232, [l1, l2] = v1.split('\n');
+      s += fadeIn(lt, 1.8 + i * .5, card(x, 916, 216, 290, F.water.light, F.water.col, 3, 16) +
+        pill(x + 108, 976, k1, 'water', 25) +
+        T(x + 108, 1080, l1, 30, C.ink) +
+        T(x + 108, 1134, l2, 30, F.water.txt));
     });
 
     s += caption(lt, '濾紙', F.sand.col, [
@@ -206,26 +207,26 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = routeStrip([0, 1]);
     // 左：溶解
-    s += card(100, 616, 360, 440, '#fff', F.water.col, 4, 24);
-    s += pillL(124, 662, '① 溶解', 'water', 22);
-    s += `<rect x="190" y="720" width="180" height="190" rx="12" fill="${F.water.light}" stroke="${C.ink}" stroke-width="4"/>`;
-    if (lt < 2.2) s += `<circle cx="250" cy="870" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
-    s += `<circle cx="290" cy="876" r="12" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="2.5"/>`;
-    s += T(280, 964, lt < 2.2 ? '食鹽慢慢溶解中...' : '食鹽溶解看不見了！', 22, F.water.txt);
+    s += card(60, 610, 386, 446, '#fff', F.water.col, 4, 24);
+    s += pillL(84, 658, '① 溶解', 'water', 32);
+    s += `<rect x="163" y="720" width="180" height="190" rx="12" fill="${F.water.light}" stroke="${C.ink}" stroke-width="4"/>`;
+    if (lt < 2.2) s += `<circle cx="223" cy="870" r="10" fill="#fff" stroke="${F.salt.col}" stroke-width="2.5"/>`;
+    s += `<circle cx="263" cy="876" r="12" fill="${F.sand.body}" stroke="${F.sand.col}" stroke-width="2.5"/>`;
+    s += T(253, 972, lt < 2.2 ? '食鹽慢慢溶解中...' : '食鹽溶解看不見了！', 30, F.water.txt);
 
     // 右：過濾三重點
-    s += fadeIn(lt, 1.2, card(484, 616, 496, 440, '#fff', F.sand.col, 4, 24) +
-      pillL(508, 662, '② 過濾操作三重點', 'sand', 22) +
-      card(508, 706, 448, 96, F.sand.light, F.sand.col, 3, 16) +
-      T(528, 762, `• 漏斗頸下端${ts('緊貼燒杯內壁', F.sand.txt)}（免濺起）`, 21, C.ink, 'start') +
-      card(508, 822, 448, 96, F.water.light, F.water.col, 3, 16) +
-      T(528, 878, '• 沿著玻璃棒慢慢倒入過濾液', 21, C.ink, 'start') +
-      card(508, 938, 448, 96, C.excL, C.exc, 3, 16) +
-      T(528, 994, `• 液面${ts('不超過', C.exc)}濾紙高度`, 22, C.ink, 'start'));
+    s += fadeIn(lt, 1.2, card(466, 610, 554, 446, '#fff', F.sand.col, 4, 24) +
+      pillL(490, 658, '② 過濾操作三重點', 'sand', 30) +
+      card(488, 706, 510, 98, F.sand.light, F.sand.col, 3, 16) +
+      T(506, 766, `• 漏斗頸下端${ts('緊貼燒杯內壁', F.sand.txt)}（免濺起）`, 27, C.ink, 'start') +
+      card(488, 822, 510, 98, F.water.light, F.water.col, 3, 16) +
+      T(506, 882, '• 沿著玻璃棒慢慢倒入過濾液', 28, C.ink, 'start') +
+      card(488, 938, 510, 98, C.excL, C.exc, 3, 16) +
+      T(506, 998, `• 液面${ts('不超過', C.exc)}濾紙高度`, 30, C.ink, 'start'));
 
-    s += fadeIn(lt, 3.0, card(100, 1078, 880, 138, F.sand.light, F.sand.col, 4, 22) +
-      T(540, 1132, '結果：沙子留在濾紙上、食鹽水通過濾紙', 25, F.sand.txt) +
-      T(540, 1178, `原理：靠物質的「${ts('顆粒大小', F.sand.txt)}」不同來分離！`, 24, C.ink));
+    s += fadeIn(lt, 3.0, card(60, 1076, 960, 154, F.sand.light, F.sand.col, 4, 22) +
+      T(540, 1136, '結果：沙子留在濾紙上、食鹽水通過濾紙', 34, F.sand.txt) +
+      T(540, 1192, `原理：靠物質的「${ts('顆粒大小', F.sand.txt)}」不同來分離！`, 34, C.ink));
 
     s += caption(lt, '溶解過濾', F.sand.col, [
       { at: .6, segs: [['過濾靠']] },
@@ -237,8 +238,8 @@ const SCENES = [
   // P6 蒸發結晶 (10s)
   { dur: 10, f(lt) {
     let s = routeStrip([2, 3]);
-    s += card(100, 616, 880, 440, '#fff', F.water.col, 4, 24);
-    s += pillL(126, 662, '③ 蒸發結晶操作重點', 'water', 22);
+    s += card(60, 610, 960, 446, '#fff', F.water.col, 4, 24);
+    s += pillL(88, 658, '③ 蒸發結晶操作重點', 'water', 32);
     const tips = [
       ['蓋上漏斗或錶玻璃', '防止食鹽晶體噴濺', 'exc', .4],
       ['水分蒸乾就熄火', '免得乾燒', 'water', 1.4],
@@ -246,13 +247,13 @@ const SCENES = [
     ];
     tips.forEach(([hd, desc, kind, at], i) => {
       const y = 706 + i * 110;
-      s += fadeIn(lt, at, card(126, y, 828, 92, kind === 'exc' ? C.excL : F[kind].light, kind === 'exc' ? C.exc : F[kind].col, 3.5, 16) +
-        pillL(146, y + 46, hd, kind, 20) + T(400, y + 54, desc, 22, C.ink, 'start'));
+      s += fadeIn(lt, at, card(88, y, 904, 94, kind === 'exc' ? C.excL : F[kind].light, kind === 'exc' ? C.exc : F[kind].col, 3.5, 16) +
+        pillL(106, y + 47, hd, kind, 28) + T(442, y + 58, desc, 32, C.ink, 'start'));
     });
 
-    s += fadeIn(lt, 3.4, card(100, 1078, 880, 138, F.water.light, F.water.col, 4, 22) +
-      T(540, 1132, `原理：蒸發結晶靠物質的「${ts('沸點不同', F.water.txt)}」`, 24, C.ink) +
-      T(540, 1178, '補充：濾紙 vs 紗布 → 紗布孔大濾液較髒；濾紙孔徑較小效果較好', 21, C.mute));
+    s += fadeIn(lt, 3.4, card(60, 1076, 960, 154, F.water.light, F.water.col, 4, 22) +
+      T(540, 1136, `原理：蒸發結晶靠物質的「${ts('沸點不同', F.water.txt)}」`, 34, C.ink) +
+      T(540, 1192, '補充：濾紙 vs 紗布 → 紗布孔大濾液較髒；濾紙孔徑較小效果較好', 27, C.mute));
 
     s += caption(lt, '蒸發結晶', F.water.col, [
       { at: .6, segs: [['蒸發結晶靠']] },
@@ -263,22 +264,22 @@ const SCENES = [
 
   // P7 瓦盤晒鹽 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 140, F.water.light, F.water.col, 4, 24);
-    s += pillL(126, 586, '臺灣傳統瓦盤鹽田', 'water', 22);
-    s += T(540, 646, '最上層薄薄的結晶叫「鹽花」', 22, F.salt.txt);
+    let s = card(60, 520, 960, 154, F.water.light, F.water.col, 4, 24);
+    s += pillL(88, 570, '臺灣傳統瓦盤鹽田', 'water', 32);
+    s += T(540, 642, '最上層薄薄的結晶叫「鹽花」', 34, F.salt.txt);
 
     const cards = [
-      ['① 17世紀引進日晒製鹽', '陳永華從福建引進：\n海水引進鹽田經日晒結晶', 100, 700, .4],
-      ['② 瓦盤 vs 土盤', '碎瓦片鋪底→食用鹽、吸熱快\n土盤→產工業用鹽', 554, 700, 1.4],
-      ['③ 約三週製程', '海水→大蒸發池→小蒸發池\n→結晶池（下雨用帆布蓋）', 100, 964, 2.4],
-      ['④ 轉型觀光鹽田', '2002 年結束 338 年晒鹽業\n轉型觀光文化', 554, 964, 3.4],
+      ['① 17世紀引進日晒製鹽', '陳永華從福建引進：\n海水引進鹽田經日晒結晶', 60, 694, .4],
+      ['② 瓦盤 vs 土盤', '碎瓦片鋪底→食用鹽、吸熱快\n土盤→產工業用鹽', 554, 694, 1.4],
+      ['③ 約三週製程', '海水→大蒸發池→小蒸發池\n→結晶池（下雨用帆布蓋）', 60, 972, 2.4],
+      ['④ 轉型觀光鹽田', '2002 年結束 338 年晒鹽業\n轉型觀光文化', 554, 972, 3.4],
     ];
     cards.forEach(([hd, desc, x, y, at]) => {
       const [l1, l2] = desc.split('\n');
-      s += fadeIn(lt, at, card(x, y, 426, 244, '#fff', F.salt.col, 4, 22) +
-        pillL(x + 20, y + 48, hd, 'salt', 20) +
-        T(x + 213, y + 124, l1, 20, C.ink) +
-        T(x + 213, y + 168, l2, 20, F.water.txt));
+      s += fadeIn(lt, at, card(x, y, 466, 258, '#fff', F.salt.col, 4, 22) +
+        pillL(x + 22, y + 52, hd, 'salt', 28) +
+        T(x + 233, y + 136, l1, 29, C.ink) +
+        T(x + 233, y + 190, l2, 29, F.water.txt));
     });
 
     s += caption(lt, '晒鹽', F.water.col, [
@@ -290,26 +291,26 @@ const SCENES = [
 
   // P8 色層分析 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 190, '#fff', F.dye.col, 4, 24);
-    s += pillL(126, 584, '色層分析實驗步驟', 'dye', 22);
-    s += pill(226, 666, '① 濾紙畫棕色弧', 'dye', 20) + T(334, 674, '→', 24, C.ink) +
-         pill(474, 666, '② 剪開往背面摺90°', 'dye', 20) + T(614, 674, '→', 24, C.ink) +
-         pill(790, 666, '③ 浸入 0.5 cm 水中', 'water', 20);
+    let s = card(60, 520, 960, 198, '#fff', F.dye.col, 4, 24);
+    s += pillL(88, 568, '色層分析實驗步驟', 'dye', 30);
+    s += pill(214, 656, '① 濾紙畫棕色弧', 'dye', 27) + T(346, 666, '→', 28, C.ink) +
+         pill(516, 656, '② 剪開往背面摺90°', 'dye', 27) + T(678, 666, '→', 28, C.ink) +
+         pill(846, 656, '③ 浸入 0.5 cm 水中', 'water', 27);
 
     // 濾紙分離圖
-    s += fadeIn(lt, 1.2, card(100, 752, 880, 260, F.dye.light, F.dye.col, 4, 24) +
-      T(540, 798, '水往上爬 → 棕色墨水慢慢分離成多條色帶！', 24, F.dye.txt) +
-      `<rect x="200" y="836" width="680" height="44" rx="10" fill="#e6b83c" stroke="${C.ink}" stroke-width="2.5"/>` +
-      T(540, 866, '黃色帶', 20, C.ink) +
-      `<rect x="200" y="886" width="680" height="44" rx="10" fill="#e06666" stroke="${C.ink}" stroke-width="2.5"/>` +
-      T(540, 916, '紅色帶', 20, '#fff') +
-      `<rect x="200" y="936" width="680" height="44" rx="10" fill="#6fa8dc" stroke="${C.ink}" stroke-width="2.5"/>` +
-      T(540, 966, '藍色帶', 20, '#fff'));
+    s += fadeIn(lt, 1.2, card(60, 738, 960, 272, F.dye.light, F.dye.col, 4, 24) +
+      T(540, 788, '水往上爬 → 棕色墨水慢慢分離成多條色帶！', 32, F.dye.txt) +
+      `<rect x="160" y="824" width="760" height="48" rx="10" fill="#e6b83c" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 858, '黃色帶', 28, C.ink) +
+      `<rect x="160" y="880" width="760" height="48" rx="10" fill="#e06666" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 914, '紅色帶', 28, '#fff') +
+      `<rect x="160" y="936" width="760" height="48" rx="10" fill="#6fa8dc" stroke="${C.ink}" stroke-width="2.5"/>` +
+      T(540, 970, '藍色帶', 28, '#fff'));
 
-    s += fadeIn(lt, 2.8, card(100, 1034, 880, 182, '#fff', F.dye.col, 4, 24) +
-      T(126, 1084, `• 結論：水性色筆顏料是「${ts('混合物', F.dye.txt)}」`, 23, C.ink, 'start') +
-      T(126, 1134, `• 原理：不同色素和濾紙的${ts('吸附能力', F.dye.txt)}、和水的${ts('作用力', F.water.txt)}不同`, 22, C.ink, 'start') +
-      T(126, 1180, '• 補充：植物葉綠素含多種色素，也常用色層分析研究', 20, C.mute, 'start', 700));
+    s += fadeIn(lt, 2.8, card(60, 1030, 960, 200, '#fff', F.dye.col, 4, 24) +
+      T(88, 1086, `• 結論：水性色筆顏料是「${ts('混合物', F.dye.txt)}」`, 30, C.ink, 'start') +
+      T(88, 1140, `• 原理：不同色素和濾紙的${ts('吸附能力', F.dye.txt)}、和水的${ts('作用力', F.water.txt)}不同`, 28, C.ink, 'start') +
+      T(88, 1192, '• 補充：植物葉綠素含多種色素，也常用色層分析研究', 28, C.mute, 'start', 700));
 
     s += caption(lt, '色層分析', F.dye.col, [
       { at: .6, segs: [['一種顏色其實是']] },
@@ -320,24 +321,24 @@ const SCENES = [
 
   // P9 生活中的分離與珍珠題 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 426, 400, '#fff', F.sand.col, 4, 24);
-    s += pillL(124, 586, '① 過濾（顆粒大小）', 'sand', 22);
+    let s = card(60, 520, 466, 412, '#fff', F.sand.col, 4, 24);
+    s += pillL(84, 570, '① 過濾（顆粒大小）', 'sand', 30);
     ['濾布分離豆渣與豆漿', '冷氣濾網擋灰塵', '水槽濾網擋食物殘渣', '撈網撈水餃', '咖啡濾紙'].forEach((t1, i) => {
-      s += fadeIn(lt, .4 + i * .35, T(140, 650 + i * 56, `• ${t1}`, 22, C.ink, 'start'));
+      s += fadeIn(lt, .4 + i * .35, T(94, 642 + i * 58, `• ${t1}`, 32, C.ink, 'start'));
     });
 
-    s += fadeIn(lt, 1.4, card(554, 540, 426, 400, '#fff', F.water.col, 4, 24) +
-      pillL(578, 586, '② 其他物理性質差異', 'water', 22) +
-      T(578, 666, `• 磁鐵分開鐵粉與細沙 → ${ts('磁性', F.dye.txt)}`, 21, C.ink, 'start') +
-      T(578, 738, `• 海水曝晒得粗鹽 → ${ts('蒸發(沸點)', F.water.txt)}`, 21, C.ink, 'start') +
-      T(578, 810, `• 保麗龍球與彈珠 → 電風扇(${ts('輕重', F.sand.txt)})`, 21, C.ink, 'start'));
+    s += fadeIn(lt, 1.4, card(554, 520, 466, 412, '#fff', F.water.col, 4, 24) +
+      pillL(578, 570, '② 其他物理性質差異', 'water', 30) +
+      T(578, 662, `• 磁鐵分開鐵粉與細沙 → ${ts('磁性', F.dye.txt)}`, 28, C.ink, 'start') +
+      T(578, 742, `• 海水曝晒得粗鹽 → ${ts('蒸發(沸點)', F.water.txt)}`, 28, C.ink, 'start') +
+      T(578, 822, `• 保麗龍球與彈珠 → 電風扇(${ts('輕重', F.sand.txt)})`, 27, C.ink, 'start'));
 
-    s += fadeIn(lt, 2.8, card(100, 962, 880, 254, F.sand.light, F.sand.col, 4, 24) +
-      pillL(126, 1008, '練習：大珍珠 1 cm、小珍珠 0.5 cm 怎麼分？', 'sand', 22) +
-      pill(240, 1086, '0.2 cm 濾網 ✘', 'exc', 21) +
-      pill(540, 1086, '1 cm 漏斗 ✘', 'exc', 21) +
-      pill(820, 1086, '0.7 cm 漏勺 ✔', 'ok', 22) +
-      T(540, 1164, '小珍珠(0.5 cm)漏下、大珍珠(1 cm)留在漏勺上！', 23, F.sand.txt));
+    s += fadeIn(lt, 2.8, card(60, 954, 960, 276, F.sand.light, F.sand.col, 4, 24) +
+      pillL(88, 1004, '練習：大珍珠 1 cm、小珍珠 0.5 cm 怎麼分？', 'sand', 30) +
+      pill(226, 1094, '0.2 cm 濾網 ✘', 'exc', 30) +
+      pill(540, 1094, '1 cm 漏斗 ✘', 'exc', 30) +
+      pill(844, 1094, '0.7 cm 漏勺 ✔', 'ok', 30) +
+      T(540, 1180, '小珍珠(0.5 cm)漏下、大珍珠(1 cm)留在漏勺上！', 32, F.sand.txt));
 
     s += caption(lt, '配對', F.sand.col, [
       { at: .6, segs: [['看性質差異']] },
@@ -348,29 +349,29 @@ const SCENES = [
 
   // P10 會考題：甲乙丙分離 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 210, '#fff', C.ink, 4, 24);
-    const cols = [240, 480, 680, 880];
-    s += pill(cols[0], 584, '物質', 'neutral', 20) + pill(cols[1], 584, '甲', 'salt', 20) +
-         pill(cols[2], 584, '乙', 'water', 20) + pill(cols[3], 584, '丙', 'sand', 20);
-    s += T(cols[0], 644, '對水溶解情形', 20, C.ink) + T(cols[1], 644, '可溶', 21, F.water.txt) +
-         T(cols[2], 644, '可溶', 21, F.water.txt) + T(cols[3], 644, '難溶', 21, F.sand.txt);
-    s += `<line x1="120" y1="670" x2="960" y2="670" stroke="#ece4d8" stroke-width="2"/>`;
-    s += T(cols[0], 714, '沸點', 20, C.ink) + T(cols[1], 714, '1465℃', 21, C.ink) +
-         T(cols[2], 714, '238℃', 21, F.water.txt) + T(cols[3], 714, '340℃', 21, C.ink);
+    let s = card(60, 520, 960, 218, '#fff', C.ink, 4, 24);
+    const cols = [200, 466, 686, 906];
+    s += pill(cols[0], 568, '物質', 'neutral', 28) + pill(cols[1], 568, '甲', 'salt', 28) +
+         pill(cols[2], 568, '乙', 'water', 28) + pill(cols[3], 568, '丙', 'sand', 28);
+    s += T(cols[0], 636, '對水溶解情形', 30, C.ink) + T(cols[1], 636, '可溶', 30, F.water.txt) +
+         T(cols[2], 636, '可溶', 30, F.water.txt) + T(cols[3], 636, '難溶', 30, F.sand.txt);
+    s += `<line x1="88" y1="664" x2="992" y2="664" stroke="#ece4d8" stroke-width="2"/>`;
+    s += T(cols[0], 710, '沸點', 30, C.ink) + T(cols[1], 710, '1465℃', 30, C.ink) +
+         T(cols[2], 710, '238℃', 30, F.water.txt) + T(cols[3], 710, '340℃', 30, C.ink);
 
-    s += fadeIn(lt, 1.4, card(100, 772, 880, 240, F.water.light, F.water.col, 4, 24) +
-      pillL(126, 818, '分離流程兩步驟', 'water', 22) +
-      pill(210, 896, '甲乙丙混合物', 'neutral', 20) + T(320, 904, '→', 24, C.ink) +
-      pill(440, 896, '① 加水過濾', 'sand', 20) + T(550, 904, '→', 24, C.ink) +
-      pill(646, 896, '分出丙', 'sand', 20) +
-      T(540, 968, `② 加熱濾液（高於 238℃、低於 1465℃）→ ${ts('乙汽化飛走，留下甲', F.water.txt)}！`, 23, C.ink));
+    s += fadeIn(lt, 1.4, card(60, 758, 960, 250, F.water.light, F.water.col, 4, 24) +
+      pillL(88, 808, '分離流程兩步驟', 'water', 30) +
+      pill(226, 892, '甲乙丙混合物', 'neutral', 28) + T(368, 902, '→', 28, C.ink) +
+      pill(516, 892, '① 加水過濾', 'sand', 28) + T(658, 902, '→', 28, C.ink) +
+      pill(772, 892, '分出丙', 'sand', 28) +
+      T(540, 972, `② 加熱濾液（高於 238℃、低於 1465℃）→ ${ts('乙汽化飛走，留下甲', F.water.txt)}！`, 29, C.ink));
 
-    s += fadeIn(lt, 3.0, card(100, 1034, 880, 182, '#fff', F.sand.col, 4, 24) +
-      pill(200, 1090, '食鹽＋沙子', 'neutral', 22) + T(304, 1098, '→', 24, C.ink) +
-      pill(400, 1090, '加水過濾', 'sand', 22) + T(496, 1098, '→', 24, C.ink) +
-      pill(590, 1090, '分出沙子', 'sand', 22) + T(686, 1098, '→', 24, C.ink) +
-      pill(790, 1090, '蒸發得鹽', 'water', 22) +
-      T(540, 1170, `${ts('過濾', F.sand.txt)}分出沙子、${ts('蒸發結晶', F.water.txt)}分出食鹽`, 26, C.ink));
+    s += fadeIn(lt, 3.0, card(60, 1028, 960, 202, '#fff', F.sand.col, 4, 24) +
+      pill(184, 1090, '食鹽＋沙子', 'neutral', 27) + T(298, 1100, '→', 28, C.ink) +
+      pill(408, 1090, '加水過濾', 'sand', 27) + T(518, 1100, '→', 28, C.ink) +
+      pill(626, 1090, '分出沙子', 'sand', 27) + T(736, 1100, '→', 28, C.ink) +
+      pill(846, 1090, '蒸發得鹽', 'water', 27) +
+      T(540, 1180, `${ts('過濾', F.sand.txt)}分出沙子、${ts('蒸發結晶', F.water.txt)}分出食鹽`, 34, C.ink));
 
     s += caption(lt, '會考題', F.water.col, [
       { at: .6, segs: [['先過濾']] },
@@ -383,18 +384,20 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = '';
     const rows = [
-      ['陷阱一', '沙子是' + ts('混合物', C.exc) + '，不是純物質'],
-      ['陷阱二', '過濾、蒸發都' + ts('沒有', C.exc) + '產生新物質，全都是' + ts('物理變化', F.water.txt)],
-      ['陷阱三', '過濾靠顆粒大小、蒸發結晶靠' + ts('沸點', F.water.txt) + '、磁鐵靠磁性，別配錯'],
-      ['陷阱四', '加熱濾液要' + ts('蓋錶玻璃', C.exc) + '、' + ts('蒸乾就熄火', F.water.txt)],
+      ['陷阱一', '沙子是' + ts('混合物', C.exc) + '，不是純物質', ''],
+      ['陷阱二', '過濾、蒸發都' + ts('沒有', C.exc) + '產生新物質，', '全都是' + ts('物理變化', F.water.txt)],
+      ['陷阱三', '過濾靠顆粒大小、蒸發結晶靠' + ts('沸點', F.water.txt), '磁鐵靠磁性，別配錯'],
+      ['陷阱四', '加熱濾液要' + ts('蓋錶玻璃', C.exc) + '、' + ts('蒸乾就熄火', F.water.txt), ''],
     ];
-    rows.forEach(([tag, txt], i) => {
-      const y = 550 + i * 166;
-      s += fadeIn(lt, .3 + i * .7, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
-        pillL(122, y + 70, tag, 'exc', 22) + T(246, y + 78, txt, 20, C.ink, 'start'));
+    rows.forEach(([tag, l1, l2], i) => {
+      const y = 532 + i * 172;
+      s += fadeIn(lt, .3 + i * .7, card(60, y, 770, 148, '#fff', C.exc, 4, 22) +
+        pillL(82, y + 74, tag, 'exc', 28) +
+        (l2 ? T(232, y + 58, l1, 30, C.ink, 'start') + T(232, y + 106, l2, 30, C.ink, 'start')
+            : T(232, y + 84, l1, 32, C.ink, 'start')));
     });
-    s += funnelHat(924, 940, .54, 'surprise', lt);
-    s += popIn(lt, .6, warnSign(1.35), 877, 970);
+    s += funnelHat(934, 940, .54, 'surprise', lt);
+    s += popIn(lt, .6, warnSign(1.35), 887, 970);
     s += caption(lt, '陷阱', C.exc, [
       { at: .6, segs: [['過濾、蒸發']] },
       { at: 2.0, segs: [['都是'], ['物理變化', C.exc, C.excL]] }
@@ -405,23 +408,23 @@ const SCENES = [
   // P12 總整理 (7s)
   { dur: 7, f(lt) {
     let s = routeStrip('all');
-    s += card(100, 616, 880, 180, '#fff', C.ink, 4, 24);
-    s += pill(200, 706, '食鹽＋沙子', 'neutral', 22) + T(304, 714, '→', 24, C.ink) +
-         pill(400, 706, '加水過濾', 'sand', 22) + T(496, 714, '→', 24, C.ink) +
-         pill(590, 706, '分出沙子', 'sand', 22) + T(686, 714, '→', 24, C.ink) +
-         pill(790, 706, '蒸發得鹽', 'water', 22);
-    s += funnelHat(930, 710, .38, 'happy', lt);
+    s += card(60, 610, 960, 184, '#fff', C.ink, 4, 24);
+    s += pill(170, 702, '食鹽＋沙子', 'neutral', 26) + T(276, 712, '→', 26, C.ink) +
+         pill(380, 702, '加水過濾', 'sand', 26) + T(484, 712, '→', 26, C.ink) +
+         pill(588, 702, '分出沙子', 'sand', 26) + T(692, 712, '→', 26, C.ink) +
+         pill(798, 702, '蒸發得鹽', 'water', 26);
+    s += funnelHat(950, 706, .38, 'happy', lt);
 
     const items = [
-      ['物質分類', '純物質性質一定；混合物隨比例變', 'ok', 100, 824],
-      ['過濾分離', '靠顆粒大小；濾紙比紗布孔小效果好', 'sand', 554, 824],
-      ['蒸發結晶', '靠沸點不同；臺灣傳統瓦盤晒鹽', 'water', 100, 1020],
-      ['色層分析', '吸附與作用力不同，分出多種色素', 'dye', 554, 1020],
+      ['物質分類', '純物質性質一定；混合物隨比例變', 'ok', 60, 816],
+      ['過濾分離', '靠顆粒大小；濾紙比紗布孔小效果好', 'sand', 554, 816],
+      ['蒸發結晶', '靠沸點不同；臺灣傳統瓦盤晒鹽', 'water', 60, 1024],
+      ['色層分析', '吸附與作用力不同，分出多種色素', 'dye', 554, 1024],
     ];
     items.forEach(([k1, v1, kind, x, y], i) => {
-      s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', kind === 'ok' ? C.ok : F[kind].col, 4, 22) +
-        pillL(x + 22, y + 52, k1, kind, 22) +
-        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+      s += fadeIn(lt, .3 + i * .4, card(x, y, 466, 186, '#fff', kind === 'ok' ? C.ok : F[kind].col, 4, 22) +
+        pillL(x + 22, y + 54, k1, kind, 30) +
+        T(x + 22, y + 130, v1, 27, C.ink, 'start'));
     });
 
     s += caption(lt, '總整理', C.ok, [

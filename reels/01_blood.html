@@ -206,7 +206,7 @@ const SCENES = [
       const l = lt - a;
       if (i === 0) {                 // 紅血球背氧氣跑
         const x = 300 + Math.min(1, l / 2.4) * 300;
-        [0, 1, 2].forEach(j => s += `<g transform="translate(${x - 70 - j * 46},${y + 90 + Math.sin(l * 8 + j) * 8})"><circle r="26" fill="#d6f0ff" stroke="${C.ink}" stroke-width="5"/>${text(0, 11, 'O₂', 28, '#2a7fc1', 'middle', 900)}</g>`);
+        [0, 1, 2].forEach(j => s += `<g transform="translate(${x - 70 - j * 46},${y + 90 + Math.sin(l * 8 + j) * 8})"><circle r="26" fill="#d6f0ff" stroke="${C.ink}" stroke-width="5"/>${text(0, 11, 'O₂', 36, '#2a7fc1', 'middle', 900)}</g>`);
         s += chara({ ...CAST.rbc, x, y: y + 130, s: .75, t: l * 2, hop: Math.abs(Math.sin(l * 9)) * 14 });
         s += text(800, y + 115, '含血紅素', 44, C.redT) + text(800, y + 175, '運送氧氣', 44);
       } else if (i === 1) {          // 白血球抓病菌

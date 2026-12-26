@@ -150,7 +150,7 @@ const SCENES = [
     s += `<line x1="690" y1="1010" x2="690" y2="1180" stroke="${C.ink}" stroke-width="10"/>`;
     s += `<circle cx="690" cy="880" r="130" fill="#fff" stroke="${F.convex.col}" stroke-width="10"/>`;
     s += `<rect x="646" y="860" width="88" height="42" rx="10" fill="${F.inc.col}" stroke="${C.ink}" stroke-width="3"/>`;
-    s += T(690, 945, '縮小的來車', 22, F.convex.txt);
+    s += T(690, 945, '縮小的來車', 28, F.convex.txt);
     s += T(460, 800, '？？', 46, F.convex.txt);
     s += spoon(270, 1060, .72, 'surprise', lt);
     s += caption(lt, '封面', F.convex.col, [
@@ -163,7 +163,7 @@ const SCENES = [
   // P2 曲面鏡與湯匙實驗 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 880, 112, '#fff', C.ink, 4, 20);
-    s += T(540, 604, `表面彎曲的面鏡 ＝ 曲面鏡：${ts('凸面鏡', F.convex.txt)}（肚子凸）、${ts('凹面鏡', F.concave.txt)}（肚子凹）`, 24, C.ink);
+    s += T(540, 604, `表面彎曲的面鏡 ＝ 曲面鏡：${ts('凸面鏡', F.convex.txt)}（肚子凸）、${ts('凹面鏡', F.concave.txt)}（肚子凹）`, 31, C.ink);
 
     const cols = [
       ['湯匙凸面', '正立縮小', 'convex', 100, .8, 11, 0],
@@ -179,13 +179,13 @@ const SCENES = [
       <path d="M${cx - r * .4} ${cy + r * .3} Q${cx} ${cy + r * .6} ${cx + r * .4} ${cy + r * .3}" fill="none" stroke="${C.ink}" stroke-width="2"/></g>`;
     cols.forEach(([hd, v1, kind, x, at, r, rot]) => {
       s += fadeIn(lt, at, card(x, 676, 276, 390, F[kind].light, F[kind].col, 4, 22) +
-        pill(x + 138, 724, hd, kind, 21) +
+        pill(x + 138, 724, hd, kind, 27) +
         spoon(x + 138, 838, r, rot) +
         T(x + 138, 1034, v1, 32, F[kind].txt));
     });
 
     s += fadeIn(lt, 3.2, card(100, 1090, 880, 140, '#fff', F.concave.col, 4, 22) +
-      T(540, 1170, '湯匙和物體的距離改變，像的大小也跟著改變', 24, F.concave.txt));
+      T(540, 1170, '湯匙和物體的距離改變，像的大小也跟著改變', 31, F.concave.txt));
 
     s += caption(lt, '曲面鏡', F.concave.col, [
       { at: .6, segs: [['凸面縮小']] },
@@ -198,8 +198,8 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = curved(lt, { y: 690, on: 'convex' });
     s += fadeIn(lt, 1.4, card(100, 856, 880, 130, F.convex.light, F.convex.col, 4, 22) +
-      T(540, 910, '凸面鏡讓平行光「發散」，永遠成正立縮小虛像', 25, F.convex.txt) +
-      T(540, 958, '因為像縮小了，鏡中能看見的視野範圍就變得更「廣」！', 23, C.ink));
+      T(540, 910, '凸面鏡讓平行光「發散」，永遠成正立縮小虛像', 32, F.convex.txt) +
+      T(540, 958, '因為像縮小了，鏡中能看見的視野範圍就變得更「廣」！', 29, C.ink));
 
     const apps = [
       ['商店防盜鏡', '牆角看整排貨架', 100, 2.2],
@@ -208,8 +208,8 @@ const SCENES = [
     ];
     apps.forEach(([hd, desc, x, at]) => {
       s += fadeIn(lt, at, card(x, 1010, 276, 220, '#fff', F.convex.col, 4, 22) +
-        pill(x + 138, 1064, hd, 'convex', 22) +
-        T(x + 138, 1152, desc, 21, C.ink));
+        pill(x + 138, 1064, hd, 'convex', 28) +
+        T(x + 138, 1152, desc, 27, C.ink));
     });
 
     s += caption(lt, '凸面鏡', F.convex.col, [
@@ -230,8 +230,8 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 52, hd, kind, 24) +
-        T(126, y + 128, desc, 23, C.ink, 'start'));
+        pillL(126, y + 52, hd, kind, 31) +
+        T(126, y + 128, desc, 29, C.ink, 'start'));
     });
     s += caption(lt, '練習', F.convex.col, [
       { at: .6, segs: [['防死角']] },
@@ -244,13 +244,13 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = curved(lt, { y: 690, on: 'concave' });
     s += fadeIn(lt, 1.4, card(100, 856, 880, 178, F.focus.light, F.focus.col, 4, 22) +
-      T(126, 910, '• 主軸：通過鏡面中心、垂直鏡面的直線', 24, C.ink, 'start') +
-      T(126, 958, '• 焦點 (F)：平行主軸的光反射後「會聚」交會的點', 24, F.focus.txt, 'start') +
-      T(126, 1006, '• 凹面鏡一樣遵守反射定律！', 22, F.concave.txt, 'start'));
+      T(126, 910, '• 主軸：通過鏡面中心、垂直鏡面的直線', 31, C.ink, 'start') +
+      T(126, 958, '• 焦點 (F)：平行主軸的光反射後「會聚」交會的點', 31, F.focus.txt, 'start') +
+      T(126, 1006, '• 凹面鏡一樣遵守反射定律！', 28, F.concave.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1056, 880, 174, F.concave.light, F.concave.col, 4, 22) +
-      pillL(126, 1106, '生活應用：太陽爐', 'concave', 22) +
-      T(126, 1172, '用大凹面鏡把太陽光反射、會聚在焦點上 → 集中熱能煮熟食物！', 24, C.ink, 'start'));
+      pillL(126, 1106, '生活應用：太陽爐', 'concave', 28) +
+      T(126, 1172, '用大凹面鏡把太陽光反射、會聚在焦點上 → 集中熱能煮熟食物！', 31, C.ink, 'start'));
 
     s += caption(lt, '凹面鏡', F.focus.col, [
       { at: .6, segs: [['平行光']] },
@@ -263,8 +263,8 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = curved(lt, { y: 690, on: 'concave', reverse: true });
     s += fadeIn(lt, 1.2, card(100, 852, 880, 118, F.focus.light, F.focus.col, 4, 22) +
-      T(540, 902, '把光源放在「焦點」，光反射後會變成「平行光」射出！', 24, F.focus.txt) +
-      T(540, 946, '兩種光路方向剛好相反 ＝ 光的「可逆性」', 22, C.ink));
+      T(540, 902, '把光源放在「焦點」，光反射後會變成「平行光」射出！', 31, F.focus.txt) +
+      T(540, 946, '兩種光路方向剛好相反 ＝ 光的「可逆性」', 28, C.ink));
 
     const apps = [
       ['手電筒 / 車前燈', '反光罩把光變平行光束照得遠', 100, 2.0],
@@ -273,9 +273,9 @@ const SCENES = [
     ];
     apps.forEach(([hd, desc, x, at]) => {
       s += fadeIn(lt, at, card(x, 992, 276, 238, '#fff', F.concave.col, 4, 22) +
-        pill(x + 138, 1046, hd, 'concave', 20) +
-        T(x + 138, 1130, desc.slice(0, 10), 21, C.ink) +
-        T(x + 138, 1176, desc.slice(10), 21, F.concave.txt));
+        pill(x + 138, 1046, hd, 'concave', 26) +
+        T(x + 138, 1130, desc.slice(0, 10), 27, C.ink) +
+        T(x + 138, 1176, desc.slice(10), 27, F.concave.txt));
     });
 
     s += caption(lt, '可逆性', F.focus.col, [
@@ -288,17 +288,17 @@ const SCENES = [
   // P7 會考題：陽燧與衛星天線 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 256, '#fff', F.concave.col, 4, 24);
-    s += pillL(126, 592, '① 古代點火器「陽燧」', 'concave', 22);
-    s += T(126, 658, '銅錫鑄成，一面凹、一面凸；將「凹面」朝向太陽：', 24, C.ink, 'start');
-    s += T(126, 710, '✔ 陽光「反射」會聚到焦點引燃乾草（金屬鏡子是反射，不是折射 ✘）', 23, F.concave.txt, 'start');
+    s += pillL(126, 592, '① 古代點火器「陽燧」', 'concave', 28);
+    s += T(126, 658, '銅錫鑄成，一面凹、一面凸；將「凹面」朝向太陽：', 31, C.ink, 'start');
+    s += T(126, 710, '✔ 陽光「反射」會聚到焦點引燃乾草（金屬鏡子是反射，不是折射 ✘）', 28, F.concave.txt, 'start');
 
     s += fadeIn(lt, 1.6, card(100, 818, 880, 236, '#fff', F.focus.col, 4, 24) +
-      pillL(126, 870, '② 衛星天線與氣象雷達', 'focus', 22) +
-      T(126, 938, '碟形構造把微弱的訊號反射、聚集到焦點的接收器上', 24, C.ink, 'start') +
-      T(126, 990, '→ 和「凹面鏡」會聚原理一模一樣！', 24, F.focus.txt, 'start'));
+      pillL(126, 870, '② 衛星天線與氣象雷達', 'focus', 28) +
+      T(126, 938, '碟形構造把微弱的訊號反射、聚集到焦點的接收器上', 31, C.ink, 'start') +
+      T(126, 990, '→ 和「凹面鏡」會聚原理一模一樣！', 26, F.focus.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1078, 880, 152, F.concave.light, F.concave.col, 4, 22) +
-      T(540, 1164, '秒殺口訣：題目出現「點火」、「會聚」→ 馬上找「凹面鏡」！', 26, F.concave.txt));
+      T(540, 1164, '秒殺口訣：題目出現「點火」、「會聚」→ 馬上找「凹面鏡」！', 33, F.concave.txt));
 
     s += caption(lt, '會考題', F.concave.col, [
       { at: .6, segs: [['點火會聚']] },
@@ -318,18 +318,18 @@ const SCENES = [
     cols.forEach(([hd, p1, p2, ex, kind, x, at]) => {
       const col = kind === 'neutral' ? C.ink : F[kind].col, bg = kind === 'neutral' ? '#fff' : F[kind].light, txt = kind === 'neutral' ? C.ink : F[kind].txt;
       s += fadeIn(lt, at, card(x, 540, 276, 480, bg, col, 4, 24) +
-        pill(x + 138, 600, hd, kind, 26) +
-        T(x + 138, 690, p1, 23, txt) +
+        pill(x + 138, 600, hd, kind, 33) +
+        T(x + 138, 690, p1, 29, txt) +
         card(x + 16, 736, 244, 110, '#fff', col, 2.5, 16) +
-        T(x + 138, 782, p2.slice(0, 6), 21, C.ink) +
-        T(x + 138, 822, p2.slice(6), 21, txt) +
-        T(x + 138, 916, '常見應用：', 20, C.mute) +
-        T(x + 138, 960, ex, 20, C.ink));
+        T(x + 138, 782, p2.slice(0, 6), 27, C.ink) +
+        T(x + 138, 822, p2.slice(6), 27, txt) +
+        T(x + 138, 916, '常見應用：', 26, C.mute) +
+        T(x + 138, 960, ex, 26, C.ink));
     });
 
     s += fadeIn(lt, 2.8, card(100, 1044, 880, 186, F.convex.light, F.convex.col, 4, 22) +
-      T(540, 1112, '正立虛像判斷口訣：', 24, C.ink) +
-      T(540, 1172, `${ts('縮小虛像 → 凸面鏡', F.convex.txt)}　｜　${ts('放大虛像 → 凹面鏡', F.concave.txt)}　｜　相等虛像 → 平面鏡`, 24, C.ink));
+      T(540, 1112, '正立虛像判斷口訣：', 31, C.ink) +
+      T(540, 1172, `${ts('縮小虛像 → 凸面鏡', F.convex.txt)}　｜　${ts('放大虛像 → 凹面鏡', F.concave.txt)}　｜　相等虛像 → 平面鏡`, 31, C.ink));
 
     s += caption(lt, '三兄弟', F.convex.col, [
       { at: .6, segs: [['縮小虛像']] },
@@ -350,8 +350,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += spoon(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
@@ -375,8 +375,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 48, hd, kind, 22) +
-        T(x + 20, y + 112, desc, 21, C.ink, 'start'));
+        pillL(x + 20, y + 48, hd, kind, 28) +
+        T(x + 20, y + 112, desc, 27, C.ink, 'start'));
     });
     s += popIn(lt, 2.0, spoon(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 925, 925);
     s += caption(lt, '總整理', C.ok, [

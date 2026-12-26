@@ -162,46 +162,46 @@ const SCENES = [
   { dur: 9, ch: '生活', f: lt => {   // 2 生活中的酸鹼
     let s = acidStrip(null) + teams(lt, { side: 'both' });
     [['酸梅', 725, .4], ['檸檬汁', 805, .9], ['酸辣湯', 885, 1.4], ['汽水（碳酸）', 965, 1.9]].forEach(([nm, y, at]) => {
-      s += fadeIn(lt, at, pill(290, y, nm, 'acid', 24));
+      s += fadeIn(lt, at, pill(290, y, nm, 'acid', 31));
     });
     [['蒸餾水', 760, 1.2], ['糖水', 850, 1.8]].forEach(([nm, y, at]) => {
-      s += fadeIn(lt, at, pill(540, y, nm, 'neutral', 20));
+      s += fadeIn(lt, at, pill(540, y, nm, 'neutral', 26));
     });
     [['胃藥', 735, 2.2], ['肥皂', 835, 2.7], ['蘇打餅乾', 935, 3.2]].forEach(([nm, y, at]) => {
-      s += fadeIn(lt, at, pill(790, y, nm, 'base', 24));
+      s += fadeIn(lt, at, pill(790, y, nm, 'base', 31));
     });
     s += fadeIn(lt, 3.8, card(110, 1075, 415, 110, '#fff', C.exc, 3.5) +
-      T(318, 1118, `浴廁清潔劑含${ts('鹽酸', C.exc)}`, 24) + T(318, 1158, '會腐蝕大理岩，不能洗大理岩', 22, C.ink, 'middle', 800));
+      T(318, 1118, `浴廁清潔劑含${ts('鹽酸', C.exc)}`, 31) + T(318, 1158, '會腐蝕大理岩，不能洗大理岩', 28, C.ink, 'middle', 800));
     s += fadeIn(lt, 4.4, card(555, 1075, 415, 110, '#fff', F.acid.col, 3.5) +
-      T(762, 1118, '檸檬汁、汽水', 24, F.acid.txt) + T(762, 1158, `能除掉熱水瓶${ts('水垢', F.acid.txt)}（碳酸鈣）`, 22, C.ink, 'middle', 800));
-    s += fadeIn(lt, 5.2, T(540, 1222, '酸和鹼都是電解質，水溶液能導電', 24, C.mute, 'middle', 700));
+      T(762, 1118, '檸檬汁、汽水', 31, F.acid.txt) + T(762, 1158, `能除掉熱水瓶${ts('水垢', F.acid.txt)}（碳酸鈣）`, 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.2, T(540, 1222, '酸和鹼都是電解質，水溶液能導電', 31, C.mute, 'middle', 700));
     s += caption(lt, '生活中的酸鹼', F.acid.txt, [{ at: 1.5, segs: [['有'], seg('acid', '酸', 1.7), ['、有'], seg('base', '鹼', 2.2)] }, { at: 3.0, segs: [['也有'], seg('neu', '中性', 3.2)] }]);
     return s;
   } },
   { dur: 9, ch: '實驗', f: lt => {   // 3 酸＋大理岩
-    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 一小匙大理岩粉末', 'neutral', 24) + tubes(lt, { add: 'marble', react: [1, 1, 0, 0] }));
+    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 一小匙大理岩粉末', 'neutral', 31) + tubes(lt, { add: 'marble', react: [1, 1, 0, 0] }));
     s += fadeIn(lt, 3.5, card(110, 1015, 860, 130, F.gas.light, F.gas.col, 4) +
-      T(540, 1068, `點燃火柴伸入集氣試管 → ${ts('火焰熄滅', C.exc)}！`, 28) +
-      T(540, 1118, '二氧化碳：不可燃、不助燃', 26, F.gas.txt));
-    s += fadeIn(lt, 4.8, T(540, 1198, '碳酸鈣 ＋ 鹽酸 → 氯化鈣 ＋ 水 ＋ 二氧化碳', 25, C.mute, 'middle', 700));
+      T(540, 1068, `點燃火柴伸入集氣試管 → ${ts('火焰熄滅', C.exc)}！`, 36) +
+      T(540, 1118, '二氧化碳：不可燃、不助燃', 33, F.gas.txt));
+    s += fadeIn(lt, 4.8, T(540, 1198, '碳酸鈣 ＋ 鹽酸 → 氯化鈣 ＋ 水 ＋ 二氧化碳', 32, C.mute, 'middle', 700));
     s += caption(lt, '酸＋大理岩', F.gas.txt, [{ at: 1.5, segs: [['酸＋大理岩']] }, { at: 3.5, segs: [['產生'], seg('gas', '二氧化碳', 3.8)] }]);
     return s;
   } },
   { dur: 9, ch: '實驗', f: lt => {   // 4 酸＋鎂帶
-    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 1 公分鎂帶', 'neutral', 24) + tubes(lt, { add: 'mg', react: [1, 1, 0, 0] }));
+    let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 1 公分鎂帶', 'neutral', 31) + tubes(lt, { add: 'mg', react: [1, 1, 0, 0] }));
     s += fadeIn(lt, 3.0, card(110, 1010, 415, 110, F.gas.light, F.gas.col, 4) +
-      T(318, 1054, `火柴靠近管口 → ${ts('「啵！」爆鳴', C.exc)}`, 24) + T(318, 1096, '氫氣：可燃！', 24, F.gas.txt));
+      T(318, 1054, `火柴靠近管口 → ${ts('「啵！」爆鳴', C.exc)}`, 31) + T(318, 1096, '氫氣：可燃！', 31, F.gas.txt));
     s += fadeIn(lt, 4.0, card(555, 1010, 415, 110, '#fff', C.ink, 3.5) +
-      T(762, 1054, '鋅片也會產生氫氣', 24, F.acid.txt) + T(762, 1096, '銅、銀、金不會產生氫氣', 22, C.ink, 'middle', 800));
-    s += fadeIn(lt, 4.8, T(540, 1164, '鎂 ＋ 鹽酸 → 氯化鎂 ＋ 氫氣', 24, C.mute, 'middle', 700) +
-      warnTri(370, 1208, .85) + T(540, 1216, '試管口要遠離眼睛', 24, C.exc));
+      T(762, 1054, '鋅片也會產生氫氣', 31, F.acid.txt) + T(762, 1096, '銅、銀、金不會產生氫氣', 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.8, T(540, 1164, '鎂 ＋ 鹽酸 → 氯化鎂 ＋ 氫氣', 31, C.mute, 'middle', 700) +
+      warnTri(370, 1208, .85) + T(540, 1216, '試管口要遠離眼睛', 31, C.exc));
     s += caption(lt, '酸＋鎂帶', F.gas.txt, [{ at: 1.5, segs: [['酸＋鎂帶']] }, { at: 3.0, segs: [['產生'], seg('gas', '氫氣', 3.3)] }]);
     return s;
   } },
   { dur: 10, ch: '酸的定義', f: lt => {   // 5 酸的定義
     let s = acidStrip(null) + fadeIn(lt, .2, card(110, 618, 860, 118, F.acid.light, F.acid.col, 4) +
-      T(540, 666, `溶於水後，增加水溶液中${ts('氫離子（H⁺）', F.acid.txt)}濃度＝酸性物質`, 28) +
-      T(540, 712, '酸要溶於水才會表現酸性', 24, C.mute, 'middle', 800));
+      T(540, 666, `溶於水後，增加水溶液中${ts('氫離子（H⁺）', F.acid.txt)}濃度＝酸性物質`, 36) +
+      T(540, 712, '酸要溶於水才會表現酸性', 31, C.mute, 'middle', 800));
     const eqs = [
       ['氯化氫 → ', 'H⁺', ' ＋ Cl⁻'],
       ['醋酸 → ', 'H⁺', ' ＋ 醋酸根離子'],
@@ -211,10 +211,10 @@ const SCENES = [
     eqs.forEach(([l, h, r], i) => {
       const y = 762 + i * 112;
       s += fadeIn(lt, 1.0 + i * 1.1, card(150, y, 780, 88, '#fff', C.ink, 3.5, 18) +
-        T(390, y + 54, l, 28, C.ink, 'end') +
+        T(390, y + 54, l, 36, C.ink, 'end') +
         `<rect x="404" y="${y + 18}" width="88" height="52" rx="14" fill="${F.acid.light}" stroke="${F.acid.col}" stroke-width="3.5"/>` +
-        T(448, y + 54, h, 28, F.acid.txt) +
-        T(506, y + 54, r, 28, C.ink, 'start'));
+        T(448, y + 54, h, 36, F.acid.txt) +
+        T(506, y + 54, r, 36, C.ink, 'start'));
     });
     s += caption(lt, '酸性物質', F.acid.txt, [{ at: 1.2, segs: [['溶於水']] }, { at: 2.5, segs: [['增加 '], seg('acid', 'H⁺', 2.8)] }]);
     return s;
@@ -222,38 +222,38 @@ const SCENES = [
   { dur: 9, ch: '酸的定義', f: lt => {   // 6 強酸與弱酸
     let s = acidStrip(null);
     s += fadeIn(lt, .2, card(110, 625, 415, 310, F.acid.light, F.acid.col, 4) +
-      pill(318, 668, '強酸（氯化氫）', 'acid', 24) +
-      `<circle cx="450" cy="668" r="20" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="3.5"/>` + T(450, 706, '很亮', 20, F.gas.txt) +
-      T(318, 790, 'H⁺  Cl⁻  H⁺  Cl⁻', 28, F.acid.txt) + T(318, 845, 'H⁺  Cl⁻  H⁺  Cl⁻', 28, F.acid.txt) +
-      T(318, 902, '幾乎全解離成離子', 24, C.ink));
+      pill(318, 668, '強酸（氯化氫）', 'acid', 31) +
+      `<circle cx="450" cy="668" r="20" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="3.5"/>` + T(450, 706, '很亮', 26, F.gas.txt) +
+      T(318, 790, 'H⁺  Cl⁻  H⁺  Cl⁻', 36, F.acid.txt) + T(318, 845, 'H⁺  Cl⁻  H⁺  Cl⁻', 36, F.acid.txt) +
+      T(318, 902, '幾乎全解離成離子', 31, C.ink));
     s += fadeIn(lt, 1.4, card(555, 625, 415, 310, '#f5f5f3', C.ink, 4) +
-      pill(762, 668, '弱酸（醋酸）', 'neu', 24) +
-      `<circle cx="895" cy="668" r="20" fill="#fff4c4" stroke="${C.ink}" stroke-width="3.5"/>` + T(895, 706, '微亮', 20, C.mute) +
-      T(762, 790, '分子  分子  H⁺', 26, F.neu.txt) + T(762, 845, '分子  分子  分子', 26, F.neu.txt) +
-      T(762, 902, '大多維持完整分子', 24, C.ink));
+      pill(762, 668, '弱酸（醋酸）', 'neu', 31) +
+      `<circle cx="895" cy="668" r="20" fill="#fff4c4" stroke="${C.ink}" stroke-width="3.5"/>` + T(895, 706, '微亮', 26, C.mute) +
+      T(762, 790, '分子  分子  H⁺', 33, F.neu.txt) + T(762, 845, '分子  分子  分子', 33, F.neu.txt) +
+      T(762, 902, '大多維持完整分子', 31, C.ink));
     s += fadeIn(lt, 2.8, card(110, 955, 860, 82, '#fff', C.ink, 3.5) +
-      T(540, 1006, `強酸＝硫酸、鹽酸、硝酸 ｜ 弱酸＝醋酸、碳酸`, 27));
+      T(540, 1006, `強酸＝硫酸、鹽酸、硝酸 ｜ 弱酸＝醋酸、碳酸`, 35));
     s += fadeIn(lt, 4.0, card(110, 1055, 860, 155, '#fff', C.exc, 4) +
-      pillL(135, 1094, '濃度高不等於強', 'exc', 24) +
-      T(540, 1146, '1 M 醋酸 vs 0.1 M 鹽酸 → 鹽酸解離出的 H⁺ 較多、燈較亮', 24, C.ink, 'middle', 800) +
-      T(540, 1188, `強弱看的是${ts('解離程度', C.exc)}，不是看濃度！`, 26));
+      pillL(135, 1094, '濃度高不等於強', 'exc', 31) +
+      T(540, 1146, '1 M 醋酸 vs 0.1 M 鹽酸 → 鹽酸解離出的 H⁺ 較多、燈較亮', 31, C.ink, 'middle', 800) +
+      T(540, 1188, `強弱看的是${ts('解離程度', C.exc)}，不是看濃度！`, 33));
     s += caption(lt, '強酸、弱酸', F.acid.txt, [{ at: 1.5, segs: [['強弱看'], seg('acid', '解離', 1.8)] }, { at: 4.0, segs: [['不是看濃度']] }]);
     return s;
   } },
   { dur: 10, ch: '酸的定義', f: lt => {   // 7 酸的反應
     let s = acidStrip(null);
     s += fadeIn(lt, .2, card(110, 625, 415, 220, F.acid.light, F.acid.col, 4) +
-      T(318, 685, 'H⁺ ＋ 鎂帶', 28, F.acid.txt) + T(318, 745, '↓', 26, C.ink) + pill(318, 800, '產生氫氣泡', 'gas', 26));
+      T(318, 685, 'H⁺ ＋ 鎂帶', 36, F.acid.txt) + T(318, 745, '↓', 33, C.ink) + pill(318, 800, '產生氫氣泡', 'gas', 33));
     s += fadeIn(lt, 1.2, card(555, 625, 415, 220, F.acid.light, F.acid.col, 4) +
-      T(762, 685, 'H⁺ ＋ 碳酸鈣', 28, F.acid.txt) + T(762, 745, '↓', 26, C.ink) + pill(762, 800, '產生二氧化碳＋鈣離子', 'gas', 24));
+      T(762, 685, 'H⁺ ＋ 碳酸鈣', 36, F.acid.txt) + T(762, 745, '↓', 33, C.ink) + pill(762, 800, '產生二氧化碳＋鈣離子', 'gas', 31));
     s += fadeIn(lt, 2.4, card(110, 875, 415, 330, '#fff', C.ink, 4) +
-      pill(318, 922, '酸雨侵蝕', 'exc', 26) +
+      pill(318, 922, '酸雨侵蝕', 'exc', 33) +
       `<rect x="285" y="968" width="66" height="92" rx="10" fill="#d9d2c7" ${SW}/><circle cx="318" cy="958" r="24" fill="#d9d2c7" ${SW}/>` +
-      T(318, 1118, '石灰岩、大理岩雕像', 24, C.ink) + T(318, 1162, '被酸雨侵蝕剝落', 24, C.exc));
+      T(318, 1118, '石灰岩、大理岩雕像', 31, C.ink) + T(318, 1162, '被酸雨侵蝕剝落', 31, C.exc));
     s += fadeIn(lt, 3.6, card(555, 875, 415, 330, '#fff', C.ink, 4) +
-      pill(762, 922, '蛋殼泡食醋', 'acid', 26) +
+      pill(762, 922, '蛋殼泡食醋', 'acid', 33) +
       `<ellipse cx="670" cy="1020" rx="26" ry="34" fill="#f7ebd9" ${SW}/><ellipse cx="762" cy="1020" rx="22" ry="30" fill="#f7ebd9" ${SW} stroke-dasharray="6 4"/><text x="855" y="1030" font-size="28" font-weight="900" fill="${C.exc}" text-anchor="middle">消失</text>` +
-      T(762, 1118, '蛋殼（碳酸鈣）冒泡', 24, C.ink) + T(762, 1162, '幾天後蛋殼不見了', 24, F.acid.txt));
+      T(762, 1118, '蛋殼（碳酸鈣）冒泡', 31, C.ink) + T(762, 1162, '幾天後蛋殼不見了', 31, F.acid.txt));
     s += caption(lt, '酸的反應', F.acid.txt, [{ at: 2.0, segs: [['大理岩雕像']] }, { at: 3.0, segs: [['怕'], seg('acid', '酸雨', 3.2)] }]);
     return s;
   } },
@@ -261,43 +261,43 @@ const SCENES = [
     const act = lt >= 5.0 ? [0, 1] : 0;
     let s = acidStrip(act);
     s += fadeIn(lt, .3, card(110, 625, 415, 595, F.acid.light, F.acid.col, 4) +
-      pill(318, 672, '鹽酸（HCl 水溶液）', 'acid', 24) +
-      T(134, 735, '• 實驗室 37%，無色、有刺激性', 22, C.ink, 'start') +
-      T(134, 785, '• 開蓋冒酸霧，勿吸入或碰觸', 22, C.exc, 'start') +
-      T(134, 835, '• 工業鹽酸含雜質呈淡黃色', 22, C.ink, 'start') +
-      T(134, 885, '  用來清洗金屬表面', 22, C.ink, 'start') +
-      T(134, 935, '• 胃液含鹽酸：殺菌、助消化', 22, F.acid.txt, 'start') +
+      pill(318, 672, '鹽酸（HCl 水溶液）', 'acid', 31) +
+      T(134, 735, '• 實驗室 37%，無色、有刺激性', 28, C.ink, 'start') +
+      T(134, 785, '• 開蓋冒酸霧，勿吸入或碰觸', 28, C.exc, 'start') +
+      T(134, 835, '• 工業鹽酸含雜質呈淡黃色', 28, C.ink, 'start') +
+      T(134, 885, '  用來清洗金屬表面', 28, C.ink, 'start') +
+      T(134, 935, '• 胃液含鹽酸：殺菌、助消化', 28, F.acid.txt, 'start') +
       card(134, 975, 367, 215, '#fff', C.ink, 3, 16) +
-      T(318, 1022, '瓶口遇氨水瓶口', 22, C.ink) +
-      pill(318, 1082, '產生白煙（氯化銨固體）', 'neutral', 22) +
-      T(318, 1148, '反應產生新物質', 20, C.mute));
+      T(318, 1022, '瓶口遇氨水瓶口', 28, C.ink) +
+      pill(318, 1082, '產生白煙（氯化銨固體）', 'neutral', 28) +
+      T(318, 1148, '反應產生新物質', 26, C.mute));
     s += fadeIn(lt, 4.8, card(555, 625, 415, 595, '#fff', F.acid.col, 4) +
-      pill(762, 672, '醋酸（乙酸）', 'acid', 24) +
-      T(580, 745, '• 有刺鼻氣味', 24, C.ink, 'start') +
-      T(580, 815, '• 高純度 16.7℃ 凝固成冰狀', 22, C.ink, 'start') +
-      T(580, 860, `  俗稱${ts('冰醋酸', F.acid.txt)}`, 24, C.ink, 'start') +
-      T(580, 930, '• 食用醋含有醋酸', 24, F.acid.txt, 'start') +
-      T(580, 1000, '• 四種酸裡唯一的弱酸', 24, C.exc, 'start') +
+      pill(762, 672, '醋酸（乙酸）', 'acid', 31) +
+      T(580, 745, '• 有刺鼻氣味', 31, C.ink, 'start') +
+      T(580, 815, '• 高純度 16.7℃ 凝固成冰狀', 28, C.ink, 'start') +
+      T(580, 860, `  俗稱${ts('冰醋酸', F.acid.txt)}`, 31, C.ink, 'start') +
+      T(580, 930, '• 食用醋含有醋酸', 31, F.acid.txt, 'start') +
+      T(580, 1000, '• 四種酸裡唯一的弱酸', 31, C.exc, 'start') +
       G(762, 1120, 1.3, tubeMini(F.acid.body, '食用醋')));
     s += caption(lt, '鹽酸、醋酸', F.acid.txt, [{ at: 1.5, segs: [['胃液有'], seg('acid', '鹽酸', 1.8)] }, { at: 5.0, segs: [['食用醋有'], seg('acid', '醋酸', 5.2)] }]);
     return s;
   } },
   { dur: 9, ch: '四種酸', f: lt => {   // 9 硫酸
     let s = acidStrip(2);
-    s += fadeIn(lt, .2, pill(540, 648, '腐蝕性極強的無色液體，沸點高、不易揮發', 'acid', 24));
+    s += fadeIn(lt, .2, pill(540, 648, '腐蝕性極強的無色液體，沸點高、不易揮發', 'acid', 31));
     s += fadeIn(lt, .6, card(110, 695, 860, 185, '#fff', C.ink, 4) +
-      pillL(132, 735, '① 脫水性', 'acid', 24) +
+      pillL(132, 735, '① 脫水性', 'acid', 31) +
       `<rect x="140" y="782" width="44" height="44" rx="6" fill="#2b2b2b" ${SW}/>` +
-      T(205, 795, '濃硫酸滴方糖 → 變黑色的碳；在白紙畫 → 焦黑', 22, C.ink, 'start') +
-      T(205, 835, '把氫和氧以 2：1 拉成水（稀硫酸烘乾才慢慢變黑）', 21, C.mute, 'start'));
+      T(205, 795, '濃硫酸滴方糖 → 變黑色的碳；在白紙畫 → 焦黑', 28, C.ink, 'start') +
+      T(205, 835, '把氫和氧以 2：1 拉成水（稀硫酸烘乾才慢慢變黑）', 27, C.mute, 'start'));
     s += fadeIn(lt, 2.2, card(110, 898, 860, 175, F.acid.light, F.acid.col, 4) +
-      pillL(132, 938, '② 稀釋方法', 'acid', 24) +
-      check(315, 938, .65) + T(348, 946, '硫酸緩緩倒入水並攪拌', 24, C.ok, 'start') +
-      cross(675, 938, .65) + T(708, 946, '水倒入硫酸會噴濺！', 24, C.exc, 'start') +
-      T(540, 1020, '因為稀釋放出大量的熱，且硫酸密度比水大', 23, C.ink));
+      pillL(132, 938, '② 稀釋方法', 'acid', 31) +
+      check(315, 938, .65) + T(348, 946, '硫酸緩緩倒入水並攪拌', 31, C.ok, 'start') +
+      cross(675, 938, .65) + T(708, 946, '水倒入硫酸會噴濺！', 31, C.exc, 'start') +
+      T(540, 1020, '因為稀釋放出大量的熱，且硫酸密度比水大', 29, C.ink));
     s += fadeIn(lt, 3.8, card(110, 1090, 860, 118, '#fff', C.ink, 3.5) +
-      T(540, 1134, '常見用途', 24, F.acid.txt) +
-      T(540, 1180, '醫藥  ｜  染料  ｜  肥料  ｜  造紙  ｜  鉛蓄電池', 24, C.ink));
+      T(540, 1134, '常見用途', 31, F.acid.txt) +
+      T(540, 1180, '醫藥  ｜  染料  ｜  肥料  ｜  造紙  ｜  鉛蓄電池', 31, C.ink));
     s += caption(lt, '硫酸', F.acid.txt, [{ at: 1.5, segs: [['濃硫酸會'], seg('acid', '脫水', 1.8)] }, { at: 3.0, segs: [['稀釋要酸倒入水']] }]);
     return s;
   } },
@@ -305,17 +305,17 @@ const SCENES = [
     let s = acidStrip(3);
     s += fadeIn(lt, .3, card(110, 630, 390, 500, '#fff', C.ink, 4) +
       `<rect x="260" y="690" width="90" height="140" rx="14" fill="#9a5b25" ${SW}/><rect x="285" y="666" width="40" height="24" rx="4" fill="#6b4423" ${SW}/>` +
-      T(305, 770, 'HNO₃', 22, '#fff') +
-      T(305, 890, '見光會分解', 28, C.exc) +
-      T(305, 942, '產生紅棕色有毒的二氧化氮', 22, C.ink) +
-      pill(305, 1020, '裝棕色瓶・放陰暗處', 'acid', 22));
+      T(305, 770, 'HNO₃', 28, '#fff') +
+      T(305, 890, '見光會分解', 36, C.exc) +
+      T(305, 942, '產生紅棕色有毒的二氧化氮', 28, C.ink) +
+      pill(305, 1020, '裝棕色瓶・放陰暗處', 'acid', 28));
     s += fadeIn(lt, 2.0, card(530, 630, 440, 500, F.acid.light, F.acid.col, 4) +
-      pill(750, 675, '硝酸 ＋ 銅片', 'acid', 24) +
+      pill(750, 675, '硝酸 ＋ 銅片', 'acid', 31) +
       G(640, 845, 1.3, tubeMini('#9a4a22', '濃硝酸')) +
-      pill(640, 995, '紅棕色二氧化氮', 'exc', 20) + T(640, 1038, '（有毒）', 20, C.exc) +
+      pill(640, 995, '紅棕色二氧化氮', 'exc', 26) + T(640, 1038, '（有毒）', 26, C.exc) +
       G(860, 845, 1.3, tubeMini('#bfe3f5', '稀硝酸')) +
-      pill(860, 995, '無色一氧化氮', 'neu', 20));
-    s += fadeIn(lt, 4.0, T(540, 1185, '銅不會和一般的酸產生氫氣，但會被硝酸溶解', 25, C.ink));
+      pill(860, 995, '無色一氧化氮', 'neu', 26));
+    s += fadeIn(lt, 4.0, T(540, 1185, '銅不會和一般的酸產生氫氣，但會被硝酸溶解', 32, C.ink));
     s += caption(lt, '硝酸', F.acid.txt, [{ at: 1.5, segs: [['見光會分解']] }, { at: 2.8, segs: [['要裝'], seg('acid', '棕色瓶', 3.0)] }]);
     return s;
   } },
@@ -330,7 +330,7 @@ const SCENES = [
     traps.forEach(([hd, body], i) => {
       const y = 630 + i * 150;
       s += fadeIn(lt, .3 + i * 1.4, card(110, y, 860, 134, '#fff', C.exc, 4) +
-        pillL(135, y + 40, hd, 'exc', 24) + T(135, y + 102, body, 25, C.ink, 'start', 800));
+        pillL(135, y + 40, hd, 'exc', 31) + T(135, y + 102, body, 32, C.ink, 'start', 800));
     });
     s += carbGog({ x: 905, y: 690, s: .2, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['酸＋鎂是'], ['氫氣', C.exc, C.excL]] }, { at: 2.5, segs: [['不是氧氣']] }]);
@@ -346,11 +346,11 @@ const SCENES = [
     ];
     items.forEach(([nm, desc, x, y], i) => {
       s += fadeIn(lt, .2 + i * .45, card(x, y, 415, 185, F.acid.light, F.acid.col, 4) +
-        pill(x + 207, y + 52, nm, 'acid', 28) + T(x + 207, y + 130, desc, 26, C.ink));
+        pill(x + 207, y + 52, nm, 'acid', 36) + T(x + 207, y + 130, desc, 33, C.ink));
     });
     s += fadeIn(lt, 2.0, card(110, 1065, 650, 118, '#fff', C.ink, 4) +
-      T(435, 1114, `酸＋大理岩 → ${ts('二氧化碳', F.gas.txt)}`, 26) +
-      T(435, 1158, `酸＋鎂、鋅 → ${ts('氫氣', F.gas.txt)}`, 26));
+      T(435, 1114, `酸＋大理岩 → ${ts('二氧化碳', F.gas.txt)}`, 33) +
+      T(435, 1158, `酸＋鎂、鋅 → ${ts('氫氣', F.gas.txt)}`, 33));
     s += carbGog({ x: 875, y: 1125, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
     return s;

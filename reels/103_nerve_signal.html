@@ -142,10 +142,10 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '摸到熱茶壺', 76, C.ink);
     s += T(540, 725, `手先縮回${ts('才覺得痛', F.brain.txt)}？`, 72, C.ink);
-    s += T(540, 815, FOOT, 30, F.brain.txt);
+    s += T(540, 815, FOOT, 36, F.brain.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     // 熱茶壺冒煙 + 小胞手縮回 + 0.8s後好燙
-    s += `<ellipse cx="380" cy="1115" rx="64" ry="48" fill="#d97a4a" stroke="${C.ink}" stroke-width="4"/><path d="M360 1055 q8 -18 0 -30 M395 1055 q8 -18 0 -30" fill="none" stroke="${C.exc}" stroke-width="4" stroke-linecap="round"/>` + T(380, 1124, '熱壺', 22, '#fff');
+    s += `<ellipse cx="380" cy="1115" rx="64" ry="48" fill="#d97a4a" stroke="${C.ink}" stroke-width="4"/><path d="M360 1055 q8 -18 0 -30 M395 1055 q8 -18 0 -30" fill="none" stroke="${C.exc}" stroke-width="4" stroke-linecap="round"/>` + T(380, 1124, '熱壺', 28, '#fff');
     const pull = k(lt, .4, .6) * 50;
     s += cellChar({ x: 680 + pull, y: 1120, s: .3, t: lt, mood: 'surprise' });
     s += ruler(725 + pull, 1120, .6);
@@ -160,8 +160,8 @@ const SCENES = [
   // P2 兩種神經元 (9s)
   { dur: 9, ch: '神經元', f(lt) {
     let s = path(lt, { route: 'brainCord', y: 640, h: 310 });
-    s += T(325, 760, '感覺神經元：受器→中樞', 20, F.nerve.txt);
-    s += T(755, 760, '運動神經元：中樞→動器', 20, F.nerve.txt);
+    s += T(325, 760, '感覺神經元：受器→中樞', 26, F.nerve.txt);
+    s += T(755, 760, '運動神經元：中樞→動器', 26, F.nerve.txt);
     const items = [
       ['受器 ＝ 感測器', '接收環境刺激', 'rec', 0, 0, .6],
       ['神經元 ＝ 線路', '傳遞神經訊息', 'nerve', 1, 0, 1.4],
@@ -171,7 +171,7 @@ const SCENES = [
     items.forEach(([hd, desc, kk, col, row, at]) => {
       const x = 110 + col * 442, y = 968 + row * 136;
       s += fadeIn(lt, at, card(x, y, 418, 120, '#fff', F[kk].col, 3.5, 18) +
-        pillL(x + 14, y + 60, hd, kk, 20) + T(x + 240, y + 68, desc, 20, C.ink, 'start'));
+        pillL(x + 14, y + 60, hd, kk, 26) + T(x + 240, y + 68, desc, 26, C.ink, 'start'));
     });
     s += caption(lt, '兩種神經元', F.eff.col, [
       { at: 1.4, segs: [['運動神經元']] },
@@ -183,12 +183,12 @@ const SCENES = [
   // P3 意識行為 (10s)
   { dur: 10, ch: '意識行為', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 415, 134, F.brain.light, F.brain.col, 4, 20) +
-      pill(318, 680, '意識行為', 'brain', 22) + T(318, 742, '經過大腦思考決定', 22, F.brain.txt));
+      pill(318, 680, '意識行為', 'brain', 28) + T(318, 742, '經過大腦思考決定', 28, F.brain.txt));
     s += fadeIn(lt, 1.0, card(555, 640, 415, 134, C.excL, C.exc, 4, 20) +
-      pill(762, 680, '反射作用', 'exc', 22) + T(762, 742, '不經大腦（脊髓或腦幹）', 22, C.exc));
+      pill(762, 680, '反射作用', 'exc', 28) + T(762, 742, '不經大腦（脊髓或腦幹）', 28, C.exc));
     s += path(lt, { route: 'brain', rec: '耳', eff: '口部和喉部肌肉', y: 794, h: 320 });
     s += fadeIn(lt, 2.2, card(110, 1132, 860, 98, '#fff', F.brain.col, 3.5, 18) +
-      T(540, 1190, `例：聽到旋律 → 跟著哼歌：耳 → 感覺神經元 → ${ts('大腦', F.brain.txt)} → 運動神經元 → 口喉肌肉`, 21, C.ink));
+      T(540, 1190, `例：聽到旋律 → 跟著哼歌：耳 → 感覺神經元 → ${ts('大腦', F.brain.txt)} → 運動神經元 → 口喉肌肉`, 26, C.ink));
     s += caption(lt, '意識行為', F.brain.col, [
       { at: .6, segs: [['大腦控制的']] },
       { at: 2.2, segs: [['叫'], seg('brain', '意識行為', 2.2)] },
@@ -200,13 +200,13 @@ const SCENES = [
   { dur: 10, ch: '意識行為', f(lt) {
     let s = path(lt, { route: 'brainCord', rec: '眼', eff: '手部肌肉', y: 640, h: 310 });
     s += fadeIn(lt, 1.0, card(110, 968, 860, 88, F.nerve.light, F.nerve.col, 4, 18) +
-      T(540, 1020, `規則：受器或動器在${ts('頸部以下', F.nerve.txt)} → 就要經過${ts('脊髓', F.brain.txt)}！`, 24, C.ink));
+      T(540, 1020, `規則：受器或動器在${ts('頸部以下', F.nerve.txt)} → 就要經過${ts('脊髓', F.brain.txt)}！`, 31, C.ink));
     s += fadeIn(lt, 2.4, card(110, 1072, 415, 158, '#fff', F.brain.col, 3.5, 20) +
-      pill(318, 1114, '唸顏色（不經脊髓）', 'brain', 21) +
-      T(318, 1178, '眼 → 大腦 → 口部肌肉', 21, F.brain.txt));
+      pill(318, 1114, '唸顏色（不經脊髓）', 'brain', 27) +
+      T(318, 1178, '眼 → 大腦 → 口部肌肉', 27, F.brain.txt));
     s += fadeIn(lt, 3.4, card(555, 1072, 415, 158, '#fff', F.nerve.col, 3.5, 20) +
-      pill(762, 1114, '按滑鼠（經過脊髓）', 'nerve', 21) +
-      T(762, 1178, '手 → 脊髓 → 大腦 → 脊髓 → 手', 20, F.nerve.txt));
+      pill(762, 1114, '按滑鼠（經過脊髓）', 'nerve', 27) +
+      T(762, 1178, '手 → 脊髓 → 大腦 → 脊髓 → 手', 26, F.nerve.txt));
     s += caption(lt, '經過脊髓', F.nerve.col, [
       { at: 1.0, segs: [['頸部以下']] },
       { at: 2.4, segs: [['要經過'], seg('nerve', '脊髓', 2.4)] },
@@ -218,10 +218,10 @@ const SCENES = [
   { dur: 10, ch: '反射', f(lt) {
     let s = path(lt, { route: 'both', rec: '皮膚', eff: '手部肌肉', y: 640, h: 380 });
     s += fadeIn(lt, 1.2, card(110, 1038, 860, 114, C.excL, C.exc, 4, 20) +
-      T(540, 1084, `縮手在${ts('脊髓', C.exc)}就折返，不用等大腦 → ${ts('手先縮回', C.exc)}`, 23, C.ink) +
-      T(540, 1128, `感覺到痛、摸燙到的地方、沖冷水 → 才經過${ts('大腦', F.brain.txt)}`, 22, F.brain.txt));
+      T(540, 1084, `縮手在${ts('脊髓', C.exc)}就折返，不用等大腦 → ${ts('手先縮回', C.exc)}`, 29, C.ink) +
+      T(540, 1128, `感覺到痛、摸燙到的地方、沖冷水 → 才經過${ts('大腦', F.brain.txt)}`, 28, F.brain.txt));
     s += fadeIn(lt, 3.0, card(110, 1166, 860, 64, '#fff', C.ink, 3, 16) +
-      T(540, 1206, '同道理：踩到圖釘縮腳 ＝ 脊髓；手去摸腳 ＝ 大腦', 21, C.ink));
+      T(540, 1206, '同道理：踩到圖釘縮腳 ＝ 脊髓；手去摸腳 ＝ 大腦', 27, C.ink));
     s += caption(lt, '熱茶壺', F.nerve.col, [
       { at: 1.2, segs: [['縮手是'], seg('nerve', '脊髓', 1.2)] },
       { at: 2.4, segs: [['喊痛是大腦']] },
@@ -232,20 +232,20 @@ const SCENES = [
   // P6 反射作用 (10s)
   { dur: 10, ch: '反射', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 134, C.excL, C.exc, 4, 20) +
-      T(540, 694, '反射作用不經大腦意識 → 反應時間比意識行為短', 23, C.exc) +
-      T(540, 742, '功能：應付緊急狀況、減少大腦負擔', 22, C.ink));
+      T(540, 694, '反射作用不經大腦意識 → 反應時間比意識行為短', 29, C.exc) +
+      T(540, 742, '功能：應付緊急狀況、減少大腦負擔', 28, C.ink));
     s += fadeIn(lt, 1.6, card(110, 796, 415, 434, '#fff', F.nerve.col, 4, 22) +
-      pill(318, 842, '脊髓控制（肢體反射）', 'nerve', 22) +
-      T(318, 930, '• 膝跳反射', 24, C.ink) +
-      T(318, 990, '• 手碰熱縮回', 24, C.ink) +
-      T(318, 1050, '• 腳踩尖物縮回', 24, C.ink));
+      pill(318, 842, '脊髓控制（肢體反射）', 'nerve', 28) +
+      T(318, 930, '• 膝跳反射', 31, C.ink) +
+      T(318, 990, '• 手碰熱縮回', 31, C.ink) +
+      T(318, 1050, '• 腳踩尖物縮回', 31, C.ink));
     s += fadeIn(lt, 2.8, card(555, 796, 415, 434, '#fff', F.brain.col, 4, 22) +
-      pill(762, 842, '腦幹控制（頭頸反射）', 'brain', 22) +
-      T(762, 910, '• 呼吸、心跳', 22, C.ink) +
-      T(762, 958, '• 眨眼、唾液分泌', 22, C.ink) +
-      T(762, 1006, '• 瞳孔收縮／放大', 22, F.brain.txt) +
-      `<circle cx="705" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="705" cy="1100" r="9" fill="${C.ink}"/>` + T(705, 1152, '亮處小', 20, C.ink) +
-      `<circle cx="820" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="820" cy="1100" r="19" fill="${C.ink}"/>` + T(820, 1152, '暗處大', 20, C.ink));
+      pill(762, 842, '腦幹控制（頭頸反射）', 'brain', 28) +
+      T(762, 910, '• 呼吸、心跳', 28, C.ink) +
+      T(762, 958, '• 眨眼、唾液分泌', 28, C.ink) +
+      T(762, 1006, '• 瞳孔收縮／放大', 28, F.brain.txt) +
+      `<circle cx="705" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="705" cy="1100" r="9" fill="${C.ink}"/>` + T(705, 1152, '亮處小', 26, C.ink) +
+      `<circle cx="820" cy="1100" r="30" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="820" cy="1100" r="19" fill="${C.ink}"/>` + T(820, 1152, '暗處大', 26, C.ink));
     s += caption(lt, '反射作用', F.brain.col, [
       { at: 2.8, segs: [['眨眼和流口水']] },
       { at: 3.8, segs: [['歸'], seg('brain', '腦幹', 3.8)] },
@@ -256,18 +256,18 @@ const SCENES = [
   // P7 膝跳反射 (10s)
   { dur: 10, ch: '反射', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 240, '#fff', F.eff.col, 4, 22) +
-      pillL(136, 682, '膝跳反射示範', 'eff', 22) +
-      T(540, 748, '受試者坐椅子、腳不著地', 23, C.ink) +
-      T(540, 798, `主試者用${ts('手掌側面', F.eff.txt)}輕敲${ts('膝蓋下方韌帶', F.eff.txt)} → 小腿蹺起！`, 24, F.eff.txt) +
-      T(540, 846, '目的：協助維持姿勢，利於走路與跑步', 21, '#555'));
+      pillL(136, 682, '膝跳反射示範', 'eff', 28) +
+      T(540, 748, '受試者坐椅子、腳不著地', 29, C.ink) +
+      T(540, 798, `主試者用${ts('手掌側面', F.eff.txt)}輕敲${ts('膝蓋下方韌帶', F.eff.txt)} → 小腿蹺起！`, 31, F.eff.txt) +
+      T(540, 846, '目的：協助維持姿勢，利於走路與跑步', 27, '#555'));
     s += fadeIn(lt, 2.0, card(110, 902, 860, 328, '#fff', C.ink, 4, 22) +
-      T(240, 956, '比較項目', 23, C.ink) + T(520, 956, '意識行為', 24, F.brain.txt) + T(800, 956, '反射作用', 24, C.exc) +
+      T(240, 956, '比較項目', 29, C.ink) + T(520, 956, '意識行為', 31, F.brain.txt) + T(800, 956, '反射作用', 31, C.exc) +
       `<line x1="110" y1="984" x2="970" y2="984" stroke="#ddd" stroke-width="2"/>` +
-      T(240, 1036, '反應中樞', 22, C.ink) + T(520, 1036, '大腦', 23, F.brain.txt) + T(800, 1036, '脊髓或腦幹', 23, C.exc) +
+      T(240, 1036, '反應中樞', 28, C.ink) + T(520, 1036, '大腦', 29, F.brain.txt) + T(800, 1036, '脊髓或腦幹', 29, C.exc) +
       `<line x1="110" y1="1064" x2="970" y2="1064" stroke="#ddd" stroke-width="2"/>` +
-      T(240, 1114, '反應時間', 22, C.ink) + T(520, 1114, '較慢', 23, C.ink) + T(800, 1114, '較快', 23, C.exc) +
+      T(240, 1114, '反應時間', 28, C.ink) + T(520, 1114, '較慢', 29, C.ink) + T(800, 1114, '較快', 29, C.exc) +
       `<line x1="110" y1="1142" x2="970" y2="1142" stroke="#ddd" stroke-width="2"/>` +
-      T(240, 1192, '經過動器', 22, C.ink) + T(520, 1192, '會 ✓', 23, C.ok) + T(800, 1192, '會 ✓', 23, C.ok));
+      T(240, 1192, '經過動器', 28, C.ink) + T(520, 1192, '會 ✓', 29, C.ok) + T(800, 1192, '會 ✓', 29, C.ok));
     s += caption(lt, '膝跳反射', F.eff.col, [
       { at: 2.0, segs: [['反射比意識']] },
       { at: 3.0, segs: [seg('eff', '快', 3.0)] },
@@ -286,11 +286,11 @@ const SCENES = [
     steps.forEach(([hd, desc, at], i) => {
       const x = 110 + i * 294;
       s += fadeIn(lt, at, card(x, 640, 272, 200, '#fff', F.eff.col, 3.5, 18) +
-        pill(x + 136, 686, hd, 'eff', 20) + desc.split('|').map((d, j, a) => T(x + 136, 772 - (a.length - 1) * 16 + j * 32, d, 20, C.ink)).join(''));
+        pill(x + 136, 686, hd, 'eff', 26) + desc.split('|').map((d, j, a) => T(x + 136, 772 - (a.length - 1) * 16 + j * 32, d, 26, C.ink)).join(''));
     });
     s += fadeIn(lt, 2.8, card(110, 860, 860, 108, F.eff.light, F.eff.col, 3.5, 18) +
-      T(540, 904, '做 5 次取平均、查表換算反應時間（例：10 cm → 0.14 秒；20 cm → 0.20 秒）', 20, C.ink) +
-      T(540, 944, '第 5 次通常比第 1 次短 → 練習能縮短反應時間！', 21, F.eff.txt));
+      T(540, 904, '做 5 次取平均、查表換算反應時間（例：10 cm → 0.14 秒；20 cm → 0.20 秒）', 26, C.ink) +
+      T(540, 944, '第 5 次通常比第 1 次短 → 練習能縮短反應時間！', 27, F.eff.txt));
     s += fadeIn(lt, 4.0, path(lt, { route: 'brainCord', rec: '眼', eff: '手部肌肉', x: 110, y: 988, w: 860, h: 242, mini: true }));
     s += caption(lt, '接尺', F.eff.col, [
       { at: 2.8, segs: [['滑落越短']] },
@@ -302,16 +302,16 @@ const SCENES = [
   // P9 反應時間與打蚊子 (10s)
   { dur: 10, ch: '實驗', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 128, '#fff', F.brain.col, 3.5, 20) +
-      T(540, 692, '反應時間 ＝ 受器收到刺激 → 動器做出反應的時間', 23, F.brain.txt) +
-      T(540, 738, '傳導路線不同、專注力、練習程度都會影響反應時間', 21, C.ink));
+      T(540, 692, '反應時間 ＝ 受器收到刺激 → 動器做出反應的時間', 29, F.brain.txt) +
+      T(540, 738, '傳導路線不同、專注力、練習程度都會影響反應時間', 27, C.ink));
     s += fadeIn(lt, 1.6, card(110, 788, 860, 204, F.eff.light, F.eff.col, 4, 20) +
-      pillL(136, 828, '行車安全', 'eff', 21) +
-      T(540, 892, '看到危險 → 大腦判斷 → 踩煞車 → 車子完全停下', 23, C.ink) +
-      T(540, 946, `這段時間車子仍在往前開 → 務必保持${ts('安全距離', C.exc)}！`, 22, C.exc));
+      pillL(136, 828, '行車安全', 'eff', 27) +
+      T(540, 892, '看到危險 → 大腦判斷 → 踩煞車 → 車子完全停下', 29, C.ink) +
+      T(540, 946, `這段時間車子仍在往前開 → 務必保持${ts('安全距離', C.exc)}！`, 28, C.exc));
     s += fadeIn(lt, 3.2, card(110, 1012, 860, 218, C.excL, C.exc, 4, 22) +
-      pillL(136, 1054, '常考觀念', 'exc', 21) +
-      T(540, 1120, '「打蚊子熟練到變成反射動作了」✘ 不正確！', 24, C.exc) +
-      T(540, 1178, `打蚊子需要眼睛看、${ts('大腦判斷', F.brain.txt)}再出手 → 是${ts('意識行為', F.brain.txt)}！`, 23, C.ink));
+      pillL(136, 1054, '常考觀念', 'exc', 27) +
+      T(540, 1120, '「打蚊子熟練到變成反射動作了」✘ 不正確！', 31, C.exc) +
+      T(540, 1178, `打蚊子需要眼睛看、${ts('大腦判斷', F.brain.txt)}再出手 → 是${ts('意識行為', F.brain.txt)}！`, 29, C.ink));
     s += caption(lt, '反應時間', F.brain.col, [
       { at: 3.2, segs: [['打蚊子']] },
       { at: 4.2, segs: [['是'], seg('brain', '意識行為', 4.2)] },
@@ -331,11 +331,11 @@ const SCENES = [
     qs.forEach(([hd, ans, kk, col, row, at]) => {
       const x = 110 + col * 442, y = 640 + row * 238;
       s += fadeIn(lt, at, card(x, y, 418, 218, '#fff', F[kk].col, 3.5, 20) +
-        pillL(x + 16, y + 40, hd, kk, 20) +
-        T(x + 209, y + 144, ans, 21, F[kk].txt));
+        pillL(x + 16, y + 40, hd, kk, 26) +
+        T(x + 209, y + 144, ans, 27, F[kk].txt));
     });
     s += fadeIn(lt, 4.4, card(110, 1126, 860, 104, F.eff.light, F.eff.col, 4, 20) +
-      T(540, 1188, `興奮的感覺在${ts('大腦', F.brain.txt)}；嚇到不動或尖叫都靠${ts('肌肉', F.eff.txt)}表現！`, 22, C.ink));
+      T(540, 1188, `興奮的感覺在${ts('大腦', F.brain.txt)}；嚇到不動或尖叫都靠${ts('肌肉', F.eff.txt)}表現！`, 28, C.ink));
     s += caption(lt, '會考題', F.brain.col, [
       { at: 2.3, segs: [['決定要不要做']] },
       { at: 3.3, segs: [['是'], seg('brain', '大腦', 3.3)] },
@@ -355,8 +355,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 20, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 26, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += ruler(934, 706, .35);
@@ -379,7 +379,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 10, y + 45, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 10, y + 45, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + ruler(42, 8 - hop, .55), 540, 1225);

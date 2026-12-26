@@ -134,7 +134,7 @@ const SCENES = [
   } },
   { dur: 7, ch: '定義', f: lt => {   // 2 定義
     let s = popIn(lt, .2, bead(0, 0, 40, F.chain.body), 220, 660) + fadeIn(lt, .4, text(220, 750, '小單元', 34));
-    s += fadeIn(lt, .9, arrowR(290, 660, 90) + text(335, 630, '× 上萬個', 30, C.mute, 'middle', 800));
+    s += fadeIn(lt, .9, arrowR(290, 660, 90) + text(335, 630, '× 上萬個', 36, C.mute, 'middle', 800));
     // 一堆散開的小單元
     for (let i = 0; i < 14; i++) { const q = back(lt, 1.0 + i * .03, .3), x = 450 + (i % 7) * 66, y = 620 + Math.floor(i / 7) * 70 + (i % 2) * 14; if (q > 0) s += `<g opacity="${1 - .55 * k(lt, 2.4, .5)}">${bead(x, y, 18 * q, F.chain.body)}</g>`; }
     s += chainGrow(lt, wavePts(150, 930, 880, 24, 26, 0), 16, F.chain.body, 2.4, .07);
@@ -149,7 +149,7 @@ const SCENES = [
     const cards = [['葡萄糖', 'C₆H₁₂O₆', 0], ['澱粉', '巨大分子', 1], ['乙醇', 'C₂H₅OH', 0], ['肥皂', '脂肪酸鈉', 0], ['蛋白質', '巨大分子', 1], ['纖維素', '巨大分子', 1], ['乙酸乙酯', 'CH₃COOC₂H₅', 0], ['脂質', 'C、H、O', 0]];
     cards.forEach(([nm, sub, ok], i) => {
       const x = 130 + (i % 4) * 210, y = 612 + Math.floor(i / 4) * 180, m = k(lt, 2.0 + i * .32, .3);
-      s += fadeIn(lt, .3 + i * .1, `<rect x="${x}" y="${y}" width="194" height="150" rx="20" fill="${ok && m > .5 ? C.okL : '#fff'}" stroke="${ok && m > .5 ? C.ok : C.ink}" stroke-width="5"/>` + text(x + 97, y + 70, nm, 34) + text(x + 97, y + 116, sub, 24, ok ? C.ok : C.mute, 'middle', 800));
+      s += fadeIn(lt, .3 + i * .1, `<rect x="${x}" y="${y}" width="194" height="150" rx="20" fill="${ok && m > .5 ? C.okL : '#fff'}" stroke="${ok && m > .5 ? C.ok : C.ink}" stroke-width="5"/>` + text(x + 97, y + 70, nm, 34) + text(x + 97, y + 116, sub, 31, ok ? C.ok : C.mute, 'middle', 800));
       if (m > 0) s += `<g opacity="${m}">${ok ? check(x + 176, y + 16, .75) : cross(x + 176, y + 16, .75)}</g>`;
     });
     s += fadeIn(lt, 5.0, `<rect x="130" y="988" width="820" height="150" rx="24" fill="${C.excL}" stroke="${C.exc}" stroke-width="4"/>` + text(540, 1048, '葡萄糖、乙醇、乙酸乙酯：原子數少', 32, C.ink, 'middle', 800) + text(540, 1104, '肥皂、脂質：也不是聚合物', 32, C.ink, 'middle', 800));
@@ -167,8 +167,8 @@ const SCENES = [
       const q = k(lt, a, .4);
       if (q > 0) t += `<path d="M540 630 Q540 660 ${540 + (x - 540) * q} 690" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
       t += popIn(lt, a + .3, pill(0, 0, F[key].name, key, 44), x, 720);
-      t += fadeIn(lt, a + .5, text(x, 800, sub, 28, F[key].txt, 'middle', 800));
-      items.forEach((it, i) => t += popIn(lt, a + .9 + i * .3, pill(0, 0, it, key, 30), x, 870 + i * 74));
+      t += fadeIn(lt, a + .5, text(x, 800, sub, 36, F[key].txt, 'middle', 800));
+      items.forEach((it, i) => t += popIn(lt, a + .9 + i * .3, pill(0, 0, it, key, 36), x, 870 + i * 74));
       return t;
     };
     s += br(300, 'nat', .6, '生物體產生（酵素催化）', ['澱粉', '纖維素', '蛋白質', '天然橡膠']);
@@ -199,7 +199,7 @@ const SCENES = [
     if (heat > 0) [325, 755].forEach(x => { s += `<g opacity="${Math.min(1, heat * 2)}">${flame(x - 40, 960, 46, lt)}${flame(x, 960, 58, lt + 1)}${flame(x + 40, 960, 46, lt + 2)}</g>`; });
     s += fadeIn(lt, 4.2, text(325, 1020, '軟化、變形', 32, F.chain.txt) + text(755, 1020, '不易軟化', 32, F.net.txt));
     s += popIn(lt, 5.4, pill(0, 0, '熱塑性', 'chain', 30), 325, 1072) + popIn(lt, 5.6, pill(0, 0, '熱固性', 'net', 30), 755, 1072);
-    s += fadeIn(lt, 5.8, text(325, 1128, '寶特瓶、聚乙烯、聚丙烯', 24, C.ink, 'middle', 800) + text(325, 1158, '可回收再製', 24, C.ok, 'middle', 800) + text(755, 1128, '環氧樹脂、酚醛樹脂', 24, C.ink, 'middle', 800) + text(755, 1158, '電路板', 24, C.mute, 'middle', 800));
+    s += fadeIn(lt, 5.8, text(325, 1128, '寶特瓶、聚乙烯、聚丙烯', 31, C.ink, 'middle', 800) + text(325, 1158, '可回收再製', 31, C.ok, 'middle', 800) + text(755, 1128, '環氧樹脂、酚醛樹脂', 31, C.ink, 'middle', 800) + text(755, 1158, '電路板', 31, C.mute, 'middle', 800));
     s += strip(lt, i => i < 11 ? F.chain.body : F.net.body);
     s += caption(lt, '依結構', F.chain.col, [{ at: 4.2, segs: [seg('chain', '鏈狀'), ['＝熱塑性：會軟化']] }, { at: 4.6, segs: [seg('net', '網狀'), ['＝熱固性：耐高溫']] }]);
     return s;
@@ -210,33 +210,33 @@ const SCENES = [
     // 鍋子
     s += fadeIn(lt, .3, `<rect x="210" y="880" width="200" height="110" rx="16" fill="#a9b3bd" stroke="${C.ink}" stroke-width="5"/><rect x="196" y="868" width="228" height="20" rx="8" fill="#c9d1d8" stroke="${C.ink}" stroke-width="5"/><rect x="420" y="912" width="130" height="26" rx="12" fill="#3b3b44" stroke="${C.ink}" stroke-width="5"/>`);
     if (lt > .8) s += `<g opacity="${k(lt, .8, .4)}">${flame(270, 1000, 40, lt)}${flame(310, 1000, 52, lt + 1)}${flame(350, 1000, 40, lt + 2)}</g>`;
-    s += popIn(lt, 3.6, pill(0, 0, '熱固性', 'net', 28), 486, 860) + fadeIn(lt, 3.8, text(486, 970, '把手不變形', 26, F.net.txt) + check(560, 870, .6));
+    s += popIn(lt, 3.6, pill(0, 0, '熱固性', 'net', 30), 486, 860) + fadeIn(lt, 3.8, text(486, 970, '把手不變形', 33, F.net.txt) + check(560, 870, .6));
     // 塑膠盒（靠近熱源，受熱變形）
     const b = 18 * p;
     s += fadeIn(lt, .5, `<path d="M680 990 L${670 + b} 900 Q${700} ${880 + b} 760 ${886 + b * 1.4} Q820 ${880 + b * .6} ${850 - b * .4} 900 L860 990Z" fill="#f4f8ff" fill-opacity=".9" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${664 + b} 892 Q760 ${862 + b * 2} ${858 - b * .4} 892" fill="none" stroke="${F.syn.col}" stroke-width="10" stroke-linecap="round"/>`);
     [0, 1, 2].forEach(j => { const ph = (lt * .7 + j * .33) % 1; if (lt > 1.2) s += `<path d="M${600 + j * 18} ${990 - ph * 80} q-8 -12 0 -24 q8 -12 0 -24" fill="none" stroke="${C.exc}" stroke-width="4" stroke-linecap="round" opacity="${(1 - ph) * .8}"/>`; });
-    s += popIn(lt, 4.4, pill(0, 0, '熱塑性', 'chain', 28), 765, 820) + fadeIn(lt, 4.6, text(765, 970, '受熱變形', 26, F.chain.txt));
+    s += popIn(lt, 4.4, pill(0, 0, '熱塑性', 'chain', 30), 765, 820) + fadeIn(lt, 4.6, text(765, 970, '受熱變形', 33, F.chain.txt));
     s += fadeIn(lt, .1, text(540, 640, '為什麼鍋子把手不會軟，', 36) + text(540, 700, '塑膠盒卻會變形？', 36));
-    s += fadeIn(lt, 5.4, pill(220, 1090, '熱固性', 'net', 26) + text(300, 1100, '插頭、電路板、鍋具把手', 28, C.ink, 'start', 800));
-    s += fadeIn(lt, 5.8, pill(220, 1156, '熱塑性', 'chain', 26) + text(300, 1166, '寶特瓶、免洗餐具，可回收', 28, C.ink, 'start', 800));
+    s += fadeIn(lt, 5.4, pill(220, 1090, '熱固性', 'net', 33) + text(300, 1100, '插頭、電路板、鍋具把手', 36, C.ink, 'start', 800));
+    s += fadeIn(lt, 5.8, pill(220, 1156, '熱塑性', 'chain', 33) + text(300, 1166, '寶特瓶、免洗餐具，可回收', 36, C.ink, 'start', 800));
     s += caption(lt, '生活', F.net.col, [{ at: 3.6, segs: [['鍋把手：'], seg('net', '熱固性')] }, { at: 4.4, segs: [['塑膠盒：'], seg('chain', '熱塑性')] }]);
     return s;
   } },
   { dur: 9, ch: '食品', f: lt => {   // 7 醣類
     const G = F.nat.body;
-    let s = popIn(lt, .2, hexb(0, 0, 40, G), 470, 620) + fadeIn(lt, .4, text(530, 612, '葡萄糖', 36, C.ink, 'start') + text(530, 652, 'C₆H₁₂O₆', 28, C.mute, 'start'));
+    let s = popIn(lt, .2, hexb(0, 0, 40, G), 470, 620) + fadeIn(lt, .4, text(530, 612, '葡萄糖', 36, C.ink, 'start') + text(530, 652, 'C₆H₁₂O₆', 36, C.mute, 'start'));
     // 澱粉：直直連
     const A = Array.from({ length: 8 }, (_, i) => [380 + i * 78, 790]);
     const shownA = A.filter((_, i) => lt > 1.2 + i * .1);
     s += links(shownA) + shownA.map((p, i) => hexb(p[0], p[1], 26 * back(lt, 1.2 + i * .1, .3), G)).join('');
-    s += fadeIn(lt, 1.0, text(140, 790, '澱粉', 38, F.nat.txt, 'start') + text(140, 830, '米、小麥', 24, C.mute, 'start', 800));
+    s += fadeIn(lt, 1.0, text(140, 790, '澱粉', 38, F.nat.txt, 'start') + text(140, 830, '米、小麥', 31, C.mute, 'start', 800));
     // 纖維素：上下交錯、每顆翻轉
     const B = Array.from({ length: 8 }, (_, i) => [380 + i * 78, 940 + (i % 2 ? 14 : -14)]);
     const shownB = B.filter((_, i) => lt > 2.6 + i * .1);
     s += links(shownB) + shownB.map((p, i) => hexb(p[0], p[1], 26 * back(lt, 2.6 + i * .1, .3), G, i % 2 ? 30 : 0)).join('');
-    s += fadeIn(lt, 2.4, text(140, 940, '纖維素', 38, F.nat.txt, 'start') + text(140, 980, '細胞壁、蔬果', 24, C.mute, 'start', 800));
+    s += fadeIn(lt, 2.4, text(140, 940, '纖維素', 38, F.nat.txt, 'start') + text(140, 980, '細胞壁、蔬果', 31, C.mute, 'start', 800));
     s += popIn(lt, 4.0, pill(0, 0, '同一種珠子，連接方式不同', 'nat', 28), 650, 870);
-    s += fadeIn(lt, 5.4, `<rect x="220" y="1050" width="640" height="104" rx="24" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + text(540, 1094, '醣類＝碳水化合物', 32) + text(540, 1136, 'H：O＝2：1（和水一樣）', 26, C.mute, 'middle', 800));
+    s += fadeIn(lt, 5.4, `<rect x="220" y="1050" width="640" height="104" rx="24" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + text(540, 1094, '醣類＝碳水化合物', 32) + text(540, 1136, 'H：O＝2：1（和水一樣）', 33, C.mute, 'middle', 800));
     s += strip(lt, G);
     s += caption(lt, '醣類', F.nat.col, [{ at: 1.2, segs: [['澱粉、纖維素']] }, { at: 1.4, segs: [['都由'], seg('nat', '葡萄糖'), ['串成']] }, { at: 4.0, segs: [['連接方式'], ['不同', C.exc, C.excL]] }]);
     return s;
@@ -250,9 +250,9 @@ const SCENES = [
     s += fadeIn(lt, 2.4, `<path d="M180 1020 Q330 1100 480 1020" fill="#4a4a52" stroke="${C.ink}" stroke-width="5"/><ellipse cx="330" cy="1020" rx="150" ry="38" fill="#5b5b66" stroke="${C.ink}" stroke-width="5"/><rect x="40" y="1008" width="110" height="22" rx="10" fill="#3b3b44" stroke="${C.ink}" stroke-width="4"/>` +
       `<path d="M240 1018 Q250 990 300 994 Q340 980 380 996 Q430 1000 420 1024 Q400 1046 330 1044 Q250 1044 240 1018Z" fill="${lerpC('#cfe3ef', '#ffffff', p)}" fill-opacity="${.55 + .45 * p}" stroke="${C.ink}" stroke-width="3"/><circle cx="330" cy="1014" r="20" fill="#ffc933" stroke="${C.ink}" stroke-width="3"/>`);
     if (lt > 2.6) s += `<g opacity="${k(lt, 2.6, .4)}">${flame(290, 1130, 50, lt)}${flame(330, 1130, 62, lt + 1)}${flame(370, 1130, 50, lt + 2)}</g>`;
-    s += fadeIn(lt, 2.6, text(560, 960, '加熱前：透明液體', 30, C.ink, 'start', 800));
+    s += fadeIn(lt, 2.6, text(560, 960, '加熱前：透明液體', 36, C.ink, 'start', 800));
     s += fadeIn(lt, 4.0, text(560, 1012, ts('加熱後：白色固體', C.exc), 30, C.ink, 'start'));
-    s += popIn(lt, 5.0, pill(0, 0, '光', 'grey', 30), 600, 1090) + popIn(lt, 5.15, pill(0, 0, '熱', 'grey', 30), 690, 1090) + popIn(lt, 5.3, pill(0, 0, '酸', 'grey', 30), 780, 1090) + fadeIn(lt, 5.5, text(830, 1101, '→ 變質', 30, C.exc, 'start'));
+    s += popIn(lt, 5.0, pill(0, 0, '光', 'grey', 36), 600, 1090) + popIn(lt, 5.15, pill(0, 0, '熱', 'grey', 36), 690, 1090) + popIn(lt, 5.3, pill(0, 0, '酸', 'grey', 36), 780, 1090) + fadeIn(lt, 5.5, text(830, 1101, '→ 變質', 36, C.exc, 'start'));
     s += strip(lt, i => AMINO[i % 6]);
     s += caption(lt, '蛋白質', F.nat.col, [{ at: .4, segs: [['蛋白質＝'], seg('nat', '胺基酸'), ['串成']] }, { at: 5.0, segs: [['遇光、熱、酸會'], ['變質', C.exc, C.excL]] }]);
     return s;
@@ -269,30 +269,30 @@ const SCENES = [
     leaf.forEach(([x, key, nm, ex, src, a]) => {
       const q = k(lt, a, .35);
       if (q > 0) s += `<path d="M${key === 'nat' ? 315 : 765} 724 L${x} 770" stroke="${C.ink}" stroke-width="4" opacity="${q}"/>`;
-      s += fadeIn(lt, a, `<rect x="${x - 102}" y="770" width="204" height="330" rx="22" fill="#fff" stroke="${F[key].col}" stroke-width="5"/>` + text(x, 818, nm, 30, F[key].txt) +
-        ex.map((e, i) => text(x, 880 + i * 44, e, W(e) > 6 ? 24 : 30, C.ink, 'middle', 800)).join('') + text(x, 1010, '成分／原料', 22, C.mute, 'middle', 800));
-      s += popIn(lt, a + .4, pill(0, 0, src, src === '石油' ? 'grey' : key, 30), x, 1056);
+      s += fadeIn(lt, a, `<rect x="${x - 102}" y="770" width="204" height="330" rx="22" fill="#fff" stroke="${F[key].col}" stroke-width="5"/>` + text(x, 818, nm, 36, F[key].txt) +
+        ex.map((e, i) => text(x, 880 + i * 44, e, W(e) > 6 ? 24 : 30, C.ink, 'middle', 800)).join('') + text(x, 1010, '成分／原料', 28, C.mute, 'middle', 800));
+      s += popIn(lt, a + .4, pill(0, 0, src, src === '石油' ? 'grey' : key, 36), x, 1056);
     });
-    s += fadeIn(lt, 4.2, text(655, 1136, '纖維素溶解再抽絲', 22, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.2, text(655, 1136, '纖維素溶解再抽絲', 28, C.mute, 'middle', 800));
     s += strip(lt, i => i < 11 ? F.nat.body : F.syn.body);
     s += caption(lt, '衣料', F.syn.col, [{ at: .9, segs: [['棉＝纖維素']] }, { at: 1.8, segs: [['絲、毛＝'], seg('nat', '蛋白質')] }, { at: 4.8, segs: [['耐綸、聚酯＝'], ['石油', C.carb, C.carbL]] }]);
     return s;
   } },
   { dur: 9, ch: '陷阱', f: lt => {   // 10 陷阱二：114 會考
     let s = badge(lt, '114 會考', 870, 560);
-    s += fadeIn(lt, .2, `<path d="M190 600 V850 H910" fill="none" stroke="${C.ink}" stroke-width="5"/>` + text(206, 620, '質量變化率（示意）', 24, C.mute, 'start', 800) +
-      `<rect x="640" y="604" width="24" height="24" rx="4" fill="${F.chain.light}" stroke="${C.ink}" stroke-width="3"/>` + text(672, 625, '50℃', 24, C.ink, 'start', 800) + `<rect x="750" y="604" width="24" height="24" rx="4" fill="${F.chain.col}" stroke="${C.ink}" stroke-width="3"/>` + text(782, 625, '70℃', 24, C.ink, 'start', 800));
+    s += fadeIn(lt, .2, `<path d="M190 600 V850 H910" fill="none" stroke="${C.ink}" stroke-width="5"/>` + text(206, 620, '質量變化率（示意）', 31, C.mute, 'start', 800) +
+      `<rect x="640" y="604" width="24" height="24" rx="4" fill="${F.chain.light}" stroke="${C.ink}" stroke-width="3"/>` + text(672, 625, '50℃', 31, C.ink, 'start', 800) + `<rect x="750" y="604" width="24" height="24" rx="4" fill="${F.chain.col}" stroke="${C.ink}" stroke-width="3"/>` + text(782, 625, '70℃', 31, C.ink, 'start', 800));
     const G = [['PET', 150, 205], ['PP', 50, 90], ['材質丙', 80, 125]], g = k(lt, .6, 1.2);
     G.forEach(([nm, a, b], i) => {
       const x = 340 + i * 220;
       s += `<rect x="${x - 66}" y="${850 - a * g}" width="60" height="${a * g}" fill="${F.chain.light}" stroke="${C.ink}" stroke-width="4"/><rect x="${x + 6}" y="${850 - b * g}" width="60" height="${b * g}" fill="${F.chain.col}" stroke="${C.ink}" stroke-width="4"/>`;
-      s += fadeIn(lt, .4, text(x, 888, nm, 28));
+      s += fadeIn(lt, .4, text(x, 888, nm, 36));
     });
     const opts = [['(A) PET 最適合裝酒精', 'PET 變化最大，最不適合', false], ['(B) PP 兩溫度都最不適合', '兩種溫度都是 PET 最大', false], ['(C) 鏈狀比網狀更適合', '沒測網狀，無法得知', false], ['(D) 70℃ 時三種耗損都較高', '圖上三種都是 70℃ 較高', true]];
     opts.forEach(([o, why, ok], i) => {
       const y = 946 + i * 66, c = k(lt, 3.6 + i * .5, .35);
-      s += fadeIn(lt, 1.6 + i * .25, `<rect x="120" y="${y - 29}" width="840" height="58" rx="16" fill="${ok && c > .5 ? C.okL : '#fff'}" stroke="${ok && c > .5 ? C.ok : '#d9cdbd'}" stroke-width="4"/>` + text(140, y + 9, o, 26, C.ink, 'start', 800));
-      if (c > 0) s += `<g opacity="${c}">${ok ? '' : `<path d="M140 ${y} H${140 + W(o) * 26}" stroke="${C.exc}" stroke-width="4"/>`}${text(530, y + 8, why, 22, ok ? C.ok : C.exc, 'start')}${ok ? check(926, y, .55) : cross(926, y, .55)}</g>`;
+      s += fadeIn(lt, 1.6 + i * .25, `<rect x="120" y="${y - 29}" width="840" height="58" rx="16" fill="${ok && c > .5 ? C.okL : '#fff'}" stroke="${ok && c > .5 ? C.ok : '#d9cdbd'}" stroke-width="4"/>` + text(140, y + 9, o, 33, C.ink, 'start', 800));
+      if (c > 0) s += `<g opacity="${c}">${ok ? '' : `<path d="M140 ${y} H${140 + W(o) * 26}" stroke="${C.exc}" stroke-width="4"/>`}${text(530, y + 8, why, 28, ok ? C.ok : C.exc, 'start')}${ok ? check(926, y, .55) : cross(926, y, .55)}</g>`;
     });
     s += swap(lt, 5.8,
       caption(lt, '陷阱二', C.exc, [{ at: .3, segs: [['哪一個說法最合理？']] }]),

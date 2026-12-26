@@ -182,14 +182,14 @@ const SCENES = [
     boxes.forEach(([hd, desc, x, y, at, st]) => {
       const L = desc.split('\n');
       s += fadeIn(lt, at, card(x, y, 426, 228, '#fff', F.src.col, 4, 22) +
-        pillL(x + 22, y + 52, hd, 'src', 22) +
+        pillL(x + 22, y + 52, hd, 'src', 28) +
         tfIcon(x + 150, y + (st === 'water' ? 128 : 158), st, lt) +
         L.map((ln, j) => T(x + 300, y + 150 + (j - (L.length - 1) / 2) * 38, ln, 24, C.ink)).join(''));
     });
     s += fadeIn(lt, 3.0, card(100, 1040, 880, 102, F.src.light, F.src.col, 4, 20) +
-      T(540, 1102, `聲音由物體「${ts('振動', F.src.txt)}」產生；發聲的物體 ＝ ${ts('聲源', F.src.txt)}`, 26, C.ink));
+      T(540, 1102, `聲音由物體「${ts('振動', F.src.txt)}」產生；發聲的物體 ＝ ${ts('聲源', F.src.txt)}`, 33, C.ink));
     s += fadeIn(lt, 3.5, card(100, 1158, 880, 74, '#fff', C.ink, 3, 18) +
-      mosqIcon(230, 1200, lt) + T(560, 1204, `蚊子嗡嗡聲來自${ts('翅膀', F.src.txt)}振動`, 24, C.ink));
+      mosqIcon(230, 1200, lt) + T(560, 1204, `蚊子嗡嗡聲來自${ts('翅膀', F.src.txt)}振動`, 31, C.ink));
     s += caption(lt, '發聲', F.src.col, [
       { at: .6, segs: [['聲音來自']] },
       { at: 2.0, segs: [['物體'], seg('src', '振動', 2.0)] }
@@ -208,8 +208,8 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 52, hd, kind, 22) +
-        T(126, y + 128, desc, 23, C.ink, 'start') +
+        pillL(126, y + 52, hd, kind, 28) +
+        T(126, y + 128, desc, 29, C.ink, 'start') +
         (i === 0 ? tfIcon(900, y + 110, 'vib', lt) : drumIcon(890, y + 110, i === 2, lt)));
     });
     s += caption(lt, '發聲', F.src.col, [
@@ -224,11 +224,11 @@ const SCENES = [
     let s = card(100, 540, 880, 380, '#fff', F.gas.col, 4, 24);
     s += path(lt, { labels: true, dot: true, y: 720 });
     s += fadeIn(lt, 1.4, card(100, 944, 880, 118, F.gas.light, F.gas.col, 4, 22) +
-      T(540, 992, '音叉振動 → 空氣疏密往右傳 → 耳膜振動 → 聽覺神經 → 大腦', 22, C.ink) +
-      T(540, 1038, '空氣中的聲波是「縱波（疏密波）」', 24, F.gas.txt));
+      T(540, 992, '音叉振動 → 空氣疏密往右傳 → 耳膜振動 → 聽覺神經 → 大腦', 28, C.ink) +
+      T(540, 1038, '空氣中的聲波是「縱波（疏密波）」', 31, F.gas.txt));
     s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, '#fff', C.exc, 4, 22) +
-      pillL(126, 1134, '紅色空氣粒子', 'exc', 21) +
-      T(126, 1192, '只在「原處」前後振動，不會從音叉跑到耳朵！', 24, C.exc, 'start'));
+      pillL(126, 1134, '紅色空氣粒子', 'exc', 27) +
+      T(126, 1192, '只在「原處」前後振動，不會從音叉跑到耳朵！', 31, C.exc, 'start'));
     s += caption(lt, '傳播', F.gas.col, [
       { at: .6, segs: [['聲音在空氣中']] },
       { at: 2.0, segs: [['是'], seg('gas', '縱波', 2.0)] }
@@ -241,14 +241,14 @@ const SCENES = [
     const p = Math.min(1, Math.max(0, (lt - .5) / 3));
     let s = card(100, 540, 880, 380, '#fff', C.exc, 4, 24);
     s += path(lt, { medium: 'vacuum', p, y: 740 });
-    s += T(540, 880, p > .7 ? '抽成真空 → 幾乎聽不見鈴聲！' : '鐘罩內有空氣 → 聽見電鈴響', 24, p > .7 ? C.exc : F.gas.txt);
+    s += T(540, 880, p > .7 ? '抽成真空 → 幾乎聽不見鈴聲！' : '鐘罩內有空氣 → 聽見電鈴響', 29, p > .7 ? C.exc : F.gas.txt);
 
     s += fadeIn(lt, 1.8, card(100, 944, 880, 134, C.excL, C.exc, 4, 22) +
-      T(540, 998, '聲音傳播需要「介質」，真空中無法傳聲', 25, C.exc) +
-      T(540, 1048, '→ 所以聲波屬於「力學波」', 24, C.ink));
+      T(540, 998, '聲音傳播需要「介質」，真空中無法傳聲', 32, C.exc) +
+      T(540, 1048, '→ 所以聲波屬於「力學波」', 31, C.ink));
 
     s += fadeIn(lt, 3.0, card(100, 1100, 880, 130, '#1e2c4a', C.ink, 4, 22) +
-      T(540, 1174, '太空接近真空 → 聽不到爆炸聲', 24, '#ffeaa7'));
+      T(540, 1174, '太空接近真空 → 聽不到爆炸聲', 31, '#ffeaa7'));
 
     s += caption(lt, '真空', C.exc, [
       { at: .6, segs: [['沒有介質']] },
@@ -268,8 +268,8 @@ const SCENES = [
     rows.forEach(([hd, desc, kind, at], i) => {
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 52, hd, kind, 24) +
-        T(126, y + 128, desc, 24, C.ink, 'start'));
+        pillL(126, y + 52, hd, kind, 31) +
+        T(126, y + 128, desc, 31, C.ink, 'start'));
     });
     s += caption(lt, '介質', F.liquid.col, [
       { at: .6, segs: [['固體液體氣體']] },
@@ -281,7 +281,7 @@ const SCENES = [
   // P7 聲速與溫度 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 310, '#fff', F.solid.col, 4, 24);
-    s += T(540, 594, '20℃ 時不同介質的聲速比較', 24, C.ink);
+    s += T(540, 594, '20℃ 時不同介質的聲速比較', 31, C.ink);
     const bars = [
       ['鋼鐵 (固體)', 740, '5200 m/s', 'solid'],
       ['水 (液體)', 280, '1482 m/s', 'liquid'],
@@ -289,20 +289,20 @@ const SCENES = [
     ];
     bars.forEach(([nm, w, val, kind], i) => {
       const yy = 636 + i * 68;
-      s += T(126, yy + 28, nm, 21, F[kind].txt, 'start') +
+      s += T(126, yy + 28, nm, 27, F[kind].txt, 'start') +
         `<rect x="290" y="${yy}" width="${w * .72}" height="38" rx="10" fill="${F[kind].col}"/>` +
-        T(290 + w * .72 + 14, yy + 28, val, 20, F[kind].txt, 'start');
+        T(290 + w * .72 + 14, yy + 28, val, 26, F[kind].txt, 'start');
     });
 
     s += fadeIn(lt, 1.4, card(100, 870, 880, 90, F.solid.light, F.solid.col, 4, 20) +
-      T(540, 926, `聲速大小：${ts('固體', F.solid.txt)} ＞ ${ts('液體', F.liquid.txt)} ＞ ${ts('氣體', F.gas.txt)}`, 28, C.ink));
+      T(540, 926, `聲速大小：${ts('固體', F.solid.txt)} ＞ ${ts('液體', F.liquid.txt)} ＞ ${ts('氣體', F.gas.txt)}`, 36, C.ink));
 
     s += fadeIn(lt, 2.4, card(100, 980, 880, 146, '#fff', F.gas.col, 4, 22) +
-      T(540, 1030, '同一介質，溫度越高 → 聲速越快！', 23, C.ink) +
-      T(540, 1082, '空氣聲速 v ＝ 331 ＋ 0.6 T（20℃ 時 ＝ 343 m/s）', 25, F.gas.txt));
+      T(540, 1030, '同一介質，溫度越高 → 聲速越快！', 29, C.ink) +
+      T(540, 1082, '空氣聲速 v ＝ 331 ＋ 0.6 T（20℃ 時 ＝ 343 m/s）', 32, F.gas.txt));
 
     s += fadeIn(lt, 3.2, card(100, 1144, 880, 86, '#fff', C.ink, 3.5, 18) +
-      T(540, 1196, '高鐵最高時速 300 km/h ≒ 83.33 m/s → 聲速約是它的 4 倍！', 22, C.ink));
+      T(540, 1196, '高鐵最高時速 300 km/h ≒ 83.33 m/s → 聲速約是它的 4 倍！', 28, C.ink));
 
     s += caption(lt, '聲速', F.gas.col, [
       { at: .6, segs: [['固體＞液體']] },
@@ -317,16 +317,16 @@ const SCENES = [
     s += T(540, 608, '距離 ＝ 聲速 × 時間', 38, F.solid.txt);
 
     s += fadeIn(lt, 1.2, card(100, 668, 880, 260, '#fff', F.gas.col, 4, 22) +
-      pillL(126, 718, '① 遠方教堂鐘聲', 'gas', 22) +
-      T(126, 782, '遠方教堂鐘聲響起，4 秒後田裡兩人聽到（空氣聲速 340 m/s）', 22, C.ink, 'start') +
-      pill(540, 856, '距離 ＝ 340 × 4 ＝ 1360 m', 'gas', 24));
+      pillL(126, 718, '① 遠方教堂鐘聲', 'gas', 28) +
+      T(126, 782, '遠方教堂鐘聲響起，4 秒後田裡兩人聽到（空氣聲速 340 m/s）', 28, C.ink, 'start') +
+      pill(540, 856, '距離 ＝ 340 × 4 ＝ 1360 m', 'gas', 31));
 
     s += fadeIn(lt, 2.4, card(100, 950, 880, 280, '#fff', F.liquid.col, 4, 22) +
-      pillL(126, 1000, '② 垃圾車與三站距離', 'liquid', 22) +
+      pillL(126, 1000, '② 垃圾車與三站距離', 'liquid', 28) +
       `<line x1="150" y1="1068" x2="930" y2="1068" stroke="${C.ink}" stroke-width="4"/>` +
       `<circle cx="160" cy="1068" r="10" fill="${F.src.col}"/><circle cx="440" cy="1068" r="10" fill="${F.liquid.col}"/><circle cx="920" cy="1068" r="10" fill="${F.liquid.col}"/>` +
-      T(160, 1106, '第 1 站(車)', 20, F.src.txt) + T(300, 1054, '170 m', 20, C.ink) + T(440, 1106, '第 2 站', 20, F.liquid.txt) + T(680, 1054, '340 m（距第 1 站 510 m）', 20, C.ink) + T(920, 1106, '第 3 站', 20, F.liquid.txt) +
-      T(540, 1164, '170÷340＝0.5 秒 ｜ 510÷340＝1.5 秒 → 相差 1.0 秒', 22, F.liquid.txt));
+      T(160, 1106, '第 1 站(車)', 26, F.src.txt) + T(300, 1054, '170 m', 26, C.ink) + T(440, 1106, '第 2 站', 26, F.liquid.txt) + T(680, 1054, '340 m（距第 1 站 510 m）', 26, C.ink) + T(920, 1106, '第 3 站', 26, F.liquid.txt) +
+      T(540, 1164, '170÷340＝0.5 秒 ｜ 510÷340＝1.5 秒 → 相差 1.0 秒', 28, F.liquid.txt));
 
     s += caption(lt, '計算', F.solid.col, [
       { at: .6, segs: [['距離＝']] },
@@ -338,20 +338,20 @@ const SCENES = [
   // P9 測鐵管聲速 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 280, '#fff', F.solid.col, 4, 24);
-    s += T(540, 594, '一根長 510 m 的鐵管：左端敲一下，右端聽到兩聲「咚…咚」', 23, C.ink);
+    s += T(540, 594, '一根長 510 m 的鐵管：左端敲一下，右端聽到兩聲「咚…咚」', 29, C.ink);
     s += `<rect x="200" y="656" width="680" height="36" rx="8" fill="${F.solid.body}" stroke="${C.ink}" stroke-width="3.5"/>`;
-    s += T(540, 682, '鐵管 510 m（第一聲先到）', 20, '#fff');
+    s += T(540, 682, '鐵管 510 m（第一聲先到）', 26, '#fff');
     s += `<path d="M220,730 Q300,750 380,730 T540,730 T700,730 T860,730" fill="none" stroke="${F.gas.col}" stroke-width="4" stroke-dasharray="8,6"/>`;
-    s += T(540, 774, '空氣（第二聲後到）', 20, F.gas.txt);
+    s += T(540, 774, '空氣（第二聲後到）', 26, F.gas.txt);
 
     s += fadeIn(lt, 1.4, card(100, 844, 880, 150, F.solid.light, F.solid.col, 4, 22) +
-      T(540, 902, '① 第一聲經由「鐵管」傳來', 24, F.solid.txt) +
-      T(540, 956, '② 第二聲經由「空氣」傳來', 24, F.gas.txt));
+      T(540, 902, '① 第一聲經由「鐵管」傳來', 31, F.solid.txt) +
+      T(540, 956, '② 第二聲經由「空氣」傳來', 31, F.gas.txt));
 
     s += fadeIn(lt, 2.6, card(100, 1016, 880, 214, '#fff', C.ink, 4, 22) +
-      T(130, 1072, '空氣時間 ＝ 510 ÷ 340 ＝ 1.5 秒', 24, F.gas.txt, 'start') +
-      T(130, 1124, '兩聲相差 1.4 秒 → 鐵管時間 ＝ 1.5 − 1.4 ＝ 0.1 秒', 24, C.ink, 'start') +
-      pill(540, 1184, '鐵管聲速 ＝ 510 ÷ 0.1 ＝ 5100 m/s', 'solid', 24));
+      T(130, 1072, '空氣時間 ＝ 510 ÷ 340 ＝ 1.5 秒', 28, F.gas.txt, 'start') +
+      T(130, 1124, '兩聲相差 1.4 秒 → 鐵管時間 ＝ 1.5 − 1.4 ＝ 0.1 秒', 31, C.ink, 'start') +
+      pill(540, 1184, '鐵管聲速 ＝ 510 ÷ 0.1 ＝ 5100 m/s', 'solid', 31));
 
     s += caption(lt, '測聲速', F.solid.col, [
       { at: .6, segs: [['先聽到的']] },
@@ -372,8 +372,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += fork(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.15), 871, 722);
@@ -398,8 +398,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 134, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 46, hd, kind, 22) +
-        T(x + 20, y + 104, desc, 21, C.ink, 'start'));
+        pillL(x + 20, y + 46, hd, kind, 28) +
+        T(x + 20, y + 104, desc, 27, C.ink, 'start'));
     });
     s += caption(lt, '總整理', C.ok, [
       { at: .4, segs: [['收藏起來']] },

@@ -154,23 +154,23 @@ const SCENES = [
       `<path d="M295 1085 Q350 1120 400 1120" fill="none" stroke="${ENER}" stroke-width="14" stroke-linecap="round"/>` +
       G(440, 1125, 1.2, tree) + `<path d="M490 1110 H555" stroke="${ENER}" stroke-width="8" stroke-linecap="round"/>` +
       G(595, 1115, 1.1, squirrel) + `<path d="M635 1105 H695" stroke="${ENER}" stroke-width="4" stroke-linecap="round"/>` +
-      G(745, 1100, 1.1, hawk) + pill(835, 1060, '?', 'ener', 28));
+      G(745, 1100, 1.1, hawk) + pill(835, 1060, '?', 'ener', 36));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 150, y: 860, s: .5 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '封面', C.ink, [{ at: 1.2, segs: [['太陽的'], seg('ener', '能量')] }, { at: 2.0, segs: [['傳到哪裡去了？']] }]);
     return s;
   } },
   { dur: 9, ch: '角色', f: lt => {   // 2 生態系
-    let s = fadeIn(lt, .2, card(110, 625, 860, 560, '#fff', PUR, 4) + pill(540, 625, '生態系＝生物群集＋環境', 'neutral', 28));
+    let s = fadeIn(lt, .2, card(110, 625, 860, 560, '#fff', PUR, 4) + pill(540, 625, '生態系＝生物群集＋環境', 'neutral', 36));
     const ENV5 = [['陽光', '提供能量'], ['溫度', '影響代謝速率'], ['空氣', '提供氣體'], ['土壤', '提供植物養分'], ['水', '維持生理運作']];
-    s += fadeIn(lt, .4, card(135, 675, 370, 480, F.ener.light, ENER, 4) + T(320, 720, '環境（非生物因子）', 26, F.ener.txt));
+    s += fadeIn(lt, .4, card(135, 675, 370, 480, F.ener.light, ENER, 4) + T(320, 720, '環境（非生物因子）', 33, F.ener.txt));
     ENV5.forEach(([a, b], i) => {
-      s += fadeIn(lt, .6 + i * .6, card(155, 745 + i * 78, 330, 64, '#fff', ENER, 2.5, 14) + T(175, 786 + i * 78, a, 24, F.ener.txt, 'start') + T(465, 786 + i * 78, b, 22, C.ink, 'end', 800));
+      s += fadeIn(lt, .6 + i * .6, card(155, 745 + i * 78, 330, 64, '#fff', ENER, 2.5, 14) + T(175, 786 + i * 78, a, 31, F.ener.txt, 'start') + T(465, 786 + i * 78, b, 28, C.ink, 'end', 800));
     });
-    s += fadeIn(lt, 2.0, T(540, 900, '⇄', 46, PUR) + T(540, 945, '交互作用', 20, PUR));
-    s += fadeIn(lt, 2.4, card(575, 675, 370, 480, '#f4f9ef', PROD, 4) + T(760, 720, '生物群集（生物因子）', 26, F.prod.txt));
+    s += fadeIn(lt, 2.0, T(540, 900, '⇄', 46, PUR) + T(540, 945, '交互作用', 26, PUR));
+    s += fadeIn(lt, 2.4, card(575, 675, 370, 480, '#f4f9ef', PROD, 4) + T(760, 720, '生物群集（生物因子）', 33, F.prod.txt));
     [['prod', '生產者', '自行製造養分', 755], ['cons', '消費者', '攝食獲得養分', 895], ['deco', '分解者', '分解遺體排泄物', 1035]].forEach(([kk, nm, sub, yy], i) => {
-      s += fadeIn(lt, 2.8 + i * .6, card(595, yy, 330, 108, F[kk].light, F[kk].col, 3.5, 16) + pill(675, yy + 54, nm, kk, 24) + T(755, yy + 62, sub, 22, C.ink, 'start', 800));
+      s += fadeIn(lt, 2.8 + i * .6, card(595, yy, 330, 108, F[kk].light, F[kk].col, 3.5, 16) + pill(675, yy + 54, nm, kk, 31) + T(755, yy + 62, sub, 28, C.ink, 'start', 800));
     });
     s += caption(lt, '生態系', ENER, [{ at: 1.0, segs: [['生物群集＋'], seg('ener', '環境')] }, { at: 2.4, segs: [['彼此交互作用']] }]);
     return s;
@@ -178,22 +178,22 @@ const SCENES = [
   { dur: 9, ch: '角色', f: lt => {   // 3 生產者、消費者
     const hi = lt >= 2.5 ? ['prod', 'cons'] : lt >= .8 ? ['prod'] : [];
     let s = line(lt, { hi, w: 500 });
-    s += fadeIn(lt, .8, card(635, 630, 335, 200, F.prod.light, PROD, 4) + pill(802, 678, '生產者', 'prod', 28) +
-      T(802, 738, '自行製造養分', 28, F.prod.txt) + T(802, 788, '植物、藻類、藍綠菌', 22, C.ink, 'middle', 800));
-    s += fadeIn(lt, 2.5, card(635, 855, 335, 200, F.cons.light, CONS, 4) + pill(802, 903, '消費者', 'cons', 28) +
-      T(802, 962, '草食性・肉食性', 26, F.cons.txt) + T(802, 1012, '靠攝食獲得養分', 24, C.ink, 'middle', 800));
-    s += fadeIn(lt, 4.2, card(635, 1075, 335, 125) + T(802, 1120, '清除者也是消費者！', 24, F.cons.txt) + T(802, 1164, '禿鷹、鬣狗、埋葬蟲', 22, C.ink, 'middle', 800));
+    s += fadeIn(lt, .8, card(635, 630, 335, 200, F.prod.light, PROD, 4) + pill(802, 678, '生產者', 'prod', 36) +
+      T(802, 738, '自行製造養分', 36, F.prod.txt) + T(802, 788, '植物、藻類、藍綠菌', 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, 2.5, card(635, 855, 335, 200, F.cons.light, CONS, 4) + pill(802, 903, '消費者', 'cons', 36) +
+      T(802, 962, '草食性・肉食性', 33, F.cons.txt) + T(802, 1012, '靠攝食獲得養分', 31, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(635, 1075, 335, 125) + T(802, 1120, '清除者也是消費者！', 31, F.cons.txt) + T(802, 1164, '禿鷹、鬣狗、埋葬蟲', 28, C.ink, 'middle', 800));
     s += caption(lt, '生產者、消費者', PROD, [{ at: .8, segs: [['生產者'], seg('prod', '自己做'), ['養分']] }, { at: 2.5, segs: [['消費者靠'], seg('cons', '攝食')] }]);
     return s;
   } },
   { dur: 9, ch: '角色', f: lt => {   // 4 分解者
     let s = line(lt, { hi: ['deco'], w: 500 });
-    s += fadeIn(lt, .8, card(635, 630, 335, 500, F.deco.light, DECO, 4) + pill(802, 682, '分解者', 'deco', 28) +
-      T(802, 742, '分解生物碎屑、排泄物', 24, F.deco.txt) + T(802, 782, '來獲得養分', 24, F.deco.txt) +
-      G(690, 880, 1.2, bacteria) + T(735, 888, '細菌（大腸桿菌）', 21, C.ink, 'start') +
-      G(690, 975, 1.2, mushroom) + T(735, 983, '真菌（靈芝、黴菌）', 21, C.ink, 'start') +
-      G(690, 1062, 1.2, slimeMold) + T(735, 1070, '原生菌類（黏菌）', 21, C.ink, 'start'));
-    s += fadeIn(lt, 3.6, T(802, 1175, '不行光合作用，也協助物質循環', 22, C.mute, 'middle', 700));
+    s += fadeIn(lt, .8, card(635, 630, 335, 500, F.deco.light, DECO, 4) + pill(802, 682, '分解者', 'deco', 36) +
+      T(802, 742, '分解生物碎屑、排泄物', 31, F.deco.txt) + T(802, 782, '來獲得養分', 31, F.deco.txt) +
+      G(690, 880, 1.2, bacteria) + T(735, 888, '細菌（大腸桿菌）', 27, C.ink, 'start') +
+      G(690, 975, 1.2, mushroom) + T(735, 983, '真菌（靈芝、黴菌）', 27, C.ink, 'start') +
+      G(690, 1062, 1.2, slimeMold) + T(735, 1070, '原生菌類（黏菌）', 27, C.ink, 'start'));
+    s += fadeIn(lt, 3.6, T(802, 1175, '不行光合作用，也協助物質循環', 28, C.mute, 'middle', 700));
     s += caption(lt, '分解者', DECO, [{ at: 1.0, segs: [['細菌、真菌']] }, { at: 2.2, segs: [['把遺體'], seg('deco', '分解'), ['掉']] }]);
     return s;
   } },
@@ -201,11 +201,11 @@ const SCENES = [
     let s = '';
     const CH = [['植物', '生產者', tree, 'prod', 160, .4], ['松鼠', '初級消費者', squirrel, 'cons', 410, 1.2], ['蛇', '次級消費者', snake, 'cons', 660, 2.0], ['鷹', '三級消費者', hawk, 'cons', 910, 2.8]];
     CH.forEach(([nm, role, ic, kk, x, at], i) => {
-      s += fadeIn(lt, at, card(x - 90, 700, 180, 260, F[kk].light, F[kk].col, 4) + G(x, 785, 1.3, ic) + T(x, 875, nm, 30) + pill(x, 926, role, kk, 20));
+      s += fadeIn(lt, at, card(x - 90, 700, 180, 260, F[kk].light, F[kk].col, 4) + G(x, 785, 1.3, ic) + T(x, 875, nm, 36) + pill(x, 926, role, kk, 26));
       if (i < 3) s += fadeIn(lt, at + .4, arrowR(x + 95, 830, 58));
     });
-    s += fadeIn(lt, 4.0, T(540, 1060, '箭頭指向「吃的一方」（能量流向）', 30, C.ink));
-    s += fadeIn(lt, 4.8, T(540, 1130, '誰吃誰，連成一條食物鏈', 26, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.0, T(540, 1060, '箭頭指向「吃的一方」（能量流向）', 36, C.ink));
+    s += fadeIn(lt, 4.8, T(540, 1130, '誰吃誰，連成一條食物鏈', 33, C.mute, 'middle', 700));
     s += caption(lt, '食物鏈', CONS, [{ at: 1.2, segs: [['誰吃誰']] }, { at: 2.8, segs: [['連成一條'], seg('cons', '食物鏈')] }]);
     return s;
   } },
@@ -221,26 +221,26 @@ const SCENES = [
       s += fadeIn(lt, .6 + idx * .1, `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isHi ? C.exc : '#b9ab9c'}" stroke-width="${isHi ? 6 : 3}"/>`);
     });
     // 節點
-    s += fadeIn(lt, .4, pill(540, 1000, '植物（生產者）', 'prod', 26));
-    [['松鼠', 220], ['雉雞', 430], ['兔子', 650], ['老鼠', 860]].forEach(([nm, x], i) => s += fadeIn(lt, .8 + i * .2, pill(x, 860, nm, 'cons', 24)));
-    [['蛇', 340], ['黃鼠狼', 740]].forEach(([nm, x], i) => s += fadeIn(lt, 1.8 + i * .3, pill(x, 745, nm, 'cons', 26)));
-    s += fadeIn(lt, 2.6, pill(540, 665, '鷹', 'cons', 28));
+    s += fadeIn(lt, .4, pill(540, 1000, '植物（生產者）', 'prod', 33));
+    [['松鼠', 220], ['雉雞', 430], ['兔子', 650], ['老鼠', 860]].forEach(([nm, x], i) => s += fadeIn(lt, .8 + i * .2, pill(x, 860, nm, 'cons', 31)));
+    [['蛇', 340], ['黃鼠狼', 740]].forEach(([nm, x], i) => s += fadeIn(lt, 1.8 + i * .3, pill(x, 745, nm, 'cons', 33)));
+    s += fadeIn(lt, 2.6, pill(540, 665, '鷹', 'cons', 36));
     s += fadeIn(lt, 4.4, card(110, 1090, 860, 120, F.cons.light, CONS, 4) +
       T(540, 1142, `食性關係${ts('越複雜', F.cons.txt)} → 食物網越穩定`, 32) +
-      T(540, 1188, '越能應付環境變化（單一物種樹林不穩定）', 24, C.ink, 'middle', 800));
+      T(540, 1188, '越能應付環境變化（單一物種樹林不穩定）', 31, C.ink, 'middle', 800));
     s += caption(lt, '食物網', CONS, [{ at: 1.8, segs: [['很多條鏈交錯']] }, { at: 4.4, segs: [['越複雜越'], seg('cons', '穩定')] }]);
     return s;
   } },
   { dur: 9, ch: '食物網', f: lt => {   // 7 牽一髮動全身
     const cut = lt >= 1.5, alt = lt >= 4.0;
-    let s = fadeIn(lt, .3, card(110, 645, 250, 130, cut ? C.excL : F.prod.light, cut ? C.exc : PROD, 4) + T(235, 704, '臺灣檫樹', 28, cut ? C.exc : F.prod.txt) + (cut ? cross(235, 745, .7) + T(285, 753, '銳減', 22, C.exc) : ''));
-    s += fadeIn(lt, .6, arrowD(235, 780, 45) + card(110, 830, 250, 120, F.cons.light, CONS, 4) + T(235, 882, '寬尾鳳蝶幼蟲', 26) + (cut ? pill(235, 926, '受影響大！', 'exc', 20) : ''));
-    s += fadeIn(lt, .9, arrowD(235, 955, 45) + card(110, 1005, 250, 120, F.cons.light, CONS, 4) + T(235, 1056, '黃山雀', 28) + (cut ? pill(235, 1100, alt ? '影響不大' : '受影響', alt ? 'ok' : 'exc', 20) : ''));
+    let s = fadeIn(lt, .3, card(110, 645, 250, 130, cut ? C.excL : F.prod.light, cut ? C.exc : PROD, 4) + T(235, 704, '臺灣檫樹', 36, cut ? C.exc : F.prod.txt) + (cut ? cross(235, 745, .7) + T(285, 753, '銳減', 28, C.exc) : ''));
+    s += fadeIn(lt, .6, arrowD(235, 780, 45) + card(110, 830, 250, 120, F.cons.light, CONS, 4) + T(235, 882, '寬尾鳳蝶幼蟲', 33) + (cut ? pill(235, 926, '受影響大！', 'exc', 26) : ''));
+    s += fadeIn(lt, .9, arrowD(235, 955, 45) + card(110, 1005, 250, 120, F.cons.light, CONS, 4) + T(235, 1056, '黃山雀', 36) + (cut ? pill(235, 1100, alt ? '影響不大' : '受影響', alt ? 'ok' : 'exc', 26) : ''));
     if (alt) {
       s += fadeIn(lt, 4.0, `<path d="M360 1065 L520 900 M360 1065 L520 1065" stroke="${C.ok}" stroke-width="5"/>` +
-        card(520, 845, 450, 100, C.okL, C.ok, 4) + T(745, 905, '也吃：長葉木薑子', 28, C.ok) +
-        card(520, 1015, 450, 100, C.okL, C.ok, 4) + T(745, 1075, '也吃：其他植物果實種子', 28, C.ok) +
-        T(745, 1170, '食物來源多，就不易受嚴重影響！', 26, C.ok));
+        card(520, 845, 450, 100, C.okL, C.ok, 4) + T(745, 905, '也吃：長葉木薑子', 36, C.ok) +
+        card(520, 1015, 450, 100, C.okL, C.ok, 4) + T(745, 1075, '也吃：其他植物果實種子', 36, C.ok) +
+        T(745, 1170, '食物來源多，就不易受嚴重影響！', 28, C.ok));
     }
     s += caption(lt, '牽一髮動全身', CONS, [{ at: 1.5, segs: [['一種生物減少']] }, { at: 2.4, segs: [['會'], ['影響', C.exc, C.excL], ['其他生物']] }]);
     return s;
@@ -252,7 +252,7 @@ const SCENES = [
       ['松鼠（約 10%）', '不會完全吸收，消化代謝散失', 860, 2.4],
       ['大冠鷲（約 1%）', '同樣大多散失，只留約 1/10', 1020, 3.6],
     ];
-    s += N3.map(([a, b, yy, at]) => fadeIn(lt, at, card(635, yy, 335, 125, F.ener.light, ENER, 3.5, 18) + T(802, yy + 48, a, 26, F.ener.txt) + T(802, yy + 94, b, 20, C.ink, 'middle', 800))).join('');
+    s += N3.map(([a, b, yy, at]) => fadeIn(lt, at, card(635, yy, 335, 125, F.ener.light, ENER, 3.5, 18) + T(802, yy + 48, a, 33, F.ener.txt) + T(802, yy + 94, b, 26, C.ink, 'middle', 800))).join('');
     s += caption(lt, '能量流動', ENER, [{ at: 1.5, segs: [['每往上一層']] }, { at: 3.0, segs: [['只剩約'], seg('ener', '十分之一')] }]);
     return s;
   } },
@@ -264,52 +264,52 @@ const SCENES = [
     ];
     let s = PY.map(([nm, w, y, kk, at]) => {
       const ls = nm.split('\n');
-      const lbl = ls.length > 1 ? T(305, y + 38, ls[0], 22, F[kk].txt) + T(305, y + 68, ls[1], 22, F[kk].txt) : T(305, y + 54, nm, 24, F[kk].txt);
+      const lbl = ls.length > 1 ? T(305, y + 38, ls[0], 28, F[kk].txt) + T(305, y + 68, ls[1], 28, F[kk].txt) : T(305, y + 54, nm, 31, F[kk].txt);
       return fadeIn(lt, at, `<rect x="${305 - w / 2}" y="${y}" width="${w}" height="90" rx="14" fill="${F[kk].light}" stroke="${F[kk].col}" stroke-width="4"/>` +
-        lbl + arrowR(305 + w / 2 + 8, y + 45, 32) + T(305 + w / 2 + 46, y + 53, '散失', 20, C.exc, 'start'));
+        lbl + arrowR(305 + w / 2 + 8, y + 45, 32) + T(305 + w / 2 + 46, y + 53, '散失', 26, C.exc, 'start'));
     }).join('');
     // 右側三階 vs 四階
-    s += fadeIn(lt, 3.2, card(600, 660, 370, 300) + T(785, 706, '食物鏈越長，損耗越多', 26, F.ener.txt) +
-      T(616, 770, '三階：100% → 10% → 1%', 20, C.ink, 'start', 800) +
-      T(616, 830, `四階：100% → 10% → 1% → ${ts('0.1%', C.exc)}`, 19, C.ink, 'start', 800) +
-      T(785, 910, '所以食物鏈不會太長！', 24, C.exc));
+    s += fadeIn(lt, 3.2, card(600, 660, 370, 300) + T(785, 706, '食物鏈越長，損耗越多', 33, F.ener.txt) +
+      T(616, 770, '三階：100% → 10% → 1%', 26, C.ink, 'start', 800) +
+      T(616, 830, `四階：100% → 10% → 1% → ${ts('0.1%', C.exc)}`, 24, C.ink, 'start', 800) +
+      T(785, 910, '所以食物鏈不會太長！', 31, C.exc));
     s += fadeIn(lt, 4.6, card(110, 1020, 860, 160, F.ener.light, ENER, 4) +
-      T(540, 1086, '吃草食的虱目魚 vs 吃肉食的鮪魚', 30) +
-      T(540, 1140, `鮪魚位階較高 → 消耗${ts('較多太陽能量', C.exc)}`, 28, C.ink));
+      T(540, 1086, '吃草食的虱目魚 vs 吃肉食的鮪魚', 36) +
+      T(540, 1140, `鮪魚位階較高 → 消耗${ts('較多太陽能量', C.exc)}`, 36, C.ink));
     s += caption(lt, '能量塔', ENER, [{ at: 1.4, segs: [['能量'], seg('ener', '單向'), ['流動']] }, { at: 3.2, segs: [['越上層越少']] }]);
     return s;
   } },
   { dur: 10, ch: '碳循環', f: lt => {   // 10 碳循環
     const CB = CARBON;
-    let s = fadeIn(lt, .2, `<ellipse cx="540" cy="680" rx="220" ry="52" fill="#e6f0f8" stroke="${CB}" stroke-width="4"/>` + T(540, 690, '大氣中的二氧化碳（CO₂）', 28, '#2a5f96'));
-    s += fadeIn(lt, .6, card(140, 830, 180, 90, F.prod.light, PROD, 4) + T(230, 886, '生產者', 28, F.prod.txt));
-    s += fadeIn(lt, 1.0, card(450, 830, 180, 90, F.cons.light, CONS, 4) + T(540, 886, '消費者', 28, F.cons.txt));
-    s += fadeIn(lt, 1.4, card(760, 830, 180, 90, F.deco.light, DECO, 4) + T(850, 886, '分解者', 28, F.deco.txt));
+    let s = fadeIn(lt, .2, `<ellipse cx="540" cy="680" rx="220" ry="52" fill="#e6f0f8" stroke="${CB}" stroke-width="4"/>` + T(540, 690, '大氣中的二氧化碳（CO₂）', 36, '#2a5f96'));
+    s += fadeIn(lt, .6, card(140, 830, 180, 90, F.prod.light, PROD, 4) + T(230, 886, '生產者', 36, F.prod.txt));
+    s += fadeIn(lt, 1.0, card(450, 830, 180, 90, F.cons.light, CONS, 4) + T(540, 886, '消費者', 36, F.cons.txt));
+    s += fadeIn(lt, 1.4, card(760, 830, 180, 90, F.deco.light, DECO, 4) + T(850, 886, '分解者', 36, F.deco.txt));
     // 箭頭
-    s += fadeIn(lt, .8, `<path d="M350 700 L230 825" stroke="${PROD}" stroke-width="5"/>` + T(215, 765, '光合作用', 24, F.prod.txt));
-    s += fadeIn(lt, 1.2, arrowR(325, 875, 118) + T(384, 860, '攝食', 22));
-    s += fadeIn(lt, 1.6, arrowR(635, 875, 118) + T(694, 860, '遺體排泄', 20));
-    s += fadeIn(lt, 2.0, `<path d="M850 825 L730 705" stroke="${DECO}" stroke-width="5"/>` + T(865, 765, '分解作用', 24, F.deco.txt));
+    s += fadeIn(lt, .8, `<path d="M350 700 L230 825" stroke="${PROD}" stroke-width="5"/>` + T(215, 765, '光合作用', 31, F.prod.txt));
+    s += fadeIn(lt, 1.2, arrowR(325, 875, 118) + T(384, 860, '攝食', 28));
+    s += fadeIn(lt, 1.6, arrowR(635, 875, 118) + T(694, 860, '遺體排泄', 26));
+    s += fadeIn(lt, 2.0, `<path d="M850 825 L730 705" stroke="${DECO}" stroke-width="5"/>` + T(865, 765, '分解作用', 31, F.deco.txt));
     // 呼吸作用回雲朵
-    s += fadeIn(lt, 2.4, `<path d="M260 825 L420 732 M540 825 V735 M810 825 L660 732" stroke="${CB}" stroke-width="3.5" stroke-dasharray="6 5"/>` + pill(540, 775, '呼吸作用', 'neutral', 22));
+    s += fadeIn(lt, 2.4, `<path d="M260 825 L420 732 M540 825 V735 M810 825 L660 732" stroke="${CB}" stroke-width="3.5" stroke-dasharray="6 5"/>` + pill(540, 775, '呼吸作用', 'neutral', 28));
     // 化石燃料支線
-    s += fadeIn(lt, 3.2, card(160, 990, 760, 130, '#f2f2f2', C.ink, 3.5) + T(260, 1064, '遺體埋藏', 24) + arrowR(330, 1054, 48) +
-      pill(485, 1054, '化石燃料（煤、石油）', 'grey', 24) + arrowR(625, 1054, 48) + G(705, 1074, .6, flame(0, 0, 50, lt)) + T(790, 1064, '燃燒 → CO₂', 24, C.exc));
+    s += fadeIn(lt, 3.2, card(160, 990, 760, 130, '#f2f2f2', C.ink, 3.5) + T(260, 1064, '遺體埋藏', 31) + arrowR(330, 1054, 48) +
+      pill(485, 1054, '化石燃料（煤、石油）', 'grey', 31) + arrowR(625, 1054, 48) + G(705, 1074, .6, flame(0, 0, 50, lt)) + T(790, 1064, '燃燒 → CO₂', 31, C.exc));
     // 動態碳小球
     const cp = (lt % 4) / 4, cx = cp < .25 ? 350 - (cp / .25) * 120 : cp < .5 ? 230 + ((cp - .25) / .25) * 310 : cp < .75 ? 540 + ((cp - .5) / .25) * 310 : 850 - ((cp - .75) / .25) * 120;
     const cy = cp < .25 ? 700 + (cp / .25) * 175 : cp < .75 ? 875 : 875 - ((cp - .75) / .25) * 175;
     s += `<circle cx="${cx}" cy="${cy}" r="10" fill="${CB}" stroke="#fff" stroke-width="3"/>`;
-    s += fadeIn(lt, 4.6, T(540, 1180, '大量燃燒化石燃料，溫室效應越來越明顯', 26, C.exc, 'middle', 800));
+    s += fadeIn(lt, 4.6, T(540, 1180, '大量燃燒化石燃料，溫室效應越來越明顯', 33, C.exc, 'middle', 800));
     s += caption(lt, '碳循環', CB, [{ at: .8, segs: [seg('prod', '光合作用'), ['帶碳進來']] }, { at: 2.2, segs: [['呼吸、分解送回去']] }]);
     return s;
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     const Y = [625, 780, 935, 1090];
-    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 1.5, card(110, y, 860, 140, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三', '陷阱四'][idx], 'exc', 22))).join('');
-    s += fadeIn(lt, .5, T(270, Y[0] + 84, `能量會散失、${ts('不能循環', C.exc)}；物質才會循環`, 28, C.ink, 'start'));
-    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `禿鷹、埋葬蟲吃遺體 → 是${ts('消費者', F.cons.txt)}（清除者），不是分解者`, 26, C.ink, 'start'));
-    s += fadeIn(lt, 3.5, T(270, Y[2] + 84, `能量塔最上層的蛇，總能量${ts('最少', C.exc)}`, 28, C.ink, 'start'));
-    s += fadeIn(lt, 5.0, T(270, Y[3] + 84, `午後雷陣雨是水循環，${ts('不參與', C.exc)}碳循環`, 28, C.ink, 'start'));
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 1.5, card(110, y, 860, 140, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三', '陷阱四'][idx], 'exc', 28))).join('');
+    s += fadeIn(lt, .5, T(270, Y[0] + 84, `能量會散失、${ts('不能循環', C.exc)}；物質才會循環`, 36, C.ink, 'start'));
+    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `禿鷹、埋葬蟲吃遺體 → 是${ts('消費者', F.cons.txt)}（清除者），不是分解者`, 29, C.ink, 'start'));
+    s += fadeIn(lt, 3.5, T(270, Y[2] + 84, `能量塔最上層的蛇，總能量${ts('最少', C.exc)}`, 36, C.ink, 'start'));
+    s += fadeIn(lt, 5.0, T(270, Y[3] + 84, `午後雷陣雨是水循環，${ts('不參與', C.exc)}碳循環`, 36, C.ink, 'start'));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 925, y: 690, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['能量'], ['不能', C.exc, C.excL], ['循環']] }, { at: 2.5, segs: [['禿鷹'], ['不是', C.exc, C.excL], ['分解者']] }]);
@@ -317,11 +317,11 @@ const SCENES = [
   } },
   { dur: 7, ch: 'all', f: lt => {   // 12 總整理
     let s = line(lt, { hi: ['prod', 'cons', 'deco'], energy: true, heat: true, w: 510 });
-    s += fadeIn(lt, .8, card(640, 630, 330, 500, '#e6f0f8', CARBON, 4) + pill(805, 682, '物質（碳）循環', 'neutral', 26) +
-      T(805, 760, '光合作用 → 攝食', 24, F.prod.txt) + T(805, 810, '→ 呼吸・分解・燃燒', 24, C.ink) +
-      T(805, 870, '物質可循環再利用', 26, '#2a5f96') +
+    s += fadeIn(lt, .8, card(640, 630, 330, 500, '#e6f0f8', CARBON, 4) + pill(805, 682, '物質（碳）循環', 'neutral', 33) +
+      T(805, 760, '光合作用 → 攝食', 31, F.prod.txt) + T(805, 810, '→ 呼吸・分解・燃燒', 31, C.ink) +
+      T(805, 870, '物質可循環再利用', 33, '#2a5f96') +
       `<path d="M680 940 H930" stroke="${CARBON}" stroke-width="2" opacity=".4"/>` +
-      T(805, 1005, '能量單向流動', 28, F.ener.txt) + T(805, 1055, '每層只剩約 1/10', 24, C.exc));
+      T(805, 1005, '能量單向流動', 36, F.ener.txt) + T(805, 1055, '每層只剩約 1/10', 31, C.exc));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

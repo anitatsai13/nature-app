@@ -148,11 +148,11 @@ const SCENES = [
     rows.forEach(([hd, desc, kind, at], i) => {
       const y = 546 + i * 184;
       s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 48, hd, kind, 22) +
-        T(126, y + 114, desc, 25, C.ink, 'start'));
+        pillL(126, y + 48, hd, kind, 28) +
+        T(126, y + 114, desc, 32, C.ink, 'start'));
     });
     s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.c.light, F.c.col, 4, 22) +
-      T(540, 1178, '感覺主觀、不客觀，高溫還很危險 → 需要溫度計', 24, F.c.txt));
+      T(540, 1178, '感覺主觀、不客觀，高溫還很危險 → 需要溫度計', 31, F.c.txt));
     s += caption(lt, '謎題', F.c.col, [
       { at: .6, segs: [['感覺會騙人']] },
       { at: 2.0, segs: [['要用'], seg('c', '溫度計', 2.0)] }
@@ -163,11 +163,11 @@ const SCENES = [
   // P3 溫度定義與測溫原理 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 180, F.hot.light, F.hot.col, 4, 24);
-    s += T(540, 608, '溫度 ＝ 物體「冷熱的程度」（幫冷熱打分數）', 28, F.hot.txt);
-    s += T(540, 668, '溫度計同時兼顧了「客觀」與「安全」！', 24, C.ink);
+    s += T(540, 608, '溫度 ＝ 物體「冷熱的程度」（幫冷熱打分數）', 36, F.hot.txt);
+    s += T(540, 668, '溫度計同時兼顧了「客觀」與「安全」！', 31, C.ink);
 
     s += fadeIn(lt, 1.2, card(100, 744, 880, 120, '#fff', C.ink, 4, 22) +
-      T(540, 814, '溫度計利用物質隨溫度變化的物理性質來測溫：', 25, C.ink));
+      T(540, 814, '溫度計利用物質隨溫度變化的物理性質來測溫：', 32, C.ink));
 
     const ways = [
       ['1. 體積變化', '液柱熱脹冷縮', 'hot', 100, 2.0],
@@ -176,8 +176,8 @@ const SCENES = [
     ];
     ways.forEach(([hd, desc, kind, x, at]) => {
       s += fadeIn(lt, at, card(x, 890, 276, 340, F[kind].light, F[kind].col, 4, 22) +
-        pill(x + 138, 956, hd, kind, 22) +
-        T(x + 138, 1080, desc, 24, F[kind].txt));
+        pill(x + 138, 956, hd, kind, 28) +
+        T(x + 138, 1080, desc, 31, F[kind].txt));
     });
 
     s += caption(lt, '溫度', F.hot.col, [
@@ -191,15 +191,15 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 380, '#fff', F.cold.col, 4, 24);
     s += flask(lt, { y: 760, x: -40, h: 5.4, bath: 'none' });
-    s += T(490, 640, '• 錐形瓶「裝滿」水＋紅墨水', 22, C.ink, 'start');
-    s += T(490, 696, '• 單孔橡皮塞「塞緊」插細玻璃管', 22, C.ink, 'start');
-    s += T(490, 752, '• 分別泡入冰水、溫水、熱水觀察！', 22, F.hot.txt, 'start');
+    s += T(490, 640, '• 錐形瓶「裝滿」水＋紅墨水', 28, C.ink, 'start');
+    s += T(490, 696, '• 單孔橡皮塞「塞緊」插細玻璃管', 28, C.ink, 'start');
+    s += T(490, 752, '• 分別泡入冰水、溫水、熱水觀察！', 28, F.hot.txt, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 944, 880, 286, F.cold.light, F.cold.col, 4, 24) +
-      pillL(126, 996, '實驗變因一覽', 'cold', 22) +
-      T(126, 1062, '• 操作變因：燒杯內的水溫（冰水 / 溫水 / 熱水）', 23, C.ink, 'start') +
-      T(126, 1118, '• 應變變因：細管內「紅水柱高度」', 23, F.hot.txt, 'start') +
-      T(126, 1174, '• 控制變因：錐形瓶大小、玻璃管粗細、液體種類', 22, C.mute, 'start'));
+      pillL(126, 996, '實驗變因一覽', 'cold', 28) +
+      T(126, 1062, '• 操作變因：燒杯內的水溫（冰水 / 溫水 / 熱水）', 29, C.ink, 'start') +
+      T(126, 1118, '• 應變變因：細管內「紅水柱高度」', 26, F.hot.txt, 'start') +
+      T(126, 1174, '• 控制變因：錐形瓶大小、玻璃管粗細、液體種類', 28, C.mute, 'start'));
 
     s += caption(lt, '實驗', F.hot.col, [
       { at: .6, segs: [['自製溫度計']] },
@@ -214,18 +214,18 @@ const SCENES = [
     const baths = [['ice', 2.9], ['warm', 6.3], ['hot', 9.6]];
     let s = card(100, 540, 880, 380, '#fff', F.cold.col, 4, 24);
     s += flask(lt, { y: 760, x: -40, h: baths[idx][1], bath: baths[idx][0] });
-    s += T(500, 636, '裝好常溫：5.40 cm', 22, C.ink, 'start');
-    s += T(500, 688, '泡冰水：2.90 cm（遇冷下降）', 22, F.cold.txt, 'start');
-    s += T(500, 740, '泡溫水：6.30 cm（遇熱上升）', 22, F.hot.txt, 'start');
-    s += T(500, 792, '加熱 5 分：9.60 cm（繼續上升）', 22, F.hot.txt, 'start');
+    s += T(500, 636, '裝好常溫：5.40 cm', 28, C.ink, 'start');
+    s += T(500, 688, '泡冰水：2.90 cm（遇冷下降）', 28, F.cold.txt, 'start');
+    s += T(500, 740, '泡溫水：6.30 cm（遇熱上升）', 28, F.hot.txt, 'start');
+    s += T(500, 792, '加熱 5 分：9.60 cm（繼續上升）', 28, F.hot.txt, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 944, 880, 96, F.hot.light, F.hot.col, 4, 20) +
-      T(540, 1002, `結論：水「${ts('遇冷下降', F.cold.txt)}」、「${ts('遇熱上升', F.hot.txt)}」`, 26, C.ink));
+      T(540, 1002, `結論：水「${ts('遇冷下降', F.cold.txt)}」、「${ts('遇熱上升', F.hot.txt)}」`, 33, C.ink));
 
     const imp = [['管子越細', '液面升降越明顯', 100], ['換更長管子', '測更高溫度', 402], ['畫上刻度', '讀取精準數字', 704]];
     imp.forEach(([hd, desc, x], i) => {
       s += fadeIn(lt, 2.4 + i * .4, card(x, 1060, 276, 170, '#fff', F.cold.col, 3.5, 20) +
-        pill(x + 138, 1112, hd, 'cold', 21) + T(x + 138, 1184, desc, 22, C.ink));
+        pill(x + 138, 1112, hd, 'cold', 27) + T(x + 138, 1184, desc, 28, C.ink));
     });
 
     s += caption(lt, '結果', F.cold.col, [
@@ -246,11 +246,11 @@ const SCENES = [
     cards.forEach(([hd, desc, kind, at], i) => {
       const y = 546 + i * 184;
       s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 48, hd, kind, 22) +
-        T(126, y + 114, desc, 24, C.ink, 'start'));
+        pillL(126, y + 48, hd, kind, 28) +
+        T(126, y + 114, desc, 31, C.ink, 'start'));
     });
     s += fadeIn(lt, 3.4, card(100, 1106, 880, 124, F.c.light, F.c.col, 4, 22) +
-      T(540, 1178, '不是所有溫度計都有液體', 26, F.c.txt));
+      T(540, 1178, '不是所有溫度計都有液體', 33, F.c.txt));
     s += caption(lt, '種類', F.hot.col, [
       { at: .6, segs: [['耳溫槍']] },
       { at: 2.0, segs: [['測'], seg('hot', '紅外線', 2.0)] }
@@ -264,14 +264,14 @@ const SCENES = [
     s += scales(lt, { y: 710 });
 
     s += fadeIn(lt, 1.4, card(100, 944, 426, 154, F.c.light, F.c.col, 4, 20) +
-      T(313, 1002, '攝氏（攝爾席爾斯）', 22, F.c.txt) +
-      T(313, 1054, '臺灣常用｜共分 100 格', 22, C.ink) +
+      T(313, 1002, '攝氏（攝爾席爾斯）', 28, F.c.txt) +
+      T(313, 1054, '臺灣常用｜共分 100 格', 28, C.ink) +
       card(554, 944, 426, 154, F.f.light, F.f.col, 4, 20) +
-      T(767, 1002, '華氏（華倫海）', 22, F.f.txt) +
-      T(767, 1054, '美國常用｜共分 180 格', 22, C.ink));
+      T(767, 1002, '華氏（華倫海）', 28, F.f.txt) +
+      T(767, 1054, '美國常用｜共分 180 格', 28, C.ink));
 
     s += fadeIn(lt, 2.6, card(100, 1118, 880, 112, '#fff', C.ink, 4, 20) +
-      T(540, 1184, '攝氏 1 格比較大：上升 1℃ ＝ 上升 1.8℉（180 ÷ 100）', 24, F.f.txt));
+      T(540, 1184, '攝氏 1 格比較大：上升 1℃ ＝ 上升 1.8℉（180 ÷ 100）', 31, F.f.txt));
 
     s += caption(lt, '溫標', F.f.col, [
       { at: .6, segs: [['0℃＝'], seg('f', '32℉', 1.2)] },
@@ -286,15 +286,15 @@ const SCENES = [
     s += scales(lt, { y: 690 });
 
     s += fadeIn(lt, 1.2, card(100, 892, 880, 96, '#fff', C.ink, 4, 20) +
-      T(540, 950, '比例式：(℃ − 0) ／ 100 ＝ (℉ − 32) ／ 180', 26, C.ink));
+      T(540, 950, '比例式：(℃ − 0) ／ 100 ＝ (℉ − 32) ／ 180', 33, C.ink));
 
     s += fadeIn(lt, 2.2, card(100, 1008, 426, 120, F.f.light, F.f.col, 4, 20) +
-      T(313, 1080, '℉ ＝ ℃ × 9/5 ＋ 32', 26, F.f.txt) +
+      T(313, 1080, '℉ ＝ ℃ × 9/5 ＋ 32', 33, F.f.txt) +
       card(554, 1008, 426, 120, F.c.light, F.c.col, 4, 20) +
-      T(767, 1080, '℃ ＝ (℉ − 32) × 5/9', 26, F.c.txt));
+      T(767, 1080, '℃ ＝ (℉ − 32) × 5/9', 33, F.c.txt));
 
     s += fadeIn(lt, 3.0, card(100, 1144, 880, 86, '#fff', F.hot.col, 3.5, 18) +
-      T(540, 1196, '華氏起跑點是 32；只有「−40℃ ＝ −40℉」數字完全一樣！', 23, F.hot.txt));
+      T(540, 1196, '華氏起跑點是 32；只有「−40℃ ＝ −40℉」數字完全一樣！', 29, F.hot.txt));
 
     s += caption(lt, '換算', F.f.col, [
       { at: .6, segs: [['℉＝℃×9/5']] },
@@ -319,10 +319,10 @@ const SCENES = [
         <rect x="788" y="${y + 65}" width="168" height="14" rx="7" fill="#fff" stroke="${C.ink}" stroke-width="3"/>
         <rect x="790" y="${y + 68}" width="50" height="8" fill="${F.f.col}"/>
         <line x1="798" y1="${y + 58}" x2="798" y2="${y + 65}" stroke="${C.ink}" stroke-width="2.5"/><line x1="840" y1="${y + 56}" x2="840" y2="${y + 65}" stroke="${F.f.col}" stroke-width="3"/><line x1="946" y1="${y + 58}" x2="946" y2="${y + 65}" stroke="${C.ink}" stroke-width="2.5"/>` +
-        T(798, y + 48, '10', 20, C.ink) + T(842, y + 48, '70', 22, F.f.txt) + T(942, y + 48, '210', 20, C.ink) : '';
+        T(798, y + 48, '10', 26, C.ink) + T(842, y + 48, '70', 28, F.f.txt) + T(942, y + 48, '210', 26, C.ink) : '';
       s += fadeIn(lt, at, card(100, y, 880, 104, '#fff', F[kind].col, 3.5, 18) +
-        pillL(122, y + 36, hd, kind, 20) +
-        T(122, y + 82, desc, 21, C.ink, 'start') + th);
+        pillL(122, y + 36, hd, kind, 26) +
+        T(122, y + 82, desc, 27, C.ink, 'start') + th);
     });
 
     s += caption(lt, '練習', F.f.col, [
@@ -336,11 +336,11 @@ const SCENES = [
   { dur: 10, f(lt) {
     const mini = (X, Y, o) => `<g transform="translate(${X},${Y}) scale(.4) translate(-320,0)">${flask(lt, { y: 0, fs: 50, ...o })}</g>`;
     const pics = [
-      y => mini(170, y + 112, { h: 2, bath: 'warm' }) + mini(300, y + 112, { h: 12, bath: 'hot' }) + T(170, y + 190, '20℃', 20, C.ink) + T(300, y + 190, '70℃', 20, F.hot.txt),
-      y => mini(170, y + 112, { h: 12, label: '12' }) + mini(300, y + 112, { h: 7, tube: 'thick', label: '＜12' }) + T(170, y + 190, '細管', 20, C.ink) + T(300, y + 190, '粗管', 20, F.c.txt),
+      y => mini(170, y + 112, { h: 2, bath: 'warm' }) + mini(300, y + 112, { h: 12, bath: 'hot' }) + T(170, y + 190, '20℃', 26, C.ink) + T(300, y + 190, '70℃', 26, F.hot.txt),
+      y => mini(170, y + 112, { h: 12, label: '12' }) + mini(300, y + 112, { h: 7, tube: 'thick', label: '＜12' }) + T(170, y + 190, '細管', 26, C.ink) + T(300, y + 190, '粗管', 26, F.c.txt),
       y => mini(180, y + 112, { h: 6, bath: 'ice', label: '' }) +
         `<line x1="270" y1="${y + 40}" x2="270" y2="${y + 160}" stroke="${C.ink}" stroke-width="2.5"/><line x1="270" y1="${y + 160}" x2="380" y2="${y + 160}" stroke="${C.ink}" stroke-width="2.5"/>
-        <polyline points="272,${y + 90} 292,${y + 72} 312,${y + 96} 340,${y + 130} 376,${y + 146}" fill="none" stroke="${F.cold.col}" stroke-width="4"/>` + T(325, y + 190, '水柱高度', 20, C.mute),
+        <polyline points="272,${y + 90} 292,${y + 72} 312,${y + 96} 340,${y + 130} 376,${y + 146}" fill="none" stroke="${F.cold.col}" stroke-width="4"/>` + T(325, y + 190, '水柱高度', 26, C.mute),
     ];
     const cards = [
       ['① 20℃ 2 cm、70℃ 12 cm', ['溫差 50℃ 對應液柱差 10 cm', '每 1 cm 代表 5℃'], 'hot', .4],
@@ -352,8 +352,8 @@ const SCENES = [
       const y = 550 + i * 224;
       s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
         pics[i](y) +
-        pillL(420, y + 50, hd, kind, 22) +
-        lines.map((l, j) => T(420, y + 112 + j * 44, l, 21, j === lines.length - 1 ? F[kind].txt : C.ink, 'start')).join(''));
+        pillL(420, y + 50, hd, kind, 28) +
+        lines.map((l, j) => T(420, y + 112 + j * 44, l, 27, j === lines.length - 1 ? F[kind].txt : C.ink, 'start')).join(''));
     });
     s += caption(lt, '會考題', F.cold.col, [
       { at: .6, segs: [seg('cold', '容器', 1.0), ['比液體']] },
@@ -374,8 +374,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += thermo(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
@@ -401,8 +401,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 40, hd, kind, 22) +
-        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 92 + j * 38 : 108), d, 21, C.ink, 'start')).join(''));
+        pillL(x + 20, y + 40, hd, kind, 28) +
+        desc.map((d, j) => T(x + 20, y + (desc.length > 1 ? 92 + j * 38 : 108), d, 27, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, thermo(0, -Math.max(0, Math.sin(lt * 7)) * 8, .28, 'proud', lt), 920, 800);
     s += caption(lt, '總整理', C.ok, [

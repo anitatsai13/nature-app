@@ -167,40 +167,40 @@ const SCENES = [
     return s;
   } },
   { dur: 9, ch: '學名', f: lt => {   // 2 俗名和學名
-    let s = fadeIn(lt, .3, card(110, 640, 410, 340, F.far.light, FAR, 4) + T(315, 688, '俗名（各地不同）', 28, F.far.txt) +
+    let s = fadeIn(lt, .3, card(110, 640, 410, 340, F.far.light, FAR, 4) + T(315, 688, '俗名（各地不同）', 36, F.far.txt) +
       G(315, 855, 1.5, person()) + popIn(lt, .7, bubble(0, 0, '人', FAR, 26), 195, 760) + popIn(lt, 1.0, bubble(0, 0, 'Human', FAR, 24), 425, 760) + popIn(lt, 1.3, bubble(0, 0, 'ヒト', FAR, 26), 210, 910));
-    s += fadeIn(lt, 1.2, card(560, 640, 410, 340, F.gen.light, GEN, 4) + T(765, 688, '林奈（瑞典）', 28, F.gen.txt) +
-      G(765, 815, 1.5, linnaeus) + pill(765, 932, '提出二名法', 'gen', 28));
+    s += fadeIn(lt, 1.2, card(560, 640, 410, 340, F.gen.light, GEN, 4) + T(765, 688, '林奈（瑞典）', 36, F.gen.txt) +
+      G(765, 815, 1.5, linnaeus) + pill(765, 932, '提出二名法', 'gen', 36));
     s += popIn(lt, 2.2, G(0, 0, .86, nameTag('Homo', 'sapiens', '人類（國際通用學名）')), 540, 1100);
-    s += fadeIn(lt, 4.0, T(540, 1225, '學名還能看出分類地位和親緣關係', 26, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.0, T(540, 1225, '學名還能看出分類地位和親緣關係', 33, C.mute, 'middle', 700));
     s += caption(lt, '俗名和學名', GEN, [{ at: 1.0, segs: [['各地叫法不同＝'], seg('far', '俗名')] }, { at: 2.2, segs: [['國際通用＝'], seg('gen', '學名')] }]);
     return s;
   } },
   { dur: 9, ch: '學名', f: lt => {   // 3 學名怎麼寫
     let s = popIn(lt, .2, G(0, 0, 1.05, nameTag('Homo', 'sapiens', '人')), 540, 735);
-    s += fadeIn(lt, 1.2, card(110, 860, 410, 190, F.gen.light, GEN, 4) + pill(315, 904, '屬名（名詞）', 'gen', 26) +
-      T(315, 962, '表分類地位', 28) + T(315, 1008, `第一個字母${ts('大寫', F.gen.txt)}`, 28));
-    s += fadeIn(lt, 2.2, card(560, 860, 410, 190, F.sp.light, SP, 4) + pill(765, 904, '種小名（形容詞）', 'sp', 26) +
-      T(765, 962, '描述特徵、產地等', 26) + T(765, 1008, 'sapiens＝有智慧的', 24, F.sp.txt, 'middle', 800));
+    s += fadeIn(lt, 1.2, card(110, 860, 410, 190, F.gen.light, GEN, 4) + pill(315, 904, '屬名（名詞）', 'gen', 33) +
+      T(315, 962, '表分類地位', 36) + T(315, 1008, `第一個字母${ts('大寫', F.gen.txt)}`, 36));
+    s += fadeIn(lt, 2.2, card(560, 860, 410, 190, F.sp.light, SP, 4) + pill(765, 904, '種小名（形容詞）', 'sp', 33) +
+      T(765, 962, '描述特徵、產地等', 33) + T(765, 1008, 'sapiens＝有智慧的', 31, F.sp.txt, 'middle', 800));
     s += fadeIn(lt, 3.6, T(540, 1104, `印刷用${ts('斜體', F.gen.txt)}，手寫${ts('加底線', F.sp.txt)}`, 32) +
       `<text x="540" y="1144" text-anchor="middle" font-size="26" font-weight="800" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Homo</tspan> <tspan fill="${F.sp.txt}">sapiens</tspan></text><line x1="446" y1="1150" x2="528" y2="1150" stroke="${F.gen.txt}" stroke-width="3"/><line x1="538" y1="1150" x2="636" y2="1150" stroke="${F.sp.txt}" stroke-width="3"/>`);
-    s += fadeIn(lt, 4.6, G(290, 1205, .9, elephant) + T(360, 1212, '亞洲象', 26, C.ink, 'start') +
-      `<text x="455" y="1212" text-anchor="start" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Elephas</tspan> <tspan fill="${F.sp.txt}">maximus</tspan></text>` + T(700, 1212, '（最大的）', 22, C.mute, 'start', 700));
+    s += fadeIn(lt, 4.6, G(290, 1205, .9, elephant) + T(360, 1212, '亞洲象', 33, C.ink, 'start') +
+      `<text x="455" y="1212" text-anchor="start" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Elephas</tspan> <tspan fill="${F.sp.txt}">maximus</tspan></text>` + T(700, 1212, '（最大的）', 28, C.mute, 'start', 700));
     s += caption(lt, '學名怎麼寫', GEN, [{ at: 1.2, segs: [seg('gen', '屬名'), ['＋'], seg('sp', '種小名')] }, { at: 3.6, segs: [['斜體或加底線']] }]);
     return s;
   } },
   { dur: 10, ch: '學名', f: lt => {   // 4 看屬名找親戚
     const sci = (x, y, g1, g2, x2) => `<text x="${x}" y="${y}" text-anchor="start" font-size="28" font-weight="900" font-family="${FONT}" font-style="italic" fill="${F.gen.txt}">${g1}</text><text x="${x2}" y="${y}" text-anchor="start" font-size="28" font-weight="900" font-family="${FONT}" font-style="italic" fill="${F.sp.txt}">${g2}</text>`;
     // 上排：黃喉貂、美洲貂
-    let s = fadeIn(lt, .3, card(110, 640, 860, 260, F.near.light, NEAR, 4) + T(160, 712, '黃喉貂', 30, C.ink, 'start') + sci(300, 712, 'Martes', 'flavigula', 440) + T(610, 712, '（黃色的）', 22, C.mute, 'start', 700) +
-      T(160, 780, '美洲貂', 30, C.ink, 'start') + sci(300, 780, 'Martes', 'americana', 440) + T(610, 780, '（美洲）', 22, C.mute, 'start', 700) +
+    let s = fadeIn(lt, .3, card(110, 640, 860, 260, F.near.light, NEAR, 4) + T(160, 712, '黃喉貂', 36, C.ink, 'start') + sci(300, 712, 'Martes', 'flavigula', 440) + T(610, 712, '（黃色的）', 28, C.mute, 'start', 700) +
+      T(160, 780, '美洲貂', 36, C.ink, 'start') + sci(300, 780, 'Martes', 'americana', 440) + T(610, 780, '（美洲）', 28, C.mute, 'start', 700) +
       `<rect x="288" y="680" width="124" height="114" rx="14" fill="none" stroke="${NEAR}" stroke-width="5"/>` +
-      pill(540, 856, '同屬 Martes → 屬名相同，親緣近', 'near', 26));
+      pill(540, 856, '同屬 Martes → 屬名相同，親緣近', 'near', 33));
     // 下排：山羊、天牛
-    s += fadeIn(lt, 2.6, card(110, 940, 860, 260, F.far.light, FAR, 4) + T(150, 1012, '臺灣長鬃山羊', 28, C.ink, 'start') + sci(330, 1012, 'Capricornis', 'swinhoei', 560) +
-      T(150, 1080, '斯文豪氏天牛', 28, C.ink, 'start') + sci(330, 1080, 'Paraglenea', 'swinhoei', 560) +
+    s += fadeIn(lt, 2.6, card(110, 940, 860, 260, F.far.light, FAR, 4) + T(150, 1012, '臺灣長鬃山羊', 36, C.ink, 'start') + sci(330, 1012, 'Capricornis', 'swinhoei', 560) +
+      T(150, 1080, '斯文豪氏天牛', 36, C.ink, 'start') + sci(330, 1080, 'Paraglenea', 'swinhoei', 560) +
       `<rect x="548" y="980" width="150" height="114" rx="14" fill="none" stroke="${FAR}" stroke-width="5"/>` +
-      pill(540, 1156, '種小名都是 swinhoei，但屬名不同 → 親緣遠', 'far', 24));
+      pill(540, 1156, '種小名都是 swinhoei，但屬名不同 → 親緣遠', 'far', 31));
     s += caption(lt, '看屬名', NEAR, [{ at: 1.4, segs: [seg('near', '屬名相同'), ['親緣近']] }, { at: 3.6, segs: [['種小名相同不算數']] }]);
     return s;
   } },
@@ -211,7 +211,7 @@ const SCENES = [
   } },
   { dur: 10, ch: '階層', f: lt => {   // 6 郊狼的親戚
     let s = tower(lt, { cx: 340, y0: 640, wTop: 430, wBot: 150 });
-    s += popIn(lt, .4, pill(340, 1158, '郊狼（種）', 'near', 24), 0, 0);
+    s += popIn(lt, .4, pill(340, 1158, '郊狼（種）', 'near', 31), 0, 0);
     const REL = [
       ['灰狼', '同屬', 5, 'near', 1.2], ['狐狸', '同科', 4, 'neutral', 2.0], ['熊', '同目', 3, 'neutral', 2.8],
       ['猩猩', '同綱', 2, 'neutral', 3.6], ['蛙', '同門', 1, 'neutral', 4.4], ['鳳蝶', '只有同界', 0, 'far', 5.2],
@@ -221,33 +221,33 @@ const SCENES = [
       const col = kind === 'near' ? NEAR : kind === 'far' ? FAR : C.ink;
       s += fadeIn(lt, at, `<path d="M${rx} ${ly} H640" stroke="${col}" stroke-width="4" stroke-dasharray="${kind === 'far' ? '6 5' : 'none'}"/><circle cx="${rx}" cy="${ly}" r="6" fill="${col}"/>` +
         card(640, ly - 26, 320, 52, kind === 'near' ? F.near.light : kind === 'far' ? F.far.light : '#fff', col, 3.5, 14) +
-        T(720, ly + 10, nm, 26, col) + T(860, ly + 10, rk, 22, C.mute, 'middle', 800));
+        T(720, ly + 10, nm, 33, col) + T(860, ly + 10, rk, 28, C.mute, 'middle', 800));
     });
-    s += fadeIn(lt, 6.2, T(540, 1210, '越晚分開（越下面），親緣越近', 28, F.near.txt));
+    s += fadeIn(lt, 6.2, T(540, 1210, '越晚分開（越下面），親緣越近', 36, F.near.txt));
     s += caption(lt, '誰和郊狼最親？', NEAR, [{ at: 1.4, segs: [seg('near', '灰狼'), ['最近（同屬）']] }, { at: 5.2, segs: [seg('far', '鳳蝶'), ['最遠（不同門）']] }]);
     return s;
   } },
   { dur: 9, ch: '階層', f: lt => {   // 7 什麼是同一種？
     let s = tower(lt, { cx: 200, y0: 620, s: .32, hi: 6, noText: true });
     s += fadeIn(lt, .3, card(310, 620, 660, 180, '#ebdff8', PUR, 4) +
-      T(640, 680, '自然情況下能交配，生出', 30) + T(640, 730, `${ts('有生殖能力', F.near.txt)}的後代＝同一種`, 32));
+      T(640, 680, '自然情況下能交配，生出', 36) + T(640, 730, `${ts('有生殖能力', F.near.txt)}的後代＝同一種`, 32));
     // 左：暹羅貓 × 波斯貓
     s += fadeIn(lt, 1.4, card(110, 840, 410, 380, F.near.light, NEAR, 4) +
       G(195, 920, 1.1, cat('#f0d9b5')) + T(265, 930, '×', 34) + G(335, 920, 1.1, cat('#fff')) +
-      T(195, 975, '暹羅貓', 22) + T(335, 975, '波斯貓', 22) +
-      arrowD(315, 995, 34, NEAR) + T(315, 1068, '小貓 → 還能再繁殖', 26, F.near.txt) +
+      T(195, 975, '暹羅貓', 28) + T(335, 975, '波斯貓', 28) +
+      arrowD(315, 995, 34, NEAR) + T(315, 1068, '小貓 → 還能再繁殖', 33, F.near.txt) +
       check(215, 1150, .9) + T(265, 1160, '同一種！', 34, F.near.txt, 'start'));
     // 右：母馬 × 公驢 → 騾
     s += fadeIn(lt, 3.2, card(560, 840, 410, 380, F.far.light, FAR, 4) +
-      T(645, 926, '母馬', 30) + T(715, 926, '×', 34) + T(785, 926, '公驢', 30) +
-      arrowD(765, 955, 34, FAR) + T(765, 1028, '生出「騾」', 30) + T(765, 1072, '騾沒有生殖能力', 26, C.exc) +
-      cross(665, 1150, .9) + T(715, 1160, '馬和驢不同種', 30, C.exc, 'start'));
+      T(645, 926, '母馬', 36) + T(715, 926, '×', 34) + T(785, 926, '公驢', 36) +
+      arrowD(765, 955, 34, FAR) + T(765, 1028, '生出「騾」', 36) + T(765, 1072, '騾沒有生殖能力', 33, C.exc) +
+      cross(665, 1150, .9) + T(715, 1160, '馬和驢不同種', 36, C.exc, 'start'));
     s += caption(lt, '什麼是同一種？', NEAR, [{ at: 2.0, segs: [['後代'], seg('near', '能再生')] }, { at: 3.8, segs: [['才算同一種']] }]);
     return s;
   } },
   { dur: 9, ch: '五界', f: lt => {   // 8 生物五大界
     let s = tower(lt, { cx: 200, y0: 615, s: .32, hi: 0, noText: true });
-    s += fadeIn(lt, .2, T(610, 675, '依細胞構造、營養方式、生活史分類', 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, .2, T(610, 675, '依細胞構造、營養方式、生活史分類', 36, C.ink, 'middle', 800));
     const K5 = [
       ['原核生物界', '細菌、藍綠菌', bacteria, 140, 740, .8],
       ['原生生物界', '藻類、原生動物', algae, 410, 740, 1.4],
@@ -257,26 +257,26 @@ const SCENES = [
     ];
     K5.forEach(([nm, sub, ic, x, y, at]) => {
       s += popIn(lt, at, `<rect x="0" y="0" width="250" height="200" rx="22" fill="#fff" stroke="#2a9d8f" stroke-width="4"/>` +
-        G(125, 64, 1.15, ic) + T(125, 134, nm, 28, '#1f7a6f') + T(125, 172, sub, 20, C.mute, 'middle', 800), x, y);
+        G(125, 64, 1.15, ic) + T(125, 134, nm, 36, '#1f7a6f') + T(125, 172, sub, 26, C.mute, 'middle', 800), x, y);
     });
-    s += fadeIn(lt, 4.4, T(540, 1215, '每一界的細節在下一份介紹', 26, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.4, T(540, 1215, '每一界的細節在下一份介紹', 33, C.mute, 'middle', 700));
     s += caption(lt, '生物五大界', '#2a9d8f', [{ at: 1.0, segs: [['地球上的生物']] }, { at: 3.2, segs: [['分成'], ['五界', '#1f7a6f', '#d3efeb']] }]);
     return s;
   } },
   { dur: 9, ch: '五界', f: lt => {   // 9 病毒
     let s = tower(lt, { cx: 185, y0: 615, s: .3, noText: true });
     s += fadeIn(lt, .4, card(290, 620, 680, 310, '#fff', C.exc, 4) +
-      G(440, 775, 1.8, virusIcon) + T(440, 686, '蛋白質外殼', 24, C.exc) + T(440, 882, '遺傳物質', 24, PUR) +
-      T(600, 730, '1. 沒有細胞構造', 30, C.ink, 'start') + T(600, 785, `2. 只能在${ts('活細胞', C.exc)}裡繁殖`, 30, C.ink, 'start') +
-      pillL(600, 845, '不屬於任何一界', 'exc', 28));
+      G(440, 775, 1.8, virusIcon) + T(440, 686, '蛋白質外殼', 31, C.exc) + T(440, 882, '遺傳物質', 31, PUR) +
+      T(600, 730, '1. 沒有細胞構造', 36, C.ink, 'start') + T(600, 785, `2. 只能在${ts('活細胞', C.exc)}裡繁殖`, 36, C.ink, 'start') +
+      pillL(600, 845, '不屬於任何一界', 'exc', 36));
     // 五界縮小一排＋病毒在外面打叉
     const K5 = ['原核', '原生', '真菌', '植物', '動物'];
-    s += fadeIn(lt, 2.4, K5.map((nm, i) => card(110 + i * 136, 970, 122, 80, '#e2f3f0', '#2a9d8f', 3, 14) + T(171 + i * 136, 1020, nm, 26, '#1f7a6f')).join('') +
+    s += fadeIn(lt, 2.4, K5.map((nm, i) => card(110 + i * 136, 970, 122, 80, '#e2f3f0', '#2a9d8f', 3, 14) + T(171 + i * 136, 1020, nm, 33, '#1f7a6f')).join('') +
       G(880, 1010, .65, virusIcon) + cross(880, 1010, .9));
     // 疾病小牌
     const DIS = ['流行性感冒', '登革熱', '愛滋病', '新冠肺炎'];
-    s += fadeIn(lt, 3.8, T(540, 1110, '病毒引起的疾病：', 26, C.mute, 'middle', 800) +
-      DIS.map((d, i) => pill(210 + i * 220, 1170, d, 'exc', 24)).join(''));
+    s += fadeIn(lt, 3.8, T(540, 1110, '病毒引起的疾病：', 33, C.mute, 'middle', 800) +
+      DIS.map((d, i) => pill(210 + i * 220, 1170, d, 'exc', 31)).join(''));
     s += caption(lt, '病毒', C.exc, [{ at: 1.2, segs: [['病毒沒有'], ['細胞構造', C.exc, C.excL]] }, { at: 2.6, segs: [['不屬於五界']] }]);
     return s;
   } },
@@ -286,33 +286,33 @@ const SCENES = [
     s += fadeIn(lt, .3, G(480, 670, .9, beetle(true, true)) + G(560, 670, .9, beetle(true, false)) + G(640, 670, .9, beetle(false, true)) + G(720, 670, .9, beetle(false, false)));
     // 第一層分叉
     s += fadeIn(lt, 1.2, `<path d="M600 715 V745 H330 V780 M600 745 H750 V780" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
-      pill(330, 780, '有斑紋', 'gen', 26) + pill(750, 780, '無斑紋', 'sp', 26));
+      pill(330, 780, '有斑紋', 'gen', 33) + pill(750, 780, '無斑紋', 'sp', 33));
     // 第二層分叉
     s += fadeIn(lt, 2.4, `<path d="M330 812 V850 H220 V890 M330 850 H440 V890 M750 812 V850 H640 V890 M750 850 H860 V890" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
-      pill(220, 890, '有角', 'neutral', 24) + pill(440, 890, '無角', 'neutral', 24) + pill(640, 890, '有角', 'neutral', 24) + pill(860, 890, '無角', 'neutral', 24));
+      pill(220, 890, '有角', 'neutral', 31) + pill(440, 890, '無角', 'neutral', 31) + pill(640, 890, '有角', 'neutral', 31) + pill(860, 890, '無角', 'neutral', 31));
     // 第三層：四隻分開
     s += fadeIn(lt, 3.6, G(220, 975, 1.1, beetle(true, true)) + G(440, 975, 1.1, beetle(true, false)) + G(640, 975, 1.1, beetle(false, true)) + G(860, 975, 1.1, beetle(false, false)) +
-      T(220, 1040, '甲蟲 A', 22) + T(440, 1040, '甲蟲 B', 22) + T(640, 1040, '甲蟲 C', 22) + T(860, 1040, '甲蟲 D', 22));
-    s += fadeIn(lt, 5.0, T(540, 1150, `標準要客觀：有沒有斑紋 ✓　可不可愛 ✗`, 28, C.ink, 'middle', 800));
-    s += fadeIn(lt, 5.6, T(540, 1205, '每個人做的檢索表可以不一樣', 26, C.mute, 'middle', 700));
+      T(220, 1040, '甲蟲 A', 28) + T(440, 1040, '甲蟲 B', 28) + T(640, 1040, '甲蟲 C', 28) + T(860, 1040, '甲蟲 D', 28));
+    s += fadeIn(lt, 5.0, T(540, 1150, `標準要客觀：有沒有斑紋 ✓　可不可愛 ✗`, 36, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.6, T(540, 1205, '每個人做的檢索表可以不一樣', 33, C.mute, 'middle', 700));
     s += caption(lt, '檢索表', '#d9a13b', [{ at: 1.2, segs: [['每次用'], ['一個特徵', '#b07a10', '#faeccf']] }, { at: 2.4, segs: [['分成兩類']] }]);
     return s;
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     const Y = [620, 830, 1040];
-    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 31))).join('');
     // 陷阱一
     s += fadeIn(lt, .5, `<text x="150" y="${Y[0] + 104}" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Pinus</tspan> <tspan fill="${F.sp.txt}">taiwanensis</tspan></text>` +
       `<text x="150" y="${Y[0] + 150}" font-size="26" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">Isoetes</tspan> <tspan fill="${F.sp.txt}">taiwanensis</tspan></text>` +
-      arrowR(460, Y[0] + 120, 44) + T(520, Y[0] + 104, '種小名一樣，屬名不同', 26, C.ink, 'start', 800) + T(520, Y[0] + 150, `→ ${ts('不同屬、不同種', C.exc)}`, 28, C.ink, 'start'));
+      arrowR(460, Y[0] + 120, 44) + T(520, Y[0] + 104, '種小名一樣，屬名不同', 33, C.ink, 'start', 800) + T(520, Y[0] + 150, `→ ${ts('不同屬、不同種', C.exc)}`, 36, C.ink, 'start'));
     // 陷阱二
     s += fadeIn(lt, 2.7, tower(lt, { cx: 220, y0: Y[1] + 55, s: .24, hi: 4, noText: true }) +
-      T(340, Y[1] + 92, `「同科」往上 → ${ts('一定同目', C.ok)}`, 28, C.ink, 'start') + check(745, Y[1] + 82, .75) +
-      T(340, Y[1] + 148, `「同目」往下 → ${ts('不一定同科', C.exc)}`, 28, C.ink, 'start') + cross(775, Y[1] + 138, .75));
+      T(340, Y[1] + 92, `「同科」往上 → ${ts('一定同目', C.ok)}`, 36, C.ink, 'start') + check(745, Y[1] + 82, .75) +
+      T(340, Y[1] + 148, `「同目」往下 → ${ts('不一定同科', C.exc)}`, 36, C.ink, 'start') + cross(775, Y[1] + 138, .75));
     // 陷阱三
     const NOT_FISH = ['章魚', '鮑魚', '鯨魚', '鱷魚', '娃娃魚'];
-    s += fadeIn(lt, 4.9, NOT_FISH.map((nm, i) => pill(210 + i * 135, Y[2] + 82, nm, 'grey', 22) + cross(210 + i * 135, Y[2] + 122, .55)).join('') +
-      pill(885, Y[2] + 82, '海馬', 'ok', 24) + check(885, Y[2] + 122, .65) + T(540, Y[2] + 168, `叫「魚」的${ts('不一定', C.exc)}是魚`, 24, C.ink));
+    s += fadeIn(lt, 4.9, NOT_FISH.map((nm, i) => pill(210 + i * 135, Y[2] + 82, nm, 'grey', 28) + cross(210 + i * 135, Y[2] + 122, .55)).join('') +
+      pill(885, Y[2] + 82, '海馬', 'ok', 31) + check(885, Y[2] + 122, .65) + T(540, Y[2] + 168, `叫「魚」的${ts('不一定', C.exc)}是魚`, 31, C.ink));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.2, segs: [['種小名相同'], ['不一定', C.exc, C.excL], ['同種']] }, { at: 3.4, segs: [['同科'], ['必', C.exc, C.excL], ['同目']] }]);
@@ -322,9 +322,9 @@ const SCENES = [
     let s = tower(lt, { cx: 290, y0: 650, s: .72, hi: 6 });
     s += popIn(lt, .5, G(0, 0, .74, nameTag('Homo', 'sapiens', '學名＝屬名＋種小名')), 740, 730);
     s += fadeIn(lt, 1.0, card(530, 850, 440, 280, '#fff', PUR, 4) +
-      T(560, 916, `• 種＝後代${ts('有生殖能力', F.near.txt)}`, 28, C.ink, 'start') +
-      T(560, 982, `• 五界（${ts('病毒不屬於五界', C.exc)}）`, 28, C.ink, 'start') +
-      T(560, 1048, '• 檢索表＝一次用一個特徵', 28, C.ink, 'start'));
+      T(560, 916, `• 種＝後代${ts('有生殖能力', F.near.txt)}`, 36, C.ink, 'start') +
+      T(560, 982, `• 五界（${ts('病毒不屬於五界', C.exc)}）`, 36, C.ink, 'start') +
+      T(560, 1048, '• 檢索表＝一次用一個特徵', 36, C.ink, 'start'));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

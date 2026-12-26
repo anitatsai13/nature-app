@@ -142,10 +142,10 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '鳳梨牛奶', 76, C.ink);
     s += T(540, 725, `為什麼放久會${ts('變苦', F.hot.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.hot.txt);
+    s += T(540, 815, FOOT, 36, F.hot.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
-    s += milk(380, 1080, 2.2) + T(380, 1188, '鳳梨汁＋牛奶', 20, C.ink);
-    s += arrowR(450, 1080, 60) + T(480, 1052, '10 分鐘', 20, C.mute);
+    s += milk(380, 1080, 2.2) + T(380, 1188, '鳳梨汁＋牛奶', 26, C.ink);
+    s += arrowR(450, 1080, 60) + T(480, 1052, '10 分鐘', 26, C.mute);
     s += cellChar({ x: 690, y: 1120, s: .3, t: lt, mood: 'surprise' });
     s += milk(732, 1122, .65);
     s += popIn(lt, .9, bubble(0, 0, '苦！', C.exc, 32), 690, 1005);
@@ -159,9 +159,9 @@ const SCENES = [
   // P2 實驗設計 (9s)
   { dur: 9, ch: '實驗', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 150, F.hot.light, F.hot.col, 4, 22) +
-      pillL(136, 680, '消化酵素藥罐', 'hot', 22) +
-      T(540, 718, `標示「${ts('勿超過 50℃', F.hot.txt)}」→ 假設：${ts('高溫會影響酵素活性', F.hot.txt)}`, 23, C.ink) +
-      T(540, 764, '用唾液裡的酵素來做實驗驗證！', 20, '#555'));
+      pillL(136, 680, '消化酵素藥罐', 'hot', 28) +
+      T(540, 718, `標示「${ts('勿超過 50℃', F.hot.txt)}」→ 假設：${ts('高溫會影響酵素活性', F.hot.txt)}`, 29, C.ink) +
+      T(540, 764, '用唾液裡的酵素來做實驗驗證！', 26, '#555'));
     const vars = [
       ['操縱變因', '溫度（甲煮沸 10 分鐘 vs 乙室溫）', 'hot', 1.2],
       ['控制變因', '唾液來源與量、澱粉液濃度與量、本氏液濃度與量', 'enz', 2.2],
@@ -170,8 +170,8 @@ const SCENES = [
     vars.forEach(([hd, desc, kk, at], i) => {
       const y = 810 + i * 144;
       s += fadeIn(lt, at, card(110, y, 860, 126, '#fff', F[kk].col, 3.5, 20) +
-        pillL(132, y + 63, hd, kk, 22) +
-        T(305, y + 71, desc, 21, C.ink, 'start'));
+        pillL(132, y + 63, hd, kk, 28) +
+        T(305, y + 71, desc, 27, C.ink, 'start'));
     });
     s += caption(lt, '實驗設計', F.hot.col, [
       { at: 1.2, segs: [['操縱變因']] },
@@ -196,7 +196,7 @@ const SCENES = [
       const w = i < 3 ? 274 : 418, x = 110 + col * (w + 18), y = 984 + row * 124;
       const lit = i + 1 === step;
       s += card(x, y, w, 108, lit ? F.enz.light : '#fff', lit ? F.enz.col : '#ccc', lit ? 4 : 3, 18) +
-        T(x + w / 2, y + 62, st, 20, lit ? F.enz.txt : C.ink);
+        T(x + w / 2, y + 62, st, 26, lit ? F.enz.txt : C.ink);
     });
     s += caption(lt, '步驟', F.enz.col, [
       { at: 1.8, segs: [['甲先煮沸']] },
@@ -209,12 +209,12 @@ const SCENES = [
   { dur: 10, ch: '實驗', f(lt) {
     let s = tubes(lt, { result: true, y: 640, h: 290 });
     s += fadeIn(lt, .8, card(110, 948, 860, 88, '#fff', C.ink, 3.5, 18) +
-      T(310, 1000, `甲：淡藍 → 淡藍（${ts('不變', F.hot.txt)}）`, 23, C.ink) +
-      T(750, 1000, `乙：淡藍 → ${ts('橙紅 ✓', F.sugar.txt)}`, 23, C.ink));
+      T(310, 1000, `甲：淡藍 → 淡藍（${ts('不變', F.hot.txt)}）`, 29, C.ink) +
+      T(750, 1000, `乙：淡藍 → ${ts('橙紅 ✓', F.sugar.txt)}`, 29, C.ink));
     s += fadeIn(lt, 2.0, card(110, 1052, 860, 88, F.hot.light, F.hot.col, 3.5, 18) +
-      T(540, 1104, `乙的澱粉被分解成${ts('糖', F.sugar.txt)}；甲的酵素被沸水破壞 → ${ts('失去活性', F.hot.txt)}`, 22, C.ink));
+      T(540, 1104, `乙的澱粉被分解成${ts('糖', F.sugar.txt)}；甲的酵素被沸水破壞 → ${ts('失去活性', F.hot.txt)}`, 28, C.ink));
     s += fadeIn(lt, 3.4, card(110, 1154, 860, 76, '#fff', F.enz.col, 3.5, 16) +
-      T(540, 1200, `超過 50℃ 會影響酵素活性 ｜ 35～40℃ 溫水${ts('活性較佳', F.enz.txt)} ｜ 本氏液沸水${ts('反應加快', F.hot.txt)}`, 20, C.ink));
+      T(540, 1200, `超過 50℃ 會影響酵素活性 ｜ 35～40℃ 溫水${ts('活性較佳', F.enz.txt)} ｜ 本氏液沸水${ts('反應加快', F.hot.txt)}`, 26, C.ink));
     s += caption(lt, '結果', F.hot.col, [
       { at: 2.0, segs: [['煮過的唾液']] },
       { at: 3.0, segs: [seg('hot', '分解不了', 3.0), ['澱粉']] },
@@ -226,12 +226,12 @@ const SCENES = [
   { dur: 10, ch: '判讀', f(lt) {
     let s = tubes(lt, { iodine: { 甲: 'iodine', 乙: 'blueblack' }, y: 640, h: 290 });
     s += fadeIn(lt, 1.0, card(110, 950, 860, 110, F.starch.light, F.starch.col, 4, 20) +
-      T(540, 992, `甲（室溫唾液）：${ts('黃褐', DYE.iodine)}（澱粉已分解）｜ 乙（煮沸唾液）：${ts('藍黑', F.starch.txt)}（澱粉還在）`, 21, C.ink) +
-      T(540, 1036, `乙用煮沸唾液當${ts('對照組', C.ink)}，驗證高溫是否破壞酵素`, 20, '#555'));
+      T(540, 992, `甲（室溫唾液）：${ts('黃褐', DYE.iodine)}（澱粉已分解）｜ 乙（煮沸唾液）：${ts('藍黑', F.starch.txt)}（澱粉還在）`, 27, C.ink) +
+      T(540, 1036, `乙用煮沸唾液當${ts('對照組', C.ink)}，驗證高溫是否破壞酵素`, 26, '#555'));
     s += fadeIn(lt, 2.8, card(110, 1078, 860, 152, '#fff', F.starch.col, 4, 20) +
-      pillL(136, 1118, '蜂蜜題', 'starch', 21) +
-      T(540, 1166, '兩管澱粉液，一管加蜂蜜（含分解澱粉的酵素）', 22, C.ink) +
-      T(540, 1208, `→ 滴碘液後呈${ts('黃褐色', DYE.iodine)}的那管有蜂蜜！`, 23, F.starch.txt));
+      pillL(136, 1118, '蜂蜜題', 'starch', 27) +
+      T(540, 1166, '兩管澱粉液，一管加蜂蜜（含分解澱粉的酵素）', 28, C.ink) +
+      T(540, 1208, `→ 滴碘液後呈${ts('黃褐色', DYE.iodine)}的那管有蜂蜜！`, 29, F.starch.txt));
     s += caption(lt, '碘液判讀', F.starch.col, [
       { at: 1.0, segs: [['碘液不變色']] },
       { at: 2.2, segs: [['澱粉'], seg('starch', '被分解了', 2.2)] },
@@ -242,16 +242,16 @@ const SCENES = [
   // P6 會考題 (10s)
   { dur: 10, ch: '判讀', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 290, '#fff', C.ink, 4, 22) +
-      T(200, 686, '杯', 22, C.ink) + T(350, 686, '碘液', 22, F.starch.txt) + T(500, 686, '本氏液', 22, F.sugar.txt) + T(760, 686, '結論（＋代表變色）', 21, C.ink) +
+      T(200, 686, '杯', 28, C.ink) + T(350, 686, '碘液', 28, F.starch.txt) + T(500, 686, '本氏液', 28, F.sugar.txt) + T(760, 686, '結論（＋代表變色）', 27, C.ink) +
       `<rect x="122" y="704" width="836" height="58" rx="10" fill="${F.hot.light}"/>` +
-      T(200, 742, '甲', 22, F.hot.txt) + T(350, 742, '＋', 24, F.starch.txt) + T(500, 742, '－', 24, C.ink) + T(760, 742, '沒有糖 → 酵素完全失效', 21, F.hot.txt) +
-      T(200, 810, '乙', 22, C.ink) + T(350, 810, '－', 24, C.ink) + T(500, 810, '＋', 24, F.sugar.txt) + T(760, 810, '澱粉全分解', 21, F.enz.txt) +
-      T(200, 878, '丙', 22, C.ink) + T(350, 878, '＋', 24, F.starch.txt) + T(500, 878, '＋', 24, F.sugar.txt) + T(760, 878, '分解一部分', 21, C.ink));
+      T(200, 742, '甲', 28, F.hot.txt) + T(350, 742, '＋', 31, F.starch.txt) + T(500, 742, '－', 31, C.ink) + T(760, 742, '沒有糖 → 酵素完全失效', 27, F.hot.txt) +
+      T(200, 810, '乙', 28, C.ink) + T(350, 810, '－', 31, C.ink) + T(500, 810, '＋', 31, F.sugar.txt) + T(760, 810, '澱粉全分解', 27, F.enz.txt) +
+      T(200, 878, '丙', 28, C.ink) + T(350, 878, '＋', 31, F.starch.txt) + T(500, 878, '＋', 31, F.sugar.txt) + T(760, 878, '分解一部分', 27, C.ink));
     s += fadeIn(lt, 2.6, card(110, 954, 860, 276, F.starch.light, F.starch.col, 4, 22) +
-      pillL(136, 998, '溶液 X 題', 'starch', 22) +
-      T(540, 1062, 'X＋葡萄糖、X＋澱粉、X＋水 → 靜置後滴碘液', 22, C.ink) +
-      T(540, 1118, `三管結果${ts('都是黃褐色', DYE.iodine)}（無澱粉殘留）`, 24, F.starch.txt) +
-      T(540, 1176, `→ 溶液 X 含${ts('分解澱粉的酵素', F.enz.txt)}`, 25, F.enz.txt));
+      pillL(136, 998, '溶液 X 題', 'starch', 28) +
+      T(540, 1062, 'X＋葡萄糖、X＋澱粉、X＋水 → 靜置後滴碘液', 28, C.ink) +
+      T(540, 1118, `三管結果${ts('都是黃褐色', DYE.iodine)}（無澱粉殘留）`, 31, F.starch.txt) +
+      T(540, 1176, `→ 溶液 X 含${ts('分解澱粉的酵素', F.enz.txt)}`, 32, F.enz.txt));
     s += caption(lt, '會考題', F.hot.col, [
       { at: 1.0, segs: [['本氏液不變色']] },
       { at: 2.0, segs: [['酵素'], seg('hot', '失效', 2.0)] },
@@ -262,9 +262,9 @@ const SCENES = [
   // P7 鳳梨牛奶變苦 (10s)
   { dur: 10, ch: '生活', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 196, F.hot.light, F.hot.col, 4, 22) +
-      pillL(136, 680, '解謎', 'hot', 21) +
-      T(540, 730, `鳳梨（${ts('蛋白酶', F.hot.txt)}）＋ 牛奶（${ts('蛋白質', F.hot.txt)}）→ 分解成${ts('胜肽', C.exc)}（苦！）`, 23, C.ink) +
-      T(540, 782, '放越久分解越多越苦；木瓜、哈密瓜、奇異果也會！', 21, '#555'));
+      pillL(136, 680, '解謎', 'hot', 27) +
+      T(540, 730, `鳳梨（${ts('蛋白酶', F.hot.txt)}）＋ 牛奶（${ts('蛋白質', F.hot.txt)}）→ 分解成${ts('胜肽', C.exc)}（苦！）`, 29, C.ink) +
+      T(540, 782, '放越久分解越多越苦；木瓜、哈密瓜、奇異果也會！', 27, '#555'));
     const ways = [
       ['① 專一性', '牛奶換成奶油球', '不含蛋白質 → 不苦 ✓', 'enz', .8],
       ['② 高溫', '鳳梨汁先燉煮放涼', '酵素失活 → 不苦 ✓', 'hot', 2.0],
@@ -273,9 +273,9 @@ const SCENES = [
     ways.forEach(([hd, l1, l2, kk, at], i) => {
       const x = 110 + i * 294;
       s += fadeIn(lt, at, card(x, 858, 272, 372, '#fff', F[kk].col, 3.5, 20) +
-        pill(x + 136, 916, hd, kk, 22) +
-        T(x + 136, 1020, l1, 21, C.ink) +
-        T(x + 136, 1094, l2, 20, F[kk].txt));
+        pill(x + 136, 916, hd, kk, 28) +
+        T(x + 136, 1020, l1, 27, C.ink) +
+        T(x + 136, 1094, l2, 26, F[kk].txt));
     });
     s += caption(lt, '鳳梨牛奶', F.hot.col, [
       { at: .8, segs: [['蛋白酶遇蛋白質']] },
@@ -287,16 +287,16 @@ const SCENES = [
   // P8 木瓜牛奶 (10s)
   { dur: 10, ch: '生活', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 156, '#fff', F.sugar.col, 4, 22) +
-      pillL(136, 680, '木瓜牛奶', 'sugar', 22) +
-      T(540, 728, `木瓜酵素分解${ts('蛋白質', F.sugar.txt)} → 和人體${ts('胃液 ✓、胰液 ✓', F.enz.txt)} 功用類似`, 23, C.ink) +
+      pillL(136, 680, '木瓜牛奶', 'sugar', 28) +
+      T(540, 728, `木瓜酵素分解${ts('蛋白質', F.sugar.txt)} → 和人體${ts('胃液 ✓、胰液 ✓', F.enz.txt)} 功用類似`, 29, C.ink) +
       '');
     s += fadeIn(lt, 1.6, card(110, 816, 860, 128, F.sugar.light, F.sugar.col, 4, 20) +
-      T(540, 886, `加冰塊：酵素活性${ts('暫時降低', F.sugar.txt)}（不是永久失去）`, 25, C.ink));
+      T(540, 886, `加冰塊：酵素活性${ts('暫時降低', F.sugar.txt)}（不是永久失去）`, 32, C.ink));
     s += fadeIn(lt, 3.0, card(110, 964, 860, 266, '#fff', C.ink, 3.5, 22) +
-      pillL(136, 1006, '自製不苦小撇步', 'ok', 22) +
-      T(140, 1072, '• 木瓜先冷凍再打 ✓', 22, C.ok, 'start') +
-      T(140, 1126, '• 只加糖水打成木瓜汁 ✓（糖水沒有蛋白質）', 22, C.ok, 'start') +
-      T(140, 1180, '• 切小塊再打牛奶 ✗', 22, C.exc, 'start'));
+      pillL(136, 1006, '自製不苦小撇步', 'ok', 28) +
+      T(140, 1072, '• 木瓜先冷凍再打 ✓', 28, C.ok, 'start') +
+      T(140, 1126, '• 只加糖水打成木瓜汁 ✓（糖水沒有蛋白質）', 28, C.ok, 'start') +
+      T(140, 1180, '• 切小塊再打牛奶 ✗', 28, C.exc, 'start'));
     s += caption(lt, '木瓜牛奶', F.sugar.col, [
       { at: 1.6, segs: [['加冰只是']] },
       { at: 2.6, segs: [seg('sugar', '暫時變慢', 2.6)] },
@@ -316,8 +316,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 20, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 26, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += milk(934, 706, .35);
@@ -340,7 +340,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 48, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 48, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + milk(42, 8 - hop, .55), 540, 1225);

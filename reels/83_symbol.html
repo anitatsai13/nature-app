@@ -136,14 +136,14 @@ const SCENES = [
     const s2 = `<path d="M262 650 a30 30 0 1 1 0 56 a22 22 0 1 0 0 -56z" fill="#c9ced6" stroke="${C.ink}" stroke-width="3"/>`;
     s += g1 + g2 + s1 + s2 + T(370, 640, '?', 52, C.exc) + T(400, 700, '?', 40, C.exc);
     s += fadeIn(lt, 1.0, `<path d="M470 640 h120" stroke="${C.ink}" stroke-width="6"/><path d="M590 626 l22 14 l-22 14z" fill="${C.ink}"/>` +
-      card(650, 566, 280, 150, F.metal.light, F.metal.col, 4, 18) + T(790, 650, 'Au', 56, F.metal.txt) + T(790, 696, '金', 26, C.ink));
+      card(650, 566, 280, 150, F.metal.light, F.metal.col, 4, 18) + T(790, 650, 'Au', 56, F.metal.txt) + T(790, 696, '金', 33, C.ink));
     s += fadeIn(lt, 2.0, card(100, 756, 880, 190, F.metal.light, F.metal.col, 4, 22) +
-      T(540, 822, `取英文或拉丁文${ts('第一個字母', F.metal.txt)}、${ts('大寫', F.metal.txt)}`, 30, C.ink) +
-      T(540, 892, `hydrogen → ${ts('H', F.metal.txt)}、carbon → ${ts('C', F.metal.txt)}、oxygen → ${ts('O', F.metal.txt)}`, 28, C.ink));
+      T(540, 822, `取英文或拉丁文${ts('第一個字母', F.metal.txt)}、${ts('大寫', F.metal.txt)}`, 36, C.ink) +
+      T(540, 892, `hydrogen → ${ts('H', F.metal.txt)}、carbon → ${ts('C', F.metal.txt)}、oxygen → ${ts('O', F.metal.txt)}`, 36, C.ink));
     [['C', '', 'carbon'], ['C', 'a', 'calcium'], ['C', 'o', 'cobalt']].forEach(([a, b, en], i) => {
       const x = 100 + i * 302;
       s += fadeIn(lt, 3.2 + i * .6, card(x, 962, 276, 268, '#fff', F.metal.col, 4, 22) +
-        T(x + 138, 1100, `${a}${b ? ts(b, F.metal.col) : ''}`, 90, C.ink) + T(x + 138, 1180, en, 30, C.ink));
+        T(x + 138, 1100, `${a}${b ? ts(b, F.metal.col) : ''}`, 90, C.ink) + T(x + 138, 1180, en, 36, C.ink));
     });
     s += caption(lt, '符號', F.metal.col, [
       { at: 2.0, segs: [['首字'], seg('metal', '大寫', 2.0)] },
@@ -166,11 +166,11 @@ const SCENES = [
     cells.forEach(([hd, desc, kind, x, y], i) => {
       const on = grp === hd[0] || grp === '';
       s += fadeIn(lt, .5 + i * 2, card(x, y, 426, 118, on ? F[kind].light : '#fff', F[kind].col, 4, 18) +
-        pillL(x + 18, y + 36, hd, kind, 24) + T(x + 213, y + 94, desc, 25, C.ink));
+        pillL(x + 18, y + 36, hd, kind, 31) + T(x + 213, y + 94, desc, 32, C.ink));
     });
     s += fadeIn(lt, 8.4, card(100, 1136, 880, 94, '#fff', C.ink, 3, 16) +
-      T(540, 1174, '讀音看性質（最「輕」→ 氫）或外文（Natrium → 鈉）', 22, C.ink) +
-      T(540, 1212, `汞、溴是常溫${ts('唯二', F.alloy.txt)}液態元素`, 22, C.ink));
+      T(540, 1174, '讀音看性質（最「輕」→ 氫）或外文（Natrium → 鈉）', 28, C.ink) +
+      T(540, 1212, `汞、溴是常溫${ts('唯二', F.alloy.txt)}液態元素`, 28, C.ink));
     s += caption(lt, '命名', F.non.col, [
       { at: .6, segs: [['看部首']] },
       { at: 2.5, segs: [['就知道'], seg('non', '狀態', 2.5)] }
@@ -180,22 +180,22 @@ const SCENES = [
 
   // P4 部首解題 (10s)
   { dur: 10, f(lt) {
-    let s = card(100, 540, 880, 330, '#fff', F.non.col, 4, 22) + pillL(120, 576, '① 拉瓦節分類表', 'non', 24);
-    s += card(130, 610, 820, 120, F.metal.light, F.metal.col, 3, 14) + T(150, 650, '金屬', 24, F.metal.txt, 'start');
+    let s = card(100, 540, 880, 330, '#fff', F.non.col, 4, 22) + pillL(120, 576, '① 拉瓦節分類表', 'non', 31);
+    s += card(130, 610, 820, 120, F.metal.light, F.metal.col, 3, 14) + T(150, 650, '金屬', 31, F.metal.txt, 'start');
     const els = ['銻', '銀', '砷', '鉍', '鈷', '銅', '錫', '鐵', '……'];
     els.forEach((e, i) => s += T(250 + i * 76, 690, e, 34, C.ink));
     const mx = 220 + 182 * k(lt, .6, 1.6);
     s += `<circle cx="${mx}" cy="680" r="34" fill="none" stroke="${C.ink}" stroke-width="6"/><path d="M${mx + 24} 704 l30 30" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/>`;
     if (lt > 2.2) s += `<circle cx="402" cy="678" r="32" fill="none" stroke="${C.exc}" stroke-width="5"/>`;
-    s += fadeIn(lt, 2.4, T(540, 790, `「砷」是${ts('石', C.exc)}字旁 → 固態${ts('非金屬', F.non.txt)}`, 28, C.ink) + T(540, 840, `拉瓦節${ts('分錯了', C.exc)}`, 28, C.ink));
-    s += fadeIn(lt, 4.0, card(100, 886, 880, 250, '#fff', F.non.col, 4, 22) + pillL(120, 922, '② 搜尋「珪」', 'non', 24) +
-      `<rect x="130" y="956" width="200" height="56" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + T(200, 996, '珪', 30, C.ink) +
+    s += fadeIn(lt, 2.4, T(540, 790, `「砷」是${ts('石', C.exc)}字旁 → 固態${ts('非金屬', F.non.txt)}`, 36, C.ink) + T(540, 840, `拉瓦節${ts('分錯了', C.exc)}`, 36, C.ink));
+    s += fadeIn(lt, 4.0, card(100, 886, 880, 250, '#fff', F.non.col, 4, 22) + pillL(120, 922, '② 搜尋「珪」', 'non', 31) +
+      `<rect x="130" y="956" width="200" height="56" rx="28" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + T(200, 996, '珪', 36, C.ink) +
       `<circle cx="296" cy="982" r="12" fill="none" stroke="${C.ink}" stroke-width="4"/><path d="M304 990 l10 10" stroke="${C.ink}" stroke-width="4"/>` +
-      T(360, 996, `非金屬固態 → 部首改成${ts('石', F.non.txt)}`, 26, C.ink, 'start') +
-      T(150, 1062, `珪藻土主要成分 SiO<tspan baseline-shift="sub" font-size="20">2</tspan>`, 26, C.ink, 'start') +
-      T(150, 1110, `→「珪」就是${ts('矽', F.non.txt)}`, 26, C.ink, 'start') +
-      card(780, 1030, 150, 92, F.non.light, F.non.col, 4, 14) + T(855, 1076, 'Si', 34, F.non.txt) + T(855, 1108, '矽', 22, C.ink));
-    s += fadeIn(lt, 5.6, card(100, 1152, 880, 78, F.non.light, F.non.col, 3, 16) + T(540, 1202, `${ts('部首', F.non.txt)}已經把答案告訴你了`, 28, C.ink));
+      T(360, 996, `非金屬固態 → 部首改成${ts('石', F.non.txt)}`, 31, C.ink, 'start') +
+      T(150, 1062, `珪藻土主要成分 SiO<tspan baseline-shift="sub" font-size="20">2</tspan>`, 33, C.ink, 'start') +
+      T(150, 1110, `→「珪」就是${ts('矽', F.non.txt)}`, 33, C.ink, 'start') +
+      card(780, 1030, 150, 92, F.non.light, F.non.col, 4, 14) + T(855, 1076, 'Si', 34, F.non.txt) + T(855, 1108, '矽', 28, C.ink));
+    s += fadeIn(lt, 5.6, card(100, 1152, 880, 78, F.non.light, F.non.col, 3, 16) + T(540, 1202, `${ts('部首', F.non.txt)}已經把答案告訴你了`, 36, C.ink));
     s += caption(lt, '部首解題', F.non.col, [
       { at: 2.4, segs: [['砷是石字旁']] },
       { at: 2.8, segs: [seg('non', '非金屬', 2.8)] }
@@ -214,10 +214,10 @@ const SCENES = [
     ];
     cols.forEach(([hd, lines, note, pic], i) => {
       const x = 120 + i * 280;
-      s += fadeIn(lt, .6 + i * 1.2, card(x, 728, 260, 396, '#fff', F.metal.col, 4, 20) + pill(x + 130, 766, hd, 'metal', 26) +
-        pic(x + 130, 840) + lines.map((L, j) => T(x + 130, 950 + j * 44, L, 25, C.ink)).join('') + (note ? T(x + 130, 950 + lines.length * 44, note, 24, C.mute) : ''));
+      s += fadeIn(lt, .6 + i * 1.2, card(x, 728, 260, 396, '#fff', F.metal.col, 4, 20) + pill(x + 130, 766, hd, 'metal', 33) +
+        pic(x + 130, 840) + lines.map((L, j) => T(x + 130, 950 + j * 44, L, 32, C.ink)).join('') + (note ? T(x + 130, 950 + lines.length * 44, note, 31, C.mute) : ''));
     });
-    s += fadeIn(lt, 4.4, card(100, 1140, 880, 90, F.metal.light, F.metal.col, 3, 16) + T(540, 1196, '導電冠軍銀太貴，電線用亞軍銅', 28, C.ink));
+    s += fadeIn(lt, 4.4, card(100, 1140, 880, 90, F.metal.light, F.metal.col, 3, 16) + T(540, 1196, '導電冠軍銀太貴，電線用亞軍銅', 36, C.ink));
     s += caption(lt, '金屬', F.metal.col, [
       { at: 1.8, segs: [['導電冠軍']] },
       { at: 1.8, segs: [seg('metal', '銀', 1.8)] }
@@ -236,8 +236,8 @@ const SCENES = [
     ];
     cols.forEach(([hd, kind, lines, pic], i) => {
       const x = 120 + i * 280;
-      s += fadeIn(lt, .6 + i * 1.2, card(x, 728, 260, 502, '#fff', F[kind].col, 4, 20) + pill(x + 130, 766, hd, kind, 26) +
-        pic(x + 130, 850) + lines.map((L, j) => T(x + 130, 980 + j * 52, L, 25, C.ink)).join(''));
+      s += fadeIn(lt, .6 + i * 1.2, card(x, 728, 260, 502, '#fff', F[kind].col, 4, 20) + pill(x + 130, 766, hd, kind, 33) +
+        pic(x + 130, 850) + lines.map((L, j) => T(x + 130, 980 + j * 52, L, 32, C.ink)).join(''));
     });
     s += caption(lt, '金屬', F.metal.col, [
       { at: 1.8, segs: [['氧化鋁']] },
@@ -258,10 +258,10 @@ const SCENES = [
     ];
     cards.forEach(([hd, pic, lines], i) => {
       const x = i % 2 ? 554 : 100, y = 676 + Math.floor(i / 2) * 240;
-      s += fadeIn(lt, .6 + i * .9, card(x, y, 426, 226, F.carb.light, F.carb.col, 4, 20) + pillL(x + 18, y + 36, hd, 'carb', 24) +
-        pic(x + 213, y + 100) + lines.map((L, j) => T(x + 213, y + 226 - 24 - (lines.length - 1 - j) * 36, L, 23, C.ink)).join(''));
+      s += fadeIn(lt, .6 + i * .9, card(x, y, 426, 226, F.carb.light, F.carb.col, 4, 20) + pillL(x + 18, y + 36, hd, 'carb', 31) +
+        pic(x + 213, y + 100) + lines.map((L, j) => T(x + 213, y + 226 - 24 - (lines.length - 1 - j) * 36, L, 29, C.ink)).join(''));
     });
-    s += fadeIn(lt, 4.4, card(100, 1160, 880, 70, '#fff', F.carb.col, 3, 16) + T(540, 1206, `同一元素、${ts('結構不同', F.carb.txt)}＝${ts('同素異形體', F.carb.txt)}`, 28, C.ink));
+    s += fadeIn(lt, 4.4, card(100, 1160, 880, 70, '#fff', F.carb.col, 3, 16) + T(540, 1206, `同一元素、${ts('結構不同', F.carb.txt)}＝${ts('同素異形體', F.carb.txt)}`, 36, C.ink));
     s += caption(lt, '碳家族', F.carb.col, [
       { at: .6, segs: [['都是碳']] },
       { at: 4.4, segs: [seg('carb', '結構不同', 4.4)] }
@@ -274,7 +274,7 @@ const SCENES = [
     const A = w => ts(w, F.alloy.txt);
     let s = `<path d="M180 580 h720 v120 q0 70 -70 70 h-580 q-70 0 -70 -70z" fill="${F.alloy.light}" stroke="${C.ink}" stroke-width="5"/><rect x="150" y="566" width="780" height="24" rx="12" fill="#8a8a94" stroke="${C.ink}" stroke-width="4"/>`;
     s += [300, 420, 540, 660, 780].map(x => `<path d="M${x} 806 q-16 -20 0 -40 q8 14 12 2 q14 18 0 38z" fill="${F.non.col}"/>`).join('');
-    s += T(540, 652, `金屬＋其他元素 → ${A('合金')}`, 34, C.ink) + T(540, 710, `（${A('混合物')}）`, 30, C.ink);
+    s += T(540, 652, `金屬＋其他元素 → ${A('合金')}`, 34, C.ink) + T(540, 710, `（${A('混合物')}）`, 36, C.ink);
     const cells = [
       [['鐵＋鉻、鎳', `→ ${A('不鏽鋼')}`, '（保溫杯、餐具）'], (x, y) => `<rect x="${x - 26}" y="${y - 30}" width="52" height="70" rx="10" fill="#c9ced6" stroke="${C.ink}" stroke-width="3"/><rect x="${x - 22}" y="${y - 42}" width="44" height="14" rx="4" fill="#5a5a62"/>`],
       [['銅＋鋅', `→ ${A('黃銅')}`, '（喇叭、水龍頭）'], (x, y) => `<path d="M${x - 50} ${y} h50 l40 -30 v70 l-40 -30" fill="#e8c35a" stroke="${C.ink}" stroke-width="3"/>`],
@@ -284,9 +284,9 @@ const SCENES = [
       const x = 120 + i * 280, q = k(lt, 1.4 + i * 1, .4);
       if (q > 0) s += `<path d="M${x + 130} 800 v${26 * q}" stroke="${F.alloy.col}" stroke-width="6"/>`;
       s += fadeIn(lt, 1.4 + i, `<path d="M${x + 118} 822 l12 14 l12 -14z" fill="${F.alloy.col}"/>` + card(x, 840, 260, 300, '#fff', F.alloy.col, 4, 20) + pic(x + 130, 900) +
-        lines.map((L, j) => T(x + 130, 990 + j * 40, L, 24, C.ink)).join(''));
+        lines.map((L, j) => T(x + 130, 990 + j * 40, L, 31, C.ink)).join(''));
     });
-    s += fadeIn(lt, 4.6, card(100, 1156, 880, 74, '#fff', C.ink, 3, 16) + T(540, 1204, `生活中的物質由${ts('許多種', F.alloy.txt)}元素組成`, 28, C.ink));
+    s += fadeIn(lt, 4.6, card(100, 1156, 880, 74, '#fff', C.ink, 3, 16) + T(540, 1204, `生活中的物質由${ts('許多種', F.alloy.txt)}元素組成`, 36, C.ink));
     s += caption(lt, '合金', F.alloy.col, [
       { at: 1.4, segs: [['加別的金屬']] },
       { at: 3.4, segs: [['補強'], seg('alloy', '太軟', 3.4)] }
@@ -301,14 +301,14 @@ const SCENES = [
       const q = k(lt, .3 + i * .6, .6);
       if (q <= 0) return;
       s += [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(j => { const a = j * Math.PI / 6; return `<path d="M${x + 16 * q * Math.cos(a)} ${650 + 16 * q * Math.sin(a)} L${x + 70 * q * Math.cos(a)} ${650 + 70 * q * Math.sin(a)}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`; }).join('');
-      s += T(x, 770, nm, 30, c);
+      s += T(x, 770, nm, 36, c);
     });
-    s += fadeIn(lt, 2.2, card(100, 816, 880, 84, '#fff', F.non.col, 3, 16) + T(540, 870, `不同元素的物質燃燒，火焰顏色不同（${ts('焰色', F.non.txt)}）`, 26, C.ink));
-    s += fadeIn(lt, 3.2, card(100, 916, 880, 100, '#fff', F.non.col, 4, 18) + T(540, 980, `① 黃＋綠的煙火 → 可能含${ts('鈉和硼', F.non.txt)}`, 28, C.ink));
+    s += fadeIn(lt, 2.2, card(100, 816, 880, 84, '#fff', F.non.col, 3, 16) + T(540, 870, `不同元素的物質燃燒，火焰顏色不同（${ts('焰色', F.non.txt)}）`, 33, C.ink));
+    s += fadeIn(lt, 3.2, card(100, 916, 880, 100, '#fff', F.non.col, 4, 18) + T(540, 980, `① 黃＋綠的煙火 → 可能含${ts('鈉和硼', F.non.txt)}`, 36, C.ink));
     s += fadeIn(lt, 4.4, card(100, 1032, 880, 112, '#fff', F.non.col, 4, 18) +
-      T(540, 1078, `② 鈉和硼怎麼分？鈉${ts('具延性', F.metal.txt)}、硼沒有`, 26, C.ink) +
-      T(540, 1120, '（鈉導熱比硼好；常溫兩者都是固態）', 22, C.ink));
-    s += fadeIn(lt, 5.4, card(100, 1160, 880, 70, F.non.light, F.non.col, 3, 16) + T(540, 1206, '科學家也用焰色初步判斷未知物質', 26, C.ink));
+      T(540, 1078, `② 鈉和硼怎麼分？鈉${ts('具延性', F.metal.txt)}、硼沒有`, 33, C.ink) +
+      T(540, 1120, '（鈉導熱比硼好；常溫兩者都是固態）', 28, C.ink));
+    s += fadeIn(lt, 5.4, card(100, 1160, 880, 70, F.non.light, F.non.col, 3, 16) + T(540, 1206, '科學家也用焰色初步判斷未知物質', 33, C.ink));
     s += caption(lt, '煙火', F.non.col, [
       { at: .9, segs: [['黃色是鈉']] },
       { at: 1.5, segs: [['綠色是'], seg('non', '硼', 1.5)] }
@@ -328,8 +328,8 @@ const SCENES = [
     let s = '';
     traps.forEach(([hd, l1, l2, at], i) => {
       const y = 556 + i * 168;
-      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) + pillL(122, y + 40, hd, 'exc', 24) +
-        T(242, y + 50, l1, 23, C.ink, 'start') + T(122, y + 112, l2, 26, C.ink, 'start'));
+      s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) + pillL(122, y + 40, hd, 'exc', 31) +
+        T(242, y + 50, l1, 29, C.ink, 'start') + T(122, y + 112, l2, 33, C.ink, 'start'));
     });
     s += popIn(lt, .6, ring(0, 0, .40, 'surprise', lt), 925, 700);
     s += popIn(lt, .6, warnSign(1.1), 894, 712);
@@ -350,8 +350,8 @@ const SCENES = [
       ['碳與合金', ['鑽石、石墨、活性碳', '不鏽鋼、黃銅、K 金是混合物'], 'alloy', 554, 1000, 1.8],
     ];
     sum.forEach(([hd, lines, kind, x, y, at]) => {
-      s += fadeIn(lt, at, card(x, y, 426, 148, F[kind].light, F[kind].col, 3.5, 20) + pillL(x + 18, y + 32, hd, kind, 22) +
-        lines.map((L, j) => T(x + 18, y + 86 + j * 36, L, 21, C.ink, 'start')).join(''));
+      s += fadeIn(lt, at, card(x, y, 426, 148, F[kind].light, F[kind].col, 3.5, 20) + pillL(x + 18, y + 32, hd, kind, 28) +
+        lines.map((L, j) => T(x + 18, y + 86 + j * 36, L, 27, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, ring(0, 0, .3, 'proud', lt), 540, 1200 - Math.max(0, Math.sin(lt * 7)) * 10);
     s += caption(lt, '總整理', C.ok, [

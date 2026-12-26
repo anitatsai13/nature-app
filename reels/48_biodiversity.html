@@ -169,7 +169,7 @@ const SCENES = [
   // P2 定義 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 440, 676, '#fff', C.ink, 4, 26);
-    s += T(320, 588, '只要物種多就是生物多樣性嗎？', 24, C.ink);
+    s += T(320, 588, '只要物種多就是生物多樣性嗎？', 30, C.ink);
     s += `<rect x="128" y="616" width="384" height="170" rx="18" fill="${F.eco.light}" stroke="${C.ink}" stroke-width="3.5"/>`;
     // 草原插畫（右上太陽、大象、羚羊、斑馬剪影與草叢）
     s += `<circle cx="484" cy="644" r="14" fill="#ffd24c" stroke="${C.ink}" stroke-width="2.5"/>`;
@@ -177,23 +177,23 @@ const SCENES = [
     s += `<ellipse cx="272" cy="740" rx="16" ry="10" fill="#c79a52" stroke="${C.ink}" stroke-width="2.5"/><path d="M282 732 l4 -16 M276 732 l-2 -14" stroke="${C.ink}" stroke-width="2.5"/>`;
     s += `<ellipse cx="354" cy="740" rx="18" ry="11" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/><line x1="348" y1="731" x2="348" y2="749" stroke="${C.ink}" stroke-width="2.5"/><line x1="360" y1="731" x2="360" y2="749" stroke="${C.ink}" stroke-width="2.5"/>`;
     s += `<path d="M148 774 Q162 748 176 774 M240 774 Q254 748 268 774 M390 774 Q404 748 418 774" fill="none" stroke="${F.eco.col}" stroke-width="3.5" stroke-linecap="round"/>`;
-    s += T(296, 668, '草原：大象、羚羊、斑馬、草', 21, F.eco.txt);
+    s += T(296, 668, '草原：大象、羚羊、斑馬、草', 27, F.eco.txt);
     s += cross(478, 742, .65);
     s += fadeIn(lt, 1.0, card(128, 806, 384, 382, F.hum.light, F.hum.col, 3.5, 20) +
-      pillL(148, 848, '完整定義', 'hum', 22) +
-      T(148, 902, '同一區域所有生物在：', 22, C.ink, 'start') +
-      T(148, 952, `① ${ts('個體遺傳物質', F.gen.txt)}`, 24, C.ink, 'start') +
-      T(148, 998, `② ${ts('生物種類', F.sp.txt)}`, 24, C.ink, 'start') +
-      T(148, 1044, `③ ${ts('棲息環境', F.eco.txt)}`, 24, C.ink, 'start') +
-      T(148, 1106, '這三方面的差異與豐富性！', 23, F.hum.txt, 'start'));
+      pillL(148, 848, '完整定義', 'hum', 28) +
+      T(148, 902, '同一區域所有生物在：', 28, C.ink, 'start') +
+      T(148, 952, `① ${ts('個體遺傳物質', F.gen.txt)}`, 31, C.ink, 'start') +
+      T(148, 998, `② ${ts('生物種類', F.sp.txt)}`, 31, C.ink, 'start') +
+      T(148, 1044, `③ ${ts('棲息環境', F.eco.txt)}`, 31, C.ink, 'start') +
+      T(148, 1106, '這三方面的差異與豐富性！', 29, F.hum.txt, 'start'));
 
     // 右：三層同心圓登場
     s += fadeIn(lt, 1.8, card(564, 540, 416, 676, '#fff', C.ink, 4, 26) +
-      T(772, 592, '生物多樣性的三個層次', 26, C.ink) +
+      T(772, 592, '生物多樣性的三個層次', 33, C.ink) +
       rings(772, 830, 190, 'all', true) +
-      pill(772, 1068, '內圈：遺傳多樣性', 'gen', 22) +
-      pill(772, 1122, '中圈：物種多樣性', 'sp', 22) +
-      pill(772, 1176, '外圈：生態系多樣性', 'eco', 22));
+      pill(772, 1068, '內圈：遺傳多樣性', 'gen', 28) +
+      pill(772, 1122, '中圈：物種多樣性', 'sp', 28) +
+      pill(772, 1176, '外圈：生態系多樣性', 'eco', 28));
 
     s += caption(lt, '生物多樣性', F.eco.col, [
       { at: .6, segs: [['不只是物種多']] },
@@ -205,27 +205,27 @@ const SCENES = [
   // P3 遺傳多樣性 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 340, 676, '#fff', F.gen.col, 4, 26);
-    s += pill(270, 590, '最內圈亮起來', 'gen', 22);
+    s += pill(270, 590, '最內圈亮起來', 'gen', 28);
     s += rings(270, 770, 145, 'gen', true);
-    s += T(270, 968, '遺傳多樣性', 28, F.gen.txt);
-    s += T(270, 1018, '同種生物的個體之間', 22, C.ink);
-    s += T(270, 1058, '基因組合不同', 24, F.gen.txt);
-    s += T(270, 1120, '例：人類單雙眼皮、', 20, C.mute, 'middle', 700);
-    s += T(270, 1152, '不同血型', 20, C.mute, 'middle', 700);
+    s += T(270, 968, '遺傳多樣性', 36, F.gen.txt);
+    s += T(270, 1018, '同種生物的個體之間', 28, C.ink);
+    s += T(270, 1058, '基因組合不同', 31, F.gen.txt);
+    s += T(270, 1120, '例：人類單雙眼皮、', 26, C.mute, 'middle', 700);
+    s += T(270, 1152, '不同血型', 26, C.mute, 'middle', 700);
 
     // 右：三隻斯文豪氏赤蛙 + 重要性牌
     s += fadeIn(lt, .8, card(464, 540, 516, 360, '#fff', C.ink, 4, 26) +
-      T(722, 588, '斯文豪氏赤蛙的保護色', 26, C.ink) +
-      frog(562, 700, '#8b5e3c', '#d4b89c') + T(562, 776, '褐色', 22, '#6b4226') +
-      frog(722, 700, '#6a8e54', '#c5d6b0') + T(722, 776, '綠褐色', 22, '#4d6b38') +
-      frog(882, 700, '#4a9a5a', '#bde6c4') + T(882, 776, '綠色', 22, F.eco.txt) +
-      T(722, 846, '各自站在相近顏色的環境上！', 23, F.gen.txt));
+      T(722, 588, '斯文豪氏赤蛙的保護色', 33, C.ink) +
+      frog(562, 700, '#8b5e3c', '#d4b89c') + T(562, 776, '褐色', 28, '#6b4226') +
+      frog(722, 700, '#6a8e54', '#c5d6b0') + T(722, 776, '綠褐色', 28, '#4d6b38') +
+      frog(882, 700, '#4a9a5a', '#bde6c4') + T(882, 776, '綠色', 28, F.eco.txt) +
+      T(722, 846, '各自站在相近顏色的環境上！', 29, F.gen.txt));
 
     s += fadeIn(lt, 2.4, card(464, 922, 516, 294, F.gen.light, F.gen.col, 4, 26) +
-      pillL(492, 972, '為什麼重要？', 'gen', 24) +
-      T(492, 1038, `個體差異越大 → 越能${ts('適應環境變動', F.gen.txt)}`, 24, C.ink, 'start') +
-      T(492, 1094, '環境突然改變時，', 23, C.ink, 'start') +
-      T(492, 1142, `才${ts('不容易全軍覆沒', F.gen.txt)}！`, 26, C.ink, 'start'));
+      pillL(492, 972, '為什麼重要？', 'gen', 31) +
+      T(492, 1038, `個體差異越大 → 越能${ts('適應環境變動', F.gen.txt)}`, 31, C.ink, 'start') +
+      T(492, 1094, '環境突然改變時，', 29, C.ink, 'start') +
+      T(492, 1142, `才${ts('不容易全軍覆沒', F.gen.txt)}！`, 33, C.ink, 'start'));
 
     s += caption(lt, '遺傳多樣性', F.gen.col, [
       { at: .6, segs: [seg('gen', '同一種', .6), ['生物']] },
@@ -237,16 +237,16 @@ const SCENES = [
   // P4 物種多樣性 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 340, 676, '#fff', F.sp.col, 4, 26);
-    s += pill(270, 590, '中圈亮起來', 'sp', 22);
+    s += pill(270, 590, '中圈亮起來', 'sp', 28);
     s += rings(270, 770, 145, 'sp', true);
-    s += T(270, 968, '物種多樣性', 28, F.sp.txt);
-    s += T(270, 1018, '同一個區域裡', 22, C.ink);
-    s += T(270, 1058, '不同生物的種類多寡', 23, F.sp.txt);
-    s += T(270, 1122, '森林溪流裡有各種動植物', 20, C.mute, 'middle', 700);
+    s += T(270, 968, '物種多樣性', 36, F.sp.txt);
+    s += T(270, 1018, '同一個區域裡', 28, C.ink);
+    s += T(270, 1058, '不同生物的種類多寡', 29, F.sp.txt);
+    s += T(270, 1122, '森林溪流裡有各種動植物', 26, C.mute, 'middle', 700);
 
     // 右：森林溪流食物網 + 重要性
     s += fadeIn(lt, .4, card(464, 540, 516, 360, '#fff', C.ink, 4, 26) +
-      T(722, 588, '森林溪流的食物網', 26, C.ink) +
+      T(722, 588, '森林溪流的食物網', 33, C.ink) +
       `<rect x="492" y="616" width="460" height="254" rx="18" fill="${F.eco.light}" stroke="${C.ink}" stroke-width="3"/>`);
     // 八種生物依序冒出（每 0.4 秒），最後細線連成食物網
     const WEB = [
@@ -261,14 +261,14 @@ const SCENES = [
     });
     WEB.forEach(([nm, x, y], i) => {
       s += popIn(lt, .9 + i * .4, critter(nm), x, y);
-      s += fadeIn(lt, .9 + i * .4, T(x, y + 56, nm, 20, C.ink, 'middle', 900, `stroke="${F.eco.light}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"`));
+      s += fadeIn(lt, .9 + i * .4, T(x, y + 56, nm, 26, C.ink, 'middle', 900, `stroke="${F.eco.light}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"`));
     });
 
     s += fadeIn(lt, 5.0, card(464, 922, 516, 294, F.sp.light, F.sp.col, 4, 26) +
-      pillL(492, 972, '為什麼重要？', 'sp', 24) +
-      T(492, 1038, `物種越多 → 食物網越${ts('複雜', F.sp.txt)}`, 25, C.ink, 'start') +
-      T(492, 1094, '少了一種還有替代食物，', 23, C.ink, 'start') +
-      T(492, 1142, `越能抵抗破壞並${ts('自我恢復', F.sp.txt)}！`, 25, C.ink, 'start'));
+      pillL(492, 972, '為什麼重要？', 'sp', 31) +
+      T(492, 1038, `物種越多 → 食物網越${ts('複雜', F.sp.txt)}`, 32, C.ink, 'start') +
+      T(492, 1094, '少了一種還有替代食物，', 29, C.ink, 'start') +
+      T(492, 1142, `越能抵抗破壞並${ts('自我恢復', F.sp.txt)}！`, 32, C.ink, 'start'));
 
     s += caption(lt, '物種多樣性', F.sp.col, [
       { at: .6, segs: [['種類越多']] },
@@ -280,33 +280,33 @@ const SCENES = [
   // P5 生態系多樣性 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 340, 440, '#fff', F.eco.col, 4, 26);
-    s += pill(270, 586, '最外圈亮起來', 'eco', 22);
+    s += pill(270, 586, '最外圈亮起來', 'eco', 28);
     s += rings(270, 746, 130, 'eco', true);
-    s += T(270, 916, '生態系多樣性', 26, F.eco.txt);
-    s += T(270, 954, '提供各種生物不同的家', 21, C.ink);
+    s += T(270, 916, '生態系多樣性', 33, F.eco.txt);
+    s += T(270, 954, '提供各種生物不同的家', 27, C.ink);
 
     // 右：五種生態系 + 臺灣特色
     s += fadeIn(lt, .8, card(464, 540, 516, 440, '#fff', C.ink, 4, 26) +
-      T(722, 588, '多樣的環境（棲地）', 26, C.ink) +
+      T(722, 588, '多樣的環境（棲地）', 33, C.ink) +
       // 五種棲地縮圖
-      `<rect x="492" y="612" width="144" height="66" rx="12" fill="${F.sp.light}" stroke="${F.sp.col}" stroke-width="2.5"/><path d="M524 666 v-28 m0 12 h-8 v-8 m8 6 h8 v-8" fill="none" stroke="#5da65d" stroke-width="4" stroke-linecap="round"/>${T(586, 654, '沙漠', 22, F.sp.txt)}` +
-      `<rect x="650" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><path d="M672 664 q6 -18 12 0 q6 -18 12 0" fill="none" stroke="${F.eco.col}" stroke-width="3.5"/>${T(744, 654, '草原', 22, F.eco.txt)}` +
-      `<rect x="808" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><polygon points="838,662 848,632 858,662" fill="${F.eco.col}"/>${T(902, 654, '森林', 22, F.eco.txt)}` +
-      `<rect x="556" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><path d="M578 730 q10 -8 20 0 t20 0" fill="none" stroke="${F.hum.col}" stroke-width="3.5"/>${T(664, 734, '溪流', 22, F.hum.txt)}` +
-      `<rect x="732" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><ellipse cx="770" cy="726" rx="14" ry="8" fill="${F.hum.col}"/>${T(838, 734, '海洋', 22, F.hum.txt)}` +
+      `<rect x="492" y="612" width="144" height="66" rx="12" fill="${F.sp.light}" stroke="${F.sp.col}" stroke-width="2.5"/><path d="M524 666 v-28 m0 12 h-8 v-8 m8 6 h8 v-8" fill="none" stroke="#5da65d" stroke-width="4" stroke-linecap="round"/>${T(586, 654, '沙漠', 28, F.sp.txt)}` +
+      `<rect x="650" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><path d="M672 664 q6 -18 12 0 q6 -18 12 0" fill="none" stroke="${F.eco.col}" stroke-width="3.5"/>${T(744, 654, '草原', 28, F.eco.txt)}` +
+      `<rect x="808" y="612" width="144" height="66" rx="12" fill="${F.eco.light}" stroke="${F.eco.col}" stroke-width="2.5"/><polygon points="838,662 848,632 858,662" fill="${F.eco.col}"/>${T(902, 654, '森林', 28, F.eco.txt)}` +
+      `<rect x="556" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><path d="M578 730 q10 -8 20 0 t20 0" fill="none" stroke="${F.hum.col}" stroke-width="3.5"/>${T(664, 734, '溪流', 28, F.hum.txt)}` +
+      `<rect x="732" y="692" width="156" height="66" rx="12" fill="${F.hum.light}" stroke="${F.hum.col}" stroke-width="2.5"/><ellipse cx="770" cy="726" rx="14" ry="8" fill="${F.hum.col}"/>${T(838, 734, '海洋', 28, F.hum.txt)}` +
       card(492, 774, 460, 178, F.eco.light, F.eco.col, 3, 18) +
-      T(722, 826, '臺灣地形多變：', 24, F.eco.txt) +
-      T(722, 872, '擁有高山、森林、河口等多種生態系', 22, C.ink) +
-      T(722, 920, '→ 能住進各種不同的生物！', 22, F.eco.txt));
+      T(722, 826, '臺灣地形多變：', 31, F.eco.txt) +
+      T(722, 872, '擁有高山、森林、河口等多種生態系', 26, C.ink) +
+      T(722, 920, '→ 能住進各種不同的生物！', 28, F.eco.txt));
 
     // 下方：三個圈串聯箭頭
     s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, F.eco.light, F.eco.col, 4, 24) +
-      T(540, 1060, '三個層次會互相帶動：', 24, C.ink) +
-      pill(226, 1144, '生態系多樣性 ↑', 'eco', 24) +
-      T(382, 1152, '→', 30, C.ink) +
-      pill(540, 1144, '物種多樣性 ↑', 'sp', 24) +
-      T(696, 1152, '→', 30, C.ink) +
-      pill(854, 1144, '遺傳多樣性 ↑', 'gen', 24));
+      T(540, 1060, '三個層次會互相帶動：', 31, C.ink) +
+      pill(226, 1144, '生態系多樣性 ↑', 'eco', 31) +
+      T(382, 1152, '→', 36, C.ink) +
+      pill(540, 1144, '物種多樣性 ↑', 'sp', 31) +
+      T(696, 1152, '→', 36, C.ink) +
+      pill(854, 1144, '遺傳多樣性 ↑', 'gen', 31));
 
     s += caption(lt, '生態系多樣性', F.eco.col, [
       { at: .6, segs: [['環境越多']] },
@@ -318,7 +318,7 @@ const SCENES = [
   // P6 一秒分辨 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 560, 290, '#fff', C.ink, 4, 26);
-    s += T(380, 586, '一秒分辨：誰跟誰比？', 28, C.ink);
+    s += T(380, 586, '一秒分辨：誰跟誰比？', 36, C.ink);
     // 右側三個小圈當靶
     const TGT = { gen: [736, 614], sp: [736, 694], eco: [736, 774] };
     s += card(680, 540, 300, 290, '#fff', C.ink, 4, 26);
@@ -326,7 +326,7 @@ const SCENES = [
       const [tx, ty] = TGT[kind];
       s += `<circle cx="${tx}" cy="${ty}" r="34" fill="${F[kind].light}" stroke="${F[kind].col}" stroke-width="4"/>
         <circle cx="${tx}" cy="${ty}" r="17" fill="#fff" stroke="${F[kind].col}" stroke-width="3"/>`;
-      s += T(tx + 52, ty + 9, nm, 26, F[kind].txt, 'start');
+      s += T(tx + 52, ty + 9, nm, 33, F[kind].txt, 'start');
     });
     const rows = [
       ['遺傳多樣性', '同種個體之間', 'gen'],
@@ -335,7 +335,7 @@ const SCENES = [
     ];
     rows.forEach(([k1, v1, kind], i) => {
       const y = 622 + i * 64;
-      s += rings(148, y + 26, 22, kind, false) + pillL(184, y + 26, k1, kind, 22) + T(440, y + 34, v1, 24, F[kind].txt, 'start');
+      s += rings(148, y + 26, 22, kind, false) + pillL(184, y + 26, k1, kind, 28) + T(440, y + 34, v1, 31, F[kind].txt, 'start');
     });
 
     // 三題快問快答
@@ -347,12 +347,12 @@ const SCENES = [
     qs.forEach(([tag, q, ans, kind, at], i) => {
       const x = 100 + i * 300, w = 280;
       s += fadeIn(lt, at, card(x, 854, w, 362, '#fff', F[kind].col, 4, 24) +
-        pill(x + w / 2, 902, tag, 'neutral', 22) +
-        T(x + w / 2, 968, q, 24, C.ink) +
+        pill(x + w / 2, 902, tag, 'neutral', 28) +
+        T(x + w / 2, 968, q, 31, C.ink) +
         card(x + 20, 1012, w - 40, 180, F[kind].light, F[kind].col, 3, 18) +
-        T(x + w / 2, 1064, ans.split('→')[0], 21, C.ink) +
+        T(x + w / 2, 1064, ans.split('→')[0], 27, C.ink) +
         rings(x + w / 2 - 54, 1138, 34, kind, false) +
-        fadeIn(lt, at + .6, pill(x + w / 2 + 44, 1138, '→ ' + ans.split('→')[1].trim(), kind, 22)));
+        fadeIn(lt, at + .6, pill(x + w / 2 + 44, 1138, '→ ' + ans.split('→')[1].trim(), kind, 28)));
     });
     // 答案飛進對應的靶圈（遺傳有兩題，左右各停一顆）
     qs.forEach(([tag, q, ans, kind, at], i) => {
@@ -376,31 +376,31 @@ const SCENES = [
     let s = '';
     // 左：熱帶雨林 vs 沙漠
     s += card(100, 540, 426, 446, '#fff', F.eco.col, 4, 24);
-    s += pillL(124, 586, '雨林 vs 沙漠', 'eco', 22);
+    s += pillL(124, 586, '雨林 vs 沙漠', 'eco', 28);
     s += card(124, 624, 378, 128, F.eco.light, F.eco.col, 3, 16) +
-      T(142, 668, '熱帶雨林：巨嘴鳥、花豹、猴子、蝴蝶', 20, F.eco.txt, 'start') +
-      T(142, 714, '環境資源豐富 → 物種超多！', 22, C.ink, 'start');
+      T(142, 668, '熱帶雨林：巨嘴鳥、花豹、猴子、蝴蝶', 25, F.eco.txt, 'start') +
+      T(142, 714, '環境資源豐富 → 物種超多！', 28, C.ink, 'start');
     s += card(124, 770, 378, 116, F.sp.light, F.sp.col, 3, 16) +
-      T(142, 814, '沙漠：仙人掌、蠍子、蛇', 20, F.sp.txt, 'start') +
-      T(142, 858, '環境嚴苛 → 物種較少', 22, C.ink, 'start');
-    s += T(313, 944, `結論：${ts('生態系多樣性帶動物種多樣性', F.eco.txt)}`, 22, C.ink);
+      T(142, 814, '沙漠：仙人掌、蠍子、蛇', 26, F.sp.txt, 'start') +
+      T(142, 858, '環境嚴苛 → 物種較少', 28, C.ink, 'start');
+    s += T(313, 944, `結論：${ts('生態系多樣性帶動物種多樣性', F.eco.txt)}`, 28, C.ink);
 
     // 右：A 農場 vs B 農場
     s += fadeIn(lt, 1.4, card(554, 540, 426, 446, '#fff', F.sp.col, 4, 24) +
-      pillL(578, 586, 'A 農場 vs B 農場', 'sp', 22) +
+      pillL(578, 586, 'A 農場 vs B 農場', 'sp', 28) +
       card(578, 624, 378, 136, C.excL, C.exc, 3, 16) +
-      T(596, 668, 'A 農場：只種高麗菜', 21, C.exc, 'start') +
-      T(596, 708, '放菜蟲 → 無天敵 → 全滅崩潰！', 21, C.ink, 'start') +
+      T(596, 668, 'A 農場：只種高麗菜', 27, C.exc, 'start') +
+      T(596, 708, '放菜蟲 → 無天敵 → 全滅崩潰！', 27, C.ink, 'start') +
       card(578, 778, 378, 146, C.okL, C.ok, 3, 16) +
-      T(596, 822, 'B 農場：高麗菜、玉米、青蛙、小鳥', 20, C.ok, 'start') +
-      T(596, 864, '鳥吃菜蟲 → 食物網複雜', 21, C.ink, 'start') +
-      T(596, 904, '→ 生態系維持穩定！', 22, C.ok, 'start'));
+      T(596, 822, 'B 農場：高麗菜、玉米、青蛙、小鳥', 26, C.ok, 'start') +
+      T(596, 864, '鳥吃菜蟲 → 食物網複雜', 27, C.ink, 'start') +
+      T(596, 904, '→ 生態系維持穩定！', 28, C.ok, 'start'));
 
     // 下方：考題練習
     s += fadeIn(lt, 3.0, card(100, 1008, 880, 208, F.sp.light, F.sp.col, 4, 24) +
-      pillL(126, 1054, '想一想', 'sp', 22) +
-      T(126, 1112, '甲地生物種類多、乙地生物種類少 → 哪一地比較穩定？', 24, C.ink, 'start') +
-      T(126, 1168, `答案：${ts('甲地較穩定', F.sp.txt)}，因為生物多樣性較高、食物網較複雜！`, 24, C.ink, 'start'));
+      pillL(126, 1054, '想一想', 'sp', 28) +
+      T(126, 1112, '甲地生物種類多、乙地生物種類少 → 哪一地比較穩定？', 31, C.ink, 'start') +
+      T(126, 1168, `答案：${ts('甲地較穩定', F.sp.txt)}，因為生物多樣性較高、食物網較複雜！`, 31, C.ink, 'start'));
 
     s += caption(lt, '雨林與農場', F.sp.col, [
       { at: .6, segs: [['物種越多']] },
@@ -424,7 +424,7 @@ const SCENES = [
         T(x + 74, y + 90, tag, 44, fk.txt) +
         (sub ? T(x + 136, y + 84, main, main.length > 10 ? 20 : 24, C.ink, 'start') +
           card(x + 28, y + 146, 370, 146, fk.light, fk.col, 3, 18) +
-          T(x + 213, y + 226, sub, 24, fk.txt) :
+          T(x + 213, y + 226, sub, 31, fk.txt) :
           card(x + 28, y + 146, 370, 146, fk.light, fk.col, 3, 18) +
           T(x + 213, y + 226, main, main.length > 10 ? 22 : 26, fk.txt)));
     });
@@ -440,28 +440,28 @@ const SCENES = [
     let s = '';
     // 左：醫藥與基因寶庫
     s += card(100, 540, 530, 520, '#fff', F.hum.col, 4, 26);
-    s += pillL(126, 588, '醫藥與基因寶庫', 'hum', 24);
-    s += T(126, 654, `• 蘇力菌${ts('抗蟲基因', F.hum.txt)}用在玉米上`, 23, C.ink, 'start');
-    s += T(126, 706, '• 從雨林植物中研究出多種新藥', 23, C.ink, 'start');
+    s += pillL(126, 588, '醫藥與基因寶庫', 'hum', 31);
+    s += T(126, 654, `• 蘇力菌${ts('抗蟲基因', F.hum.txt)}用在玉米上`, 29, C.ink, 'start');
+    s += T(126, 706, '• 從雨林植物中研究出多種新藥', 29, C.ink, 'start');
     s += card(126, 746, 478, 286, F.eco.light, F.eco.col, 3.5, 20);
-    s += T(148, 796, '真實救援案例：巴西咖啡樹', 24, F.eco.txt, 'start');
-    s += T(148, 846, '巴西咖啡樹得鏽病快絕種 →', 22, C.ink, 'start');
-    s += T(148, 892, `在非洲找到有${ts('抗病基因', F.eco.txt)}的`, 23, C.ink, 'start');
-    s += T(148, 946, '原生種咖啡樹，雜交後成功救回來！', 22, C.ink, 'start');
+    s += T(148, 796, '真實救援案例：巴西咖啡樹', 31, F.eco.txt, 'start');
+    s += T(148, 846, '巴西咖啡樹得鏽病快絕種 →', 28, C.ink, 'start');
+    s += T(148, 892, `在非洲找到有${ts('抗病基因', F.eco.txt)}的`, 29, C.ink, 'start');
+    s += T(148, 946, '原生種咖啡樹，雜交後成功救回來！', 26, C.ink, 'start');
 
     // 右：育樂
     s += fadeIn(lt, 1.6, card(654, 540, 326, 520, '#fff', F.eco.col, 4, 26) +
-      pillL(680, 588, '育樂與美感', 'eco', 24) +
-      T(680, 686, '• 豐富的山水景色', 23, C.ink, 'start') +
-      T(680, 750, '• 動物園、植物園', 23, C.ink, 'start') +
-      T(680, 814, '• 親近大自然', 23, C.ink, 'start') +
-      T(680, 872, '  有益身心健康！', 23, F.eco.txt, 'start'));
+      pillL(680, 588, '育樂與美感', 'eco', 31) +
+      T(680, 686, '• 豐富的山水景色', 29, C.ink, 'start') +
+      T(680, 750, '• 動物園、植物園', 29, C.ink, 'start') +
+      T(680, 814, '• 親近大自然', 29, C.ink, 'start') +
+      T(680, 872, '  有益身心健康！', 29, F.eco.txt, 'start'));
 
     // 下方三個價值標籤
     s += fadeIn(lt, 3.2, card(100, 1084, 880, 132, '#fff', C.ink, 4, 24) +
-      pill(230, 1150, '經濟需求', 'hum', 24) +
-      pill(490, 1150, '生活美感', 'eco', 24) +
-      pill(770, 1150, '道德（每種生物都有生存權）', 'gen', 22));
+      pill(230, 1150, '經濟需求', 'hum', 31) +
+      pill(490, 1150, '生活美感', 'eco', 31) +
+      pill(770, 1150, '道德（每種生物都有生存權）', 'gen', 28));
 
     s += caption(lt, '醫藥與育樂', F.hum.col, [
       { at: .6, segs: [['野生生物']] },
@@ -475,25 +475,25 @@ const SCENES = [
     let s = '';
     // 上排：正常授粉
     s += card(100, 540, 880, 180, C.okL, C.ok, 4, 24);
-    s += pillL(126, 586, '正常情況', 'ok', 22);
-    s += pill(230, 658, '太陽能', 'sp', 24) + T(334, 666, '→', 28, C.ink) +
-         pill(440, 658, '植物開花', 'eco', 24) + T(552, 666, '→', 28, C.ink) +
-         pill(664, 658, '蜜蜂授粉', 'sp', 24) + T(776, 666, '→', 28, C.ink) +
-         pill(880, 658, '結出果實', 'ok', 24);
+    s += pillL(126, 586, '正常情況', 'ok', 28);
+    s += pill(230, 658, '太陽能', 'sp', 31) + T(334, 666, '→', 36, C.ink) +
+         pill(440, 658, '植物開花', 'eco', 31) + T(552, 666, '→', 36, C.ink) +
+         pill(664, 658, '蜜蜂授粉', 'sp', 31) + T(776, 666, '→', 36, C.ink) +
+         pill(880, 658, '結出果實', 'ok', 31);
 
     // 中排：紅色警報（蜜蜂銳減）
     s += fadeIn(lt, 1.4, card(100, 742, 880, 310, C.excL, C.exc, 4, 24) +
-      pillL(126, 788, '紅色警報：蜜蜂銳減！', 'exc', 24) +
-      pill(226, 862, '蜜蜂消失', 'exc', 24) + T(330, 870, '→', 28, C.exc) +
-      pill(460, 862, '蔬果無法授粉', 'exc', 24) + T(600, 870, '→', 28, C.exc) +
-      pill(770, 862, '農業大減產', 'exc', 24) +
-      T(540, 932, '番茄、咖啡、西瓜減產；連牧草（苜蓿草）也靠蜜蜂 → 牲畜缺草料', 22, C.ink) +
-      T(540, 996, `結果：人類面臨${ts('糧食與棉布產業危機', C.exc)}！`, 26, C.ink));
+      pillL(126, 788, '紅色警報：蜜蜂銳減！', 'exc', 31) +
+      pill(226, 862, '蜜蜂消失', 'exc', 31) + T(330, 870, '→', 36, C.exc) +
+      pill(460, 862, '蔬果無法授粉', 'exc', 31) + T(600, 870, '→', 36, C.exc) +
+      pill(770, 862, '農業大減產', 'exc', 31) +
+      T(540, 932, '番茄、咖啡、西瓜減產；連牧草（苜蓿草）也靠蜜蜂 → 牲畜缺草料', 28, C.ink) +
+      T(540, 996, `結果：人類面臨${ts('糧食與棉布產業危機', C.exc)}！`, 33, C.ink));
 
     // 下排：滅絕速度警示牌
     s += fadeIn(lt, 3.0, card(100, 1074, 880, 142, '#fff', C.exc, 4, 24) +
-      T(540, 1132, `警示：地球上的物種${ts('每年近 1000 種', C.exc)}滅絕`, 30, C.ink) +
-      T(540, 1184, '遠比自然演化快非常多！', 22, C.ink));
+      T(540, 1132, `警示：地球上的物種${ts('每年近 1000 種', C.exc)}滅絕`, 36, C.ink) +
+      T(540, 1184, '遠比自然演化快非常多！', 28, C.ink));
 
     s += caption(lt, '連鎖效應', C.exc, [
       { at: .6, segs: [['少一種生物']] },
@@ -507,9 +507,9 @@ const SCENES = [
     let s = '';
     // 上半：棕櫚園案例
     s += card(100, 540, 720, 260, '#fff', C.exc, 4, 24);
-    s += pillL(124, 586, '單一作物危機：棕櫚園', 'exc', 22);
-    s += T(124, 646, '熱帶雨林被燒掉 → 改種一大片「單一棕櫚樹」', 23, C.ink, 'start');
-    s += T(124, 694, `• 物種單一、多樣性下降 → 環境一變就${ts('大量枯萎', C.exc)}`, 22, C.ink, 'start');
+    s += pillL(124, 586, '單一作物危機：棕櫚園', 'exc', 28);
+    s += T(124, 646, '熱帶雨林被燒掉 → 改種一大片「單一棕櫚樹」', 29, C.ink, 'start');
+    s += T(124, 694, `• 物種單一、多樣性下降 → 環境一變就${ts('大量枯萎', C.exc)}`, 28, C.ink, 'start');
     s += T(124, 742, `• 燒雨林 → 動物沒了家、產生嚴重${ts('霾害', C.exc)}`, 22, C.ink, 'start');
 
     // 下半：兩大考題陷阱
@@ -520,8 +520,8 @@ const SCENES = [
     rows.forEach(([tag, txt], i) => {
       const y = 830 + i * 165;
       s += fadeIn(lt, 1.2 + i * 1.2, card(100, y, 720, 140, '#fff', C.exc, 4, 22) +
-        pillL(124, y + 70, tag, 'exc', 24) +
-        T(250, y + 78, txt, 22, C.ink, 'start'));
+        pillL(124, y + 70, tag, 'exc', 31) +
+        T(250, y + 78, txt, 28, C.ink, 'start'));
     });
 
     s += cellExp({ x: 924, y: 950, s: .54, mood: 'surprise', t: lt });
@@ -548,15 +548,15 @@ const SCENES = [
     items.forEach(([k1, v1, kind], i) => {
       const y = 540 + i * 164;
       s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 146, '#fff', F[kind].col, 4, 22) +
-        pillL(466, y + 54, k1, kind, 22) +
-        T(466, y + 108, v1, 22, C.ink, 'start'));
+        pillL(466, y + 54, k1, kind, 28) +
+        T(466, y + 108, v1, 28, C.ink, 'start'));
     });
 
     s += fadeIn(lt, 2.0, card(100, 1044, 880, 166, F.hum.light, F.hum.col, 4, 24) +
-      T(540, 1094, '對人類的重要性', 24, F.hum.txt) +
-      pill(190, 1158, '食', 'eco', 24) + pill(310, 1158, '衣', 'hum', 24) +
-      pill(430, 1158, '住', 'sp', 24) + pill(550, 1158, '行', 'gen', 24) +
-      pill(700, 1158, '醫藥', 'hum', 24) + pill(860, 1158, '育樂', 'eco', 24));
+      T(540, 1094, '對人類的重要性', 31, F.hum.txt) +
+      pill(190, 1158, '食', 'eco', 31) + pill(310, 1158, '衣', 'hum', 31) +
+      pill(430, 1158, '住', 'sp', 31) + pill(550, 1158, '行', 'gen', 31) +
+      pill(700, 1158, '醫藥', 'hum', 31) + pill(860, 1158, '育樂', 'eco', 31));
 
     s += caption(lt, '總整理', F.eco.col, [
       { at: .4, segs: [['收藏起來']] },

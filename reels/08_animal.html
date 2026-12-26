@@ -181,8 +181,8 @@ const SCENES = [
     s += fadeIn(lt, 3.2, lab(800, 845, '受精卵（2n）', 30, F.int.txt));
     s += fadeIn(lt, 3.6, lab(540, 900, '爸爸的一半＋媽媽的一半＝獨一無二的你', 28, C.ink));
     const R = [[110, '精子', SPERM, '#d8e8f8', ['蝌蚪狀、有尾巴', '體積小、數量多', '游向卵']], [550, '卵', OVUM, '#fde0e1', ['球狀、不會動', '體積大、數量少', '養分多']]];
-    R.forEach(([x, nm, col, lt2, L], i) => s += fadeIn(lt, 4.2 + i * .6, card(x, 940, 420, 250, '#fff', col, 5) + `<rect x="${x}" y="940" width="420" height="60" rx="22" fill="${lt2}" stroke="${col}" stroke-width="5"/>` + text(x + 210, 982, nm, 32, col) + L.map((t, j) => text(x + 30, 1046 + j * 50, '• ' + t, 28, C.ink, 'start', 800)).join('')));
-    s += fadeIn(lt, 5.6, text(540, 1236, '＊無性像影印機；有性像抽卡包，每個寶寶都不一樣', 22, C.mute, 'middle', 700));
+    R.forEach(([x, nm, col, lt2, L], i) => s += fadeIn(lt, 4.2 + i * .6, card(x, 940, 420, 250, '#fff', col, 5) + `<rect x="${x}" y="940" width="420" height="60" rx="22" fill="${lt2}" stroke="${col}" stroke-width="5"/>` + text(x + 210, 982, nm, 32, col) + L.map((t, j) => text(x + 30, 1046 + j * 50, '• ' + t, 36, C.ink, 'start', 800)).join('')));
+    s += fadeIn(lt, 5.6, text(540, 1236, '＊無性像影印機；有性像抽卡包，每個寶寶都不一樣', 28, C.mute, 'middle', 700));
     s += caption(lt, '配子', F.int.col, [{ at: 2.6, segs: [['精子＋卵＝'], ['受精作用', F.int.txt, F.int.light]] }, { at: 3.4, segs: [['受精卵是'], ['2n', F.int.txt, F.int.light]] }]);
     return s;
   } },
@@ -203,7 +203,7 @@ const SCENES = [
     s += popIn(lt, 1.6, coralI(), 880, 960) + fadeIn(lt, 1.8, lab(880, 1004, '珊瑚', 22));
     s += fadeIn(lt, 4.6, card(110, 1040, 860, 200, '#fff', C.ink) + G(220, 1150, .9, frogI('#5fae5a')) + G(220, 1108, .75, frogI('#8fd17e')) +
       `<path d="M270 1180 q30 -10 60 0 t60 0" fill="none" stroke="${C.mute}" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<circle cx="${280 + i * 26}" cy="${1192}" r="8" fill="#fff" stroke="${C.ink}" stroke-width="2"/><circle cx="${280 + i * 26}" cy="${1192}" r="3" fill="${C.ink}"/>`).join('') +
-      text(400, 1100, '青蛙：雄蛙抱住雌蛙，', 28, C.ink, 'start', 800) + text(400, 1146, '雌蛙排卵、雄蛙排精子到水中', 28, C.ink, 'start', 800) + text(400, 1198, ts('精子沒進雌蛙體內 → 仍是體外受精', EXT), 28, C.ink, 'start'));
+      text(400, 1100, '青蛙：雄蛙抱住雌蛙，', 36, C.ink, 'start', 800) + text(400, 1146, '雌蛙排卵、雄蛙排精子到水中', 36, C.ink, 'start', 800) + text(400, 1198, ts('精子沒進雌蛙體內 → 仍是體外受精', EXT), 28, C.ink, 'start'));
     s += popIn(lt, 5.6, pill(0, 0, '假交配', 'exc', 32), 880, 1070);
     s += caption(lt, '體外受精', EXT, [{ at: 1.2, segs: [['卵和精子排到'], ['水中', F.ext.txt, F.ext.light], ['結合']] }, { at: 5.6, segs: [['青蛙抱抱是'], ['假交配', C.exc, C.excL]] }]);
     return s;
@@ -217,29 +217,29 @@ const SCENES = [
       const y = 800 + i * 72, a = 1.8 + i * .5, hot = i === 5;
       s += fadeIn(lt, a, (i === 0 ? `<rect x="110" y="${y}" width="230" height="64" rx="14" fill="#ececec" stroke="${C.ink}" stroke-width="3"/><rect x="348" y="${y}" width="290" height="64" rx="14" fill="${F.ext.light}" stroke="${EXT}" stroke-width="4"/><rect x="646" y="${y}" width="324" height="64" rx="14" fill="${F.int.light}" stroke="${INT}" stroke-width="4"/>`
         : `<rect x="110" y="${y}" width="860" height="64" rx="14" fill="${hot && lt > a + .5 ? F.int.light : '#fff'}" stroke="${hot ? INT : '#d9cdbd'}" stroke-width="${hot ? 4 : 3}"/>`) +
-        text(225, y + 43, r[0], 28, C.ink, 'middle', i ? 800 : 900) + text(493, y + 43, r[1], 28, i ? C.ink : F.ext.txt, 'middle', i ? 800 : 900) + text(808, y + 43, r[2], 28, i ? (i >= 4 ? F.int.txt : C.ink) : F.int.txt, 'middle', 900));
+        text(225, y + 43, r[0], 36, C.ink, 'middle', i ? 800 : 900) + text(493, y + 43, r[1], 36, i ? C.ink : F.ext.txt, 'middle', i ? 800 : 900) + text(808, y + 43, r[2], 36, i ? (i >= 4 ? F.int.txt : C.ink) : F.int.txt, 'middle', 900));
     });
     s += caption(lt, '體內受精', INT, [{ at: 1.0, segs: [['交配把精子送進'], ['雌性體內', F.int.txt, F.int.light]] }, { at: 3.8, segs: [['成功率'], ['高', F.int.txt, F.int.light]] }]);
     return s;
   } },
   { dur: 9, ch: '發育', f: lt => {   // 5 卵生和胎生（主格子）
     let s = grid(lt, { at: .1, step: .8, y: 610 });
-    s += fadeIn(lt, 3.6, card(110, 1182, 420, 66, F.egg.light, EGG, 4, 18) + text(320, 1226, '卵生：養分來自卵黃', 28, F.egg.txt) + card(550, 1182, 420, 66, F.viv.light, VIV, 4, 18) + text(760, 1226, '胎生：胎盤、臍帶', 28, F.viv.txt));
+    s += fadeIn(lt, 3.6, card(110, 1182, 420, 66, F.egg.light, EGG, 4, 18) + text(320, 1226, '卵生：養分來自卵黃', 36, F.egg.txt) + card(550, 1182, 420, 66, F.viv.light, VIV, 4, 18) + text(760, 1226, '胎生：胎盤、臍帶', 36, F.viv.txt));
     s += caption(lt, '卵生和胎生', EGG, [{ at: 3.8, segs: [['卵生：養分來自'], ['卵黃', F.egg.txt, F.egg.light]] }, { at: 4.4, segs: [['胎生：來自'], ['母體', F.viv.txt, F.viv.light]] }]);
     return s;
   } },
   { dur: 9, ch: '發育', f: lt => {   // 6 五大類總表
     const H = ['動物', '受精', '發育', '卵的特徵'], X = [110, 360, 520, 680], Wd = [240, 150, 150, 290];
-    let s = fadeIn(lt, .1, H.map((h, j) => `<rect x="${X[j]}" y="560" width="${Wd[j]}" height="60" rx="14" fill="#ececec" stroke="${C.ink}" stroke-width="3"/>` + text(X[j] + Wd[j] / 2, 600, h, 28)).join(''));
+    let s = fadeIn(lt, .1, H.map((h, j) => `<rect x="${X[j]}" y="560" width="${Wd[j]}" height="60" rx="14" fill="#ececec" stroke="${C.ink}" stroke-width="3"/>` + text(X[j] + Wd[j] / 2, 600, h, 36)).join(''));
     const R = [['魚類', () => fishI(), '體外', '卵生', '無殼，產在水中'], ['兩生類', () => frogI(), '體外', '卵生', '膠質卵泡'], ['爬蟲類', turtleI, '體內', '卵生', '革質軟殼'], ['鳥類', () => birdI(), '體內', '卵生', '石灰質硬殼'], ['哺乳類', cowI, '體內', '胎生', '在子宮發育']];
     R.forEach(([nm, ic, a1, a2, a3], i) => {
       const y = 630 + i * 104, a = .5 + i * .6, ext = a1 === '體外', viv = a2 === '胎生';
-      s += fadeIn(lt, a, `<rect x="110" y="${y}" width="860" height="94" rx="16" fill="#fff" stroke="#d9cdbd" stroke-width="3"/>` + G(170, y + 50, .62, ic()) + text(290, y + 58, nm, 30) +
-        pill(435, y + 47, a1, ext ? 'ext' : 'int', 28) + pill(595, y + 47, a2, viv ? 'viv' : 'egg', 28) + text(825, y + 57, a3, 27, C.ink, 'middle', 800));
+      s += fadeIn(lt, a, `<rect x="110" y="${y}" width="860" height="94" rx="16" fill="#fff" stroke="#d9cdbd" stroke-width="3"/>` + G(170, y + 50, .62, ic()) + text(290, y + 58, nm, 36) +
+        pill(435, y + 47, a1, ext ? 'ext' : 'int', 36) + pill(595, y + 47, a2, viv ? 'viv' : 'egg', 36) + text(825, y + 57, a3, 35, C.ink, 'middle', 800));
     });
     // 水中 → 陸地箭頭
     s += fadeIn(lt, 3.8, `<defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="${EXT}"/><stop offset="1" stop-color="#b08a5a"/></linearGradient></defs><rect x="160" y="1162" width="700" height="18" rx="9" fill="url(#wl)"/><path d="M856 1150 l30 21 l-30 21z" fill="#b08a5a"/>` +
-      text(160, 1222, '水中', 26, F.ext.txt, 'start') + text(880, 1222, '陸地', 26, '#8a6a3a', 'end') + text(520, 1222, '卵殼越來越硬', 28, C.ink));
+      text(160, 1222, '水中', 33, F.ext.txt, 'start') + text(880, 1222, '陸地', 33, '#8a6a3a', 'end') + text(520, 1222, '卵殼越來越硬', 36, C.ink));
     s += caption(lt, '五大類', '#6f8aa0', [{ at: 3.8, segs: [['上陸地的動物']] }, { at: 4.2, segs: [['體內受精', F.int.txt, F.int.light], ['、卵有殼']] }]);
     return s;
   } },
@@ -255,10 +255,10 @@ const SCENES = [
       ['氣室', '', 910, 720, 250, -60, 1.8, C.ink], ['卵黃', '主要養分', 910, 845, 90, 20, 3.6, '#a87800'], ['蛋白', '水分、養分', 910, 975, 160, 110, 3.0, C.ink], ['小白點（含細胞核）', '', 560, 662, -10, -70, 4.4, C.exc]];
     L.forEach(([t1, t2, lx, ly, px, py, a, col]) => {
       const ex = cx + px * .8, ey = cy + py * .8, sx = lx < 400 ? lx + 60 : lx > 700 ? lx - 60 : lx, sy = lx > 400 && lx < 700 ? ly + 12 : ly - 8;
-      s += fadeIn(lt, a, `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${C.mute}" stroke-width="3"/><circle cx="${ex}" cy="${ey}" r="6" fill="${col}"/>` + text(lx, ly, t1, 30, col) + (t2 ? text(lx, ly + 36, t2, 24, C.mute, 'middle', 800) : ''));
+      s += fadeIn(lt, a, `<path d="M${sx} ${sy} L${ex} ${ey}" stroke="${C.mute}" stroke-width="3"/><circle cx="${ex}" cy="${ey}" r="6" fill="${col}"/>` + text(lx, ly, t1, 36, col) + (t2 ? text(lx, ly + 36, t2, 31, C.mute, 'middle', 800) : ''));
     });
     s += popIn(lt, 5.4, pill(0, 0, '卵細胞＝卵黃＋小白點', 'exc', 32), 540, 1075);
-    s += fadeIn(lt, 6.4, card(110, 1120, 860, 126, '#fffdf8', '#d9cdbd', 3) + text(140, 1170, '市售蛋：沒受精，一個卵細胞、單套，孵不出小雞', 26, C.ink, 'start', 800) + text(140, 1218, ts('受精蛋：小白點會發育成胚胎', C.ok), 28, C.ink, 'start'));
+    s += fadeIn(lt, 6.4, card(110, 1120, 860, 126, '#fffdf8', '#d9cdbd', 3) + text(140, 1170, '市售蛋：沒受精，一個卵細胞、單套，孵不出小雞', 33, C.ink, 'start', 800) + text(140, 1218, ts('受精蛋：小白點會發育成胚胎', C.ok), 36, C.ink, 'start'));
     s += caption(lt, '蛋的構造', EGG, [{ at: 4.6, segs: [['小白點', C.exc, C.excL], ['發育成小雞']] }, { at: 3.8, segs: [['卵黃、蛋白提供養分']] }]);
     return s;
   } },
@@ -285,7 +285,7 @@ const SCENES = [
     let s = fadeIn(lt, .1, `<path d="M540 900 V690 M480 900 H600" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><g transform="rotate(${tilt} 540 690)"><path d="M260 690 H820" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><path d="M190 800 H330 Q320 840 260 840 Q200 840 190 800Z M750 800 H890 Q880 840 820 840 Q760 840 750 800Z" fill="#fff" stroke="${C.ink}" stroke-width="5"/><path d="M260 690 L200 800 M260 690 L320 800 M820 690 L760 800 M820 690 L880 800" stroke="${C.mute}" stroke-width="3"/>` +
       Array.from({ length: 24 }, (_, i) => `<circle cx="${208 + (i % 8) * 15}" cy="${790 - Math.floor(i / 8) * 13}" r="7" fill="#ffd9a0" stroke="${C.ink}" stroke-width="2"/>`).join('') + G(820, 762, .5, elephantI()) + `</g>`);
     const S = [[110, '魚海戰術（重數量）', EXT, ['魚類、兩生類', '體外受精、產卵超多', '缺乏照顧'], '存活率低', C.exc], [550, '精兵政策（重品質）', INT, ['鳥類、哺乳類', '體內受精、產卵少或胎生', '細心照顧、哺乳'], '存活率高', C.ok]];
-    S.forEach(([x, t, col, L, r, rc], i) => s += fadeIn(lt, 1.2 + i * 1.4, card(x, 920, 420, 250, '#fff', col, 5) + text(x + 210, 970, t, 30, col) + L.map((l, j) => text(x + 28, 1022 + j * 44, '• ' + l, 26, C.ink, 'start', 800)).join('') + text(x + 392, 1150, `→ ${r}`, 30, rc, 'end')));
+    S.forEach(([x, t, col, L, r, rc], i) => s += fadeIn(lt, 1.2 + i * 1.4, card(x, 920, 420, 250, '#fff', col, 5) + text(x + 210, 970, t, 36, col) + L.map((l, j) => text(x + 28, 1022 + j * 44, '• ' + l, 33, C.ink, 'start', 800)).join('') + text(x + 392, 1150, `→ ${r}`, 36, rc, 'end')));
     s += popIn(lt, 4.4, pill(0, 0, '產卵數和存活率成反比', 'neutral', 32), 540, 1214);
     s += caption(lt, '生殖策略', '#6f8aa0', [{ at: 4.4, segs: [['生得越多，照顧越'], ['少', C.exc, C.excL]] }, { at: 4.8, segs: [['存活率越'], ['低', C.exc, C.excL]] }]);
     return s;
@@ -294,29 +294,29 @@ const SCENES = [
     let s = grid(lt, { at: .1, step: .25, x: 330, y: 610, w: 640, h: 340, hi: lt > 1.6 ? [1] : [] });
     s += fadeIn(lt, 1.8, lab(490, 1000, '鳥：卵生，但是體內受精！', 28, C.exc));
     const R = [['', '受精', '發育', '孵卵', '哺乳'], ['甲', '體外', '卵生', '不孵', '不哺乳'], ['乙', '體內', '卵生', '孵卵', '不哺乳'], ['丙', '體內', '胎生', '不孵', '哺乳']];
-    s += fadeIn(lt, 3.0, text(110, 1052, '習作：國王企鵝是哪一種？', 28, C.ink, 'start'));
+    s += fadeIn(lt, 3.0, text(110, 1052, '習作：國王企鵝是哪一種？', 36, C.ink, 'start'));
     R.forEach((r, i) => {
       const y = 1068 + i * 44, hot = i === 2 && lt > 5.0;
-      s += fadeIn(lt, 3.2 + i * .3, `<rect x="110" y="${y}" width="620" height="40" rx="10" fill="${hot ? C.okL : i ? '#fff' : '#ececec'}" stroke="${hot ? C.ok : '#d9cdbd'}" stroke-width="${hot ? 4 : 2}"/>` + r.map((c, j) => text(150 + j * 140, y + 29, c, 24, C.ink, 'middle', i ? 800 : 900)).join(''));
+      s += fadeIn(lt, 3.2 + i * .3, `<rect x="110" y="${y}" width="620" height="40" rx="10" fill="${hot ? C.okL : i ? '#fff' : '#ececec'}" stroke="${hot ? C.ok : '#d9cdbd'}" stroke-width="${hot ? 4 : 2}"/>` + r.map((c, j) => text(150 + j * 140, y + 29, c, 31, C.ink, 'middle', i ? 800 : 900)).join(''));
     });
     s += popIn(lt, 5.2, `${penguinI(.9)}`, 830, 1120) + fadeIn(lt, 5.4, lab(850, 1200, '企鵝＝乙', 28, C.ok));
-    s += fadeIn(lt, 6.0, text(970, 1252, '＊鴨嘴獸是會生蛋的哺乳類', 20, C.mute, 'end', 700));
+    s += fadeIn(lt, 6.0, text(970, 1252, '＊鴨嘴獸是會生蛋的哺乳類', 26, C.mute, 'end', 700));
     s += caption(lt, '陷阱一', C.exc, [{ at: 1.8, segs: [['卵生也可能'], ['體內受精', F.int.txt, F.int.light]] }, { at: 2.4, segs: [['胎生一定體內受精']] }]);
     return s;
   } },
   { dur: 9, ch: '陷阱', f: lt => {   // 11 陷阱二
     let s = badge(lt, '103 會考', 870, 572);
-    s += fadeIn(lt, .2, text(110, 640, '昆蟲各時期，細胞的染色體數目？', 30, C.ink, 'start'));
+    s += fadeIn(lt, .2, text(110, 640, '昆蟲各時期，細胞的染色體數目？', 36, C.ink, 'start'));
     const ST = [[190, '受精卵', `<ellipse rx="22" ry="28" fill="#fff8e8" stroke="${C.ink}" stroke-width="4"/>`], [420, '幼蟲', `<path d="M-50 0 q10 -20 25 0 t25 0 t25 0 t25 0" fill="none" stroke="#9ccf7a" stroke-width="20" stroke-linecap="round"/>`], [650, '蛹', `<ellipse rx="26" ry="44" fill="#c9a77c" stroke="${C.ink}" stroke-width="4"/><path d="M-20 -10 h40 M-22 8 h44" stroke="#8a6a3a" stroke-width="3"/>`], [880, '成蟲', insectI()]];
     ST.forEach(([x, nm, ic], i) => {
       s += popIn(lt, .6 + i * .5, ic, x, 730) + fadeIn(lt, .8 + i * .5, lab(x, 810, nm, 26));
       if (i) s += fadeIn(lt, .5 + i * .5, arrowR(x - 165, 730, 90));
-      s += popIn(lt, 3.0 + i * .2, pill(0, 0, '2n', 'int', 28), x, 860);
+      s += popIn(lt, 3.0 + i * .2, pill(0, 0, '2n', 'int', 36), x, 860);
     });
     s += fadeIn(lt, 3.8, lab(540, 930, '四個時期都一樣：靠細胞分裂長大', 28, F.int.txt));
     s += badge(lt, '106 會考', 870, 990, 4.6);
-    s += fadeIn(lt, 4.8, card(110, 1020, 860, 220, '#fff', C.ink) + text(140, 1072, '一隻動物同時能產生卵和精子，', 28, C.ink, 'start', 800) + text(140, 1118, '但要和別隻交換精子才能受精。', 28, C.ink, 'start', 800) +
-      text(140, 1176, `→ ${ts('仍是有性生殖', F.int.txt)}，子代有親代的部分特徵`, 28, C.ink, 'start'));
+    s += fadeIn(lt, 4.8, card(110, 1020, 860, 220, '#fff', C.ink) + text(140, 1072, '一隻動物同時能產生卵和精子，', 36, C.ink, 'start', 800) + text(140, 1118, '但要和別隻交換精子才能受精。', 36, C.ink, 'start', 800) +
+      text(140, 1176, `→ ${ts('仍是有性生殖', F.int.txt)}，子代有親代的部分特徵`, 36, C.ink, 'start'));
     s += caption(lt, '陷阱二', C.exc, [{ at: 3.8, segs: [['受精卵長大都是'], ['2n', F.int.txt, F.int.light]] }, { at: 5.6, segs: [['精卵結合就是'], ['有性', F.int.txt, F.int.light], ['生殖']] }]);
     return s;
   } },

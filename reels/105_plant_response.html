@@ -171,7 +171,7 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '植物沒有神經', 76, C.ink);
     s += T(540, 725, `怎麼知道${ts('光在哪', F.light.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.light.txt);
+    s += T(540, 815, FOOT, 36, F.light.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     // 窗戶透光 + 幼苗彎向窗 + 小胞捧含羞草
     s += card(190, 965, 96, 120, '#fbf0c8', F.light.col, 4, 12) + `<line x1="238" y1="965" x2="238" y2="1085" stroke="${F.light.col}" stroke-width="3"/><line x1="190" y1="1025" x2="286" y2="1025" stroke="${F.light.col}" stroke-width="3"/>`;
@@ -189,19 +189,19 @@ const SCENES = [
   // P2 動物行為：反射與趨性 (9s)
   { dur: 9, ch: '動物行為', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 196, F.ani.light, F.ani.col, 4, 22) +
-      pillL(136, 680, '動物本能行為：灰頸冠鶴求偶', 'ani', 22) +
-      T(540, 742, `雄性激素升高 → 求偶動機（內分泌）`, 23, C.ink) +
-      T(540, 792, `協調肌肉鳴叫、跳舞（神經）`, 23, F.ani.txt));
+      pillL(136, 680, '動物本能行為：灰頸冠鶴求偶', 'ani', 28) +
+      T(540, 742, `雄性激素升高 → 求偶動機（內分泌）`, 29, C.ink) +
+      T(540, 792, `協調肌肉鳴叫、跳舞（神經）`, 29, F.ani.txt));
     s += fadeIn(lt, 1.4, card(110, 858, 415, 372, '#fff', F.ani.col, 4, 22) +
-      pill(318, 902, '反射（不用大腦）', 'ani', 23) +
-      T(318, 990, '• 眨眼', 24, C.ink) +
-      T(318, 1050, '• 打噴嚏', 24, C.ink) +
-      T(318, 1110, '• 流口水', 24, C.ink));
+      pill(318, 902, '反射（不用大腦）', 'ani', 29) +
+      T(318, 990, '• 眨眼', 31, C.ink) +
+      T(318, 1050, '• 打噴嚏', 31, C.ink) +
+      T(318, 1110, '• 流口水', 31, C.ink));
     s += fadeIn(lt, 2.6, card(555, 858, 415, 372, '#fff', F.light.col, 4, 22) +
-      pill(762, 902, '趨性（朝向或背離）', 'light', 23) +
-      T(762, 986, '對光、溫度、化學物質的趨避', 21, C.ink) +
-      T(762, 1060, `夜晚蛾聚集在燈下 ＝ ${ts('趨光', F.ani.txt)}`, 22, F.ani.txt) +
-      T(762, 1126, '（趨向光源移動）', 20, '#555'));
+      pill(762, 902, '趨性（朝向或背離）', 'light', 29) +
+      T(762, 986, '對光、溫度、化學物質的趨避', 27, C.ink) +
+      T(762, 1060, `夜晚蛾聚集在燈下 ＝ ${ts('趨光', F.ani.txt)}`, 28, F.ani.txt) +
+      T(762, 1126, '（趨向光源移動）', 26, '#555'));
     s += caption(lt, '反射與趨性', F.ani.col, [
       { at: 1.4, segs: [['蛾飛向燈光']] },
       { at: 2.6, segs: [['是'], seg('ani', '趨光', 2.6)] },
@@ -212,20 +212,20 @@ const SCENES = [
   // P3 學習行為 (10s)
   { dur: 10, ch: '動物行為', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 210, F.ani.light, F.ani.col, 4, 22) +
-      pillL(136, 680, '學習行為（後天經驗改變）', 'ani', 22) +
-      T(540, 742, '黑猩猩用樹枝伸進蟻窩抓白蟻', 23, C.ink) +
-      T(540, 796, `大腦越發達 → 能學越複雜；練習讓技巧更純熟`, 22, F.ani.txt));
+      pillL(136, 680, '學習行為（後天經驗改變）', 'ani', 28) +
+      T(540, 742, '黑猩猩用樹枝伸進蟻窩抓白蟻', 29, C.ink) +
+      T(540, 796, `大腦越發達 → 能學越複雜；練習讓技巧更純熟`, 28, F.ani.txt));
     s += fadeIn(lt, 1.8, card(110, 872, 415, 358, '#fff', F.ani.col, 3.5, 20) +
-      pill(318, 916, '印痕（勞倫茲）', 'ani', 22) +
-      T(318, 998, '剛破殼的灰雁把第一眼看到', 20, C.ink) +
-      T(318, 1044, '會動、會叫的生物當母親', 20, C.ink) +
-      T(318, 1110, '（小鳥排隊跟著研究員）', 20, F.ani.txt));
+      pill(318, 916, '印痕（勞倫茲）', 'ani', 28) +
+      T(318, 998, '剛破殼的灰雁把第一眼看到', 26, C.ink) +
+      T(318, 1044, '會動、會叫的生物當母親', 26, C.ink) +
+      T(318, 1110, '（小鳥排隊跟著研究員）', 26, F.ani.txt));
     s += fadeIn(lt, 3.0, card(555, 872, 415, 358, '#fff', F.touch.col, 3.5, 20) +
-      pill(762, 916, '導盲犬（訓練學習）', 'touch', 22) +
-      T(762, 988, '經過訓練學會引導視障者', 20, C.ink) +
-      T(762, 1052, '遇到時「四不一問」：', 21, F.touch.txt) +
-      T(762, 1098, '不呼喚、不撫摸、不餵食、不拒絕', 20, C.ink) +
-      T(762, 1144, '主動詢問要不要幫忙', 20, F.touch.txt));
+      pill(762, 916, '導盲犬（訓練學習）', 'touch', 28) +
+      T(762, 988, '經過訓練學會引導視障者', 26, C.ink) +
+      T(762, 1052, '遇到時「四不一問」：', 27, F.touch.txt) +
+      T(762, 1098, '不呼喚、不撫摸、不餵食、不拒絕', 26, C.ink) +
+      T(762, 1144, '主動詢問要不要幫忙', 26, F.touch.txt));
     s += caption(lt, '學習行為', F.ani.col, [
       { at: 1.0, segs: [['經驗改變行為']] },
       { at: 2.2, segs: [['是'], seg('ani', '學習', 2.2)] },
@@ -236,13 +236,13 @@ const SCENES = [
   // P4 向光性 (10s)
   { dur: 10, ch: '向性', f(lt) {
     let s = fadeIn(lt, .2, card(110, 640, 860, 76, F.light.light, F.light.col, 3.5, 18) +
-      T(540, 686, `${ts('向性', F.light.txt)} ＝ 植物體朝向或背離刺激方向「生長」`, 23, C.ink));
+      T(540, 686, `${ts('向性', F.light.txt)} ＝ 植物體朝向或背離刺激方向「生長」`, 29, C.ink));
     s += sprout(lt, { light: 'left', x: 540, y: 895, s: 1.1 });
-    s += T(540, 1030, `莖彎向光（正向光性）→ 接受更多陽光，利於${ts('光合作用', F.touch.txt)}`, 22, C.ink);
+    s += T(540, 1030, `莖彎向光（正向光性）→ 接受更多陽光，利於${ts('光合作用', F.touch.txt)}`, 28, C.ink);
     s += fadeIn(lt, 2.0, card(110, 1064, 860, 166, '#fff', F.light.col, 4, 20) +
-      pillL(136, 1104, '為什麼會彎？', 'light', 21) +
-      T(540, 1158, `${ts('背光面', F.light.txt)}生長素較多、細胞長得${ts('快', F.light.txt)} → 莖彎向光！`, 23, C.ink) +
-      T(540, 1204, '光在正上方 → 兩側一樣快 → 往上直長不彎曲', 20, '#555'));
+      pillL(136, 1104, '為什麼會彎？', 'light', 27) +
+      T(540, 1158, `${ts('背光面', F.light.txt)}生長素較多、細胞長得${ts('快', F.light.txt)} → 莖彎向光！`, 29, C.ink) +
+      T(540, 1204, '光在正上方 → 兩側一樣快 → 往上直長不彎曲', 26, '#555'));
     s += caption(lt, '向光性', F.light.col, [
       { at: 1.0, segs: [['莖朝光長']] },
       { at: 2.0, segs: [['是'], seg('light', '向光性', 2.0)] },
@@ -254,14 +254,14 @@ const SCENES = [
   { dur: 10, ch: '向性', f(lt) {
     let s = sprout(lt, { lay: true });
     s += fadeIn(lt, 1.6, card(110, 976, 415, 254, F.touch.light, F.touch.col, 4, 20) +
-      pill(318, 1020, '向觸性', 'touch', 23) +
-      T(318, 1094, '黃瓜、葡萄的卷鬚碰到竹竿', 21, C.ink) +
-      T(318, 1146, `→ ${ts('卷曲攀爬', F.touch.txt)}`, 23, F.touch.txt) +
-      T(318, 1192, '爭取更多陽光與生存空間', 20, '#555'));
+      pill(318, 1020, '向觸性', 'touch', 29) +
+      T(318, 1094, '黃瓜、葡萄的卷鬚碰到竹竿', 27, C.ink) +
+      T(318, 1146, `→ ${ts('卷曲攀爬', F.touch.txt)}`, 29, F.touch.txt) +
+      T(318, 1192, '爭取更多陽光與生存空間', 26, '#555'));
     s += fadeIn(lt, 2.8, card(555, 976, 415, 254, F.grav.light, F.grav.col, 4, 20) +
-      pill(762, 1020, '向溼性', 'grav', 23) +
-      T(762, 1094, '乾燥地方的植物', 21, C.ink) +
-      T(762, 1146, `根長得${ts('深或廣', F.grav.txt)} → 找水`, 23, F.grav.txt));
+      pill(762, 1020, '向溼性', 'grav', 29) +
+      T(762, 1094, '乾燥地方的植物', 27, C.ink) +
+      T(762, 1146, `根長得${ts('深或廣', F.grav.txt)} → 找水`, 29, F.grav.txt));
     s += caption(lt, '向地性', F.grav.col, [
       { at: .8, segs: [['根向下']] },
       { at: 1.6, segs: [['莖'], seg('grav', '向上', 1.6)] },
@@ -273,10 +273,10 @@ const SCENES = [
   { dur: 10, ch: '快速感應', f(lt) {
     let s = quick(lt, { play: true, y: 640, h: 320 });
     s += fadeIn(lt, 2.0, card(110, 984, 860, 246, '#fff', F.touch.col, 4, 22) +
-      T(540, 1044, `${ts('向性', F.light.txt)}：要${ts('一段時間的生長', F.light.txt)}才看得到（慢）`, 24, C.ink) +
+      T(540, 1044, `${ts('向性', F.light.txt)}：要${ts('一段時間的生長', F.light.txt)}才看得到（慢）`, 31, C.ink) +
       `<line x1="150" y1="1084" x2="930" y2="1084" stroke="#eee" stroke-width="2"/>` +
-      T(540, 1134, `${ts('快速感應', F.touch.txt)}：水分進出造成膨壓改變，${ts('不用長時間生長', F.touch.txt)}（快）`, 23, F.touch.txt) +
-      T(540, 1188, '目的：應付突發的環境改變（可恢復原狀！）', 21, '#555'));
+      T(540, 1134, `${ts('快速感應', F.touch.txt)}：水分進出造成膨壓改變，${ts('不用長時間生長', F.touch.txt)}（快）`, 29, F.touch.txt) +
+      T(540, 1188, '目的：應付突發的環境改變（可恢復原狀！）', 27, '#555'));
     s += caption(lt, '快速感應', F.touch.col, [
       { at: 1.0, segs: [['含羞草一碰']] },
       { at: 2.0, segs: [seg('touch', '馬上', 2.0), ['合起來']] },
@@ -287,15 +287,15 @@ const SCENES = [
   // P7 實驗設計 (10s)
   { dur: 10, ch: '實驗', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 196, F.light.light, F.light.col, 4, 20) +
-      pillL(136, 680, '向光性實驗變因', 'light', 21) +
-      T(540, 734, `${ts('操縱變因', F.light.txt)}：光源方向 ｜ ${ts('應變變因', F.touch.txt)}：幼苗生長方向`, 23, C.ink) +
-      T(540, 786, '控制變因：容器規格、棉花含水量、溫度', 21, '#555'));
+      pillL(136, 680, '向光性實驗變因', 'light', 27) +
+      T(540, 734, `${ts('操縱變因', F.light.txt)}：光源方向 ｜ ${ts('應變變因', F.touch.txt)}：幼苗生長方向`, 29, C.ink) +
+      T(540, 786, '控制變因：容器規格、棉花含水量、溫度', 27, '#555'));
     const boxes = [
       ['A 開口朝上', '光從上方照入', .8],
       ['B 開口朝下', '完全照不到光', 1.8],
       ['C 開口朝側面', '光從側面照入', 2.8],
     ];
-    s += fadeIn(lt, .8, T(540, 876, '三個培養皿鋪溼棉花＋20 mL 水＋20 顆發芽苜蓿，放進紙盒觀察 7 天：', 21, C.ink));
+    s += fadeIn(lt, .8, T(540, 876, '三個培養皿鋪溼棉花＋20 mL 水＋20 顆發芽苜蓿，放進紙盒觀察 7 天：', 27, C.ink));
     boxes.forEach(([hd, desc, at], i) => {
       const x = 110 + i * 294, bx = x + 76, by = 1008;
       let boxSvg = `<rect x="${bx}" y="${by}" width="120" height="90" rx="12" fill="${i === 1 ? '#5c5248' : '#e8d8c0'}" stroke="${C.ink}" stroke-width="3.5"/>`;
@@ -303,8 +303,8 @@ const SCENES = [
       if (i === 1) boxSvg += `<rect x="${bx + 36}" y="${by + 82}" width="48" height="12" fill="#fff8d6"/><text x="${bx + 60}" y="${by + 52}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">無光</text>`;
       if (i === 2) boxSvg += `<rect x="${bx + 112}" y="${by + 26}" width="12" height="38" fill="#fff8d6"/><path d="M${bx + 142} ${by + 45} H${bx + 92} m8 -7 l-8 7 l8 7" fill="none" stroke="${F.light.col}" stroke-width="3.5"/>`;
       s += fadeIn(lt, at, card(x, 904, 272, 326, '#fff', F.light.col, 3.5, 20) +
-        pill(x + 136, 956, hd, 'light', 22) + boxSvg +
-        T(x + 136, 1166, desc, 21, C.ink));
+        pill(x + 136, 956, hd, 'light', 28) + boxSvg +
+        T(x + 136, 1166, desc, 27, C.ink));
     });
     s += caption(lt, '實驗設計', F.light.col, [
       { at: .8, segs: [['操縱變因']] },
@@ -324,15 +324,15 @@ const SCENES = [
     res.forEach(([hd, desc, col, at], i) => {
       const x = 110 + i * 294;
       s += fadeIn(lt, at, card(x, 640, 272, 260, '#fff', col, 4, 20) +
-        pill(x + 136, 688, hd, i === 1 ? 'light' : 'touch', 21) +
-        T(x + 136, 796, desc, 22, i === 1 ? F.light.txt : F.touch.txt));
+        pill(x + 136, 688, hd, i === 1 ? 'light' : 'touch', 27) +
+        T(x + 136, 796, desc, 28, i === 1 ? F.light.txt : F.touch.txt));
     });
     s += fadeIn(lt, 3.2, card(110, 922, 860, 84, F.light.light, F.light.col, 3.5, 18) +
-      T(540, 972, `結論：有光時幼苗朝向光源生長 ＝ ${ts('向光性', F.light.txt)}`, 24, C.ink));
+      T(540, 972, `結論：有光時幼苗朝向光源生長 ＝ ${ts('向光性', F.light.txt)}`, 31, C.ink));
     s += fadeIn(lt, 4.2, card(110, 1024, 860, 206, '#fff', F.grav.col, 4, 20) +
-      pillL(136, 1064, '暗室直立培養皿（無光）', 'grav', 21) +
-      T(540, 1130, '四顆苜蓿芽：無論怎麼擺，根都往下、莖都往上（根朝上畫紅叉 ✗）', 21, C.ink) +
-      T(540, 1184, `→ 受${ts('地球引力', F.grav.txt)}影響（向地性）！`, 23, F.grav.txt));
+      pillL(136, 1064, '暗室直立培養皿（無光）', 'grav', 27) +
+      T(540, 1130, '四顆苜蓿芽：無論怎麼擺，根都往下、莖都往上（根朝上畫紅叉 ✗）', 27, C.ink) +
+      T(540, 1184, `→ 受${ts('地球引力', F.grav.txt)}影響（向地性）！`, 29, F.grav.txt));
     s += caption(lt, '實驗結果', F.light.col, [
       { at: 1.4, segs: [['沒照光的芽']] },
       { at: 2.4, segs: [seg('light', '黃又高', 2.4)] },
@@ -343,14 +343,14 @@ const SCENES = [
   // P9 開花與環境 (10s)
   { dur: 10, ch: '實驗', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 354, '#fff', F.light.col, 4, 22) +
-      pillL(136, 682, '植物靠「日夜長短」判斷季節', 'light', 21) +
-      T(540, 748, `菊花在${ts('晝短夜長', F.light.txt)}開花 → 「電照菊花」晚上開燈縮短黑暗 → ${ts('延後開花', C.exc)}`, 21, C.ink) +
-      T(540, 816, `梅花、水仙、鬱金香 → 要經過${ts('低溫', F.grav.txt)}才容易開花`, 22, C.ink) +
-      T(540, 884, `螃蟹蘭（晝短夜長開花）→ ${ts('縮短照光時間', F.light.txt)}可提前開花！`, 22, F.light.txt));
+      pillL(136, 682, '植物靠「日夜長短」判斷季節', 'light', 27) +
+      T(540, 748, `菊花在${ts('晝短夜長', F.light.txt)}開花 → 「電照菊花」晚上開燈縮短黑暗 → ${ts('延後開花', C.exc)}`, 27, C.ink) +
+      T(540, 816, `梅花、水仙、鬱金香 → 要經過${ts('低溫', F.grav.txt)}才容易開花`, 28, C.ink) +
+      T(540, 884, `螃蟹蘭（晝短夜長開花）→ ${ts('縮短照光時間', F.light.txt)}可提前開花！`, 28, F.light.txt));
     s += fadeIn(lt, 2.4, card(110, 1016, 860, 214, F.touch.light, F.touch.col, 4, 22) +
-      pillL(136, 1058, '感應的重要性', 'touch', 22) +
-      T(540, 1124, '植物接受光、水、溫度、引力刺激', 23, C.ink) +
-      T(540, 1178, '調控萌發、生長、開花、結果 → 爭取資源、避免傷害', 22, F.touch.txt));
+      pillL(136, 1058, '感應的重要性', 'touch', 28) +
+      T(540, 1124, '植物接受光、水、溫度、引力刺激', 29, C.ink) +
+      T(540, 1178, '調控萌發、生長、開花、結果 → 爭取資源、避免傷害', 28, F.touch.txt));
     s += caption(lt, '開花', F.light.col, [
       { at: .8, segs: [['菊花看']] },
       { at: 1.8, segs: [seg('light', '日夜長短', 1.8)] },
@@ -370,12 +370,12 @@ const SCENES = [
     qs.forEach(([hd, ans, kk, col, row, at]) => {
       const x = 110 + col * 442, y = 640 + row * 212;
       s += fadeIn(lt, at, card(x, y, 418, 192, '#fff', F[kk].col, 3.5, 20) +
-        pillL(x + 16, y + 38, hd, kk, 20) +
-        T(x + 209, y + 128, ans, 22, F[kk].txt));
+        pillL(x + 16, y + 38, hd, kk, 26) +
+        T(x + 209, y + 128, ans, 28, F[kk].txt));
     });
     s += fadeIn(lt, 4.4, card(110, 1068, 860, 162, F.ani.light, F.ani.col, 4, 20) +
-      T(540, 1114, `蚊子飛向捕蚊燈 ＝ ${ts('趨光行為', F.ani.txt)}（不是向光性）｜ 毛氈苔捲葉不是反射`, 21, C.ink) +
-      T(540, 1166, `登革熱防治：清除積水容器 → 去掉蚊子${ts('幼蟲（孑孓）', F.ani.txt)}的家`, 21, F.ani.txt));
+      T(540, 1114, `蚊子飛向捕蚊燈 ＝ ${ts('趨光行為', F.ani.txt)}（不是向光性）｜ 毛氈苔捲葉不是反射`, 27, C.ink) +
+      T(540, 1166, `登革熱防治：清除積水容器 → 去掉蚊子${ts('幼蟲（孑孓）', F.ani.txt)}的家`, 27, F.ani.txt));
     s += caption(lt, '會考題', F.light.col, [
       { at: 1.3, segs: [['向性比較慢']] },
       { at: 2.3, segs: [['要'], seg('light', '一段時間', 2.3)] },
@@ -395,8 +395,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 20, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 26, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += mimosa(934, 706, .35);
@@ -420,7 +420,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 48, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 48, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + mimosa(42, 8 - hop, .55), 540, 1225);

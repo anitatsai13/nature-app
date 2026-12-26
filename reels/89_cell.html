@@ -177,7 +177,7 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '植物細胞', 76, C.ink);
     s += T(540, 725, `為什麼${ts('多了兩樣', F.plant.txt)}構造？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.plant.txt);
+    s += T(540, 815, FOOT, 36, F.plant.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     const blink = (lt >= 1.2 && lt <= 2.4) ? ['壁', '葉綠體'] : [];
     s += cells(lt, { x: 560, y: 1068, s: .72, hl: blink, noTitle: true });
@@ -193,7 +193,7 @@ const SCENES = [
 
   // P2 形狀與功能 (9s)
   { dur: 9, ch: '形狀與功能', f(lt) {
-    let s = T(540, 650, `細胞通常很${ts('小', F.shape.txt)}（μm 比例尺：1 μm ＝ 0.001 mm）`, 22, C.ink);
+    let s = T(540, 650, `細胞通常很${ts('小', F.shape.txt)}（μm 比例尺：1 μm ＝ 0.001 mm）`, 28, C.ink);
     const list = [
       ['表皮細胞', '扁平、緊密', '保護植物體', 0, 0, .3, (x, y) => `<rect x="${x - 36}" y="${y - 12}" width="34" height="22" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/><rect x="${x + 2}" y="${y - 12}" width="34" height="22" rx="4" fill="#dff0e2" stroke="#4a9a5a" stroke-width="2.5"/>`],
       ['保衛細胞', '半月形、兩兩成對', '調節氣體進出', 1, 0, .9, (x, y) => `<path d="M${x - 4} ${y - 16} q-18 16 0 32" fill="none" stroke="#4a9a5a" stroke-width="8" stroke-linecap="round"/><path d="M${x + 4} ${y - 16} q18 16 0 32" fill="none" stroke="#4a9a5a" stroke-width="8" stroke-linecap="round"/>`],
@@ -206,9 +206,9 @@ const SCENES = [
       const x = 110 + col * 294, y = 676 + row * 282;
       s += fadeIn(lt, at, card(x, y, 272, 260, '#fff', F.shape.col, 3.5, 20) +
         draw(x + 136, y + 54) +
-        T(x + 136, y + 114, nm, 22, C.ink) +
-        T(x + 136, y + 158, app, 20, F.shape.txt) +
-        T(x + 136, y + 204, '→ ' + fn, 20, '#555'));
+        T(x + 136, y + 114, nm, 28, C.ink) +
+        T(x + 136, y + 158, app, 26, F.shape.txt) +
+        T(x + 136, y + 204, '→ ' + fn, 26, '#555'));
     });
     s += caption(lt, '形狀與功能', F.shape.col, [
       { at: .9, segs: [['形狀不同']] },
@@ -229,13 +229,13 @@ const SCENES = [
     items.forEach(([hd, ans, sub, col, row, at]) => {
       const x = 110 + col * 442, y = 640 + row * 232;
       s += fadeIn(lt, at, card(x, y, 418, 212, '#fff', F.shape.col, 3.5, 20) +
-        pillL(x + 16, y + 38, hd, 'shape', 20) +
-        T(x + 209, y + 112, ans, 24, F.shape.txt) +
-        T(x + 209, y + 158, sub, 20, C.ink));
+        pillL(x + 16, y + 38, hd, 'shape', 26) +
+        T(x + 209, y + 112, ans, 31, F.shape.txt) +
+        T(x + 209, y + 158, sub, 26, C.ink));
     });
     s += fadeIn(lt, 4.6, card(110, 1114, 860, 118, F.shape.light, F.shape.col, 4, 20) +
-      T(540, 1160, '小題：一個肌肉細胞 vs 一個紅血球，誰重？', 24, C.ink) +
-      T(540, 1204, `→ ${ts('肌肉細胞', F.shape.txt)}`, 26, F.shape.txt));
+      T(540, 1160, '小題：一個肌肉細胞 vs 一個紅血球，誰重？', 31, C.ink) +
+      T(540, 1204, `→ ${ts('肌肉細胞', F.shape.txt)}`, 33, F.shape.txt));
     s += caption(lt, '細胞比一比', F.shape.col, [
       { at: 1.4, segs: [['數量最多的是']] },
       { at: 2.2, segs: [seg('shape', '紅血球', 2.2)] },
@@ -247,9 +247,9 @@ const SCENES = [
   { dur: 10, ch: '構造', f(lt) {
     let s = cells(lt, { hl: ['膜'] });
     s += fadeIn(lt, .6, card(110, 1020, 860, 210, F.both.light, F.both.col, 4, 24) +
-      pillL(136, 1064, '細胞膜', 'both', 24) +
-      T(540, 1118, `細胞${ts('最外圍', F.both.txt)}的薄膜（植物的在細胞壁內側）`, 23, C.ink) +
-      T(540, 1166, `區隔細胞內外 ｜ ${ts('控制物質進出', F.both.txt)}`, 24, C.ink));
+      pillL(136, 1064, '細胞膜', 'both', 31) +
+      T(540, 1118, `細胞${ts('最外圍', F.both.txt)}的薄膜（植物的在細胞壁內側）`, 29, C.ink) +
+      T(540, 1166, `區隔細胞內外 ｜ ${ts('控制物質進出', F.both.txt)}`, 31, C.ink));
     s += caption(lt, '細胞膜', F.both.col, [
       { at: .6, segs: [['細胞膜']] },
       { at: 1.4, segs: [seg('both', '控制物質進出', 1.4)] },
@@ -262,15 +262,15 @@ const SCENES = [
     const hl = lt < 5 ? ['核'] : ['質'];
     let s = cells(lt, { hl });
     s += fadeIn(lt, .6, card(110, 1020, 415, 214, lt < 5 ? F.both.light : '#fff', F.both.col, 4, 20) +
-      pillL(130, 1058, '細胞核', 'both', 22) +
-      T(318, 1106, '核膜包住、球狀、多數只有一個', 20, C.ink) +
-      T(318, 1142, `含遺傳物質 ${ts('DNA', F.both.txt)}`, 20, C.ink) +
-      T(318, 1180, `${ts('生命中樞', F.both.txt)}（失去會逐漸死亡）`, 20, C.ink));
+      pillL(130, 1058, '細胞核', 'both', 28) +
+      T(318, 1106, '核膜包住、球狀、多數只有一個', 26, C.ink) +
+      T(318, 1142, `含遺傳物質 ${ts('DNA', F.both.txt)}`, 26, C.ink) +
+      T(318, 1180, `${ts('生命中樞', F.both.txt)}（失去會逐漸死亡）`, 26, C.ink));
     s += fadeIn(lt, 4.8, card(555, 1020, 415, 214, lt >= 5 ? F.both.light : '#fff', F.both.col, 4, 20) +
-      pillL(575, 1058, '細胞質', 'both', 22) +
-      T(762, 1110, '細胞膜和細胞核之間', 20, C.ink) +
-      T(762, 1148, '膠狀溶液＋許多微小構造', 20, C.ink) +
-      T(762, 1188, `${ts('化學反應', F.both.txt)}進行的場所`, 20, C.ink));
+      pillL(575, 1058, '細胞質', 'both', 28) +
+      T(762, 1110, '細胞膜和細胞核之間', 26, C.ink) +
+      T(762, 1148, '膠狀溶液＋許多微小構造', 26, C.ink) +
+      T(762, 1188, `${ts('化學反應', F.both.txt)}進行的場所`, 26, C.ink));
     s += caption(lt, '細胞核', F.both.col, [
       { at: .6, segs: [['細胞核是']] },
       { at: 1.6, segs: [seg('both', '生命中樞', 1.6)] },
@@ -283,14 +283,14 @@ const SCENES = [
     const hl = lt < 4 ? ['液泡'] : ['粒線體'];
     let s = cells(lt, { hl });
     s += fadeIn(lt, .6, card(110, 1018, 415, 128, lt < 4 ? F.both.light : '#fff', F.both.col, 3.5, 18) +
-      pillL(130, 1052, '液泡', 'both', 20) +
-      T(318, 1094, `含水分，儲存${ts('養分與廢物', F.both.txt)}`, 20, C.ink) +
-      T(318, 1124, `植物細胞的液泡${ts('較大', F.both.txt)}`, 20, C.ink));
+      pillL(130, 1052, '液泡', 'both', 26) +
+      T(318, 1094, `含水分，儲存${ts('養分與廢物', F.both.txt)}`, 26, C.ink) +
+      T(318, 1124, `植物細胞的液泡${ts('較大', F.both.txt)}`, 26, C.ink));
     s += fadeIn(lt, 3.8, card(555, 1018, 415, 128, lt >= 4 ? F.both.light : '#fff', F.both.col, 3.5, 18) +
-      pillL(575, 1052, '粒線體', 'both', 20) +
-      T(762, 1102, `把養分轉化成${ts('能量', F.both.txt)}給細胞用`, 20, C.ink));
+      pillL(575, 1052, '粒線體', 'both', 26) +
+      T(762, 1102, `把養分轉化成${ts('能量', F.both.txt)}給細胞用`, 26, C.ink));
     s += fadeIn(lt, 5.2, card(110, 1158, 860, 76, '#fff', F.both.col, 3.5, 16) +
-      T(540, 1205, `葉肉細胞（細胞核、液泡、粒線體、葉綠體）誰產生能量？→ ${ts('粒線體', F.both.txt)}`, 21, C.ink));
+      T(540, 1205, `葉肉細胞（細胞核、液泡、粒線體、葉綠體）誰產生能量？→ ${ts('粒線體', F.both.txt)}`, 27, C.ink));
     s += caption(lt, '粒線體', F.both.col, [
       { at: 3.8, segs: [['粒線體']] },
       { at: 4.6, segs: [seg('both', '產生能量', 4.6)] },
@@ -302,14 +302,14 @@ const SCENES = [
   { dur: 10, ch: '構造', f(lt) {
     let s = cells(lt, { hl: ['壁', '葉綠體'], dimAnimal: true });
     s += fadeIn(lt, .6, card(110, 1018, 415, 214, F.plant.light, F.plant.col, 4, 20) +
-      pillL(130, 1056, '細胞壁', 'plant', 22) +
-      T(318, 1106, `在細胞膜外，${ts('纖維素', F.plant.txt)}組成`, 20, C.ink) +
-      T(318, 1142, '（葡萄糖構成的醣類：紙、棉花）', 20, '#555') +
-      T(318, 1184, `${ts('保護', F.plant.txt)}細胞、${ts('支持', F.plant.txt)}植物體`, 21, C.ink));
+      pillL(130, 1056, '細胞壁', 'plant', 28) +
+      T(318, 1106, `在細胞膜外，${ts('纖維素', F.plant.txt)}組成`, 26, C.ink) +
+      T(318, 1142, '（葡萄糖構成的醣類：紙、棉花）', 26, '#555') +
+      T(318, 1184, `${ts('保護', F.plant.txt)}細胞、${ts('支持', F.plant.txt)}植物體`, 27, C.ink));
     s += fadeIn(lt, 2.4, card(555, 1018, 415, 214, F.plant.light, F.plant.col, 4, 20) +
-      pillL(575, 1056, '葉綠體', 'plant', 22) +
-      T(762, 1116, `植物的${ts('綠色', F.plant.txt)}細胞才有`, 22, C.ink) +
-      T(762, 1166, `吸收光能、行${ts('光合作用', F.plant.txt)}`, 22, C.ink));
+      pillL(575, 1056, '葉綠體', 'plant', 28) +
+      T(762, 1116, `植物的${ts('綠色', F.plant.txt)}細胞才有`, 28, C.ink) +
+      T(762, 1166, `吸收光能、行${ts('光合作用', F.plant.txt)}`, 28, C.ink));
     s += caption(lt, '植物才有', F.plant.col, [
       { at: .6, segs: [['細胞壁、葉綠體']] },
       { at: 2.4, segs: [seg('plant', '植物才有', 2.4)] },
@@ -320,7 +320,7 @@ const SCENES = [
   // P8 比較 (10s)
   { dur: 10, ch: '比較', f(lt) {
     let s = cells(lt, { x: 280, y: 820, s: .46, noTitle: true });
-    s += T(190, 680, '動物', 20, F.both.txt) + T(370, 680, '植物', 20, F.plant.txt);
+    s += T(190, 680, '動物', 26, F.both.txt) + T(370, 680, '植物', 26, F.plant.txt);
     const rows = [
       ['細胞膜', '✓', '✓', false],
       ['細胞核', '✓', '✓', false],
@@ -331,19 +331,19 @@ const SCENES = [
       ['葉綠體', '✗', '✓', true],
     ];
     s += card(460, 640, 510, 368, '#fff', C.ink, 3.5, 20);
-    s += T(565, 676, '構造', 20, C.ink) + T(740, 676, '動物', 20, F.both.txt) + T(885, 676, '植物', 20, F.plant.txt);
+    s += T(565, 676, '構造', 26, C.ink) + T(740, 676, '動物', 26, F.both.txt) + T(885, 676, '植物', 26, F.plant.txt);
     rows.forEach(([nm, a, p, gr], i) => {
       const y = 690 + i * 44;
       if (gr) s += `<rect x="466" y="${y}" width="498" height="40" rx="8" fill="${F.plant.light}"/>`;
-      s += T(565, y + 28, nm, 20, gr ? F.plant.txt : C.ink);
-      s += T(740, y + 28, a, 20, a === '✗' ? C.exc : C.ok);
-      s += T(885, y + 28, p, 20, C.ok);
+      s += T(565, y + 28, nm, 26, gr ? F.plant.txt : C.ink);
+      s += T(740, y + 28, a, 26, a === '✗' ? C.exc : C.ok);
+      s += T(885, y + 28, p, 26, C.ok);
     });
     s += fadeIn(lt, 2.2, card(110, 1024, 860, 74, F.both.light, F.both.col, 3.5, 16) +
-      T(540, 1070, `沒有細胞壁和葉綠體 → ${ts('動物細胞', F.both.txt)}`, 24, C.ink));
+      T(540, 1070, `沒有細胞壁和葉綠體 → ${ts('動物細胞', F.both.txt)}`, 31, C.ink));
     s += fadeIn(lt, 3.6, card(110, 1112, 860, 118, '#fff', F.plant.col, 3.5, 18) +
-      T(540, 1156, '榕樹：只有綠色細胞有葉綠體、幾乎所有細胞都有粒線體', 21, C.ink) +
-      T(540, 1200, `→ 行光合作用的細胞數 ${ts('＜', F.plant.txt)} 行呼吸作用的細胞數`, 22, C.ink));
+      T(540, 1156, '榕樹：只有綠色細胞有葉綠體、幾乎所有細胞都有粒線體', 27, C.ink) +
+      T(540, 1200, `→ 行光合作用的細胞數 ${ts('＜', F.plant.txt)} 行呼吸作用的細胞數`, 28, C.ink));
     s += caption(lt, '比一比', F.both.col, [
       { at: 2.2, segs: [['沒細胞壁']] },
       { at: 3.0, segs: [['就是'], seg('both', '動物細胞', 3.0)] },
@@ -367,20 +367,20 @@ const SCENES = [
       ['4 蓋玻片', '斜45°蓋蓋玻片'],
       ['5 吸多餘', '吸水紙吸多餘液'],
     ];
-    let s = fadeIn(lt, .3, pillL(110, 666, '甲 鴨跖草（下表皮）', 'lab', 22));
+    let s = fadeIn(lt, .3, pillL(110, 666, '甲 鴨跖草（下表皮）', 'lab', 28));
     rowA.forEach(([hd, desc], i) => {
       const x = 110 + i * 175;
       s += fadeIn(lt, .4 + i * .5, card(x, 696, 162, 170, '#fff', F.lab.col, 3, 16) +
-        T(x + 81, 742, hd, 20, F.lab.txt) + T(x + 81, 804, desc, 20, C.ink));
+        T(x + 81, 742, hd, 26, F.lab.txt) + T(x + 81, 804, desc, 26, C.ink));
     });
-    s += fadeIn(lt, 3.2, pillL(110, 906, '乙 口腔皮膜', 'lab', 22));
+    s += fadeIn(lt, 3.2, pillL(110, 906, '乙 口腔皮膜', 'lab', 28));
     rowB.forEach(([hd, desc], i) => {
       const x = 110 + i * 175;
       s += fadeIn(lt, 3.4 + i * .5, card(x, 936, 162, 170, '#fff', F.lab.col, 3, 16) +
-        T(x + 81, 982, hd, 20, F.lab.txt) + T(x + 81, 1044, desc, 20, C.ink));
+        T(x + 81, 982, hd, 26, F.lab.txt) + T(x + 81, 1044, desc, 26, C.ink));
     });
     s += fadeIn(lt, 6.0, card(110, 1134, 860, 92, F.lab.light, F.lab.col, 4, 18) +
-      T(540, 1190, `染色後可清楚看到${ts('細胞核', F.lab.txt)}`, 26, C.ink));
+      T(540, 1190, `染色後可清楚看到${ts('細胞核', F.lab.txt)}`, 33, C.ink));
     s += caption(lt, '實驗', F.lab.col, [
       { at: 3.4, segs: [['染色後看清']] },
       { at: 6.0, segs: [seg('lab', '細胞核', 6.0)] },
@@ -404,11 +404,11 @@ const SCENES = [
     s += T(0, 128, '口腔皮膜（600 倍）', 20, F.lab.txt) + `</g>`;
     // 比較表
     s += fadeIn(lt, 2.0, card(110, 916, 860, 200, '#fff', C.ink, 3.5, 20) +
-      T(220, 964, '表皮細胞', 21, C.ink) + T(450, 964, '近長方形', 21, C.ink) + T(670, 964, '無葉綠體', 21, C.exc) + T(865, 964, '有細胞壁', 21, C.ok) +
-      T(220, 1024, '保衛細胞', 21, F.plant.txt) + T(450, 1024, '半月形', 21, C.ink) + T(670, 1024, '有葉綠體', 21, F.plant.txt) + T(865, 1024, '有細胞壁', 21, C.ok) +
-      T(220, 1084, '口腔皮膜', 21, F.lab.txt) + T(450, 1084, '近圓形/不規則', 21, C.ink) + T(670, 1084, '無葉綠體', 21, C.exc) + T(865, 1084, '無細胞壁', 21, C.exc));
+      T(220, 964, '表皮細胞', 27, C.ink) + T(450, 964, '近長方形', 27, C.ink) + T(670, 964, '無葉綠體', 27, C.exc) + T(865, 964, '有細胞壁', 27, C.ok) +
+      T(220, 1024, '保衛細胞', 27, F.plant.txt) + T(450, 1024, '半月形', 27, C.ink) + T(670, 1024, '有葉綠體', 27, F.plant.txt) + T(865, 1024, '有細胞壁', 27, C.ok) +
+      T(220, 1084, '口腔皮膜', 27, F.lab.txt) + T(450, 1084, '近圓形/不規則', 27, C.ink) + T(670, 1084, '無葉綠體', 27, C.exc) + T(865, 1084, '無細胞壁', 27, C.exc));
     s += fadeIn(lt, 3.8, card(110, 1134, 860, 96, F.shape.light, F.shape.col, 3.5, 18) +
-      T(540, 1192, `表皮和口腔皮膜都${ts('扁平緊密', F.shape.txt)} → 功能是${ts('保護', F.shape.txt)}`, 24, C.ink));
+      T(540, 1192, `表皮和口腔皮膜都${ts('扁平緊密', F.shape.txt)} → 功能是${ts('保護', F.shape.txt)}`, 31, C.ink));
     s += caption(lt, '實驗結果', F.plant.col, [
       { at: 2.0, segs: [['保衛細胞']] },
       { at: 3.0, segs: [seg('plant', '有葉綠體', 3.0)] },
@@ -429,8 +429,8 @@ const SCENES = [
     traps.forEach(([hd, l1, l2, at], i) => {
       const y = 640 + i * 150;
       s += fadeIn(lt, at, card(110, y, 710, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 44, hd, 'exc', 22) +
-        T(250, y + 54, l1, 25, C.ink, 'start') + T(132, y + 110, l2, 27, C.ink, 'start'));
+        pillL(132, y + 44, hd, 'exc', 28) +
+        T(250, y + 54, l1, 32, C.ink, 'start') + T(132, y + 110, l2, 35, C.ink, 'start'));
     });
     s += popIn(lt, .6, cellChar({ x: 0, y: 0, s: .18, t: lt, mood: 'surprise' }) + leaf(29, 6, .35), 905, 700);
     s += popIn(lt, .6, warnSign(.6), 888, 710);
@@ -451,8 +451,8 @@ const SCENES = [
       ['實驗', ['鴨跖草下表皮、', '口腔皮膜加亞甲藍'], 'lab', 555, 1114],
     ];
     sum.forEach(([hd, lines, kk, x, y], i) => {
-      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 124, '#fff', F[kk].col, 3.5, 16) + pillL(x + 14, y + 30, hd, kk, 20) +
-        lines.map((L, j) => T(x + 18, y + (lines.length === 1 ? 90 : 72 + j * 32), L, 21, C.ink, 'start')).join(''));
+      s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 124, '#fff', F[kk].col, 3.5, 16) + pillL(x + 14, y + 30, hd, kk, 26) +
+        lines.map((L, j) => T(x + 18, y + (lines.length === 1 ? 90 : 72 + j * 32), L, 27, C.ink, 'start')).join(''));
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + leaf(40, 6 - hop, .55), 975, 690);

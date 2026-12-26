@@ -178,9 +178,9 @@ const SCENES = [
     ];
     states.forEach(([hd, desc, kind, x], i) => {
       s += fadeIn(lt, 2.4 + i * .3, card(x, 964, 276, 266, F[kind].light, F[kind].col, 4, 22) +
-        pill(x + 138, 1000, hd, kind, 24) +
+        pill(x + 138, 1000, hd, kind, 31) +
         `<rect x="${x + 68}" y="1030" width="140" height="92" rx="10" fill="#fff" stroke="${F[kind].col}" stroke-width="3"/>` + parts[kind](x + 138) +
-        T(x + 138, 1180, desc, 22, C.ink));
+        T(x + 138, 1180, desc, 28, C.ink));
     });
     s += caption(lt, '謎題', F.absorb.col, [
       { at: .6, segs: [['狀態改變']] },
@@ -194,16 +194,16 @@ const SCENES = [
     let s = card(100, 540, 880, 320, '#fff', F.both.col, 4, 24);
     s += icecurve(lt, { y: 710, seq: .3 });
     s += fadeIn(lt, 3.4, card(100, 882, 880, 146, F.both.light, F.both.col, 4, 22) +
-      T(540, 942, `平線＝${ts('兩態共存', F.both.txt)}`, 30, C.ink) +
-      T(540, 996, `吸收的熱用來改變狀態，溫度${ts('不變', F.both.txt)}`, 26, C.ink));
+      T(540, 942, `平線＝${ts('兩態共存', F.both.txt)}`, 36, C.ink) +
+      T(540, 996, `吸收的熱用來改變狀態，溫度${ts('不變', F.both.txt)}`, 33, C.ink));
     // 保麗龍盒＋鹽＋碎冰
     let box = `<rect x="140" y="1100" width="150" height="100" rx="8" fill="#fff" stroke="${C.ink}" stroke-width="4"/>`;
     [[160, 1110], [190, 1116], [222, 1108], [252, 1114], [172, 1140], [208, 1144], [240, 1140]].forEach(([x, y], i) =>
       box += `<rect x="${x}" y="${y}" width="24" height="22" rx="4" fill="#dff0fb" stroke="${F.cool.col}" stroke-width="2.5" transform="rotate(${i % 2 ? 12 : -10} ${x + 12} ${y + 11})"/>`);
     [[166, 1106], [200, 1104], [236, 1102], [268, 1108], [184, 1176], [226, 1180], [256, 1176]].forEach(([x, y]) => box += `<circle cx="${x}" cy="${y}" r="3.5" fill="${C.ink}"/>`);
     s += fadeIn(lt, 4.6, card(100, 1050, 880, 180, '#fff', F.cool.col, 4, 22) + box +
-      T(330, 1124, `冰鹽浴＝食鹽：碎冰約 ${ts('1：3', F.cool.txt)}`, 28, C.ink, 'start') +
-      T(330, 1186, `可降到 ${ts('−20℃', F.cool.txt)}`, 28, C.ink, 'start'));
+      T(330, 1124, `冰鹽浴＝食鹽：碎冰約 ${ts('1：3', F.cool.txt)}`, 36, C.ink, 'start') +
+      T(330, 1186, `可降到 ${ts('−20℃', F.cool.txt)}`, 36, C.ink, 'start'));
     s += caption(lt, '加熱曲線', F.both.col, [
       { at: .6, segs: [['平線＝']] },
       { at: 3.4, segs: [seg('both', '兩態共存', 3.4)] }
@@ -216,15 +216,15 @@ const SCENES = [
     let s = card(100, 540, 880, 290, '#fff', F.both.col, 4, 24);
     s += icecurve(lt, { y: 695, hl: 'B' });
     s += fadeIn(lt, 1.4, card(100, 852, 426, 236, F.absorb.light, F.absorb.col, 4, 22) +
-      pill(313, 904, '熔化（固 → 液）吸熱', 'absorb', 22) +
-      T(313, 976, '冰棒放久變液體', 24, C.ink) +
-      T(313, 1030, `溫度不變的溫度＝${ts('熔點', F.absorb.txt)}`, 24, C.ink));
+      pill(313, 904, '熔化（固 → 液）吸熱', 'absorb', 28) +
+      T(313, 976, '冰棒放久變液體', 31, C.ink) +
+      T(313, 1030, `溫度不變的溫度＝${ts('熔點', F.absorb.txt)}`, 31, C.ink));
     s += fadeIn(lt, 2.4, card(554, 852, 426, 236, F.cool.light, F.cool.col, 4, 22) +
-      pill(767, 904, '凝固（液 → 固）放熱', 'cool', 22) +
-      T(767, 976, '水放冷凍庫結冰', 24, C.ink) +
-      T(767, 1030, `＝${ts('凝固點', F.cool.txt)}`, 24, C.ink));
+      pill(767, 904, '凝固（液 → 固）放熱', 'cool', 28) +
+      T(767, 976, '水放冷凍庫結冰', 31, C.ink) +
+      T(767, 1030, `＝${ts('凝固點', F.cool.txt)}`, 31, C.ink));
     s += fadeIn(lt, 3.4, card(100, 1110, 880, 120, F.both.light, F.both.col, 4, 20) +
-      T(540, 1180, `同一純物質熔點＝凝固點：冰點＝${ts('0℃', F.both.txt)}`, 28, C.ink));
+      T(540, 1180, `同一純物質熔點＝凝固點：冰點＝${ts('0℃', F.both.txt)}`, 36, C.ink));
     s += caption(lt, '熔化', F.both.col, [
       { at: .6, segs: [['熔點＝凝固點']] },
       { at: 3.4, segs: [['＝'], seg('both', '0℃', 3.4)] }
@@ -237,17 +237,17 @@ const SCENES = [
     let s = card(100, 540, 880, 290, '#fff', F.cool.col, 4, 24);
     s += icecurve(lt, { y: 695, hl: 'D' });
     s += fadeIn(lt, 1.2, card(100, 850, 880, 96, F.both.light, F.both.col, 4, 20) +
-      T(540, 910, `沸點＝凝結點＝${ts('100℃', F.both.txt)}`, 30, C.ink));
+      T(540, 910, `沸點＝凝結點＝${ts('100℃', F.both.txt)}`, 36, C.ink));
     s += fadeIn(lt, 2.2, card(100, 968, 426, 262, '#fff', F.absorb.col, 4, 22) +
-      pill(313, 1020, '沸騰', 'absorb', 24) +
-      T(140, 1094, `• 要到${ts('沸點', F.absorb.txt)}`, 23, C.ink, 'start') +
-      T(140, 1142, '• 內部和表面同時', 23, C.ink, 'start') +
-      T(140, 1190, '• 冒大量泡泡（滾水鍋）', 23, C.ink, 'start'));
+      pill(313, 1020, '沸騰', 'absorb', 31) +
+      T(140, 1094, `• 要到${ts('沸點', F.absorb.txt)}`, 29, C.ink, 'start') +
+      T(140, 1142, '• 內部和表面同時', 29, C.ink, 'start') +
+      T(140, 1190, '• 冒大量泡泡（滾水鍋）', 29, C.ink, 'start'));
     s += fadeIn(lt, 3.4, card(554, 968, 426, 262, '#fff', F.cool.col, 4, 22) +
-      pill(767, 1020, '蒸發', 'cool', 24) +
-      T(594, 1094, `• ${ts('任何溫度', F.cool.txt)}`, 23, C.ink, 'start') +
-      T(594, 1142, `• 只在${ts('表面', F.cool.txt)}`, 23, C.ink, 'start') +
-      T(594, 1190, '• 溫度越高越快（晾衣服）', 23, C.ink, 'start'));
+      pill(767, 1020, '蒸發', 'cool', 31) +
+      T(594, 1094, `• ${ts('任何溫度', F.cool.txt)}`, 29, C.ink, 'start') +
+      T(594, 1142, `• 只在${ts('表面', F.cool.txt)}`, 29, C.ink, 'start') +
+      T(594, 1190, '• 溫度越高越快（晾衣服）', 29, C.ink, 'start'));
     s += caption(lt, '汽化', F.cool.col, [
       { at: 2.2, segs: [['沸騰冒泡泡']] },
       { at: 3.4, segs: [['蒸發'], seg('cool', '偷偷來', 3.4)] }
@@ -260,14 +260,14 @@ const SCENES = [
     let s = card(100, 540, 880, 300, '#fff', F.absorb.col, 4, 24);
     s += tri(lt, { y: 710, hl: 'sub' });
     s += fadeIn(lt, 1.4, card(100, 864, 426, 236, F.absorb.light, F.absorb.col, 4, 22) +
-      pill(313, 916, '昇華（固 → 氣）吸熱', 'absorb', 22) +
-      T(313, 988, `${ts('乾冰', F.absorb.txt)}、${ts('碘', F.absorb.txt)}（紫色氣體）`, 24, C.ink) +
-      pill(313, 1048, '有毒，在通風櫥操作', 'exc', 20));
+      pill(313, 916, '昇華（固 → 氣）吸熱', 'absorb', 28) +
+      T(313, 988, `${ts('乾冰', F.absorb.txt)}、${ts('碘', F.absorb.txt)}（紫色氣體）`, 31, C.ink) +
+      pill(313, 1048, '有毒，在通風櫥操作', 'exc', 26));
     s += fadeIn(lt, 2.4, card(554, 864, 426, 236, F.cool.light, F.cool.col, 4, 22) +
-      pill(767, 916, '凝華（氣 → 固）放熱', 'cool', 22) +
-      T(767, 1000, `冷凍庫${ts('結霜', F.cool.txt)}`, 26, C.ink));
+      pill(767, 916, '凝華（氣 → 固）放熱', 'cool', 28) +
+      T(767, 1000, `冷凍庫${ts('結霜', F.cool.txt)}`, 33, C.ink));
     s += fadeIn(lt, 3.4, card(100, 1120, 880, 110, '#fff', C.ink, 4, 20) +
-      T(540, 1188, `固體直接變氣體叫昇華 → ${ts('是', C.ok)}`, 28, C.ink));
+      T(540, 1188, `固體直接變氣體叫昇華 → ${ts('是', C.ok)}`, 36, C.ink));
     s += caption(lt, '昇華', F.absorb.col, [
       { at: .6, segs: [['固體直接變氣體']] },
       { at: 3.4, segs: [['＝'], seg('absorb', '昇華', 3.4)] }
@@ -280,15 +280,15 @@ const SCENES = [
     let s = card(100, 540, 880, 270, '#fff', F.absorb.col, 4, 24);
     s += tri(lt, { y: 690, hl: 'all' });
     s += fadeIn(lt, 1.2, card(100, 830, 880, 120, F.absorb.light, F.absorb.col, 4, 20) +
-      T(540, 880, `${ts('吸熱', F.absorb.txt)}：熔化、汽化、昇華（像掙脫束縛）`, 25, C.ink) +
-      T(540, 926, `${ts('放熱', F.cool.txt)}：凝固、凝結、凝華`, 25, C.ink));
+      T(540, 880, `${ts('吸熱', F.absorb.txt)}：熔化、汽化、昇華（像掙脫束縛）`, 32, C.ink) +
+      T(540, 926, `${ts('放熱', F.cool.txt)}：凝固、凝結、凝華`, 32, C.ink));
     s += fadeIn(lt, 2.2, card(100, 970, 426, 130, '#fff', F.cool.col, 3.5, 18) +
-      T(313, 1024, `酒精從皮膚${ts('吸熱', F.absorb.txt)}汽化`, 24, C.ink) + T(313, 1072, `→ ${ts('涼', F.cool.txt)}`, 24, C.ink));
+      T(313, 1024, `酒精從皮膚${ts('吸熱', F.absorb.txt)}汽化`, 31, C.ink) + T(313, 1072, `→ ${ts('涼', F.cool.txt)}`, 31, C.ink));
     s += fadeIn(lt, 2.8, card(554, 970, 426, 130, '#fff', F.cool.col, 3.5, 18) +
-      T(767, 1024, `水霧蒸發${ts('吸熱', F.absorb.txt)}`, 24, C.ink) + T(767, 1072, `→ ${ts('涼', F.cool.txt)}`, 24, C.ink));
+      T(767, 1024, `水霧蒸發${ts('吸熱', F.absorb.txt)}`, 31, C.ink) + T(767, 1072, `→ ${ts('涼', F.cool.txt)}`, 31, C.ink));
     s += fadeIn(lt, 3.6, card(100, 1118, 880, 112, F.cool.light, F.cool.col, 3.5, 18) +
-      T(540, 1164, `飲料罐水滴、鍋蓋水滴、車窗白霧、呼出白煙 → ${ts('液態', F.cool.txt)}（凝結）`, 21, C.ink) +
-      T(540, 1206, `霜 → ${ts('固態', F.cool.txt)}（凝華）`, 21, C.ink));
+      T(540, 1164, `飲料罐水滴、鍋蓋水滴、車窗白霧、呼出白煙 → ${ts('液態', F.cool.txt)}（凝結）`, 27, C.ink) +
+      T(540, 1206, `霜 → ${ts('固態', F.cool.txt)}（凝華）`, 27, C.ink));
     s += caption(lt, '吸放熱', F.absorb.col, [
       { at: 2.2, segs: [['酒精汽化']] },
       { at: 2.6, segs: [seg('absorb', '吸熱', 2.6), ['→涼']] }
@@ -299,20 +299,20 @@ const SCENES = [
   // P8 化學變化：硫酸銅與氯化亞鈷 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 320, '#fff', F.chem.col, 4, 24);
-    s += pillL(126, 590, '① 硫酸銅', 'chem', 24);
+    s += pillL(126, 590, '① 硫酸銅', 'chem', 31);
     s += card(130, 630, 360, 200, F.cool.light, F.cool.col, 3, 16) +
-      T(310, 680, '藍色粉末（含水）', 24, F.cool.txt) + T(310, 730, '試管加熱 → 白色', 22, C.ink) +
-      T(310, 772, '＋管口水珠', 22, C.ink) + T(310, 814, '吸熱反應', 24, F.absorb.txt);
+      T(310, 680, '藍色粉末（含水）', 31, F.cool.txt) + T(310, 730, '試管加熱 → 白色', 28, C.ink) +
+      T(310, 772, '＋管口水珠', 28, C.ink) + T(310, 814, '吸熱反應', 31, F.absorb.txt);
     s += T(540, 744, '⇄', 36, F.chem.txt);
     s += fadeIn(lt, 1.4, card(590, 630, 360, 200, '#fff', C.mute, 3, 16) +
-      T(770, 680, '白色粉末滴水', 24, C.ink) + T(770, 730, `→ 變${ts('藍', F.cool.txt)}`, 22, C.ink) +
-      T(770, 772, '溫度計 25℃ → 64℃', 22, C.ink) + T(770, 814, '放熱反應', 24, F.cool.txt));
+      T(770, 680, '白色粉末滴水', 31, C.ink) + T(770, 730, `→ 變${ts('藍', F.cool.txt)}`, 28, C.ink) +
+      T(770, 772, '溫度計 25℃ → 64℃', 28, C.ink) + T(770, 814, '放熱反應', 31, F.cool.txt));
     s += fadeIn(lt, 2.6, card(100, 884, 880, 220, F.chem.light, F.chem.col, 4, 24) +
-      pillL(126, 938, '② 氯化亞鈷試紙', 'chem', 24) +
-      T(126, 1004, `• ${ts('粉紅', '#c2457a')}（受潮）加熱烘乾 → ${ts('藍色', F.cool.txt)}（乾燥）才能用`, 25, C.ink, 'start') +
-      T(126, 1060, '• 用來檢驗水分', 25, C.ink, 'start'));
+      pillL(126, 938, '② 氯化亞鈷試紙', 'chem', 31) +
+      T(126, 1004, `• ${ts('粉紅', '#c2457a')}（受潮）加熱烘乾 → ${ts('藍色', F.cool.txt)}（乾燥）才能用`, 32, C.ink, 'start') +
+      T(126, 1060, '• 用來檢驗水分', 32, C.ink, 'start'));
     s += fadeIn(lt, 3.6, card(100, 1126, 880, 104, '#fff', F.absorb.col, 3.5, 20) +
-      T(540, 1190, `加熱${ts('烤乾', F.absorb.txt)}都是${ts('吸熱', F.absorb.txt)}`, 28, C.ink));
+      T(540, 1190, `加熱${ts('烤乾', F.absorb.txt)}都是${ts('吸熱', F.absorb.txt)}`, 36, C.ink));
     s += caption(lt, '化學變化', F.chem.col, [
       { at: .6, segs: [['硫酸銅']] },
       { at: 1.4, segs: [seg('chem', '藍 ⇄ 白', 1.4)] }
@@ -333,9 +333,9 @@ const SCENES = [
     cards.forEach(([hd, lines, kind, x, y, at]) => {
       const y0 = y + 104 + (198 - lines.length * 44) / 2 + 30;
       s += fadeIn(lt, at, card(x, y, 426, 330, '#fff', F[kind].col, 4, 24) +
-        pillL(x + 22, y + 54, hd, kind, 24) +
+        pillL(x + 22, y + 54, hd, kind, 31) +
         card(x + 22, y + 104, 382, 198, F[kind].light, F[kind].col, 3, 18) +
-        lines.map((L, j) => T(x + 213, y0 + j * 44, L, 23, C.ink)).join(''));
+        lines.map((L, j) => T(x + 213, y0 + j * 44, L, 29, C.ink)).join(''));
     });
     s += caption(lt, '暖包冰包', F.absorb.col, [
       { at: .6, segs: [['暖包放熱']] },
@@ -355,12 +355,12 @@ const SCENES = [
     let s = '';
     cards.forEach(([hd, desc, kind, y, at]) => {
       s += fadeIn(lt, at, card(100, y, 880, 136, '#fff', F[kind].col, 3.5, 20) +
-        pillL(122, y + 40, hd, kind, 22) +
-        T(122, y + 104, desc, 24, C.ink, 'start'));
+        pillL(122, y + 40, hd, kind, 28) +
+        T(122, y + 104, desc, 31, C.ink, 'start'));
     });
     s += fadeIn(lt, 3.8, card(100, 1140, 880, 92, F.both.light, F.both.col, 3, 18) +
-      T(540, 1178, `有固定熔點沸點的是${ts('純物質', F.both.txt)}（冰）`, 22, C.ink) +
-      T(540, 1214, `會放熱的是${ts('木炭燃燒', F.absorb.txt)}`, 22, C.ink));
+      T(540, 1178, `有固定熔點沸點的是${ts('純物質', F.both.txt)}（冰）`, 28, C.ink) +
+      T(540, 1214, `會放熱的是${ts('木炭燃燒', F.absorb.txt)}`, 28, C.ink));
     s += caption(lt, '會考題', F.both.col, [
       { at: .6, segs: [['平線那一段']] },
       { at: 1.0, segs: [seg('both', 'T1＝0℃', 1.0)] }
@@ -387,9 +387,9 @@ const SCENES = [
         + `<rect x="726" y="${y + 62}" width="28" height="10" rx="4" fill="${C.ink}"/>`
         + [[640, 44, 11], [622, 30, 10], [646, 24, 9]].map(([cx, dy, r]) => `<circle cx="${cx}" cy="${y + dy}" r="${r}" fill="#fff" stroke="${C.mute}" stroke-width="3"/>`).join('');
       s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 40, hd, 'exc', 24) + pic +
-        T(242, y + 50, l1, 24, C.ink, 'start') +
-        T(122, y + 112, l2, 26, C.ink, 'start'));
+        pillL(122, y + 40, hd, 'exc', 31) + pic +
+        T(242, y + 50, l1, 31, C.ink, 'start') +
+        T(122, y + 112, l2, 33, C.ink, 'start'));
     });
     s += popIn(lt, .6, popsicle(0, 0, .40, 'surprise', lt), 925, 700);
     s += popIn(lt, .6, warnSign(1.1), 894, 712);
@@ -413,8 +413,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, lines, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 140, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 38, hd, kind, 22) +
-        lines.map((L, j) => T(x + 20, y + (lines.length === 1 ? 104 : 88 + j * 36), L, 22, C.ink, 'start')).join(''));
+        pillL(x + 20, y + 38, hd, kind, 28) +
+        lines.map((L, j) => T(x + 20, y + (lines.length === 1 ? 104 : 88 + j * 36), L, 28, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, popsicle(0, 0, .30, 'proud', lt), 540, 1205 - Math.max(0, Math.sin(lt * 7)) * 10);
     s += caption(lt, '總整理', C.ok, [

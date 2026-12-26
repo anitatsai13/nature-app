@@ -178,10 +178,10 @@ const SCENES = [
     s += fadeIn(lt, .1, card(550, 560, 420, 600, '#fff', OV, 5) + `<rect x="550" y="560" width="420" height="60" rx="22" fill="#fde0e1" stroke="${OV}" stroke-width="5"/>` + text(760, 602, '女生', 32, OV));
     s += popIn(lt, .4, male(), 320, 790);
     s += fadeIn(lt, .9, numDot(250, 864, '①', SP) + numDot(232, 760, '②', SP));
-    s += fadeIn(lt, 1.0, text(140, 960, '① 睪丸：製造精子、', 26, C.ink, 'start', 800) + text(194, 996, '分泌雄性激素', 26, C.ink, 'start', 800) + text(140, 1042, '② 輸精管：運送精子', 26, C.ink, 'start', 800));
+    s += fadeIn(lt, 1.0, text(140, 960, '① 睪丸：製造精子、', 33, C.ink, 'start', 800) + text(194, 996, '分泌雄性激素', 33, C.ink, 'start', 800) + text(140, 1042, '② 輸精管：運送精子', 33, C.ink, 'start', 800));
     s += popIn(lt, 2.0, `<g transform="scale(.62)">${femaleSys()}</g>`, 760, 760);
     s += fadeIn(lt, 2.6, numDot(878, 787, '①', OV) + numDot(905, 730, '②', OV) + numDot(760, 760, '③', OV) + numDot(760, 912, '④', OV));
-    s += fadeIn(lt, 2.8, ['① 卵巢：製造卵、排卵', '② 輸卵管：受精地點', '③ 子宮：寶寶的房間', '④ 陰道：產道'].map((t, i) => text(574, 960 + i * 46, t, 26, i === 1 ? C.exc : C.ink, 'start', 800)).join(''));
+    s += fadeIn(lt, 2.8, ['① 卵巢：製造卵、排卵', '② 輸卵管：受精地點', '③ 子宮：寶寶的房間', '④ 陰道：產道'].map((t, i) => text(574, 960 + i * 46, t, 33, i === 1 ? C.exc : C.ink, 'start', 800)).join(''));
     s += fadeIn(lt, 4.6, lab(540, 1222, '精子數以億計；卵通常一次排出一顆', 28, F.zy.txt));
     s += caption(lt, '生殖器官', F.zy.col, [{ at: 1.0, segs: [['睪丸產生'], ['精子', F.sp.txt, F.sp.light]] }, { at: 2.8, segs: [['卵巢產生'], ['卵', F.ov.txt, F.ov.light]] }]);
     return s;
@@ -205,7 +205,7 @@ const SCENES = [
     }
     if (lt > .6) s += fert > 0 ? `<g transform="translate(${cx + ex * S},${cy + ey * S}) scale(${1 + .3 * back(lt, 4.4, .5)})">${embryo(0, 0, 18, 1)}</g>` : egg(cx + ex * S, cy + ey * S, 16);
     const fl = back(lt, 4.8, .45);
-    if (fl > 0) { const fx = cx + ex * S, fy = cy + ey * S; s += `<g transform="translate(${fx + 30},${fy - 20}) scale(${fl})"><path d="M0 0 V-90" stroke="${C.ink}" stroke-width="5"/><path d="M0 -90 H160 L140 -66 L160 -42 H0Z" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(76, -56, '受精地點', 26, '#fff')}</g>`; }
+    if (fl > 0) { const fx = cx + ex * S, fy = cy + ey * S; s += `<g transform="translate(${fx + 30},${fy - 20}) scale(${fl})"><path d="M0 0 V-90" stroke="${C.ink}" stroke-width="5"/><path d="M0 -90 H160 L140 -66 L160 -42 H0Z" fill="${C.exc}" stroke="${C.ink}" stroke-width="4"/>${text(76, -56, '受精地點', 30, '#fff')}</g>`; }
     s += fadeIn(lt, .8, lab(cx + 330, cy + 120, '卵從卵巢排出', 24, F.ov.txt)) + fadeIn(lt, 2.4, lab(cx - 240, cy + 250, '精子從陰道游上來', 24, F.sp.txt));
     s += caption(lt, '受精', ZY, [{ at: 4.6, segs: [['精子和卵在'], ['輸卵管', C.exc, C.excL], ['相遇']] }, { at: 5.2, segs: [['結合成受精卵']] }]);
     return s;
@@ -219,8 +219,8 @@ const SCENES = [
     s += `<g opacity="${1 - .25 * sink}">${embryo(cx + (x + 14 * sink) * S, cy + y * S, 16 + 4 * Math.min(1, mv * 2), n)}</g>`;
     s += fadeIn(lt, 1.0, lab(cx + 300, cy - 190, '一邊移動一邊分裂', 26, F.zy.txt));
     s += fadeIn(lt, 1.6, `<path d="M${cx - 150} ${cy + 140} L${cx - 62} ${cy + 60}" stroke="${C.mute}" stroke-width="3"/>` + lab(cx - 210, cy + 170, '子宮內膜變厚', 26, MOD));
-    s += popIn(lt, 5.2, pill(0, 0, '著床', 'zy', 30), cx + 150, cy + 30);
-    s += fadeIn(lt, 6.0, card(110, 1160, 860, 84, '#fffdf8', '#d9cdbd', 3) + text(140, 1214, '沒有受精 → 子宮內膜剝落、出血排出＝月經', 28, C.ink, 'start', 800));
+    s += popIn(lt, 5.2, pill(0, 0, '著床', 'zy', 36), cx + 150, cy + 30);
+    s += fadeIn(lt, 6.0, card(110, 1160, 860, 84, '#fffdf8', '#d9cdbd', 3) + text(140, 1214, '沒有受精 → 子宮內膜剝落、出血排出＝月經', 36, C.ink, 'start', 800));
     s += caption(lt, '著床', ZY, [{ at: 1.0, segs: [['一邊分裂一邊移到子宮']] }, { at: 5.2, segs: [['著床', F.zy.txt, F.zy.light], ['在子宮內膜']] }]);
     return s;
   } },
@@ -232,7 +232,7 @@ const SCENES = [
     const L = [['子宮', cx - R - 20, cy - R + 20, 1.0], ['羊水', cx - 120, cy + 150, 1.4], ['胎兒', cx - 60, cy - 120, 1.8], ['胎盤', cx + R + 70, cy - 130, 2.2], ['臍帶', cx + R + 70, cy + 10, 2.6]];
     L.forEach(([t, x, y, a]) => s += fadeIn(lt, a, lab(x, y, t, 30, t === '胎盤' || t === '臍帶' ? '#b8323d' : C.ink)));
     s += fadeIn(lt, 2.2, `<path d="M${cx + R + 30} ${cy - 135} L${cx + R * .7} ${cy - R * .35}" stroke="${C.mute}" stroke-width="3"/><path d="M${cx + R + 30} ${cy + 5} L${cx + R * .38} ${cy - 10}" stroke="${C.mute}" stroke-width="3"/>`);
-    s += fadeIn(lt, 3.4, card(110, 1130, 860, 116, '#fff', C.ink) + text(140, 1178, `母體 → 胎兒：${ts('氧氣、養分', C.ok)}`, 28, C.ink, 'start', 800) + text(140, 1226, `胎兒 → 母體：${ts('二氧化碳、廢物', '#a87800')}`, 28, C.ink, 'start', 800));
+    s += fadeIn(lt, 3.4, card(110, 1130, 860, 116, '#fff', C.ink) + text(140, 1178, `母體 → 胎兒：${ts('氧氣、養分', C.ok)}`, 36, C.ink, 'start', 800) + text(140, 1226, `胎兒 → 母體：${ts('二氧化碳、廢物', '#a87800')}`, 36, C.ink, 'start', 800));
     s += popIn(lt, 5.0, `<path d="M0 -40 L46 40 H-46Z" fill="#ffd34d" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>${text(0, 30, '!', 40, C.ink)}`, 200, 1010) + fadeIn(lt, 5.2, lab(200, 1094, '血管不直接相連', 26, C.exc));
     s += caption(lt, '胎盤和臍帶', '#b8323d', [{ at: 3.4, segs: [['靠'], ['胎盤、臍帶', '#b8323d', '#fde0e1'], ['交換物質']] }, { at: 5.2, segs: [['血管'], ['不直接相連', C.exc, C.excL]] }]);
     return s;
@@ -246,9 +246,9 @@ const SCENES = [
     s += fadeIn(lt, 2.0, card(530, 610, 440, 420, '#fff', C.exc) + text(750, 660, '危險入侵者', 32, C.exc));
     T.forEach(([t, col], i) => {
       const y = 730 + i * 74, a = 2.4 + i * .4, mv = k(lt, a + .2, 1.0);
-      s += fadeIn(lt, a, `<circle cx="${580 + 160 * mv}" cy="${y - 10}" r="14" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + text(610, y, t, 28, C.ink, 'start', 800));
+      s += fadeIn(lt, a, `<circle cx="${580 + 160 * mv}" cy="${y - 10}" r="14" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + text(610, y, t, 36, C.ink, 'start', 800));
     });
-    s += fadeIn(lt, 2.4, `<path d="M780 690 V1010" stroke="#b8323d" stroke-width="10" stroke-dasharray="16 10"/>` + text(800, 1012, '胎盤', 24, '#b8323d', 'start'));
+    s += fadeIn(lt, 2.4, `<path d="M780 690 V1010" stroke="#b8323d" stroke-width="10" stroke-dasharray="16 10"/>` + text(800, 1012, '胎盤', 31, '#b8323d', 'start'));
     s += popIn(lt, 4.6, pill(0, 0, '這些會穿過胎盤，影響寶寶發育', 'exc', 30), 540, 1110);
     s += fadeIn(lt, 5.2, lab(540, 1200, '「一人吃兩人補」，吃壞東西也是兩人受害', 24, C.mute));
     s += caption(lt, '羊水和保護', '#1f78a8', [{ at: .8, segs: [['羊水幫寶寶'], ['減震', '#1f78a8', '#d6eef9']] }, { at: 4.6, segs: [['菸、酒會穿過'], ['胎盤', C.exc, C.excL]] }]);
@@ -273,7 +273,7 @@ const SCENES = [
     s += fadeIn(lt, .8, `<path d="M200 740 l-26 -16 M200 920 l-26 16 M440 740 l26 -16 M440 920 l26 16" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/>` + lab(320, 650, '子宮收縮（陣痛）', 26, C.exc));
     s += fadeIn(lt, 1.6, `<path d="M320 1010 V1080" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><path d="M306 1066 l14 16 l14 -16" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` + lab(320, 1120, '由陰道產出', 26));
     s += fadeIn(lt, 2.6, lab(320, 1160, '臍帶、胎盤再脫落排出', 24, C.mute));
-    s += fadeIn(lt, 3.6, card(550, 620, 420, 560, '#fff', C.ink) + text(760, 676, '肚臍怎麼來的？', 30));
+    s += fadeIn(lt, 3.6, card(550, 620, 420, 560, '#fff', C.ink) + text(760, 676, '肚臍怎麼來的？', 36));
     const cut = k(lt, 4.4, .4), shrink = k(lt, 5.2, .8);
     s += fadeIn(lt, 3.8, `<ellipse cx="760" cy="880" rx="120" ry="140" fill="#f7cdb4" stroke="${C.ink}" stroke-width="5"/>` +
       `<path d="M760 880 Q${820 - 40 * shrink} ${820} ${880 - 120 * shrink} ${800 - 40 * shrink}" fill="none" stroke="#c9a0e0" stroke-width="${12 - 8 * shrink}" stroke-linecap="round" opacity="${1 - shrink}"/>` +
@@ -286,7 +286,7 @@ const SCENES = [
   { dur: 9, ch: '分娩', f: lt => {   // 9 雙胞胎、試管嬰兒
     let s = '';
     const C2 = [[110, '同卵雙胞胎', '#3e9d5a', .2], [550, '異卵雙胞胎', '#f08a24', 2.6]];
-    C2.forEach(([x, t, col, a]) => s += fadeIn(lt, a, card(x, 560, 420, 520, '#fff', col, 5) + `<rect x="${x}" y="560" width="420" height="60" rx="22" fill="${col}" stroke="${C.ink}" stroke-width="4"/>` + text(x + 210, 602, t, 30, '#fff')));
+    C2.forEach(([x, t, col, a]) => s += fadeIn(lt, a, card(x, 560, 420, 520, '#fff', col, 5) + `<rect x="${x}" y="560" width="420" height="60" rx="22" fill="${col}" stroke="${C.ink}" stroke-width="4"/>` + text(x + 210, 602, t, 36, '#fff')));
     // 同卵：1 卵 1 精 → 分成兩個
     const sp1 = k(lt, 1.2, .8);
     s += popIn(lt, .5, egg(0, 0, 24) + sperm(-46, -10, .8, 0), 200, 700) + fadeIn(lt, .9, arrowR(240, 700, 50));
@@ -297,8 +297,8 @@ const SCENES = [
     s += popIn(lt, 3.4, embryo(-26, 0, 20, 1) + `<circle cx="26" r="20" fill="#ffe2c4" stroke="${C.ink}" stroke-width="3"/>`, 840, 700);
     s += fadeIn(lt, 3.8, lab(760, 780, '兩個不同的受精卵', 24, '#b35f00') + fetus(700, 880, .55) + `<g transform="translate(820,880) scale(.55)"><path d="M-10 -40 C40 -50 60 10 30 46 C10 70 -40 60 -44 24 C-48 -6 -40 -34 -10 -40Z" fill="#e8b892" stroke="${C.ink}" stroke-width="4"/><circle cx="-14" cy="-56" r="34" fill="#e8b892" stroke="${C.ink}" stroke-width="4"/></g>`);
     const R = [['1 卵 1 精', '2 卵 2 精'], ['基因相同', '像兄弟姊妹'], ['性別一定相同', '可能一男一女']];
-    R.forEach(([a, b], i) => s += fadeIn(lt, 4.6 + i * .4, text(320, 970 + i * 40, a, 28, i === 2 ? '#2f7f47' : C.ink, 'middle', 900) + text(760, 970 + i * 40, b, 28, i === 2 ? '#b35f00' : C.ink, 'middle', 900)));
-    s += fadeIn(lt, 6.2, card(110, 1100, 860, 140, '#fffdf8', '#d9cdbd', 3) + text(140, 1150, '試管嬰兒：精子和卵在培養皿裡受精，', 27, C.ink, 'start', 800) + text(140, 1200, `再植回子宮著床——${ts('不是在試管裡長大', C.exc)}`, 27, C.ink, 'start', 800));
+    R.forEach(([a, b], i) => s += fadeIn(lt, 4.6 + i * .4, text(320, 970 + i * 40, a, 36, i === 2 ? '#2f7f47' : C.ink, 'middle', 900) + text(760, 970 + i * 40, b, 36, i === 2 ? '#b35f00' : C.ink, 'middle', 900)));
+    s += fadeIn(lt, 6.2, card(110, 1100, 860, 140, '#fffdf8', '#d9cdbd', 3) + text(140, 1150, '試管嬰兒：精子和卵在培養皿裡受精，', 35, C.ink, 'start', 800) + text(140, 1200, `再植回子宮著床——${ts('不是在試管裡長大', C.exc)}`, 35, C.ink, 'start', 800));
     s += caption(lt, '雙胞胎', '#3e9d5a', [{ at: 1.6, segs: [['同卵：'], ['1 卵 1 精', '#2f7f47', '#d6f0de']] }, { at: 5.4, segs: [['龍鳳胎一定是'], ['異卵', '#b35f00', '#ffe2c4']] }]);
     return s;
   } },
@@ -306,13 +306,13 @@ const SCENES = [
     const cx = 330, cy = 820, S = .9;
     let s = fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys()}</g>`);
     const M = [['甲', -190, 44], ['乙', -238, -60], ['丙', 0, 10], ['丁', 0, 220]];
-    M.forEach(([t, x, y], i) => s += popIn(lt, .4 + i * .2, `<circle r="22" fill="#fff" stroke="${C.exc}" stroke-width="4"/>${text(0, 9, t, 26, C.exc)}`, cx + x * S, cy + y * S));
+    M.forEach(([t, x, y], i) => s += popIn(lt, .4 + i * .2, `<circle r="22" fill="#fff" stroke="${C.exc}" stroke-width="4"/>${text(0, 9, t, 33, C.exc)}`, cx + x * S, cy + y * S));
     const A = [['甲 卵巢', '製造卵'], ['乙 輸卵管', '受精'], ['丙 子宮', '胎兒發育'], ['丁 陰道', '產道（排尿是尿道）']];
-    A.forEach(([a, b], i) => s += fadeIn(lt, 1.4 + i * .6, card(620, 600 + i * 104, 350, 92, i === 1 ? C.excL : '#fff', i === 1 ? C.exc : '#d9cdbd', 3, 18) + text(640, 640 + i * 104, a, 28, C.ink, 'start') + text(640, 676 + i * 104, b, 24, i === 1 ? C.exc : C.mute, 'start', 800)));
+    A.forEach(([a, b], i) => s += fadeIn(lt, 1.4 + i * .6, card(620, 600 + i * 104, 350, 92, i === 1 ? C.excL : '#fff', i === 1 ? C.exc : '#d9cdbd', 3, 18) + text(640, 640 + i * 104, a, 36, C.ink, 'start') + text(640, 676 + i * 104, b, 31, i === 1 ? C.exc : C.mute, 'start', 800)));
     const Q = [['受精在子宮進行', false], ['胎兒血液和母體相通', false], ['胎盤是物質交換的場所', true]];
     Q.forEach(([t, ok], i) => {
       const y = 1040 + i * 70, a = 4.4 + i * .6;
-      s += fadeIn(lt, a, card(110, y, 860, 60, ok ? C.okL : '#fff', ok ? C.ok : '#d9cdbd', 3, 16) + text(140, y + 41, t, 28, C.ink, 'start', 800));
+      s += fadeIn(lt, a, card(110, y, 860, 60, ok ? C.okL : '#fff', ok ? C.ok : '#d9cdbd', 3, 16) + text(140, y + 41, t, 36, C.ink, 'start', 800));
       s += popIn(lt, a + .4, ok ? check(0, 0, .65) : cross(0, 0, .65), 935, y + 30);
     });
     const q = back(lt, 6.4, .45);
@@ -325,7 +325,7 @@ const SCENES = [
     let s = route([0, 1, 2, 3, 4, 5]);
     s += fadeIn(lt, .1, `<g transform="translate(${cx},${cy}) scale(${S})">${femaleSys({ lining: 1 })}</g>`);
     const B = [['① 卵巢', '排卵', cx - 330, 700, -190, 44], ['② 輸卵管', '受精', cx + 330, 700, 236, -60], ['③ 子宮', '著床、懷孕 38～40 週', cx + 290, 1050, 60, 40], ['④ 陰道', '分娩', cx - 290, 1150, -20, 230]];
-    B.forEach(([t, d, x, y, px, py], i) => s += fadeIn(lt, .3 + i * .4, `<path d="M${x} ${y} L${cx + px * S} ${cy + py * S}" stroke="${C.mute}" stroke-width="3"/>` + card(x - 150, y - 44, 300, 88, '#fff', ZY, 4, 18) + text(x, y - 6, t, 28, F.zy.txt) + text(x, y + 30, d, d.length > 6 ? 22 : 26, C.ink, 'middle', 800)));
+    B.forEach(([t, d, x, y, px, py], i) => s += fadeIn(lt, .3 + i * .4, `<path d="M${x} ${y} L${cx + px * S} ${cy + py * S}" stroke="${C.mute}" stroke-width="3"/>` + card(x - 150, y - 44, 300, 88, '#fff', ZY, 4, 18) + text(x, y - 6, t, 36, F.zy.txt) + text(x, y + 30, d, d.length > 6 ? 22 : 26, C.ink, 'middle', 800)));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 180, y: 1220, s: .24 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 12, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

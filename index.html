@@ -373,8 +373,9 @@ h3.sub .pgt{margin-left:auto;background:var(--surface-muted);border:1px solid va
 .figrow{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
 .figrow>.fig{flex:1 1 260px;margin:0;display:flex;flex-direction:column;justify-content:flex-start}
 .figrow>.fig svg{width:100%;max-width:340px}
-.ctab td:has(>.fig){background:#fff;vertical-align:middle;padding:8px}
-.ctab .fig{margin:0;border:none;padding:4px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ctab td:has(>.fig:only-child){background:#fff;vertical-align:middle;padding:8px}
+.ctab .fig{margin:8px 0;border-radius:12px;padding:8px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ctab td:has(>.fig:only-child) .fig{margin:0;border:none;padding:4px}
 .ctab .fig svg{width:100%;max-width:100%}
 .fig svg[width]{width:100%;max-width:100%;height:auto}
 .ctab .fig svg[width]{max-width:none}
@@ -10014,27 +10015,44 @@ const B4_2=`<div class="blk">
 <text x="56" y="92" font-size="11" fill="#a8601a" text-anchor="middle">周圍神經系統</text>
 <text x="200" y="426" font-size="10" fill="#5a6b62" text-anchor="middle">腦與脊髓以外的神經，負責傳遞訊息</text>
 </svg></div>
-<div class="fig"><svg width="440" viewBox="0 0 440 282" role="img" aria-label="腦的構造剖面圖：上方佔最大部分的是大腦，後下方是小腦，中央向下連接脊髓的是腦幹，大腦與腦幹之間為間腦">
-<defs>
-<marker id="n1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#d94a3d"/></marker>
-<marker id="n2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#3d9bd4"/></marker>
-<marker id="n3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#2f8f5f"/></marker>
-<marker id="n4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#e07a30"/></marker>
-</defs>
-<path d="M72,146 C56,96 96,44 164,36 C230,28 288,52 300,96 C330,96 342,124 328,142 C320,156 300,160 288,154 L240,160 L160,166 Z" fill="#f6c0bc" stroke="#c07070" stroke-width="1.6"/>
-<path d="M96,70 q14,14 26,20" fill="none" stroke="#d08a86" stroke-width="2"/><path d="M132,50 q14,16 28,21" fill="none" stroke="#d08a86" stroke-width="2"/><path d="M176,44 q14,18 30,22" fill="none" stroke="#d08a86" stroke-width="2"/><path d="M222,48 q14,20 32,23" fill="none" stroke="#d08a86" stroke-width="2"/><path d="M262,66 q14,22 34,24" fill="none" stroke="#d08a86" stroke-width="2"/><path d="M286,94 q14,24 36,25" fill="none" stroke="#d08a86" stroke-width="2"/>
-<path d="M296,112 C336,104 374,124 376,154 C378,186 344,202 310,194 C286,188 282,150 296,112 Z" fill="#cfe6c0" stroke="#6fa04a" stroke-width="1.6"/>
-<path d="M304,124 q30,-4 56,6" fill="none" stroke="#8fb878" stroke-width="1.4"/><path d="M308,140 q30,-4 56,6" fill="none" stroke="#8fb878" stroke-width="1.4"/><path d="M312,156 q30,-4 56,6" fill="none" stroke="#8fb878" stroke-width="1.4"/><path d="M316,172 q30,-4 56,6" fill="none" stroke="#8fb878" stroke-width="1.4"/>
-<path d="M246,150 C258,170 262,196 258,222 L292,228 C296,196 290,166 278,146 Z" fill="#a8cfe8" stroke="#5a92b8" stroke-width="1.6"/>
-<path d="M258,222 C256,248 254,264 250,276 L286,276 C290,258 292,242 292,228 Z" fill="#8fc0d8" stroke="#5a92b8" stroke-width="1.6"/>
-<ellipse cx="238" cy="128" rx="30" ry="20" fill="#d8c0e8" stroke="#8f6fb0" stroke-width="1.4"/>
-<ellipse cx="236" cy="146" rx="13" ry="9" fill="#b89fd8" stroke="#7a5bb0" stroke-width="1.2"/>
-<line x1="150" y1="60" x2="80" y2="30" stroke="#9aa8a0" stroke-width="0.8"/><text x="76" y="24" font-size="11" fill="#b03a2e" text-anchor="end">大腦（意識中樞）</text>
-<line x1="348" y1="150" x2="402" y2="128" stroke="#9aa8a0" stroke-width="0.8"/><text x="406" y="124" font-size="11" fill="#3f7a30" text-anchor="end">小腦（平衡中樞）</text>
-<line x1="276" y1="190" x2="356" y2="206" stroke="#9aa8a0" stroke-width="0.8"/><text x="360" y="210" font-size="11" fill="#2f74a8" text-anchor="end">腦幹（生命中樞）</text>
-<line x1="268" y1="262" x2="356" y2="252" stroke="#9aa8a0" stroke-width="0.8"/><text x="360" y="256" font-size="11" fill="#2f6f8f" text-anchor="end">脊髓</text>
-<line x1="226" y1="122" x2="150" y2="104" stroke="#9aa8a0" stroke-width="0.8"/><text x="146" y="100" font-size="11" fill="#6f4a94" text-anchor="end">間腦</text>
-<line x1="228" y1="150" x2="150" y2="166" stroke="#9aa8a0" stroke-width="0.8"/><text x="146" y="170" font-size="10" fill="#6f4a94" text-anchor="end">下視丘（調控體溫、血糖、水分）</text>
+<div class="fig"><svg width="700" viewBox="0 0 700 320" role="img" aria-label="腦的構造剖面圖：上方佔最大部分的是大腦，後下方是小腦，中央向下連接脊髓的是腦幹，大腦與腦幹之間為間腦">
+  <!-- 腦幹與脊髓 -->
+  <path d="M376,168 C388,188 392,214 388,240 L422,246 C426,214 420,184 408,164 Z" fill="#a8cfe8" stroke="#4a82a8" stroke-width="2"/>
+  <path d="M388,240 C386,266 384,282 380,296 L416,296 C420,276 422,260 422,246 Z" fill="#8fc0d8" stroke="#4a82a8" stroke-width="2"/>
+  <!-- 大腦 -->
+  <path d="M202,164 C186,114 226,62 294,54 C360,46 418,70 430,114 C460,114 472,142 458,160 C450,174 430,178 418,172 L370,178 L290,184 Z" fill="#f6c0bc" stroke="#b86464" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M226,88 q14,14 26,20" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/><path d="M262,68 q14,16 28,21" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/><path d="M306,62 q14,18 30,22" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/><path d="M352,66 q14,20 32,23" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/><path d="M392,84 q14,22 34,24" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/><path d="M416,112 q14,24 36,25" fill="none" stroke="#c97d79" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- 小腦 -->
+  <path d="M426,130 C466,122 504,142 506,172 C508,204 474,220 440,212 C416,206 412,168 426,130 Z" fill="#cfe6c0" stroke="#5b8e3a" stroke-width="2.2"/>
+  <path d="M434,142 q30,-4 56,6" fill="none" stroke="#7da864" stroke-width="1.8" stroke-linecap="round"/><path d="M438,158 q30,-4 56,6" fill="none" stroke="#7da864" stroke-width="1.8" stroke-linecap="round"/><path d="M442,174 q30,-4 56,6" fill="none" stroke="#7da864" stroke-width="1.8" stroke-linecap="round"/><path d="M446,190 q30,-4 56,6" fill="none" stroke="#7da864" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- 間腦與下視丘 -->
+  <ellipse cx="368" cy="146" rx="30" ry="20" fill="#d8c0e8" stroke="#7a56a0" stroke-width="2"/>
+  <ellipse cx="366" cy="164" rx="13" ry="9" fill="#b89fd8" stroke="#694696" stroke-width="1.8"/>
+  <!-- 標示：大腦 -->
+  <line x1="278" y1="78" x2="188" y2="48" stroke="#475569" stroke-width="1.8"/><circle cx="278" cy="78" r="3.5" fill="#b03a2e"/>
+  <rect x="20" y="28" width="166" height="38" rx="9" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="103" y="52" font-size="15.5" font-weight="800" fill="#b03a2e" text-anchor="middle">大腦（意識中樞）</text>
+  <!-- 標示：間腦 -->
+  <line x1="342" y1="142" x2="188" y2="116" stroke="#475569" stroke-width="1.8"/><circle cx="342" cy="142" r="3.5" fill="#6f4a94"/>
+  <rect x="94" y="96" width="92" height="36" rx="9" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="140" y="119" font-size="15.5" font-weight="800" fill="#6f4a94" text-anchor="middle">間腦</text>
+  <!-- 標示：下視丘 -->
+  <line x1="354" y1="166" x2="188" y2="192" stroke="#475569" stroke-width="1.8"/><circle cx="354" cy="166" r="3.5" fill="#6f4a94"/>
+  <rect x="14" y="168" width="172" height="54" rx="9" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <text x="100" y="191" font-size="15.5" font-weight="800" fill="#6f4a94" text-anchor="middle">下視丘</text>
+  <text x="100" y="212" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">調控體溫、血糖、水分</text>
+  <!-- 標示：小腦 -->
+  <line x1="478" y1="162" x2="524" y2="132" stroke="#475569" stroke-width="1.8"/><circle cx="478" cy="162" r="3.5" fill="#3f7a30"/>
+  <rect x="526" y="112" width="160" height="38" rx="9" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="606" y="136" font-size="15.5" font-weight="800" fill="#3f7a30" text-anchor="middle">小腦（平衡中樞）</text>
+  <!-- 標示：腦幹 -->
+  <line x1="414" y1="208" x2="524" y2="208" stroke="#475569" stroke-width="1.8"/><circle cx="414" cy="208" r="3.5" fill="#2f74a8"/>
+  <rect x="526" y="189" width="160" height="38" rx="9" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="606" y="213" font-size="15.5" font-weight="800" fill="#2f74a8" text-anchor="middle">腦幹（生命中樞）</text>
+  <!-- 標示：脊髓 -->
+  <line x1="406" y1="272" x2="524" y2="272" stroke="#475569" stroke-width="1.8"/><circle cx="406" cy="272" r="3.5" fill="#2f6f8f"/>
+  <rect x="526" y="253" width="94" height="38" rx="9" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+  <text x="573" y="277" font-size="15.5" font-weight="800" fill="#2f6f8f" text-anchor="middle">脊髓</text>
 </svg></div>
 <div class="fig"><svg width="440" viewBox="0 0 440 262" role="img" aria-label="大腦功能分區圖：中央為運動區與主感覺區，前下方為語言區與嗅覺區，側面為聽覺區，後方為視覺區">
 <defs>

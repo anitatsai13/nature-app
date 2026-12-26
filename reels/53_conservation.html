@@ -101,11 +101,11 @@ const SCENES = [
     s += shield(540, 860, 110, lt > 2.0);
     const pacts = [['拉姆薩', 260, 740], ['華盛頓', 820, 740], ['蒙特婁', 230, 960], ['生物多樣性', 850, 960], ['氣候綱要', 540, 1080]];
     pacts.forEach(([nm, x, y], i) => {
-      s += fadeIn(lt, .2 + i * .35, pill(x, y, nm, 'treat', 22));
+      s += fadeIn(lt, .2 + i * .35, pill(x, y, nm, 'treat', 28));
     });
     s += explorer(190, 1110, .44, 'surprise', lt);
     // 公約牌圖示
-    s += `<g transform="translate(278,1084) rotate(-8)"><rect x="0" y="0" width="66" height="44" rx="8" fill="${F.treat.light}" stroke="${F.treat.col}" stroke-width="3"/>${T(33, 30, '公約', 20, F.treat.txt)}</g>`;
+    s += `<g transform="translate(278,1084) rotate(-8)"><rect x="0" y="0" width="66" height="44" rx="8" fill="${F.treat.light}" stroke="${F.treat.col}" stroke-width="3"/>${T(33, 30, '公約', 26, F.treat.txt)}</g>`;
     s += caption(lt, '封面', F.cons.col, [
       { at: .4, segs: [['保育到底']] },
       { at: 1.0, segs: [['在'], seg('cons', '保什麼', 1.0), ['？']] }
@@ -116,20 +116,20 @@ const SCENES = [
   // P2 保育定義 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 210, '#ddecf6', F.cons.col, 4, 24);
-    s += T(540, 594, '淺海生態系（魚群、珊瑚礁、海草）', 26, F.cons.txt);
-    s += T(540, 646, '生物之間、生物與環境之間，都會彼此交互作用！', 24, C.ink);
-    s += pill(320, 706, '珊瑚礁＝食物來源', 'cons', 22) + pill(720, 706, '沙灘＝綠蠵龜產卵地', 'treat', 22);
+    s += T(540, 594, '淺海生態系（魚群、珊瑚礁、海草）', 33, F.cons.txt);
+    s += T(540, 646, '生物之間、生物與環境之間，都會彼此交互作用！', 31, C.ink);
+    s += pill(320, 706, '珊瑚礁＝食物來源', 'cons', 28) + pill(720, 706, '沙灘＝綠蠵龜產卵地', 'treat', 28);
 
     s += fadeIn(lt, 1.0, card(100, 774, 880, 130, F.cons.light, F.cons.col, 4, 22) +
-      pillL(126, 818, '保育定義', 'cons', 22) +
-      T(290, 826, `人類對自然資源進行${ts('有計畫的管理', F.cons.txt)}，防止破壞與過度利用`, 24, C.ink, 'start') +
-      T(290, 876, `現代趨勢：以維護${ts('生物多樣性', F.cons.txt)}代替只保育單一物種！`, 23, C.ink, 'start'));
+      pillL(126, 818, '保育定義', 'cons', 28) +
+      T(290, 826, `人類對自然資源進行${ts('有計畫的管理', F.cons.txt)}，防止破壞與過度利用`, 31, C.ink, 'start') +
+      T(290, 876, `現代趨勢：以維護${ts('生物多樣性', F.cons.txt)}代替只保育單一物種！`, 29, C.ink, 'start'));
 
     s += fadeIn(lt, 2.4, card(100, 926, 880, 290, '#fff', F.cons.col, 4, 24) +
-      pillL(126, 974, '例子：怎麼保育綠蠵龜？', 'cons', 24) +
-      T(126, 1040, '• 消極：禁止任意捕獵', 24, C.ink, 'start') +
-      T(126, 1094, `• 最好是：維護牠的${ts('整個棲地', F.cons.txt)}！`, 26, C.ink, 'start') +
-      T(148, 1148, '保護珊瑚礁（提供食物）＋ 保護沙灘（產卵地）', 24, F.cons.txt, 'start'));
+      pillL(126, 974, '例子：怎麼保育綠蠵龜？', 'cons', 31) +
+      T(126, 1040, '• 消極：禁止任意捕獵', 31, C.ink, 'start') +
+      T(126, 1094, `• 最好是：維護牠的${ts('整個棲地', F.cons.txt)}！`, 32, C.ink, 'start') +
+      T(148, 1148, '保護珊瑚礁（提供食物）＋ 保護沙灘（產卵地）', 31, F.cons.txt, 'start'));
 
     s += caption(lt, '保育', F.cons.col, [
       { at: .6, segs: [['不只保一種']] },
@@ -149,22 +149,22 @@ const SCENES = [
     stations.forEach(([hd, sub, d1, ex, kind, at], i) => {
       const x = 100 + i * 300;
       s += fadeIn(lt, at, card(x, 540, 280, 326, '#fff', F[kind].col, 4, 24) +
-        pill(x + 140, 592, hd, kind, 24) +
-        T(x + 140, 662, sub, 24, F[kind].txt) +
-        T(x + 140, 718, d1, 20, C.ink) +
+        pill(x + 140, 592, hd, kind, 31) +
+        T(x + 140, 662, sub, 31, F[kind].txt) +
+        T(x + 140, 718, d1, 26, C.ink) +
         card(x + 20, 756, 240, 88, F[kind].light, F[kind].col, 3, 16) +
-        T(x + 140, 808, ex, 20, F[kind].txt));
+        T(x + 140, 808, ex, 26, F[kind].txt));
     });
 
     s += fadeIn(lt, 3.2, card(100, 888, 880, 108, F.cons.light, F.cons.col, 4, 22) +
-      pill(220, 942, '做好保育', 'cons', 22) + T(320, 950, '→', 26, C.ink) +
-      pill(450, 942, '保障生存(免絕跡)', 'treat', 22) + T(590, 950, '→', 26, C.ink) +
-      pill(770, 942, '終極目標：多樣性', 'cons', 24));
+      pill(220, 942, '做好保育', 'cons', 28) + T(320, 950, '→', 33, C.ink) +
+      pill(450, 942, '保障生存(免絕跡)', 'treat', 28) + T(590, 950, '→', 33, C.ink) +
+      pill(770, 942, '終極目標：多樣性', 'cons', 31));
 
     s += fadeIn(lt, 4.0, card(100, 1018, 880, 198, '#fff', C.ink, 4, 24) +
-      pillL(126, 1064, '科學研究與法規並行', 'treat', 22) +
-      T(126, 1122, '• 科學家研究影響生存的關鍵因素與遺傳差異 → 作為保育依據', 22, C.ink, 'start') +
-      T(126, 1172, '• 制定國內法律與國際公約 → 強化保育的具體方式', 22, C.ink, 'start'));
+      pillL(126, 1064, '科學研究與法規並行', 'treat', 28) +
+      T(126, 1122, '• 科學家研究影響生存的關鍵因素與遺傳差異 → 作為保育依據', 28, C.ink, 'start') +
+      T(126, 1172, '• 制定國內法律與國際公約 → 強化保育的具體方式', 28, C.ink, 'start'));
 
     s += caption(lt, '保護復育管理', F.cons.col, [
       { at: .6, segs: [['保護、復育、管理']] },
@@ -176,17 +176,17 @@ const SCENES = [
   // P4 兩大公約 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 426, 676, '#fff', F.treat.col, 4, 24);
-    s += pillL(124, 588, '① 生物多樣性公約', 'treat', 22);
-    s += T(124, 680, '• 致力維護全球生物多樣性', 22, C.ink, 'start');
-    s += T(124, 744, `• 促使各國在保育上${ts('互相支援', F.treat.txt)}`, 22, C.ink, 'start');
-    s += T(124, 808, '• 交流學術與保育研究成果', 22, C.ink, 'start');
+    s += pillL(124, 588, '① 生物多樣性公約', 'treat', 28);
+    s += T(124, 680, '• 致力維護全球生物多樣性', 28, C.ink, 'start');
+    s += T(124, 744, `• 促使各國在保育上${ts('互相支援', F.treat.txt)}`, 28, C.ink, 'start');
+    s += T(124, 808, '• 交流學術與保育研究成果', 28, C.ink, 'start');
 
     s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', F.red.col, 4, 24) +
-      pillL(578, 588, '② 華盛頓公約 (CITES)', 'red', 22) +
-      T(578, 654, '瀕臨絕種野生動植物國際貿易公約', 20, C.mute, 'start') +
-      T(578, 718, `• 管制野生動植物的${ts('國際非法貿易', C.exc)}`, 22, C.ink, 'start') +
-      T(578, 782, '• 「沒有買賣就沒有殺害」', 23, C.exc, 'start') +
-      T(578, 846, '• 臺灣也受此公約限制！', 22, C.ink, 'start') +
+      pillL(578, 588, '② 華盛頓公約 (CITES)', 'red', 28) +
+      T(578, 654, '瀕臨絕種野生動植物國際貿易公約', 26, C.mute, 'start') +
+      T(578, 718, `• 管制野生動植物的${ts('國際非法貿易', C.exc)}`, 28, C.ink, 'start') +
+      T(578, 782, '• 「沒有買賣就沒有殺害」', 29, C.exc, 'start') +
+      T(578, 846, '• 臺灣也受此公約限制！', 28, C.ink, 'start') +
       card(578, 916, 378, 220, F.red.light, F.red.col, 3, 18) +
       // 水獺剪影與禁止交易條
       `<g transform="translate(780,982)" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round">
@@ -205,7 +205,7 @@ const SCENES = [
          <circle cx="-91" cy="-9" r="4.5" fill="${C.ink}" stroke="none"/>
        </g>` +
       `<rect x="598" y="1050" width="338" height="60" rx="12" fill="${C.exc}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(767, 1090, '禁止交易', 28, '#fff'));
+      T(767, 1090, '禁止交易', 36, '#fff'));
 
     s += caption(lt, '兩大公約', F.treat.col, [
       { at: .6, segs: [['華盛頓公約']] },
@@ -217,32 +217,32 @@ const SCENES = [
   // P5 IUCN 紅色名錄 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 130, F.red.light, F.red.col, 4, 24);
-    s += pillL(126, 586, 'IUCN（國際自然保育聯盟）', 'red', 22);
-    s += T(444, 594, '制定「瀕危物種紅色名錄」，評估瀕危等級', 23, C.ink, 'start');
-    s += T(540, 646, '評估結果可作為列入公約保護的科學依據！', 22, F.red.txt);
+    s += pillL(126, 586, 'IUCN（國際自然保育聯盟）', 'red', 28);
+    s += T(444, 594, '制定「瀕危物種紅色名錄」，評估瀕危等級', 29, C.ink, 'start');
+    s += T(540, 646, '評估結果可作為列入公約保護的科學依據！', 28, F.red.txt);
 
     // 等級階梯
     s += fadeIn(lt, 1.0, card(100, 692, 880, 240, '#fff', C.ink, 4, 24) +
-      T(540, 738, '紅色名錄等級階梯（由最嚴重到安全）：', 23, C.ink) +
-      pill(200, 804, '絕滅(含野外)', 'grey', 20) + T(306, 812, '→', 24, C.ink) +
+      T(540, 738, '紅色名錄等級階梯（由最嚴重到安全）：', 29, C.ink) +
+      pill(200, 804, '絕滅(含野外)', 'grey', 26) + T(306, 812, '→', 31, C.ink) +
       card(336, 756, 368, 128, F.red.light, F.red.col, 3.5, 18) +
-      T(520, 788, '受威脅', 20, C.exc) +
-      pill(404, 834, '極危 CR', 'red', 20) + pill(520, 834, '瀕危 EN', 'red', 20) + pill(636, 834, '易危 VU', 'red', 20) +
-      T(724, 812, '→', 24, C.ink) +
-      pill(796, 804, '近危', 'ozone', 20) + T(862, 812, '→', 24, C.ink) +
-      pill(920, 804, '無危', 'cons', 20));
+      T(520, 788, '受威脅', 26, C.exc) +
+      pill(404, 834, '極危 CR', 'red', 26) + pill(520, 834, '瀕危 EN', 'red', 26) + pill(636, 834, '易危 VU', 'red', 26) +
+      T(724, 812, '→', 31, C.ink) +
+      pill(796, 804, '近危', 'ozone', 26) + T(862, 812, '→', 31, C.ink) +
+      pill(920, 804, '無危', 'cons', 26));
 
     // 兩個例子
     s += fadeIn(lt, 2.4, card(100, 954, 426, 262, '#fff', F.red.col, 4, 24) +
-      pillL(126, 1002, '例子一：綠蠵龜', 'red', 22) +
+      pillL(126, 1002, '例子一：綠蠵龜', 'red', 28) +
       T(126, 1066, `等級：${ts('瀕危 (EN)', C.exc)}`, 26, C.ink, 'start') +
-      T(126, 1118, '屬於「生存受威脅」的物種', 22, C.ink, 'start'));
+      T(126, 1118, '屬於「生存受威脅」的物種', 28, C.ink, 'start'));
 
     s += fadeIn(lt, 3.2, card(554, 954, 426, 262, '#fff', F.red.col, 4, 24) +
-      pillL(580, 1002, '例子二：食蛇龜', 'red', 22) +
+      pillL(580, 1002, '例子二：食蛇龜', 'red', 28) +
       T(580, 1066, `等級：${ts('瀕危 (EN)', C.exc)}`, 26, C.ink, 'start') +
-      T(580, 1118, '因市場需求遭大量捕捉（過度捕捉）', 21, C.ink, 'start') +
-      T(580, 1168, '也是「生存受威脅」物種！', 22, C.exc, 'start'));
+      T(580, 1118, '因市場需求遭大量捕捉（過度捕捉）', 27, C.ink, 'start') +
+      T(580, 1168, '也是「生存受威脅」物種！', 28, C.exc, 'start'));
 
     s += caption(lt, '紅色名錄', F.red.col, [
       { at: .6, segs: [seg('red', 'EN 瀕危', .6)] },
@@ -254,23 +254,23 @@ const SCENES = [
   // P6 拉姆薩公約 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 160, F.treat.light, F.treat.col, 4, 24);
-    s += pillL(126, 586, '拉姆薩公約（1971 年）', 'treat', 22);
-    s += T(410, 594, '特別針對水禽棲地之國際重要溼地公約', 22, F.treat.txt, 'start');
-    s += T(126, 654, `目標：保護與${ts('合理利用溼地', F.treat.txt)}，守護棲息在溼地的生物！`, 24, C.ink, 'start');
+    s += pillL(126, 586, '拉姆薩公約（1971 年）', 'treat', 28);
+    s += T(410, 594, '特別針對水禽棲地之國際重要溼地公約', 25, F.treat.txt, 'start');
+    s += T(126, 654, `目標：保護與${ts('合理利用溼地', F.treat.txt)}，守護棲息在溼地的生物！`, 31, C.ink, 'start');
 
     // 黑面琵鷺遷徙地圖
     s += fadeIn(lt, 1.4, card(100, 722, 880, 340, '#fff', C.ink, 4, 24) +
-      T(540, 770, '為什麼各國要一起保護溼地？看黑面琵鷺！', 26, C.ink) +
+      T(540, 770, '為什麼各國要一起保護溼地？看黑面琵鷺！', 33, C.ink) +
       card(140, 810, 310, 140, F.ozone.light, F.ozone.col, 3.5, 18) +
-      T(295, 868, '夏天：高緯度地區', 23, F.ozone.txt) + T(295, 914, '（繁殖地）', 21, C.ink) +
+      T(295, 868, '夏天：高緯度地區', 29, F.ozone.txt) + T(295, 914, '（繁殖地）', 27, C.ink) +
       `<path d="M460 880 h160" stroke="${F.treat.col}" stroke-width="5" stroke-dasharray="10 6"/>
        <polygon points="628,880 608,868 608,892" fill="${F.treat.col}"/>` +
-      T(540, 858, '候鳥遷徙', 20, F.treat.txt) +
+      T(540, 858, '候鳥遷徙', 26, F.treat.txt) +
       card(630, 810, 310, 140, F.cons.light, F.cons.col, 3.5, 18) +
-      T(785, 868, '冬天：低緯度溼地', 23, F.cons.txt) + T(785, 914, '（如臺南沿海過冬）', 21, C.ink));
+      T(785, 868, '冬天：低緯度溼地', 29, F.cons.txt) + T(785, 914, '（如臺南沿海過冬）', 27, C.ink));
 
     s += fadeIn(lt, 3.0, card(100, 1084, 880, 132, F.cons.light, F.cons.col, 4, 24) +
-      T(540, 1158, `結論：各國一起保護溼地，候鳥${ts('不同季節的家', F.cons.txt)}都能受到保護！`, 26, C.ink));
+      T(540, 1158, `結論：各國一起保護溼地，候鳥${ts('不同季節的家', F.cons.txt)}都能受到保護！`, 33, C.ink));
 
     s += caption(lt, '拉姆薩公約', F.treat.col, [
       { at: .6, segs: [['保護'], seg('treat', '溼地', .6)] },
@@ -283,8 +283,8 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 560, '#fff', C.ink, 4, 24);
     const cols = [215, 355, 510, 780];
-    s += pill(cols[0], 584, '公約名稱', 'neutral', 20) + pill(cols[1], 584, '年份', 'neutral', 20) +
-         pill(cols[2], 584, '關鍵字', 'treat', 20) + pill(cols[3], 584, '一句話秒解', 'cons', 20);
+    s += pill(cols[0], 584, '公約名稱', 'neutral', 26) + pill(cols[1], 584, '年份', 'neutral', 26) +
+         pill(cols[2], 584, '關鍵字', 'treat', 26) + pill(cols[3], 584, '一句話秒解', 'cons', 26);
     const rows = [
       ['拉姆薩公約', '1971', '水禽棲地・溼地', '幫候鳥留住珍貴的\n水水俱樂部', .3],
       ['華盛頓公約(CITES)', '1973', '野生動植物國際貿易', '沒有買賣就沒有殺害', 1.0],
@@ -296,14 +296,14 @@ const SCENES = [
       const y = 648 + i * 90;
       const lines = sec.split('\n');
       s += fadeIn(lt, at, `<line x1="120" y1="${y - 28}" x2="960" y2="${y - 28}" stroke="#ece4d8" stroke-width="2"/>` +
-        T(cols[0], y + 18, nm, 20, F.treat.txt) + T(cols[1], y + 18, yr, 20, C.ink) +
-        T(cols[2], y + 18, kw, 20, C.exc) +
-        (lines.length === 1 ? T(cols[3], y + 18, lines[0], 20, C.ink) :
-          T(cols[3], y + 4, lines[0], 20, C.ink) + T(cols[3], y + 32, lines[1], 20, C.ink)));
+        T(cols[0], y + 18, nm, 26, F.treat.txt) + T(cols[1], y + 18, yr, 26, C.ink) +
+        T(cols[2], y + 18, kw, 26, C.exc) +
+        (lines.length === 1 ? T(cols[3], y + 18, lines[0], 26, C.ink) :
+          T(cols[3], y + 4, lines[0], 26, C.ink) + T(cols[3], y + 32, lines[1], 26, C.ink)));
     });
 
     s += fadeIn(lt, 3.8, card(100, 1120, 880, 96, F.treat.light, F.treat.col, 4, 22) +
-      T(540, 1178, `考題秒配：貿易 → ${ts('華盛頓', C.exc)}　｜　溼地 → ${ts('拉姆薩', F.treat.txt)}　｜　臭氧 → ${ts('蒙特婁', F.ozone.txt)}`, 25, C.ink));
+      T(540, 1178, `考題秒配：貿易 → ${ts('華盛頓', C.exc)}　｜　溼地 → ${ts('拉姆薩', F.treat.txt)}　｜　臭氧 → ${ts('蒙特婁', F.ozone.txt)}`, 31, C.ink));
 
     s += caption(lt, '五大公約', F.treat.col, [
       { at: .6, segs: [['貿易＝'], seg('treat', '華盛頓', .6)] },
@@ -319,7 +319,7 @@ const SCENES = [
     // 太陽紫外線被擋住
     s += `<circle cx="156" cy="618" r="32" fill="#ffd34d" stroke="${C.ink}" stroke-width="3.5"/>
           <line x1="184" y1="646" x2="210" y2="672" stroke="#8a5cc2" stroke-width="6" stroke-linecap="round"/>
-          ${T(256, 618, '紫外線被擋住！', 20, '#8a5cc2', 'start')}`;
+          ${T(256, 618, '紫外線被擋住！', 26, '#8a5cc2', 'start')}`;
 
     const tags = [
       ['構造名稱', '平流層的臭氧層（O₃）', .6],
@@ -329,12 +329,12 @@ const SCENES = [
     tags.forEach(([k1, v1, at], i) => {
       const y = 604 + i * 140;
       s += fadeIn(lt, at, card(520, y, 430, 116, F.ozone.light, F.ozone.col, 3.5, 18) +
-        pillL(540, y + 58, k1, 'ozone', 20) + T(676, y + 66, v1, 21, C.ink, 'start'));
+        pillL(540, y + 58, k1, 'ozone', 26) + T(676, y + 66, v1, 27, C.ink, 'start'));
     });
 
     s += fadeIn(lt, 3.6, card(100, 1084, 880, 132, C.excL, C.exc, 4, 24) +
-      T(540, 1138, `警告：臭氧層一旦被破壞 → 過量${ts('紫外線', '#8a5cc2')}直射地表`, 25, C.ink) +
-      T(540, 1184, '→ 造成生物病變與生態傷害！', 23, C.exc));
+      T(540, 1138, `警告：臭氧層一旦被破壞 → 過量${ts('紫外線', '#8a5cc2')}直射地表`, 32, C.ink) +
+      T(540, 1184, '→ 造成生物病變與生態傷害！', 29, C.exc));
 
     s += caption(lt, '臭氧層', F.ozone.col, [
       { at: .6, segs: [['臭氧層']] },
@@ -355,13 +355,13 @@ const SCENES = [
     steps.forEach(([k1, v1, kind, at], i) => {
       const y = 540 + i * 130;
       s += fadeIn(lt, at, card(100, y, 880, 112, '#fff', F[kind].col, 4, 20) +
-        pillL(122, y + 56, k1, kind, 20) + T(336, y + 64, v1, 21, C.ink, 'start'));
+        pillL(122, y + 56, k1, kind, 26) + T(336, y + 64, v1, 27, C.ink, 'start'));
     });
 
     s += fadeIn(lt, 3.8, card(100, 1068, 880, 68, F.treat.light, F.treat.col, 3.5, 18) +
-      T(540, 1110, `國際解方：1987 年${ts('蒙特婁議定書', F.treat.txt)}禁用氟氯碳化物 (CFCs)`, 23, C.ink));
+      T(540, 1110, `國際解方：1987 年${ts('蒙特婁議定書', F.treat.txt)}禁用氟氯碳化物 (CFCs)`, 29, C.ink));
     s += fadeIn(lt, 4.4, card(100, 1150, 880, 68, C.excL, C.exc, 3.5, 18) +
-      T(540, 1192, `記住：破壞臭氧層的真兇是 CFCs 分解出來的「${ts('氯原子', C.exc)}」！`, 23, C.ink));
+      T(540, 1192, `記住：破壞臭氧層的真兇是 CFCs 分解出來的「${ts('氯原子', C.exc)}」！`, 29, C.ink));
 
     s += caption(lt, '臭氧破洞', F.red.col, [
       { at: .6, segs: [['真兇是']] },
@@ -382,10 +382,10 @@ const SCENES = [
     qs.forEach(([hd, ans, kind, x, y, at]) => {
       const ls = ans.split('\n');
       const body = ls.length === 2
-        ? T(x + 213, y + 188, ls[0], 21, C.ink) + T(x + 213, y + 232, ls[1], 21, F[kind].txt)
-        : ls.map((l, j) => T(x + 213, y + 140 + j * 34, l, 20, C.ink)).join('');
+        ? T(x + 213, y + 188, ls[0], 27, C.ink) + T(x + 213, y + 232, ls[1], 27, F[kind].txt)
+        : ls.map((l, j) => T(x + 213, y + 140 + j * 34, l, 26, C.ink)).join('');
       s += fadeIn(lt, at, card(x, y, 426, 326, '#fff', F[kind].col, 4, 24) +
-        pillL(x + 24, y + 54, hd, kind, 22) +
+        pillL(x + 24, y + 54, hd, kind, 28) +
         card(x + 24, y + 104, 378, 194, F[kind].light, F[kind].col, 3, 18) + body);
     });
     s += caption(lt, '保育練習', F.cons.col, [
@@ -406,8 +406,8 @@ const SCENES = [
     rows.forEach(([tag, txt], i) => {
       const y = 580 + i * 198;
       s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
-        pillL(124, y + 81, tag, 'exc', 24) +
-        T(250, y + 89, txt, 20, C.ink, 'start'));
+        pillL(124, y + 81, tag, 'exc', 31) +
+        T(250, y + 89, txt, 26, C.ink, 'start'));
     });
     s += explorer(924, 940, .54, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.2), 878, 960);
@@ -434,10 +434,10 @@ const SCENES = [
       const y = 540 + i * 158;
       const lines = v1.split('\n');
       s += fadeIn(lt, .3 + i * .5, card(444, y, 536, 136, '#fff', F[kind].col, 4, 20) +
-        pillL(464, y + 68, k1, kind, 20) +
-        (lines.length === 1 ? T(592, y + 76, lines[0], 20, C.ink, 'start') :
-          lines.length === 3 ? lines.map((l, j) => T(592, y + 38 + j * 34, l, 20, C.ink, 'start')).join('') :
-          T(592, y + 54, lines[0], 20, C.ink, 'start') + T(592, y + 92, lines[1], 20, C.ink, 'start')));
+        pillL(464, y + 68, k1, kind, 26) +
+        (lines.length === 1 ? T(592, y + 76, lines[0], 26, C.ink, 'start') :
+          lines.length === 3 ? lines.map((l, j) => T(592, y + 38 + j * 34, l, 26, C.ink, 'start')).join('') :
+          T(592, y + 54, lines[0], 26, C.ink, 'start') + T(592, y + 92, lines[1], 26, C.ink, 'start')));
     });
 
     s += caption(lt, '總整理', C.ok, [

@@ -180,7 +180,7 @@ const SCENES = [
   // P2 空氣組成圓餅圖 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 880, 540, '#fff', C.ink, 4, 24);
-    s += T(540, 586, '乾燥空氣的體積組成（不含水氣）', 26, C.ink);
+    s += T(540, 586, '乾燥空氣的體積組成（不含水氣）', 33, C.ink);
     s += pie(360, 810, 170);
     const items = [
       ['氮氣 N₂', '約 78%（78.1%）', 'n2', .4],
@@ -191,12 +191,12 @@ const SCENES = [
     items.forEach(([k1, v1, kind, at], i) => {
       const y = 636 + i * 98;
       s += fadeIn(lt, at, card(584, y, 366, 80, F[kind].light, F[kind].col, 3.5, 16) +
-        pillL(598, y + 40, k1, kind, 20) + T(730, y + 48, v1, 20, C.ink, 'start'));
+        pillL(598, y + 40, k1, kind, 26) + T(730, y + 48, v1, 26, C.ink, 'start'));
     });
 
     s += fadeIn(lt, 3.0, card(100, 1102, 880, 114, F.n2.light, F.n2.col, 4, 22) +
       T(540, 1152, `空氣裡最多的是${ts('氮氣 (78%)', F.n2.txt)}，其次是${ts('氧氣 (21%)', F.o2.txt)}！`, 26, C.ink) +
-      T(540, 1196, '（二氧化碳含量約 0.04%，會隨時間與地點改變）', 21, C.mute));
+      T(540, 1196, '（二氧化碳含量約 0.04%，會隨時間與地點改變）', 27, C.mute));
 
     s += caption(lt, '空氣組成', F.n2.col, [
       { at: .6, segs: [['最多的是']] },
@@ -211,22 +211,22 @@ const SCENES = [
     s += pie(260, 700, 110, 'n2');
 
     s += fadeIn(lt, .8, card(444, 540, 536, 320, F.n2.light, F.n2.col, 4, 24) +
-      pillL(468, 588, '氮氣 (N₂) 約 78%', 'n2', 24) +
-      T(468, 654, `① 空氣中含量${ts('最多', F.n2.txt)}`, 24, C.ink, 'start') +
-      T(468, 708, `② ${ts('不可燃、也不助燃', F.n2.txt)}`, 24, C.ink, 'start') +
-      T(468, 762, '③ 室溫下幾乎不與其他物質反應', 22, C.ink, 'start'));
+      pillL(468, 588, '氮氣 (N₂) 約 78%', 'n2', 31) +
+      T(468, 654, `① 空氣中含量${ts('最多', F.n2.txt)}`, 31, C.ink, 'start') +
+      T(468, 708, `② ${ts('不可燃、也不助燃', F.n2.txt)}`, 31, C.ink, 'start') +
+      T(468, 762, '③ 室溫下幾乎不與其他物質反應', 28, C.ink, 'start'));
 
     s += fadeIn(lt, 2.0, card(100, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
-      pillL(126, 932, '用途一：零食充氮包裝', 'n2', 22) +
-      T(126, 1004, '零食袋裡充入氮氣，看起來鼓鼓的', 21, C.ink, 'start') +
-      T(126, 1062, `→ 隔絕氧氣、${ts('防止食品氧化變質', F.n2.txt)}！`, 23, C.ink, 'start') +
-      T(126, 1122, '', 21, C.mute, 'start', 700));
+      pillL(126, 932, '用途一：零食充氮包裝', 'n2', 28) +
+      T(126, 1004, '零食袋裡充入氮氣，看起來鼓鼓的', 27, C.ink, 'start') +
+      T(126, 1062, `→ 隔絕氧氣、${ts('防止食品氧化變質', F.n2.txt)}！`, 29, C.ink, 'start') +
+      T(126, 1122, '', 27, C.mute, 'start', 700));
 
     s += fadeIn(lt, 3.0, card(554, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
-      pillL(580, 932, '用途二：液態氮冷凍劑', 'n2', 22) +
-      T(580, 1004, '液態氮會冒白煙，溫度極低', 22, C.ink, 'start') +
-      T(580, 1062, `約 ${ts('−196℃ 以下', F.n2.txt)}！`, 26, C.ink, 'start') +
-      T(580, 1122, '常當作超低溫冷凍劑使用', 22, C.ink, 'start'));
+      pillL(580, 932, '用途二：液態氮冷凍劑', 'n2', 28) +
+      T(580, 1004, '液態氮會冒白煙，溫度極低', 28, C.ink, 'start') +
+      T(580, 1062, `約 ${ts('−196℃ 以下', F.n2.txt)}！`, 33, C.ink, 'start') +
+      T(580, 1122, '常當作超低溫冷凍劑使用', 28, C.ink, 'start'));
 
     s += caption(lt, '氮氣', F.n2.col, [
       { at: .6, segs: [['充氮包裝']] },
@@ -238,23 +238,23 @@ const SCENES = [
   // P4 氧氣與氬氣 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 426, 676, '#fff', F.o2.col, 4, 24);
-    s += pillL(124, 588, '氧氣 (O₂) 約 21%', 'o2', 24);
-    s += T(124, 658, '• 含量次多、無色無味', 23, C.ink, 'start');
-    s += T(124, 712, `• ${ts('不易溶於水', F.n2.txt)}`, 24, C.ink, 'start');
-    s += T(124, 766, `• ${ts('不可燃', C.exc)}，但具有${ts('助燃性', F.o2.txt)}！`, 24, C.ink, 'start');
-    s += T(124, 826, '• 供生物呼吸（潛水氣瓶）', 22, C.ink, 'start');
-    s += T(124, 880, '• 活潑、易起化學變化（如鐵生鏽）', 22, C.ink, 'start');
+    s += pillL(124, 588, '氧氣 (O₂) 約 21%', 'o2', 31);
+    s += T(124, 658, '• 含量次多、無色無味', 29, C.ink, 'start');
+    s += T(124, 712, `• ${ts('不易溶於水', F.n2.txt)}`, 31, C.ink, 'start');
+    s += T(124, 766, `• ${ts('不可燃', C.exc)}，但具有${ts('助燃性', F.o2.txt)}！`, 31, C.ink, 'start');
+    s += T(124, 826, '• 供生物呼吸（潛水氣瓶）', 28, C.ink, 'start');
+    s += T(124, 880, '• 活潑、易起化學變化（如鐵生鏽）', 26, C.ink, 'start');
 
     s += fadeIn(lt, 1.8, card(554, 540, 426, 676, '#fff', F.ar.col, 4, 24) +
-      pillL(578, 588, '氬氣 (Ar) 約 0.9%', 'ar', 24) +
-      T(578, 658, '• 含量第三多', 23, C.ink, 'start') +
-      T(578, 712, '• 不可燃、也不助燃', 23, C.ink, 'start') +
-      T(578, 766, `• 化學性質${ts('極不易反應', F.ar.txt)}！`, 24, C.ink, 'start') +
+      pillL(578, 588, '氬氣 (Ar) 約 0.9%', 'ar', 31) +
+      T(578, 658, '• 含量第三多', 29, C.ink, 'start') +
+      T(578, 712, '• 不可燃、也不助燃', 29, C.ink, 'start') +
+      T(578, 766, `• 化學性質${ts('極不易反應', F.ar.txt)}！`, 31, C.ink, 'start') +
       card(578, 840, 378, 340, F.ar.light, F.ar.col, 3, 18) +
-      T(767, 940, '重要用途：焊接保護氣體', 24, F.ar.txt) +
-      T(767, 1004, '焊槍噴出氬氣，', 22, C.ink) +
-      T(767, 1054, '隔絕高溫金屬與氧氣接觸，', 22, C.ink) +
-      T(767, 1104, '避免金屬氧化生鏽！', 22, F.ar.txt));
+      T(767, 940, '重要用途：焊接保護氣體', 31, F.ar.txt) +
+      T(767, 1004, '焊槍噴出氬氣，', 28, C.ink) +
+      T(767, 1054, '隔絕高溫金屬與氧氣接觸，', 28, C.ink) +
+      T(767, 1104, '避免金屬氧化生鏽！', 28, F.ar.txt));
 
     s += caption(lt, '氧與氬', F.o2.col, [
       { at: .6, segs: [['氧氣助燃']] },
@@ -267,10 +267,10 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 290, '#fff', F.co2.col, 4, 24);
     s += pie(240, 685, 100);
-    s += pillL(380, 586, '二氧化碳 (CO₂) 約 0.04%', 'co2', 22);
-    s += T(380, 652, '• 無色無味，會隨時間、地點改變含量', 22, C.ink, 'start');
-    s += T(380, 702, `• ${ts('微溶於水', F.n2.txt)}、不可燃、不助燃`, 22, C.ink, 'start');
-    s += T(380, 754, `• ${ts('比空氣重', F.co2.txt)} → ${ts('可以滅火', C.exc)}！`, 23, C.ink, 'start');
+    s += pillL(380, 586, '二氧化碳 (CO₂) 約 0.04%', 'co2', 28);
+    s += T(380, 652, '• 無色無味，會隨時間、地點改變含量', 24, C.ink, 'start');
+    s += T(380, 702, `• ${ts('微溶於水', F.n2.txt)}、不可燃、不助燃`, 28, C.ink, 'start');
+    s += T(380, 754, `• ${ts('比空氣重', F.co2.txt)} → ${ts('可以滅火', C.exc)}！`, 29, C.ink, 'start');
 
     const cards = [
       ['乾冰', '固態二氧化碳', '低溫保存食物\n與疫苗', 100, 1.2],
@@ -280,11 +280,11 @@ const SCENES = [
     cards.forEach(([hd, l1, l2, x, at]) => {
       const [b1, b2] = l2.split('\n');
       s += fadeIn(lt, at, card(x, 854, 270, 362, F.co2.light, F.co2.col, 4, 22) +
-        pill(x + 135, 908, hd, 'co2', 24) +
-        T(x + 135, 996, l1, 23, F.co2.txt) +
+        pill(x + 135, 908, hd, 'co2', 31) +
+        T(x + 135, 996, l1, 29, F.co2.txt) +
         card(x + 20, 1044, 230, 140, '#fff', F.co2.col, 3, 16) +
-        T(x + 135, 1118, b1, 20, C.ink) +
-        (b2 ? T(x + 135, 1152, b2, 20, F.co2.txt) : ''));
+        T(x + 135, 1118, b1, 26, C.ink) +
+        (b2 ? T(x + 135, 1152, b2, 26, F.co2.txt) : ''));
     });
 
     s += caption(lt, '二氧化碳', F.co2.col, [
@@ -297,17 +297,17 @@ const SCENES = [
   // P6 製氧原理與裝置 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 120, '#dff0e2', '#4a9a5a', 4, 22);
-    s += T(540, 592, `原理：雙氧水溶質在室溫會慢慢分解成「${ts('氧氣和水', F.o2.txt)}」`, 26, C.ink);
+    s += T(540, 592, `原理：雙氧水溶質在室溫會慢慢分解成「${ts('氧氣和水', F.o2.txt)}」`, 33, C.ink);
     s += T(540, 636, `加入少量${ts('二氧化錳 (MnO₂)', '#357a44')} 可以「加速」分解！`, 24, '#357a44');
 
     s += card(100, 680, 880, 420, '#fff', C.ink, 4, 24);
     s += rig(460, 860, 1.15, lt > 2.2 ? 'h2o2' : 'water', .4, false);
-    s += fadeIn(lt, .6, `<line x1="340" y1="788" x2="280" y2="752" stroke="${C.ink}" stroke-width="2.5"/>` + pill(252, 730, '薊頭漏斗(長管沒入液面下)', 'neutral', 20));
-    s += fadeIn(lt, 1.2, `<line x1="340" y1="960" x2="260" y2="1008" stroke="${C.ink}" stroke-width="2.5"/>` + pill(220, 1030, '吸濾瓶(二氧化錳＋水)', 'neutral', 20));
-    s += fadeIn(lt, 1.8, `<line x1="630" y1="840" x2="720" y2="762" stroke="${F.n2.col}" stroke-width="2.5"/>` + pill(760, 740, '廣口瓶＋水槽(排水集氣)', 'n2', 20));
+    s += fadeIn(lt, .6, `<line x1="340" y1="788" x2="280" y2="752" stroke="${C.ink}" stroke-width="2.5"/>` + pill(252, 730, '薊頭漏斗(長管沒入液面下)', 'neutral', 26));
+    s += fadeIn(lt, 1.2, `<line x1="340" y1="960" x2="260" y2="1008" stroke="${C.ink}" stroke-width="2.5"/>` + pill(220, 1030, '吸濾瓶(二氧化錳＋水)', 'neutral', 26));
+    s += fadeIn(lt, 1.8, `<line x1="630" y1="840" x2="720" y2="762" stroke="${F.n2.col}" stroke-width="2.5"/>` + pill(760, 740, '廣口瓶＋水槽(排水集氣)', 'n2', 26));
 
     s += fadeIn(lt, 2.4, card(100, 1120, 880, 96, '#fff', '#4a9a5a', 4, 20) +
-      T(540, 1178, '對照操作：先滴 2 mL 純水 → 沒反應；再滴雙氧水 → 冒出大量氧氣氣泡！', 23, '#357a44'));
+      T(540, 1178, '對照操作：先滴 2 mL 純水 → 沒反應；再滴雙氧水 → 冒出大量氧氣氣泡！', 29, '#357a44'));
 
     s += caption(lt, '製氧', '#4a9a5a', [
       { at: .6, segs: [['雙氧水＋']] },
@@ -329,8 +329,8 @@ const SCENES = [
     ];
     qs.forEach(([k1, v1, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 170, kind === 'exc' ? C.excL : F[kind].light, kind === 'exc' ? C.exc : F[kind].col, 3.5, 18) +
-        pillL(x + 20, y + 46, k1, kind, 20) +
-        T(x + 20, y + 114, v1, 20, C.ink, 'start'));
+        pillL(x + 20, y + 46, k1, kind, 26) +
+        T(x + 20, y + 114, v1, 26, C.ink, 'start'));
     });
 
     s += caption(lt, '排水集氣', C.exc, [
@@ -343,26 +343,26 @@ const SCENES = [
   // P8 檢驗氧氣 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 426, 440, '#fff', C.ink, 4, 24);
-    s += pill(313, 590, 'A 空氣瓶（對照組）', 'neutral', 22);
+    s += pill(313, 590, 'A 空氣瓶（對照組）', 'neutral', 28);
     s += `<rect x="233" y="650" width="160" height="220" rx="12" fill="#eef6fb" stroke="${C.ink}" stroke-width="4"/>
           <rect x="237" y="844" width="152" height="22" fill="${F.n2.body}"/>
           <line x1="313" y1="620" x2="313" y2="780" stroke="#b07d4f" stroke-width="6"/>
           <circle cx="313" cy="780" r="8" fill="#ff6b35"/>`;
-    s += T(313, 924, '線香呈紅熱、燃燒不劇烈', 22, C.ink);
+    s += T(313, 924, '線香呈紅熱、燃燒不劇烈', 28, C.ink);
 
     s += fadeIn(lt, 1.4, card(554, 540, 426, 440, F.o2.light, F.o2.col, 4, 24) +
-      pill(767, 590, 'B 氧氣瓶', 'o2', 22) +
+      pill(767, 590, 'B 氧氣瓶', 'o2', 28) +
       `<rect x="687" y="650" width="160" height="220" rx="12" fill="#fff" stroke="${F.o2.col}" stroke-width="4"/>
        <rect x="691" y="844" width="152" height="22" fill="${F.n2.body}"/>
        <line x1="767" y1="620" x2="767" y2="780" stroke="#b07d4f" stroke-width="6"/>
        <circle cx="767" cy="780" r="24" fill="#ff9f43" opacity=".6"/>
        <circle cx="767" cy="780" r="14" fill="#ff6b35"/>` +
-      T(767, 924, '線香燃燒劇烈、冒火花！', 23, F.o2.txt));
+      T(767, 924, '線香燃燒劇烈、冒火花！', 29, F.o2.txt));
 
     s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, '#fff', F.o2.col, 4, 24) +
-      T(540, 1064, `結論：氧氣有${ts('助燃性', F.o2.txt)}，氧氣瓶的氧濃度比空氣高`, 25, C.ink) +
-      T(540, 1118, '安全提醒：瓶底留少量水 → 避免突然升溫讓玻璃瓶破裂！', 22, F.n2.txt) +
-      T(540, 1166, '（觀察時眼睛不要太靠近瓶口）', 20, C.mute));
+      T(540, 1064, `結論：氧氣有${ts('助燃性', F.o2.txt)}，氧氣瓶的氧濃度比空氣高`, 32, C.ink) +
+      T(540, 1118, '安全提醒：瓶底留少量水 → 避免突然升溫讓玻璃瓶破裂！', 28, F.n2.txt) +
+      T(540, 1166, '（觀察時眼睛不要太靠近瓶口）', 26, C.mute));
 
     s += caption(lt, '檢驗氧氣', F.o2.col, [
       { at: .6, segs: [['線香更旺']] },
@@ -382,19 +382,19 @@ const SCENES = [
     cards.forEach(([hd, l1, l2, x, at]) => {
       const [b1, b2] = l2.split('\n');
       s += fadeIn(lt, at, card(x, 540, 270, 410, '#fff', F.co2.col, 4, 22) +
-        pill(x + 135, 592, hd, 'co2', 20) +
+        pill(x + 135, 592, hd, 'co2', 26) +
         card(x + 20, 626, 230, 196, F.co2.light, F.co2.col, 3, 16) +
         co2Icon(x + 135, 712, x === 100 ? 0 : x === 405 ? 1 : 2, lt) +
-        T(x + 135, 806, l1, 20, F.co2.txt) +
-        T(x + 135, 868, b1, 20, C.ink) +
-        T(x + 135, 904, b2 || '', 20, C.ink));
+        T(x + 135, 806, l1, 26, F.co2.txt) +
+        T(x + 135, 868, b1, 26, C.ink) +
+        T(x + 135, 904, b2 || '', 26, C.ink));
     });
 
     // 石灰水試管前後對比
     s += fadeIn(lt, 3.6, card(100, 974, 880, 242, F.co2.light, F.co2.col, 4, 24) +
-      `<rect x="230" y="1020" width="44" height="120" rx="22" fill="#eef6fb" stroke="${C.ink}" stroke-width="3.5"/>${T(252, 1178, '通入前：透明', 20, F.n2.txt)}` +
-      T(480, 1094, '通入 CO₂ →', 24, C.ink) +
-      `<rect x="690" y="1020" width="44" height="120" rx="22" fill="#fbfbfb" stroke="${C.ink}" stroke-width="3.5"/>${[[702,1050],[720,1064],[706,1080],[718,1096],[700,1108]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="5" fill="#d2d2d2"/>`).join('')}<path d="M692 1118 L732 1118 L732 1118 A20 20 0 0 1 692 1118 Z" fill="#fff" stroke="#bdbdbd" stroke-width="2"/><rect x="694" y="1114" width="36" height="14" rx="6" fill="#e2e2e2"/>${T(712, 1178, '通入後：變白濁', 20, F.co2.txt)}`);
+      `<rect x="230" y="1020" width="44" height="120" rx="22" fill="#eef6fb" stroke="${C.ink}" stroke-width="3.5"/>${T(252, 1178, '通入前：透明', 26, F.n2.txt)}` +
+      T(480, 1094, '通入 CO₂ →', 31, C.ink) +
+      `<rect x="690" y="1020" width="44" height="120" rx="22" fill="#fbfbfb" stroke="${C.ink}" stroke-width="3.5"/>${[[702,1050],[720,1064],[706,1080],[718,1096],[700,1108]].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="5" fill="#d2d2d2"/>`).join('')}<path d="M692 1118 L732 1118 L732 1118 A20 20 0 0 1 692 1118 Z" fill="#fff" stroke="#bdbdbd" stroke-width="2"/><rect x="694" y="1114" width="36" height="14" rx="6" fill="#e2e2e2"/>${T(712, 1178, '通入後：變白濁', 26, F.co2.txt)}`);
 
     s += caption(lt, '二氧化碳', F.co2.col, [
       { at: .6, segs: [['石灰水變'], seg('co2', '白濁', .6)] },
@@ -414,9 +414,9 @@ const SCENES = [
     cards.forEach(([k1, v1, kind, at], i) => {
       const y = 540 + i * 228, [l1, l2] = v1.split('\n');
       s += fadeIn(lt, at, card(100, y, 880, 206, '#fff', F[kind].col, 4, 22) +
-        pillL(124, y + 50, k1, kind, 22) +
-        T(124, y + 114, l1, 20, C.ink, 'start') +
-        T(124, y + 158, l2, 20, F[kind].txt, 'start'));
+        pillL(124, y + 50, k1, kind, 28) +
+        T(124, y + 114, l1, 26, C.ink, 'start') +
+        T(124, y + 158, l2, 26, F[kind].txt, 'start'));
     });
 
     s += caption(lt, '會考題', F.o2.col, [
@@ -439,7 +439,7 @@ const SCENES = [
     rows.forEach(([tag, txt], i) => {
       const y = 540 + i * 136;
       s += fadeIn(lt, .3 + i * .55, card(100, y, 720, 116, '#fff', C.exc, 4, 20) +
-        pillL(122, y + 58, tag, 'exc', 22) + T(246, y + 66, txt, 20, C.ink, 'start'));
+        pillL(122, y + 58, tag, 'exc', 28) + T(246, y + 66, txt, 26, C.ink, 'start'));
     });
     s += carbIncense(924, 940, .54, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.35), 877, 970);
@@ -466,8 +466,8 @@ const SCENES = [
     ];
     items.forEach(([k1, v1, kind, x, y], i) => {
       s += fadeIn(lt, .3 + i * .4, card(x, y, 426, 174, '#fff', F[kind].col, 4, 22) +
-        pillL(x + 22, y + 52, k1, kind, 22) +
-        T(x + 22, y + 118, v1, 20, C.ink, 'start'));
+        pillL(x + 22, y + 52, k1, kind, 28) +
+        T(x + 22, y + 118, v1, 26, C.ink, 'start'));
     });
 
     s += caption(lt, '總整理', C.ok, [

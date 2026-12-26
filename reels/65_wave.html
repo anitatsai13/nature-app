@@ -180,7 +180,7 @@ const SCENES = [
     s += `<path d="${wd}" fill="none" stroke="${F.medium.col}" stroke-width="5"/>`;
     const ly = 1044 - Math.sin((620 - 310) / 140 * Math.PI * 2 - lt * 3.5) * 24;
     s += `<ellipse cx="620" cy="${ly.toFixed(1)}" rx="26" ry="11" fill="#639a54" stroke="${C.ink}" stroke-width="3"/>`;
-    s += T(620, 996, '落葉只在原處上下晃', 24, F.medium.txt);
+    s += T(620, 996, '落葉只在原處上下晃', 31, F.medium.txt);
     s += surfboard(190, 1110, .52, 'surprise', lt);
     s += caption(lt, '封面', F.medium.col, [
       { at: .4, segs: [['波浪往前跑']] },
@@ -193,13 +193,13 @@ const SCENES = [
   { dur: 9, f(lt) {
     let s = card(100, 540, 880, 450, '#fff', F.energy.col, 4, 24);
     s += spring(lt, { mode: 'pulse', y: 770 });
-    s += fadeIn(lt, .5, pill(190, 650, '手＝振源', 'energy', 22));
-    s += fadeIn(lt, 1.4, pill(540, 650, '彈簧＝介質', 'medium', 22));
-    s += fadeIn(lt, 2.3, `<line x1="650" y1="650" x2="860" y2="650" stroke="${F.energy.col}" stroke-width="5"/><polygon points="860,640 882,650 860,660" fill="${F.energy.col}"/>` + T(760, 626, '能量往右傳', 22, F.energy.txt));
+    s += fadeIn(lt, .5, pill(190, 650, '手＝振源', 'energy', 28));
+    s += fadeIn(lt, 1.4, pill(540, 650, '彈簧＝介質', 'medium', 28));
+    s += fadeIn(lt, 2.3, `<line x1="650" y1="650" x2="860" y2="650" stroke="${F.energy.col}" stroke-width="5"/><polygon points="860,640 882,650 860,660" fill="${F.energy.col}"/>` + T(760, 626, '能量往右傳', 28, F.energy.txt));
 
     s += fadeIn(lt, 3.0, card(100, 1016, 880, 198, F.energy.light, F.energy.col, 4, 24) +
-      pillL(126, 1064, '什麼是波動？', 'energy', 22) +
-      T(540, 1150, `振源的擾動經由${ts('介質', F.medium.txt)}傳出去的現象 ＝ ${ts('波動（波）', F.energy.txt)}`, 26, C.ink));
+      pillL(126, 1064, '什麼是波動？', 'energy', 28) +
+      T(540, 1150, `振源的擾動經由${ts('介質', F.medium.txt)}傳出去的現象 ＝ ${ts('波動（波）', F.energy.txt)}`, 33, C.ink));
     s += caption(lt, '波動', F.energy.col, [
       { at: .6, segs: [['振源振動']] },
       { at: 2.0, segs: [['經'], seg('medium', '介質', 2.0), ['傳出去']] }
@@ -210,25 +210,25 @@ const SCENES = [
   // P3 力學波 vs 非力學波 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 426, 480, '#fff', F.medium.col, 4, 24);
-    s += pill(313, 594, '力學波（機械波）', 'medium', 24);
-    s += T(313, 660, '傳播時「需要介質」', 25, F.medium.txt);
+    s += pill(313, 594, '力學波（機械波）', 'medium', 31);
+    s += T(313, 660, '傳播時「需要介質」', 32, F.medium.txt);
     const mec = [['水波', '海浪'], ['繩波', '甩繩子'], ['彈簧波', '推彈簧'], ['聲波', '空氣傳聲']];
     mec.forEach(([nm, ex], i) => {
       const yy = 700 + i * 74;
-      s += card(128, yy, 370, 58, F.medium.light, F.medium.col, 2.5, 14) + T(216, yy + 38, nm, 23, F.medium.txt) + T(380, yy + 38, ex, 21, C.ink);
+      s += card(128, yy, 370, 58, F.medium.light, F.medium.col, 2.5, 14) + T(216, yy + 38, nm, 29, F.medium.txt) + T(380, yy + 38, ex, 27, C.ink);
     });
 
     s += fadeIn(lt, 1.2, card(554, 540, 426, 480, '#fff', C.ink, 4, 24) +
-      pill(767, 594, '非力學波', 'grey', 24) +
-      T(767, 660, '傳播時「不需介質」', 25, C.ink) +
-      card(582, 700, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 742, '手電筒（光波）', 22, C.ink) +
-      card(582, 782, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 824, '微波爐（微波）', 22, C.ink) +
-      card(582, 864, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 906, '收音機（無線電波）', 22, C.ink) +
-      T(767, 984, '↑ 以上皆為電磁波', 20, C.mute));
+      pill(767, 594, '非力學波', 'grey', 31) +
+      T(767, 660, '傳播時「不需介質」', 32, C.ink) +
+      card(582, 700, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 742, '手電筒（光波）', 28, C.ink) +
+      card(582, 782, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 824, '微波爐（微波）', 28, C.ink) +
+      card(582, 864, 370, 68, '#f5f5f5', C.mute, 2.5, 14) + T(767, 906, '收音機（無線電波）', 28, C.ink) +
+      T(767, 984, '↑ 以上皆為電磁波', 26, C.mute));
 
     s += fadeIn(lt, 2.6, card(100, 1044, 880, 186, '#ece2f6', '#8a5cc2', 4, 22) +
-      pillL(126, 1092, '宇宙中的重力波', 'long', 22) +
-      T(126, 1166, '重力波傳播「不需要」介質 → 和光波一樣，不屬於力學波！', 24, '#6a3fa0', 'start'));
+      pillL(126, 1092, '宇宙中的重力波', 'long', 28) +
+      T(126, 1166, '重力波傳播「不需要」介質 → 和光波一樣，不屬於力學波！', 31, '#6a3fa0', 'start'));
 
     s += caption(lt, '分類', F.medium.col, [
       { at: .6, segs: [['需要介質']] },
@@ -241,22 +241,22 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 340, '#fff', F.medium.col, 4, 24);
     s += spring(lt, { mode: 'trans', y: 720, s: .9 });
-    s += pill(560, 610, '緞帶只在原處振動', 'exc', 20);
+    s += pill(560, 610, '緞帶只在原處振動', 'exc', 26);
 
     s += fadeIn(lt, 1.2, card(100, 900, 880, 94, F.energy.light, F.energy.col, 4, 20) +
-      T(540, 958, `波傳播的是「${ts('能量', F.energy.txt)}」，${ts('不會', C.exc)}傳送介質！`, 28, C.ink));
+      T(540, 958, `波傳播的是「${ts('能量', F.energy.txt)}」，${ts('不會', C.exc)}傳送介質！`, 36, C.ink));
 
     s += fadeIn(lt, 2.2, card(100, 1016, 426, 214, '#fff', F.medium.col, 4, 22) +
-      pillL(122, 1062, '① 許願池（O 點丟硬幣）', 'medium', 20) +
+      pillL(122, 1062, '① 許願池（O 點丟硬幣）', 'medium', 26) +
       `<circle cx="194" cy="1152" r="14" fill="${F.medium.light}" stroke="${F.medium.col}" stroke-width="2.5"/><circle cx="194" cy="1152" r="32" fill="none" stroke="${F.medium.col}" stroke-width="2" stroke-dasharray="4,4"/>` +
-      T(194, 1158, 'O', 20, F.medium.txt) +
-      T(250, 1138, 'P (1 m) 與 Q (2 m) 兩片落葉', 20, C.ink, 'start') +
-      T(250, 1180, '3 秒後還是相距 3 m（不動）', 20, F.medium.txt, 'start'));
+      T(194, 1158, 'O', 26, F.medium.txt) +
+      T(250, 1138, 'P (1 m) 與 Q (2 m) 兩片落葉', 26, C.ink, 'start') +
+      T(250, 1180, '3 秒後還是相距 3 m（不動）', 26, F.medium.txt, 'start'));
 
     s += fadeIn(lt, 3.0, card(554, 1016, 426, 214, '#fff', F.energy.col, 4, 22) +
-      pillL(576, 1062, '② 原處振動', 'energy', 20) +
-      T(767, 1140, '落葉、彈簧緞帶', 23, C.ink) +
-      T(767, 1188, '都只在原處振動，不會前進！', 22, F.energy.txt));
+      pillL(576, 1062, '② 原處振動', 'energy', 26) +
+      T(767, 1140, '落葉、彈簧緞帶', 29, C.ink) +
+      T(767, 1188, '都只在原處振動，不會前進！', 28, F.energy.txt));
 
     s += caption(lt, '彈簧波', F.medium.col, [
       { at: .6, segs: [['波往前跑']] },
@@ -269,7 +269,7 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 400, '#fff', F.trans.col, 4, 24);
     s += spring(lt, { mode: 'trans', labels: ['crest', 'trough', 'amp', 'lambda'], y: 760 });
-    s += T(200, 620, '↕ 振動方向', 20, F.energy.txt) + T(760, 600, '→ 波前進方向', 22, F.trans.txt) + pill(760, 646, '互相垂直 ⊥', 'trans', 20);
+    s += T(200, 620, '↕ 振動方向', 26, F.energy.txt) + T(760, 600, '→ 波前進方向', 28, F.trans.txt) + pill(760, 646, '互相垂直 ⊥', 'trans', 26);
 
     const defs = [
       ['波峰', '振動的最高處', 100, 960, .6],
@@ -279,8 +279,8 @@ const SCENES = [
     ];
     defs.forEach(([hd, desc, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 124, F.trans.light, F.trans.col, 3.5, 20) +
-        pillL(x + 20, y + 42, hd, 'trans', 20) +
-        T(x + 20, y + 96, desc, 20, C.ink, 'start'));
+        pillL(x + 20, y + 42, hd, 'trans', 26) +
+        T(x + 20, y + 96, desc, 26, C.ink, 'start'));
     });
 
     s += caption(lt, '橫波', F.trans.col, [
@@ -294,19 +294,19 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 350, '#fff', F.long.col, 4, 24);
     s += spring(lt, { mode: 'long', labels: ['dense', 'sparse', 'lambdaL'], y: 740 });
-    s += T(220, 610, '↔ 前後推拉（振動）', 20, F.energy.txt) + T(760, 610, '→ 前進方向（平行 ∥）', 20, F.long.txt);
+    s += T(220, 610, '↔ 前後推拉（振動）', 26, F.energy.txt) + T(760, 610, '→ 前進方向（平行 ∥）', 26, F.long.txt);
 
     s += fadeIn(lt, 1.4, card(100, 910, 880, 130, F.long.light, F.long.col, 4, 22) +
-      T(540, 962, `彈簧圈靠得近 ＝ ${ts('密部', F.long.txt)}　｜　分得開 ＝ ${ts('疏部', C.mute)}`, 24, C.ink) +
-      T(540, 1012, '相鄰兩密部（或兩疏部）的距離 ＝ 波長 (λ)', 23, F.long.txt));
+      T(540, 962, `彈簧圈靠得近 ＝ ${ts('密部', F.long.txt)}　｜　分得開 ＝ ${ts('疏部', C.mute)}`, 31, C.ink) +
+      T(540, 1012, '相鄰兩密部（或兩疏部）的距離 ＝ 波長 (λ)', 29, F.long.txt));
 
     s += fadeIn(lt, 2.6, card(100, 1060, 426, 170, '#fff', F.trans.col, 4, 22) +
-      pill(313, 1110, '橫波（高低波）', 'trans', 22) +
-      T(313, 1178, '介質振動 ⊥ 前進方向', 23, F.trans.txt));
+      pill(313, 1110, '橫波（高低波）', 'trans', 28) +
+      T(313, 1178, '介質振動 ⊥ 前進方向', 29, F.trans.txt));
 
     s += fadeIn(lt, 3.2, card(554, 1060, 426, 170, '#fff', F.long.col, 4, 22) +
-      pill(767, 1110, '縱波（疏密波）', 'long', 22) +
-      T(767, 1178, '介質振動 ∥ 前進方向', 23, F.long.txt));
+      pill(767, 1110, '縱波（疏密波）', 'long', 28) +
+      T(767, 1178, '介質振動 ∥ 前進方向', 29, F.long.txt));
 
     s += caption(lt, '縱波', F.long.col, [
       { at: .6, segs: [['振動和前進']] },
@@ -318,17 +318,17 @@ const SCENES = [
   // P7 週期與頻率 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 320, '#fff', F.trans.col, 4, 24);
-    s += T(540, 594, '介質完成一次完整振動 ＝ 經過 1 個波長、1 個週期', 23, F.trans.txt);
+    s += T(540, 594, '介質完成一次完整振動 ＝ 經過 1 個波長、1 個週期', 29, F.trans.txt);
     s += spring(lt, { mode: 'trans', quarter: true, y: 740 });
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 196, F.medium.light, F.medium.col, 4, 22) +
-      T(130, 938, `• 週期 (T，單位 秒)：完成一次完整振動所需的時間`, 24, C.ink, 'start') +
-      T(130, 990, `• 頻率 (f，單位 Hz)：每秒完成的振動次數`, 24, C.ink, 'start') +
-      pill(540, 1044, 'f ＝ 1 / T（互為倒數）', 'medium', 24));
+      T(130, 938, `• 週期 (T，單位 秒)：完成一次完整振動所需的時間`, 31, C.ink, 'start') +
+      T(130, 990, `• 頻率 (f，單位 Hz)：每秒完成的振動次數`, 31, C.ink, 'start') +
+      pill(540, 1044, 'f ＝ 1 / T（互為倒數）', 'medium', 31));
 
     s += fadeIn(lt, 2.8, card(100, 1100, 880, 130, '#fff', F.energy.col, 4, 22) +
-      pillL(126, 1146, '繩上 P 點振動', 'energy', 20) +
-      T(126, 1200, 'P 點從原處振動、回到原處經過 3×10⁻² 秒 → 這就是「週期」！', 24, F.energy.txt, 'start'));
+      pillL(126, 1146, '繩上 P 點振動', 'energy', 26) +
+      T(126, 1200, 'P 點從原處振動、回到原處經過 3×10⁻² 秒 → 這就是「週期」！', 31, F.energy.txt, 'start'));
 
     s += caption(lt, '週期頻率', F.medium.col, [
       { at: .6, segs: [['頻率＝']] },
@@ -340,22 +340,22 @@ const SCENES = [
   // P8 波速 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 136, F.medium.light, F.medium.col, 4, 22);
-    s += T(540, 596, '波速 ＝ 波長 ÷ 週期', 24, C.ink);
+    s += T(540, 596, '波速 ＝ 波長 ÷ 週期', 31, C.ink);
     s += T(540, 650, 'v ＝ λ / T ＝ f × λ', 38, F.medium.txt);
 
     s += fadeIn(lt, 1.2, card(100, 696, 880, 300, '#fff', F.medium.col, 4, 22) +
       card(126, 720, 540, 96, F.trans.light, F.trans.col, 3, 16) +
-      T(150, 778, '① 頻率 3 Hz × 波長 40 cm ＝ 120 cm/s', 22, F.trans.txt, 'start') +
+      T(150, 778, '① 頻率 3 Hz × 波長 40 cm ＝ 120 cm/s', 24, F.trans.txt, 'start') +
       card(126, 836, 540, 96, F.long.light, F.long.col, 3, 16) +
-      T(150, 894, '② 頻率 2 Hz × 波長 60 cm ＝ 120 cm/s', 22, F.long.txt, 'start') +
+      T(150, 894, '② 頻率 2 Hz × 波長 60 cm ＝ 120 cm/s', 24, F.long.txt, 'start') +
       `<path d="M686,740 L710,740 L710,912 L686,912" fill="none" stroke="${C.ink}" stroke-width="4"/>` +
-      T(836, 814, '同一介質', 24, C.ink) + T(836, 856, '波速相同！', 26, F.medium.txt) +
-      T(540, 974, '同一介質波速相同時：頻率越大，波長越短（成反比）', 22, C.mute));
+      T(836, 814, '同一介質', 31, C.ink) + T(836, 856, '波速相同！', 33, F.medium.txt) +
+      T(540, 974, '同一介質波速相同時：頻率越大，波長越短（成反比）', 28, C.mute));
 
     s += fadeIn(lt, 2.6, card(100, 1018, 880, 212, F.energy.light, F.energy.col, 4, 22) +
-      pillL(126, 1068, '甩戰繩觀察', 'energy', 22) +
-      T(126, 1134, '甩快一點 → 頻率變大 → 繩上的波變多（波長變短）', 24, C.ink, 'start') +
-      T(126, 1186, '只要同一條繩子沒換 → 波速維持不變！', 24, F.energy.txt, 'start'));
+      pillL(126, 1068, '甩戰繩觀察', 'energy', 28) +
+      T(126, 1134, '甩快一點 → 頻率變大 → 繩上的波變多（波長變短）', 31, C.ink, 'start') +
+      T(126, 1186, '只要同一條繩子沒換 → 波速維持不變！', 31, F.energy.txt, 'start'));
 
     s += caption(lt, '波速', F.medium.col, [
       { at: .6, segs: [['波速只看']] },
@@ -371,16 +371,16 @@ const SCENES = [
     const tags = ['A＝振幅', 'B＝波長', 'C＝波谷', 'D＝週期 0.5 秒', 'E＝頻率 2 Hz'];
     tags.forEach((tg, i) => {
       const bx = 130 + (i % 3) * 280, by = 804 + Math.floor(i / 3) * 56;
-      s += fadeIn(lt, .4 + i * .4, card(bx, by, 260, 44, F.trans.light, F.trans.col, 2.5, 12) + T(bx + 130, by + 30, tg, 20, F.trans.txt));
+      s += fadeIn(lt, .4 + i * .4, card(bx, by, 260, 44, F.trans.light, F.trans.col, 2.5, 12) + T(bx + 130, by + 30, tg, 26, F.trans.txt));
     });
 
     s += fadeIn(lt, 2.4, card(100, 940, 880, 290, F.medium.light, F.medium.col, 4, 24) +
-      pillL(126, 990, '水波計算', 'medium', 22) +
-      card(126, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(255, 1078, '振幅 ＝ 20 cm', 22, F.trans.txt) +
-      card(411, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(540, 1078, '波長 ＝ 40 cm', 22, F.trans.txt) +
-      card(696, 1030, 258, 78, '#fff', F.energy.col, 3, 14) + T(825, 1078, '週期 ＝ 4 秒', 22, F.energy.txt) +
-      card(126, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(328, 1176, '頻率 ＝ 1/4 ＝ 0.25 Hz', 22, F.medium.txt) +
-      card(550, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(752, 1176, '波速 ＝ 40÷4 ＝ 10 cm/s', 22, F.medium.txt));
+      pillL(126, 990, '水波計算', 'medium', 28) +
+      card(126, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(255, 1078, '振幅 ＝ 20 cm', 28, F.trans.txt) +
+      card(411, 1030, 258, 78, '#fff', F.trans.col, 3, 14) + T(540, 1078, '波長 ＝ 40 cm', 28, F.trans.txt) +
+      card(696, 1030, 258, 78, '#fff', F.energy.col, 3, 14) + T(825, 1078, '週期 ＝ 4 秒', 28, F.energy.txt) +
+      card(126, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(328, 1176, '頻率 ＝ 1/4 ＝ 0.25 Hz', 28, F.medium.txt) +
+      card(550, 1126, 404, 82, '#fff', F.medium.col, 3, 14) + T(752, 1176, '波速 ＝ 40÷4 ＝ 10 cm/s', 28, F.medium.txt));
 
     s += caption(lt, '練習', F.medium.col, [
       { at: .6, segs: [['先找週期']] },
@@ -396,20 +396,20 @@ const SCENES = [
       const kx = 220 + i * 80, on = i === 0 || i === 7;
       s += `<rect x="${kx}" y="560" width="76" height="140" rx="8" fill="${on ? F.medium.light : '#fff'}" stroke="${C.ink}" stroke-width="3"/>`;
     }
-    s += T(258, 678, '262 Hz', 20, F.medium.txt) + T(818, 678, '524 Hz', 20, F.medium.txt);
+    s += T(258, 678, '262 Hz', 26, F.medium.txt) + T(818, 678, '524 Hz', 26, F.medium.txt);
 
     s += fadeIn(lt, 1.2, card(100, 740, 880, 280, '#fff', F.medium.col, 4, 24) +
-      T(140, 800, '中央 C（262 Hz）：', 22, F.trans.txt, 'start') +
+      T(140, 800, '中央 C（262 Hz）：', 28, F.trans.txt, 'start') +
       `<path d="M360,794 Q410,764 460,794 T560,794 T660,794 T760,794" fill="none" stroke="${F.trans.col}" stroke-width="4.5"/>` +
-      T(840, 800, 'λ₁', 26, F.trans.txt) +
-      T(140, 920, '高音 C（524 Hz）：', 22, F.long.txt, 'start') +
+      T(840, 800, 'λ₁', 33, F.trans.txt) +
+      T(140, 920, '高音 C（524 Hz）：', 28, F.long.txt, 'start') +
       `<path d="M360,914 Q385,884 410,914 T460,914 T510,914 T560,914 T610,914 T660,914 T710,914 T760,914" fill="none" stroke="${F.long.col}" stroke-width="4.5"/>` +
-      T(840, 920, 'λ₂', 26, F.long.txt) +
-      T(540, 994, '高音 C 頻率是 2 倍，所以波峰更密（波長較短）', 22, C.mute));
+      T(840, 920, 'λ₂', 33, F.long.txt) +
+      T(540, 994, '高音 C 頻率是 2 倍，所以波峰更密（波長較短）', 28, C.mute));
 
     s += fadeIn(lt, 2.6, card(100, 1044, 880, 186, F.medium.light, F.medium.col, 4, 24) +
-      T(540, 1110, 'v ＝ f × λ，同一介質波速相同 → f 與 λ 成反比', 25, C.ink) +
-      pill(540, 1174, 'λ₁ / λ₂ ＝ 524 / 262 ＝ 2', 'medium', 26));
+      T(540, 1110, 'v ＝ f × λ，同一介質波速相同 → f 與 λ 成反比', 32, C.ink) +
+      pill(540, 1174, 'λ₁ / λ₂ ＝ 524 / 262 ＝ 2', 'medium', 33));
 
     s += caption(lt, '會考題', F.medium.col, [
       { at: .6, segs: [['頻率變兩倍']] },
@@ -430,8 +430,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 720, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 21, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 27, C.ink, 'start'));
     });
     s += surfboard(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.15), 871, 722);
@@ -456,8 +456,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 134, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 46, hd, kind, 22) +
-        T(x + 20, y + 104, desc, 23, C.ink, 'start'));
+        pillL(x + 20, y + 46, hd, kind, 28) +
+        T(x + 20, y + 104, desc, 29, C.ink, 'start'));
     });
     s += caption(lt, '總整理', C.ok, [
       { at: .4, segs: [['收藏起來']] },

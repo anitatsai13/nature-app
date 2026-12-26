@@ -158,7 +158,7 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '看到蛇拔腿就跑', 76, C.ink);
     s += T(540, 725, `心跳${ts('為什麼變快', F.up.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.up.txt);
+    s += T(540, 815, FOOT, 36, F.up.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     // 青竹絲探頭 + 小胞往右跑 + 心跳波
     s += `<path d="M220 1160 Q280 1080 340 1120 Q370 1140 390 1105" fill="none" stroke="#4a9a5a" stroke-width="18" stroke-linecap="round"/>`;
@@ -177,18 +177,18 @@ const SCENES = [
   // P2 兩種腺體 (9s)
   { dur: 9, ch: '激素', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 170, '#fff', F.hor.col, 3.5, 20) +
-      T(320, 710, '蝌蚪 → 青蛙', 26, F.hor.txt) + T(760, 710, '毛毛蟲 → 蝴蝶', 26, F.hor.txt) +
-      T(540, 772, `變態過程都由${ts('內分泌腺分泌的物質', F.hor.txt)}控制！`, 22, C.ink));
+      T(320, 710, '蝌蚪 → 青蛙', 33, F.hor.txt) + T(760, 710, '毛毛蟲 → 蝴蝶', 33, F.hor.txt) +
+      T(540, 772, `變態過程都由${ts('內分泌腺分泌的物質', F.hor.txt)}控制！`, 28, C.ink));
     s += fadeIn(lt, 1.4, card(110, 832, 415, 398, F.hor.light, F.hor.col, 4, 22) +
-      pill(318, 876, '內分泌腺（無導管）', 'hor', 23) +
-      T(318, 960, '分泌物 ＝ 激素（荷爾蒙）', 22, F.hor.txt) +
-      T(318, 1020, '腺體 → 直接進入血管', 22, C.ink) +
-      T(318, 1080, `靠${ts('血液', F.hor.txt)}運送到全身`, 24, F.hor.txt));
+      pill(318, 876, '內分泌腺（無導管）', 'hor', 29) +
+      T(318, 960, '分泌物 ＝ 激素（荷爾蒙）', 28, F.hor.txt) +
+      T(318, 1020, '腺體 → 直接進入血管', 28, C.ink) +
+      T(318, 1080, `靠${ts('血液', F.hor.txt)}運送到全身`, 31, F.hor.txt));
     s += fadeIn(lt, 2.6, card(555, 832, 415, 398, '#fff', F.ner.col, 4, 22) +
-      pill(762, 876, '外分泌腺（有導管）', 'ner', 23) +
-      T(762, 960, '例：汗腺、消化腺（唾腺等）', 21, F.ner.txt) +
-      T(762, 1020, '腺體 → 經導管輸送', 22, C.ink) +
-      T(762, 1080, '送到體外或消化管', 22, C.ink));
+      pill(762, 876, '外分泌腺（有導管）', 'ner', 29) +
+      T(762, 960, '例：汗腺、消化腺（唾腺等）', 27, F.ner.txt) +
+      T(762, 1020, '腺體 → 經導管輸送', 28, C.ink) +
+      T(762, 1080, '送到體外或消化管', 28, C.ink));
     s += caption(lt, '兩種腺體', F.hor.col, [
       { at: 1.4, segs: [['內分泌腺']] },
       { at: 2.6, segs: [['靠'], seg('hor', '血液', 2.6), ['送']] },
@@ -200,9 +200,9 @@ const SCENES = [
   { dur: 10, ch: '激素', f(lt) {
     let s = glands(lt, { on: ['腦垂腺', '甲狀腺', '副甲狀腺', '腎上腺', '胰島', '卵巢', '睪丸'], back: true, sex: 'both', x: 540, y: 840, s: 1.1 });
     s += fadeIn(lt, 1.0, card(110, 1054, 860, 176, F.hor.light, F.hor.col, 4, 22) +
-      T(540, 1104, `內分泌腺分泌${ts('激素（荷爾蒙）', F.hor.txt)} → 隨血液送到作用部位`, 24, C.ink) +
-      T(540, 1152, `${ts('適量', F.hor.txt)}就有明顯效果`, 23, F.hor.txt) +
-      T(540, 1198, '過多、過少、過早、過晚都不好！', 22, C.exc));
+      T(540, 1104, `內分泌腺分泌${ts('激素（荷爾蒙）', F.hor.txt)} → 隨血液送到作用部位`, 31, C.ink) +
+      T(540, 1152, `${ts('適量', F.hor.txt)}就有明顯效果`, 29, F.hor.txt) +
+      T(540, 1198, '過多、過少、過早、過晚都不好！', 28, C.exc));
     s += caption(lt, '激素', F.hor.col, [
       { at: 1.0, segs: [['激素又叫']] },
       { at: 2.2, segs: [seg('hor', '荷爾蒙', 2.2)] },
@@ -214,19 +214,19 @@ const SCENES = [
   { dur: 10, ch: '腺體', f(lt) {
     let s = glands(lt, { on: ['腦垂腺'], x: 300, y: 800, s: .95 });
     s += fadeIn(lt, .6, card(500, 640, 470, 290, F.hor.light, F.hor.col, 4, 22) +
-      pillL(520, 680, '腦垂腺（內分泌總指揮）', 'hor', 22) +
-      T(735, 744, `分泌${ts('生長激素', F.hor.txt)}：控制生長發育`, 22, C.ink) +
-      T(735, 796, `分泌多種${ts('促進激素', F.hor.txt)}`, 22, F.hor.txt) +
-      T(735, 844, '影響甲狀腺、腎上腺、性腺等', 20, C.ink) +
-      T(735, 892, '（經循環系統送到各腺體）', 20, '#555'));
+      pillL(520, 680, '腦垂腺（內分泌總指揮）', 'hor', 28) +
+      T(735, 744, `分泌${ts('生長激素', F.hor.txt)}：控制生長發育`, 28, C.ink) +
+      T(735, 796, `分泌多種${ts('促進激素', F.hor.txt)}`, 28, F.hor.txt) +
+      T(735, 844, '影響甲狀腺、腎上腺、性腺等', 26, C.ink) +
+      T(735, 892, '（經循環系統送到各腺體）', 26, '#555'));
     s += fadeIn(lt, 2.4, card(110, 960, 415, 170, '#fff', F.down.col, 3.5, 20) +
       `<circle cx="200" cy="1052" r="16" fill="#d4c6b4"/><rect x="184" y="1072" width="32" height="40" rx="8" fill="#d4c6b4"/>` +
-      T(350, 1030, '生長激素過少', 22, F.down.txt) + T(350, 1080, '→ 侏儒症', 26, F.down.txt));
+      T(350, 1030, '生長激素過少', 28, F.down.txt) + T(350, 1080, '→ 侏儒症', 33, F.down.txt));
     s += fadeIn(lt, 3.4, card(555, 960, 415, 170, '#fff', F.up.col, 3.5, 20) +
       `<circle cx="645" cy="1008" r="18" fill="#d4c6b4"/><rect x="625" y="1030" width="40" height="84" rx="10" fill="#d4c6b4"/>` +
-      T(800, 1030, '生長激素過多', 22, F.up.txt) + T(800, 1080, '→ 巨人症', 26, F.up.txt));
+      T(800, 1030, '生長激素過多', 28, F.up.txt) + T(800, 1080, '→ 巨人症', 33, F.up.txt));
     s += fadeIn(lt, 4.4, card(110, 1148, 860, 82, '#fff', F.hor.col, 3.5, 16) +
-      T(540, 1198, `會考重點：腦垂腺的促進激素經${ts('循環系統', F.hor.txt)}送到甲狀腺`, 22, C.ink));
+      T(540, 1198, `會考重點：腦垂腺的促進激素經${ts('循環系統', F.hor.txt)}送到甲狀腺`, 28, C.ink));
     s += caption(lt, '腦垂腺', F.hor.col, [
       { at: .6, segs: [['腦垂腺是']] },
       { at: 1.8, segs: [seg('hor', '總指揮', 1.8)] },
@@ -239,17 +239,17 @@ const SCENES = [
     let s = glands(lt, { on: ['甲狀腺'], x: 318, y: 775, s: .72 });
     s += glands(lt, { on: ['副甲狀腺'], back: true, x: 762, y: 775, s: .72 });
     s += fadeIn(lt, .6, card(110, 916, 415, 214, F.hor.light, F.hor.col, 3.5, 20) +
-      pill(318, 952, '甲狀腺素（胺基酸＋碘）', 'hor', 20) +
-      T(318, 1002, '控制細胞代謝、調節生長', 20, F.hor.txt) +
-      T(318, 1038, '缺碘→腫大(大脖子)；過多→亢進', 20, C.exc) +
-      T(318, 1076, '幼年不足→生長遲緩、影響智力', 20, C.ink));
+      pill(318, 952, '甲狀腺素（胺基酸＋碘）', 'hor', 26) +
+      T(318, 1002, '控制細胞代謝、調節生長', 26, F.hor.txt) +
+      T(318, 1038, '缺碘→腫大(大脖子)；過多→亢進', 26, C.exc) +
+      T(318, 1076, '幼年不足→生長遲緩、影響智力', 26, C.ink));
     s += fadeIn(lt, 2.0, card(555, 916, 415, 214, '#fff', F.hor.col, 3.5, 20) +
-      pill(762, 952, '副甲狀腺素', 'hor', 20) +
-      T(762, 1008, `調節血液中的${ts('鈣', F.hor.txt)}濃度`, 21, F.hor.txt) +
-      T(762, 1048, '影響骨骼、肌肉收縮', 20, C.ink) +
-      T(762, 1086, '不足→肌肉痙攣', 20, C.exc));
+      pill(762, 952, '副甲狀腺素', 'hor', 26) +
+      T(762, 1008, `調節血液中的${ts('鈣', F.hor.txt)}濃度`, 27, F.hor.txt) +
+      T(762, 1048, '影響骨骼、肌肉收縮', 26, C.ink) +
+      T(762, 1086, '不足→肌肉痙攣', 26, C.exc));
     s += fadeIn(lt, 3.4, card(110, 1146, 860, 84, '#fff', C.exc, 3.5, 16) +
-      T(540, 1196, `副甲狀腺素經${ts('血液', F.hor.txt)}運送；過多 → 骨骼鈣流失（骨質疏鬆）`, 22, C.ink));
+      T(540, 1196, `副甲狀腺素經${ts('血液', F.hor.txt)}運送；過多 → 骨骼鈣流失（骨質疏鬆）`, 28, C.ink));
     s += caption(lt, '甲狀腺與副甲狀腺', F.hor.col, [
       { at: 2.0, segs: [['副甲狀腺']] },
       { at: 3.4, segs: [['管血液中的'], seg('hor', '鈣', 3.4)] },
@@ -261,15 +261,15 @@ const SCENES = [
   { dur: 10, ch: '腺體', f(lt) {
     let s = glands(lt, { on: ['腎上腺'], x: 540, y: 785, s: .95 });
     s += fadeIn(lt, .6, card(110, 962, 860, 74, '#fff', F.up.col, 3.5, 16) +
-      T(540, 1008, '觸發情境：跑步、考試壓力、看到蛇（緊張危險）', 23, C.ink));
+      T(540, 1008, '觸發情境：跑步、考試壓力、看到蛇（緊張危險）', 29, C.ink));
     const effs = ['心跳加速 ↑', '呼吸加快加深 ↑', '血壓上升 ↑', '血糖提高 ↑'];
     effs.forEach((ef, i) => {
       const x = 110 + i * 218;
       s += fadeIn(lt, 1.6 + i * .4, card(x, 1054, 206, 98, F.up.light, F.up.col, 3.5, 18) +
-        T(x + 103, 1112, ef, 21, F.up.txt));
+        T(x + 103, 1112, ef, 27, F.up.txt));
     });
     s += fadeIn(lt, 3.4, card(110, 1166, 860, 66, '#fff', F.up.col, 3, 16) +
-      T(540, 1208, '目的：給細胞更多氧氣、養分和能量來應變！', 22, F.up.txt));
+      T(540, 1208, '目的：給細胞更多氧氣、養分和能量來應變！', 28, F.up.txt));
     s += caption(lt, '腎上腺', F.up.col, [
       { at: 1.6, segs: [['腎上腺素讓']] },
       { at: 2.6, segs: [seg('up', '心跳加速', 2.6)] },
@@ -281,13 +281,13 @@ const SCENES = [
   { dur: 10, ch: '血糖', f(lt) {
     let s = glands(lt, { on: ['胰島'], x: 300, y: 745, s: .8 });
     s += fadeIn(lt, .6, card(490, 640, 480, 196, F.hor.light, F.hor.col, 3.5, 20) +
-      pillL(512, 680, '胰島', 'hor', 22) +
-      T(730, 742, '分泌胰液的細胞之間，一團團內分泌細胞', 20, C.ink) +
-      T(730, 790, '＝ 胰島（分泌胰島素、升糖素）', 21, F.hor.txt));
+      pillL(512, 680, '胰島', 'hor', 28) +
+      T(730, 742, '分泌胰液的細胞之間，一團團內分泌細胞', 23, C.ink) +
+      T(730, 790, '＝ 胰島（分泌胰島素、升糖素）', 27, F.hor.txt));
     const tilt = lt < 4.5 ? 'down' : 'up';
     s += seesaw(lt, { x: 540, y: 1020, s: 1.0, tilt });
     s += fadeIn(lt, 2.8, card(110, 1138, 860, 92, '#fff', F.down.col, 3.5, 18) +
-      T(540, 1192, `${ts('胰島素', F.down.txt)}（降低血糖） ＋ ${ts('升糖素', F.up.txt)}（提高血糖）→ 共同維持${ts('血糖穩定', C.ok)}`, 22, C.ink));
+      T(540, 1192, `${ts('胰島素', F.down.txt)}（降低血糖） ＋ ${ts('升糖素', F.up.txt)}（提高血糖）→ 共同維持${ts('血糖穩定', C.ok)}`, 28, C.ink));
     s += caption(lt, '胰島', F.down.col, [
       { at: 1.4, segs: [['胰島素']] },
       { at: 2.8, segs: [seg('down', '降低', 2.8), ['血糖']] },
@@ -298,18 +298,18 @@ const SCENES = [
   // P8 糖尿病與血糖曲線 (10s)
   { dur: 10, ch: '血糖', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 310, '#fff', F.down.col, 4, 22) +
-      pillL(136, 682, '糖尿病', 'down', 22) +
-      T(540, 744, `胰島素長期${ts('不足', F.down.txt)}或${ts('作用不佳', F.down.txt)} → 血糖太高 → 隨${ts('尿液', C.exc)}排出`, 22, C.ink) +
-      pill(220, 816, '吃多', 'exc', 22) + pill(430, 816, '喝多', 'exc', 22) + pill(640, 816, '尿多', 'exc', 22) + pill(850, 816, '體重減輕', 'down', 22) +
-      T(540, 898, '控制方法：飲食控制、規律運動、藥物、注射胰島素', 21, C.ok));
+      pillL(136, 682, '糖尿病', 'down', 28) +
+      T(540, 744, `胰島素長期${ts('不足', F.down.txt)}或${ts('作用不佳', F.down.txt)} → 血糖太高 → 隨${ts('尿液', C.exc)}排出`, 28, C.ink) +
+      pill(220, 816, '吃多', 'exc', 28) + pill(430, 816, '喝多', 'exc', 28) + pill(640, 816, '尿多', 'exc', 28) + pill(850, 816, '體重減輕', 'down', 28) +
+      T(540, 898, '控制方法：飲食控制、規律運動、藥物、注射胰島素', 27, C.ok));
     s += fadeIn(lt, 2.4, card(110, 974, 860, 256, F.up.light, F.up.col, 4, 22) +
-      pillL(136, 1016, '會考題：喝含糖飲料', 'up', 21) +
+      pillL(136, 1016, '會考題：喝含糖飲料', 'up', 27) +
       `<line x1="145" y1="1195" x2="365" y2="1195" stroke="${C.ink}" stroke-width="2.5"/><line x1="145" y1="1068" x2="145" y2="1195" stroke="${C.ink}" stroke-width="2.5"/>` +
       `<path d="M145 1152 Q200 1072 245 1138" fill="none" stroke="${F.up.col}" stroke-width="4.5"/>` +
       `<path d="M245 1138 Q295 1192 355 1165" fill="none" stroke="${F.down.col}" stroke-width="4.5"/>` +
-      T(390, 1082, `飲料糖分吸收太快 → 血糖急升（紅線）`, 22, F.up.txt, 'start') +
-      T(390, 1134, `→ 胰島分泌${ts('胰島素', F.down.txt)}增加 → 血糖快速下降（藍線）`, 21, F.down.txt, 'start') +
-      T(390, 1186, '甚至餐後血糖過低！', 21, C.exc, 'start'));
+      T(390, 1082, `飲料糖分吸收太快 → 血糖急升（紅線）`, 24, F.up.txt, 'start') +
+      T(390, 1134, `→ 胰島分泌${ts('胰島素', F.down.txt)}增加 → 血糖快速下降（藍線）`, 27, F.down.txt, 'start') +
+      T(390, 1186, '甚至餐後血糖過低！', 27, C.exc, 'start'));
     s += caption(lt, '糖尿病', F.down.col, [
       { at: .8, segs: [['糖尿病缺的是']] },
       { at: 2.0, segs: [seg('down', '胰島素', 2.0)] },
@@ -321,14 +321,14 @@ const SCENES = [
   { dur: 10, ch: '腺體', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 415, 224, '#fff', F.hor.col, 3.5, 20) +
       glands(lt, { on: ['睪丸'], sex: 'm', x: 195, y: 760, s: .55, mini: true }) +
-      pill(380, 682, '睪丸（男）', 'hor', 20) +
-      T(380, 742, '精子＋雄性激素', 20, F.hor.txt) +
-      T(380, 796, '鬍鬚、喉結、聲音低沉', 20, C.ink));
+      pill(380, 682, '睪丸（男）', 'hor', 26) +
+      T(380, 742, '精子＋雄性激素', 26, F.hor.txt) +
+      T(380, 796, '鬍鬚、喉結、聲音低沉', 26, C.ink));
     s += fadeIn(lt, 1.4, card(555, 640, 415, 224, '#fff', F.hor.col, 3.5, 20) +
       glands(lt, { on: ['卵巢'], sex: 'f', x: 640, y: 760, s: .55, mini: true }) +
-      pill(825, 682, '卵巢（女）', 'hor', 20) +
-      T(825, 742, '卵＋雌性激素', 20, F.hor.txt) +
-      T(825, 796, '乳房發育、皮下脂肪增', 20, C.ink));
+      pill(825, 682, '卵巢（女）', 'hor', 26) +
+      T(825, 742, '卵＋雌性激素', 26, F.hor.txt) +
+      T(825, 796, '乳房發育、皮下脂肪增', 26, C.ink));
     const tbl = [
       ['腦垂腺', '生長/促進激素', '生長、影響其他腺體'],
       ['甲狀腺', '甲狀腺素', '控制細胞代謝'],
@@ -340,7 +340,7 @@ const SCENES = [
     s += fadeIn(lt, 2.4, card(110, 882, 860, 348, '#fff', C.ink, 4, 20));
     tbl.forEach(([g, h, fn], i) => {
       const y = 934 + i * 52;
-      s += T(215, y, g, 20, F.hor.txt) + T(490, y, h, 20, C.ink) + T(785, y, fn, 20, '#555');
+      s += T(215, y, g, 26, F.hor.txt) + T(490, y, h, 26, C.ink) + T(785, y, fn, 26, '#555');
     });
     s += caption(lt, '性腺與總表', F.hor.col, [
       { at: 1.4, segs: [['第二性徵']] },
@@ -359,16 +359,16 @@ const SCENES = [
       ['效果維持', '短暫', '持久'],
     ];
     let s = card(110, 640, 860, 340, '#fff', C.ink, 4, 22);
-    s += T(220, 692, '項目', 23, C.ink) + T(500, 692, '神經系統', 24, F.ner.txt) + T(800, 692, '內分泌系統', 24, F.hor.txt);
+    s += T(220, 692, '項目', 29, C.ink) + T(500, 692, '神經系統', 31, F.ner.txt) + T(800, 692, '內分泌系統', 31, F.hor.txt);
     rows.forEach(([nm, a, b], i) => {
       const y = 748 + i * 50;
       s += `<line x1="110" y1="${y - 32}" x2="970" y2="${y - 32}" stroke="#eee" stroke-width="2"/>`;
-      s += T(220, y, nm, 21, C.ink) + T(500, y, a, 21, F.ner.txt) + T(800, y, b, 21, F.hor.txt);
+      s += T(220, y, nm, 27, C.ink) + T(500, y, a, 27, F.ner.txt) + T(800, y, b, 27, F.hor.txt);
     });
     s += fadeIn(lt, 2.4, card(110, 1002, 860, 228, F.hor.light, F.hor.col, 4, 22) +
-      pillL(136, 1044, '協調例子：灰頸冠鶴求偶', 'hor', 21) +
-      T(540, 1114, `雄性激素升高（${ts('內分泌', F.hor.txt)}）＋ 肌肉鳴叫跳舞（${ts('神經', F.ner.txt)}）`, 23, C.ink) +
-      T(540, 1172, '兩大系統協調合作，維持生命正常運作！', 22, C.ink));
+      pillL(136, 1044, '協調例子：灰頸冠鶴求偶', 'hor', 27) +
+      T(540, 1114, `雄性激素升高（${ts('內分泌', F.hor.txt)}）＋ 肌肉鳴叫跳舞（${ts('神經', F.ner.txt)}）`, 29, C.ink) +
+      T(540, 1172, '兩大系統協調合作，維持生命正常運作！', 28, C.ink));
     s += caption(lt, '比較', F.hor.col, [
       { at: 1.2, segs: [['內分泌較慢']] },
       { at: 2.4, segs: [['但'], seg('hor', '持久', 2.4)] },
@@ -388,8 +388,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 20, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 26, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += lolly(934, 706, .35);
@@ -413,7 +413,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 45, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 45, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + lolly(42, 8 - hop, .55), 540, 1225);

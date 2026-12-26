@@ -178,56 +178,56 @@ const SCENES = [
     let s = strata(lt, { hi: show ? 4 : null, items: [null, null, null, null, cy => show ? popIn(lt, .6, dinoSkel, 580, cy) : ''] });
     s += fadeIn(lt, 2.0, card(110, 1030, 860, 200, '#fff', C.ink, 4) +
       T(540, 1094, `化石＝生物的${ts('遺體', F.an.txt)}或${ts('活動痕跡', F.an.txt)}`, 34) +
-      T(540, 1152, '經過漫長時間的地質作用，保存在沉積物或岩層中', 28, C.ink, 'middle', 800) +
-      T(540, 1202, '化石大多保存在沉積岩裡', 24, C.mute, 'middle', 700));
+      T(540, 1152, '經過漫長時間的地質作用，保存在沉積物或岩層中', 36, C.ink, 'middle', 800) +
+      T(540, 1202, '化石大多保存在沉積岩裡', 31, C.mute, 'middle', 700));
     s += caption(lt, '什麼是化石', '#9c7048', [{ at: 2.0, segs: [['遺體或'], seg('an', '活動痕跡')] }, { at: 3.4, segs: [['保存在岩層裡']] }]);
     return s;
   } },
   { dur: 9, ch: '化石', f: lt => {   // 3 堅硬部位
-    let s = fadeIn(lt, .2, card(110, 610, 860, 68, C.excL, C.exc, 3, 18) + T(510, 654, '柔軟的肌肉、表皮容易被分解', 28, C.exc) + cross(780, 644, .75));
-    s += fadeIn(lt, 1.0, card(110, 700, 410, 450, F.an.light, AN, 4) + pill(315, 750, '動物', 'an', 30) +
-      T(315, 816, '留下骨骼、牙齒', 30, F.an.txt) +
-      G(215, 950, 1.25, trilobite) + T(215, 1020, '三葉蟲', 26, C.ink, 'middle', 800) +
-      G(405, 950, 1.15, fishTetrapod) + T(405, 1020, '魚石螈', 26, C.ink, 'middle', 800) +
-      T(315, 1106, '堅硬部位較不易腐爛', 24, C.mute, 'middle', 800));
-    s += fadeIn(lt, 2.8, card(560, 700, 410, 450, F.pl.light, PL, 4) + pill(765, 750, '植物', 'pl', 30) +
-      T(765, 816, '留下細胞壁', 30, F.pl.txt) +
-      G(665, 950, 1.25, treeFern) + T(665, 1020, '樹蕨', 26, C.ink, 'middle', 800) +
-      G(855, 950, 1.25, conifer) + T(855, 1020, '長葉杉', 26, C.ink, 'middle', 800) +
-      T(765, 1106, '纖維素構造較耐分解', 24, C.mute, 'middle', 800));
-    s += fadeIn(lt, 4.8, T(540, 1200, '補充：現在的煤炭很多是樹蕨深埋地底形成的', 26, C.mute, 'middle', 700));
+    let s = fadeIn(lt, .2, card(110, 610, 860, 68, C.excL, C.exc, 3, 18) + T(510, 654, '柔軟的肌肉、表皮容易被分解', 36, C.exc) + cross(780, 644, .75));
+    s += fadeIn(lt, 1.0, card(110, 700, 410, 450, F.an.light, AN, 4) + pill(315, 750, '動物', 'an', 36) +
+      T(315, 816, '留下骨骼、牙齒', 36, F.an.txt) +
+      G(215, 950, 1.25, trilobite) + T(215, 1020, '三葉蟲', 33, C.ink, 'middle', 800) +
+      G(405, 950, 1.15, fishTetrapod) + T(405, 1020, '魚石螈', 33, C.ink, 'middle', 800) +
+      T(315, 1106, '堅硬部位較不易腐爛', 31, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.8, card(560, 700, 410, 450, F.pl.light, PL, 4) + pill(765, 750, '植物', 'pl', 36) +
+      T(765, 816, '留下細胞壁', 36, F.pl.txt) +
+      G(665, 950, 1.25, treeFern) + T(665, 1020, '樹蕨', 33, C.ink, 'middle', 800) +
+      G(855, 950, 1.25, conifer) + T(855, 1020, '長葉杉', 33, C.ink, 'middle', 800) +
+      T(765, 1106, '纖維素構造較耐分解', 31, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.8, T(540, 1200, '補充：現在的煤炭很多是樹蕨深埋地底形成的', 33, C.mute, 'middle', 700));
     s += caption(lt, '堅硬部位', '#9c7048', [{ at: 1.0, segs: [['動物留'], seg('an', '骨骼、牙齒')] }, { at: 2.8, segs: [['植物留'], seg('pl', '細胞壁')] }]);
     return s;
   } },
   { dur: 9, ch: '化石', f: lt => {   // 4 還有哪些化石？
     const snow = `<g transform="translate(175,745)">${[0,60,120].map(a => `<line x1="0" y1="-16" x2="0" y2="16" stroke="#3a8fb7" stroke-width="3.5" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
-    let s = fadeIn(lt, .4, card(110, 640, 410, 560, '#f4f9fc', ENV, 4) + pill(315, 692, '保有柔軟組織', 'env', 28) + snow +
-      G(315, 825, 1.15, mammoth) + T(315, 905, '猛獁象（西伯利亞永凍層）', 24) + T(315, 942, '還有肌肉和表皮', 24, F.env.txt, 'middle', 800) +
+    let s = fadeIn(lt, .4, card(110, 640, 410, 560, '#f4f9fc', ENV, 4) + pill(315, 692, '保有柔軟組織', 'env', 36) + snow +
+      G(315, 825, 1.15, mammoth) + T(315, 905, '猛獁象（西伯利亞永凍層）', 31) + T(315, 942, '還有肌肉和表皮', 31, F.env.txt, 'middle', 800) +
       `<path d="M140 976 H490" stroke="#d6ecf6" stroke-width="3"/>` +
-      G(215, 1086, 1.15, amber) + T(360, 1076, '琥珀裡的幼蛇', 26) + T(360, 1116, '樹脂包覆隔絕空氣', 22, C.mute, 'middle', 800));
-    s += fadeIn(lt, 2.0, card(560, 640, 410, 560, F.an.light, AN, 4) + pill(765, 692, '活動痕跡', 'an', 28));
+      G(215, 1086, 1.15, amber) + T(360, 1076, '琥珀裡的幼蛇', 33) + T(360, 1116, '樹脂包覆隔絕空氣', 28, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.0, card(560, 640, 410, 560, F.an.light, AN, 4) + pill(765, 692, '活動痕跡', 'an', 36));
     [[coprolite, '糞便化石', 800, 2.8], [crawlTrack, '三葉蟲爬痕', 950, 3.6], [footprint, '恐龍腳印', 1100, 4.4]].forEach(([ic, nm, yy, at]) => {
-      s += popIn(lt, at, G(0, 0, 1.1, ic), 675, yy) + fadeIn(lt, at + .2, T(760, yy + 10, nm, 28, C.ink, 'start'));
+      s += popIn(lt, at, G(0, 0, 1.1, ic), 675, yy) + fadeIn(lt, at + .2, T(760, yy + 10, nm, 36, C.ink, 'start'));
     });
     s += caption(lt, '還有哪些化石？', '#9c7048', [{ at: 1.0, segs: [['寒冷地區留下'], ['柔軟組織', F.env.txt, F.env.light]] }, { at: 4.4, segs: [seg('an', '腳印'), ['也是化石']] }]);
     return s;
   } },
   { dur: 9, ch: '推測', f: lt => {   // 5 化石告訴我們
-    let s = fadeIn(lt, .3, card(110, 640, 860, 180) + pill(180, 692, '①', 'env', 28) + T(240, 702, '恐龍真的存在過嗎？', 32, C.ink, 'start') +
+    let s = fadeIn(lt, .3, card(110, 640, 860, 180) + pill(180, 692, '①', 'env', 36) + T(240, 702, '恐龍真的存在過嗎？', 32, C.ink, 'start') +
       G(210, 772, .8, dinoSkel) + arrowR(310, 772, 60) + T(400, 782, '化石可以證明', 32, C.ok, 'start') + check(660, 772, .9));
-    s += fadeIn(lt, 2.0, card(110, 840, 860, 180) + pill(180, 892, '②', 'an', 28) + T(240, 902, '古生物長什麼樣子？', 32, C.ink, 'start') +
-      G(220, 970, .8, dinoSkel) + arrowR(320, 970, 60) + `<ellipse cx="450" cy="968" rx="44" ry="22" fill="${F.an.light}" stroke="${AN}" stroke-width="3" stroke-dasharray="6 4"/>` + T(520, 980, '由化石推測外貌特徵', 30, F.an.txt, 'start'));
-    s += fadeIn(lt, 3.8, card(110, 1040, 860, 180, F.env.light, ENV, 4) + pill(180, 1092, '③', 'env', 28) + T(240, 1102, '當時環境和現在不同？', 32, C.ink, 'start') +
+    s += fadeIn(lt, 2.0, card(110, 840, 860, 180) + pill(180, 892, '②', 'an', 36) + T(240, 902, '古生物長什麼樣子？', 32, C.ink, 'start') +
+      G(220, 970, .8, dinoSkel) + arrowR(320, 970, 60) + `<ellipse cx="450" cy="968" rx="44" ry="22" fill="${F.an.light}" stroke="${AN}" stroke-width="3" stroke-dasharray="6 4"/>` + T(520, 980, '由化石推測外貌特徵', 36, F.an.txt, 'start'));
+    s += fadeIn(lt, 3.8, card(110, 1040, 860, 180, F.env.light, ENV, 4) + pill(180, 1092, '③', 'env', 36) + T(240, 1102, '當時環境和現在不同？', 32, C.ink, 'start') +
       G(200, 1170, .65, dinoSkel) + G(310, 1170, .8, treeFern) + arrowR(380, 1170, 50) + T(460, 1180, `以前可能是${ts('森林', F.env.txt)}`, 32, C.ink, 'start'));
     s += caption(lt, '化石告訴我們', ENV, [{ at: 2.0, segs: [['古生物的'], seg('an', '模樣')] }, { at: 3.8, segs: [['和當時的'], seg('env', '環境')] }]);
     return s;
   } },
   { dur: 9, ch: '演化', f: lt => {   // 6 演化（始祖鳥與鳥類）
-    let s = fadeIn(lt, .4, card(110, 640, 410, 360) + T(315, 690, '始祖鳥化石', 32) + T(315, 730, '約 1 億 5 千萬年前', 22, C.mute, 'middle', 800) + G(315, 865, 1.9, archSkel));
-    s += fadeIn(lt, 1.4, card(560, 640, 410, 360) + T(765, 690, '鳥類化石', 32) + T(765, 730, '約 50 多萬年前', 22, C.mute, 'middle', 800) + G(765, 865, 1.9, birdSkel));
+    let s = fadeIn(lt, .4, card(110, 640, 410, 360) + T(315, 690, '始祖鳥化石', 32) + T(315, 730, '約 1 億 5 千萬年前', 28, C.mute, 'middle', 800) + G(315, 865, 1.9, archSkel));
+    s += fadeIn(lt, 1.4, card(560, 640, 410, 360) + T(765, 690, '鳥類化石', 32) + T(765, 730, '約 50 多萬年前', 28, C.mute, 'middle', 800) + G(765, 865, 1.9, birdSkel));
     s += fadeIn(lt, 2.8, `<ellipse cx="325" cy="942" rx="44" ry="26" fill="none" stroke="${PUR}" stroke-width="5" stroke-dasharray="8 6"/>
       <ellipse cx="775" cy="942" rx="44" ry="26" fill="none" stroke="${PUR}" stroke-width="5" stroke-dasharray="8 6"/>
-      <path d="M369 942 H731" stroke="${PUR}" stroke-width="4" stroke-dasharray="8 6"/>` + pill(540, 942, '腳部構造相似', 'evo', 24));
+      <path d="M369 942 H731" stroke="${PUR}" stroke-width="4" stroke-dasharray="8 6"/>` + pill(540, 942, '腳部構造相似', 'evo', 31));
     s += fadeIn(lt, 4.0, card(110, 1040, 860, 190, F.evo.light, PUR, 4) +
       T(540, 1108, `生物的形態和構造持續改變＝${ts('演化', F.evo.txt)}`, 34) +
       T(540, 1174, `化石是研究演化${ts('最直接的證據', F.evo.txt)}`, 32));
@@ -239,61 +239,61 @@ const SCENES = [
     const SCALES = [1.0, .82, .64, .45], ATS = [4.4, 3.2, 2.0, .8];
     const ITEMS = [0, 1, 2, 3].map(idx => cy => {
       const col = lerpC('#a8876d', '#b57c4c', (3 - idx) / 3);
-      return fadeIn(lt, ATS[idx], T(250, cy + 10, TIMES[idx], 26, idx === 0 ? F.evo.txt : C.ink, 'start') + G(580, cy - 6, SCALES[idx], horse(col)));
+      return fadeIn(lt, ATS[idx], T(250, cy + 10, TIMES[idx], 33, idx === 0 ? F.evo.txt : C.ink, 'start') + G(580, cy - 6, SCALES[idx], horse(col)));
     });
     let s = strata(lt, { y0: 620, h: 155, layers: 4, scale: false, items: ITEMS });
     s += fadeIn(lt, 5.0, `<path d="M800 1160 V700" stroke="${PUR}" stroke-width="7" stroke-linecap="round"/><path d="M784 720 l16 -20 l16 20" fill="none" stroke="${PUR}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
-      T(875, 890, '體型', 30, F.evo.txt) + T(875, 934, '由小', 30, F.evo.txt) + T(875, 978, '變大', 30, F.evo.txt));
+      T(875, 890, '體型', 36, F.evo.txt) + T(875, 934, '由小', 36, F.evo.txt) + T(875, 978, '變大', 36, F.evo.txt));
     s += caption(lt, '馬的演化', PUR, [{ at: 1.6, segs: [['越新的岩層']] }, { at: 4.4, segs: [['馬的'], seg('evo', '體型越大')] }]);
     return s;
   } },
   { dur: 10, ch: '演化', f: lt => {   // 8 腳和牙齒
     let s = fadeIn(lt, .4, card(110, 640, 410, 420) + T(315, 692, '前肢', 34, F.evo.txt) +
       G(220, 845, 1.4, forelimb(4)) + arrowR(285, 840, 50) + G(405, 845, 1.4, forelimb(1)) +
-      T(220, 960, '四趾', 28) + T(405, 960, '單趾', 28, F.evo.txt) + pill(315, 1020, '趾數變少・跑得快', 'evo', 24));
+      T(220, 960, '四趾', 36) + T(405, 960, '單趾', 36, F.evo.txt) + pill(315, 1020, '趾數變少・跑得快', 'evo', 31));
     s += fadeIn(lt, 2.4, card(560, 640, 410, 420) + T(765, 692, '牙齒', 34, F.evo.txt) +
       G(670, 845, 1.4, tooth(false)) + arrowR(735, 840, 50) + G(855, 845, 1.4, tooth(true)) +
-      T(670, 960, '咀嚼面小', 26) + T(855, 960, '咀嚼面大', 26, F.evo.txt) + pill(765, 1020, '磨碎堅硬草類', 'evo', 24));
+      T(670, 960, '咀嚼面小', 33) + T(855, 960, '咀嚼面大', 33, F.evo.txt) + pill(765, 1020, '磨碎堅硬草類', 'evo', 31));
     s += fadeIn(lt, 4.6, T(540, 1126, `越來越適應${ts('草原', F.evo.txt)}生活`, 40));
-    s += fadeIn(lt, 5.4, T(540, 1200, '補充：鯨的前肢變成槳狀、後肢退化', 24, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.4, T(540, 1200, '補充：鯨的前肢變成槳狀、後肢退化', 31, C.mute, 'middle', 700));
     s += caption(lt, '腳和牙齒', PUR, [{ at: 1.6, segs: [['趾數變少、牙齒變大']] }, { at: 4.6, segs: [['適應'], seg('evo', '草原'), ['生活']] }]);
     return s;
   } },
   { dur: 9, ch: '環境', f: lt => {   // 9 珊瑚化石
-    let s = fadeIn(lt, .4, card(110, 640, 410, 460, F.env.light, ENV, 4) + T(315, 694, '現生珊瑚的環境', 30, F.env.txt) +
+    let s = fadeIn(lt, .4, card(110, 640, 410, 460, F.env.light, ENV, 4) + T(315, 694, '現生珊瑚的環境', 36, F.env.txt) +
       `<path d="M135 800 Q225 786 315 800 T495 800 V970 H135Z" fill="#9fd8ff" opacity=".45"/>` +
       G(315, 885, 1.7, coral(false)) +
-      pill(200, 1030, '清澈', 'neutral', 26) + pill(315, 1030, '溫暖', 'neutral', 26) + pill(430, 1030, '淺海', 'env', 26));
-    s += fadeIn(lt, 2.2, card(560, 640, 410, 460) + T(765, 694, '陸地岩層挖出珊瑚化石', 28) +
+      pill(200, 1030, '清澈', 'neutral', 33) + pill(315, 1030, '溫暖', 'neutral', 33) + pill(430, 1030, '淺海', 'env', 33));
+    s += fadeIn(lt, 2.2, card(560, 640, 410, 460) + T(765, 694, '陸地岩層挖出珊瑚化石', 36) +
       strata(lt, { x0: 610, w: 310, y0: 740, h: 66, layers: 3, scale: false, hi: 1, items: [null, cy => G(765, cy, 1.1, coral(true))] }) +
-      arrowD(765, 956, 36, ENV) + pill(765, 1036, '以前可能是淺海！', 'env', 28));
-    s += fadeIn(lt, 4.4, T(540, 1170, '用已知生物的生活環境，推測過去的地理環境', 28, C.ink, 'middle', 800));
+      arrowD(765, 956, 36, ENV) + pill(765, 1036, '以前可能是淺海！', 'env', 36));
+    s += fadeIn(lt, 4.4, T(540, 1170, '用已知生物的生活環境，推測過去的地理環境', 36, C.ink, 'middle', 800));
     s += caption(lt, '珊瑚化石', ENV, [{ at: 2.2, segs: [['陸地上有珊瑚化石']] }, { at: 3.4, segs: [['以前可能是'], seg('env', '淺海')] }]);
     return s;
   } },
   { dur: 9, ch: '環境', f: lt => {   // 10 活化石
     const rows = [[horseshoeCrab('#c4b8a6'), horseshoeCrab('#8c6d53'), '鱟', 770, .4], [ginkgo('#c4b8a6'), ginkgo('#7cb855'), '銀杏', 970, 2.0]];
-    let s = fadeIn(lt, .2, T(280, 660, '古代化石', 28, C.mute) + T(760, 660, '現在的樣子', 28, F.env.txt));
+    let s = fadeIn(lt, .2, T(280, 660, '古代化石', 36, C.mute) + T(760, 660, '現在的樣子', 36, F.env.txt));
     rows.forEach(([ic1, ic2, nm, yy, at]) => {
-      s += fadeIn(lt, at, card(110, yy - 80, 860, 160) + G(280, yy, 1.45, ic1) + T(520, yy + 14, '≈', 54, PUR) + G(760, yy, 1.45, ic2) + pill(520, yy - 46, nm, 'evo', 26));
+      s += fadeIn(lt, at, card(110, yy - 80, 860, 160) + G(280, yy, 1.45, ic1) + T(520, yy + 14, '≈', 54, PUR) + G(760, yy, 1.45, ic2) + pill(520, yy - 46, nm, 'evo', 33));
     });
     s += fadeIn(lt, 3.8, T(540, 1136, `生活環境從古到今${ts('變化不大', F.env.txt)}`, 34));
-    s += fadeIn(lt, 4.6, T(540, 1196, '補充：腔棘魚也是活化石', 26, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.6, T(540, 1196, '補充：腔棘魚也是活化石', 33, C.mute, 'middle', 700));
     s += caption(lt, '活化石', ENV, [{ at: 3.8, segs: [['環境變化不大']] }, { at: 4.4, segs: [['保留'], seg('evo', '原始形態')] }]);
     return s;
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     const Y = [630, 835, 1040];
-    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 24))).join('');
+    let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 2.2, card(110, y, 860, 190, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三'][idx], 'exc', 31))).join('');
     // 陷阱一
-    s += fadeIn(lt, .5, G(220, Y[0] + 120, 1.2, footprint) + T(340, Y[0] + 74, '恐龍腳印不是化石？', 30, C.ink, 'start') + cross(720, Y[0] + 64, .75) +
-      T(340, Y[0] + 136, `活動痕跡${ts('也是', C.exc)}化石！`, 30, C.ink, 'start') + check(660, Y[0] + 126, .75));
+    s += fadeIn(lt, .5, G(220, Y[0] + 120, 1.2, footprint) + T(340, Y[0] + 74, '恐龍腳印不是化石？', 36, C.ink, 'start') + cross(720, Y[0] + 64, .75) +
+      T(340, Y[0] + 136, `活動痕跡${ts('也是', C.exc)}化石！`, 36, C.ink, 'start') + check(660, Y[0] + 126, .75));
     // 陷阱二
-    s += fadeIn(lt, 2.7, G(220, Y[1] + 120, 1.15, coral(true)) + T(340, Y[1] + 74, '陸地上的珊瑚化石 → 以前是深海？', 28, C.ink, 'start') + cross(850, Y[1] + 64, .75) +
-      T(340, Y[1] + 136, `珊瑚需要陽光，是${ts('淺海', C.exc)}！`, 30, C.ink, 'start') + check(740, Y[1] + 126, .75));
+    s += fadeIn(lt, 2.7, G(220, Y[1] + 120, 1.15, coral(true)) + T(340, Y[1] + 74, '陸地上的珊瑚化石 → 以前是深海？', 36, C.ink, 'start') + cross(850, Y[1] + 64, .75) +
+      T(340, Y[1] + 136, `珊瑚需要陽光，是${ts('淺海', C.exc)}！`, 36, C.ink, 'start') + check(740, Y[1] + 126, .75));
     // 陷阱三
-    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, .95, forelimb(1)) + T(340, Y[2] + 74, '馬的趾數越來越多、往森林演化？', 28, C.ink, 'start') + cross(850, Y[2] + 64, .75) +
-      T(340, Y[2] + 136, `趾數${ts('變少', C.exc)}（4→1）、往${ts('草原', C.exc)}演化！`, 30, C.ink, 'start') + check(800, Y[2] + 126, .75));
+    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, .95, forelimb(1)) + T(340, Y[2] + 74, '馬的趾數越來越多、往森林演化？', 36, C.ink, 'start') + cross(850, Y[2] + 64, .75) +
+      T(340, Y[2] + 136, `趾數${ts('變少', C.exc)}（4→1）、往${ts('草原', C.exc)}演化！`, 36, C.ink, 'start') + check(800, Y[2] + 126, .75));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.2, segs: [['腳印'], ['也是', C.exc, C.excL], ['化石']] }, { at: 3.4, segs: [['珊瑚是'], ['淺海', C.exc, C.excL], ['不是深海']] }]);
@@ -303,8 +303,8 @@ const SCENES = [
     const REP = [footprint, amber, trilobite, dinoSkel, treeFern];
     const ITEMS = REP.map((ic, idx) => cy => fadeIn(lt, .2 + idx * .15, G(540 + (idx % 2 ? 120 : -80), cy, .78, ic)));
     let s = strata(lt, { y0: 620, h: 56, layers: 5, scale: true, items: ITEMS });
-    s += fadeIn(lt, 1.0, card(110, 930, 415, 190, F.evo.light, PUR, 4) + pill(317, 976, '馬的演化', 'evo', 28) + T(317, 1038, '體型：小 → 大', 28) + T(317, 1084, '四趾 → 單趾、適應草原', 26, F.evo.txt, 'middle', 800));
-    s += fadeIn(lt, 1.4, card(555, 930, 415, 190, F.env.light, ENV, 4) + pill(762, 976, '環境與活化石', 'env', 28) + T(762, 1038, '珊瑚化石＝以前是淺海', 28) + T(762, 1084, '活化石＝鱟、銀杏', 26, F.env.txt, 'middle', 800));
+    s += fadeIn(lt, 1.0, card(110, 930, 415, 190, F.evo.light, PUR, 4) + pill(317, 976, '馬的演化', 'evo', 36) + T(317, 1038, '體型：小 → 大', 36) + T(317, 1084, '四趾 → 單趾、適應草原', 33, F.evo.txt, 'middle', 800));
+    s += fadeIn(lt, 1.4, card(555, 930, 415, 190, F.env.light, ENV, 4) + pill(762, 976, '環境與活化石', 'env', 36) + T(762, 1038, '珊瑚化石＝以前是淺海', 36) + T(762, 1084, '活化石＝鱟、銀杏', 33, F.env.txt, 'middle', 800));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

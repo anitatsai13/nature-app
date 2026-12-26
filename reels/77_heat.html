@@ -176,7 +176,7 @@ const SCENES = [
       const p = k(lt, at, .6), yy = 700 + p * (by - 712);
       s += `<rect x="${bx + dx - 22}" y="${yy.toFixed(1)}" width="44" height="44" rx="8" fill="#d0d4dc" stroke="${F.lo.col}" stroke-width="4" opacity="${lt < at ? 0 : 1}"/>`;
     });
-    s += fadeIn(lt, .5, T(bx + 200, by + 20, '不鏽鋼冰塊', 26, F.lo.txt));
+    s += fadeIn(lt, .5, T(bx + 200, by + 20, '不鏽鋼冰塊', 33, F.lo.txt));
     // 頭上問號
     s += popIn(lt, 1.6, T(0, 0, '？', 64, F.flow.txt, 'middle', 900), cx, cy - 250);
     s += caption(lt, '封面', F.flow.col, [
@@ -197,11 +197,11 @@ const SCENES = [
     rows.forEach(([hd, desc, kind, at], i) => {
       const y = 546 + i * 184;
       s += fadeIn(lt, at, card(100, y, 880, 162, '#fff', F[kind].col, 4, 22) +
-        pillL(126, y + 48, hd, kind, 22) +
-        T(126, y + 114, desc, 24, C.ink, 'start'));
+        pillL(126, y + 48, hd, kind, 28) +
+        T(126, y + 114, desc, 31, C.ink, 'start'));
     });
     s += fadeIn(lt, 3.0, card(100, 1106, 880, 124, F.flow.light, F.flow.col, 4, 22) +
-      T(540, 1178, '答案都和「熱量」的進出有關（②③ 還會用到比熱）！', 25, F.flow.txt));
+      T(540, 1178, '答案都和「熱量」的進出有關（②③ 還會用到比熱）！', 32, F.flow.txt));
     s += caption(lt, '謎題', F.flow.col, [
       { at: .6, segs: [['冷熱的祕密']] },
       { at: 2.0, segs: [['是'], seg('flow', '熱量', 2.0)] }
@@ -215,17 +215,17 @@ const SCENES = [
     s += bowl(lt, { y: 710, t: 0 });
 
     s += fadeIn(lt, 1.4, card(100, 852, 426, 220, F.hi.light, F.hi.col, 4, 22) +
-      pill(313, 904, '熱能', 'hi', 24) +
-      T(313, 976, '儲存在物體「內部」的能量', 22, C.ink) +
-      T(313, 1026, '（靜止的存款）', 20, F.hi.txt) +
+      pill(313, 904, '熱能', 'hi', 31) +
+      T(313, 976, '儲存在物體「內部」的能量', 28, C.ink) +
+      T(313, 1026, '（靜止的存款）', 26, F.hi.txt) +
       card(554, 852, 426, 220, F.flow.light, F.flow.col, 4, 22) +
-      pill(767, 904, '熱量', 'flow', 24) +
-      T(767, 976, '因「溫度不同」而轉移的能量', 22, C.ink) +
-      T(767, 1026, '（轉移中的金錢）', 20, F.flow.txt));
+      pill(767, 904, '熱量', 'flow', 31) +
+      T(767, 976, '因「溫度不同」而轉移的能量', 28, C.ink) +
+      T(767, 1026, '（轉移中的金錢）', 26, F.flow.txt));
 
     s += fadeIn(lt, 2.8, card(100, 1094, 880, 136, '#fff', F.eq.col, 4, 22) +
-      T(540, 1152, '口訣：水往低處流，熱往低溫送；溫度一樣就收工！', 25, F.eq.txt) +
-      T(540, 1198, '熱量一定從「高溫物體」流向「低溫物體」', 22, C.ink));
+      T(540, 1152, '口訣：水往低處流，熱往低溫送；溫度一樣就收工！', 32, F.eq.txt) +
+      T(540, 1198, '熱量一定從「高溫物體」流向「低溫物體」', 28, C.ink));
 
     s += caption(lt, '熱量', F.flow.col, [
       { at: .6, segs: [['熱從'], seg('hi', '高溫', 1.0)] },
@@ -243,8 +243,8 @@ const SCENES = [
       tcurve(lt, { y: 954, labels: true }));
 
     s += fadeIn(lt, 2.6, card(100, 1096, 880, 134, F.eq.light, F.eq.col, 4, 22) +
-      T(540, 1150, '最終溫度相同且不再改變 ＝「熱平衡」', 25, F.eq.txt) +
-      T(540, 1198, '解謎：熱轉移到冰塊，湯變涼；冰塊不會融化所以不會變淡！', 22, C.ink));
+      T(540, 1150, '最終溫度相同且不再改變 ＝「熱平衡」', 32, F.eq.txt) +
+      T(540, 1198, '解謎：熱轉移到冰塊，湯變涼；冰塊不會融化所以不會變淡！', 28, C.ink));
 
     s += caption(lt, '熱平衡', F.eq.col, [
       { at: .6, segs: [['溫度相同']] },
@@ -256,19 +256,19 @@ const SCENES = [
   // P5 溫度計讀的是熱平衡溫度 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 180, F.eq.light, F.eq.col, 4, 24);
-    s += T(540, 610, '暖包插溫度計：19℃ → 停在 60℃（達到熱平衡！）', 26, F.eq.txt);
-    s += T(540, 668, '溫度計讀到的，永遠是它跟物體達成「熱平衡後」的溫度！', 24, C.ink);
+    s += T(540, 610, '暖包插溫度計：19℃ → 停在 60℃（達到熱平衡！）', 33, F.eq.txt);
+    s += T(540, 668, '溫度計讀到的，永遠是它跟物體達成「熱平衡後」的溫度！', 31, C.ink);
 
     s += fadeIn(lt, 1.4, card(100, 744, 426, 250, '#fff', F.eq.col, 4, 22) +
-      pill(313, 796, '量一杯水 ✔', 'eq', 22) +
-      T(313, 876, '一杯水熱量多', 23, C.ink) + T(313, 926, '溫度計幾乎不影響原溫', 22, F.eq.txt) +
+      pill(313, 796, '量一杯水 ✔', 'eq', 28) +
+      T(313, 876, '一杯水熱量多', 29, C.ink) + T(313, 926, '溫度計幾乎不影響原溫', 28, F.eq.txt) +
       card(554, 744, 426, 250, '#fff', C.exc, 4, 22) +
-      pill(767, 796, '量一滴水 ✘', 'exc', 22) +
-      T(767, 876, '一滴水太小了', 23, C.ink) + T(767, 926, '溫度會被溫度計拉走，不準！', 21, C.exc));
+      pill(767, 796, '量一滴水 ✘', 'exc', 28) +
+      T(767, 876, '一滴水太小了', 29, C.ink) + T(767, 926, '溫度會被溫度計拉走，不準！', 27, C.exc));
 
     s += fadeIn(lt, 2.8, card(100, 1018, 880, 212, '#fff', F.hi.col, 4, 22) +
-      T(126, 1078, '• 腋下夾體溫計要等幾分鐘 → 就是為了等體溫計和身體「熱平衡」', 22, C.ink, 'start') +
-      T(126, 1136, '• 用室溫溫度計量熱水 → 熱從「熱水」傳給溫度計，讀數微降一點點', 22, F.hi.txt, 'start'));
+      T(126, 1078, '• 腋下夾體溫計要等幾分鐘 → 就是為了等體溫計和身體「熱平衡」', 28, C.ink, 'start') +
+      T(126, 1136, '• 用室溫溫度計量熱水 → 熱從「熱水」傳給溫度計，讀數微降一點點', 28, F.hi.txt, 'start'));
 
     s += caption(lt, '溫度計', F.eq.col, [
       { at: .6, segs: [['讀到的是']] },
@@ -280,22 +280,22 @@ const SCENES = [
   // P6 混合溫度界線 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 240, '#fff', F.eq.col, 4, 24);
-    s += T(540, 594, '三杯不同溫度的水倒在一起，最後的終溫會在哪裡？', 24, C.ink);
+    s += T(540, 594, '三杯不同溫度的水倒在一起，最後的終溫會在哪裡？', 31, C.ink);
     s += `<line x1="180" y1="690" x2="900" y2="690" stroke="${C.ink}" stroke-width="5"/>`;
     s += `<rect x="260" y="676" width="560" height="28" rx="14" fill="${F.eq.light}" stroke="${F.eq.col}" stroke-width="3"/>`;
     s += `<circle cx="260" cy="690" r="10" fill="${F.lo.col}"/><circle cx="820" cy="690" r="10" fill="${F.hi.col}"/>`;
-    s += T(260, 738, '最低溫', 20, F.lo.txt) + T(540, 698, '終溫必落在最高溫與最低溫之間', 20, F.eq.txt) + T(820, 738, '最高溫', 20, F.hi.txt);
+    s += T(260, 738, '最低溫', 26, F.lo.txt) + T(540, 698, '終溫必落在最高溫與最低溫之間', 26, F.eq.txt) + T(820, 738, '最高溫', 26, F.hi.txt);
 
     s += fadeIn(lt, 1.4, card(100, 804, 426, 230, F.eq.light, F.eq.col, 4, 22) +
-      pill(313, 854, '例一：終溫 60℃', 'eq', 22) +
-      T(313, 934, '混合前可能是', 22, C.ink) + T(313, 984, '10℃、20℃、80℃ ✔', 24, F.eq.txt) +
+      pill(313, 854, '例一：終溫 60℃', 'eq', 28) +
+      T(313, 934, '混合前可能是', 28, C.ink) + T(313, 984, '10℃、20℃、80℃ ✔', 31, F.eq.txt) +
       card(554, 804, 426, 230, F.eq.light, F.eq.col, 4, 22) +
-      pill(767, 854, '例二：終溫 50℃', 'eq', 22) +
-      T(767, 934, '混合前可能是', 22, C.ink) + T(767, 984, '20℃、90℃、95℃ ✔', 24, F.eq.txt));
+      pill(767, 854, '例二：終溫 50℃', 'eq', 28) +
+      T(767, 934, '混合前可能是', 28, C.ink) + T(767, 984, '20℃、90℃、95℃ ✔', 31, F.eq.txt));
 
     s += fadeIn(lt, 2.8, card(100, 1056, 880, 174, '#fff', C.exc, 4, 22) +
-      T(540, 1126, '注意：不能直接把溫度相加除以 2（或除以 3）！', 24, C.exc) +
-      T(540, 1178, '只有「質量相同」且「沒有熱量散失」時才能直接平均！', 23, C.ink));
+      T(540, 1126, '注意：不能直接把溫度相加除以 2（或除以 3）！', 31, C.exc) +
+      T(540, 1178, '只有「質量相同」且「沒有熱量散失」時才能直接平均！', 29, C.ink));
 
     s += caption(lt, '混合', F.eq.col, [
       { at: .6, segs: [['終溫在']] },
@@ -308,17 +308,17 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 220, F.hi.light, F.hi.col, 4, 24);
     s += `<rect x="200" y="600" width="90" height="90" rx="14" fill="${F.lo.light}" stroke="${F.lo.col}" stroke-width="4"/>`;
-    s += T(245, 654, '1 g 水', 22, F.lo.txt);
-    s += T(340, 624, '溫度計 20℃ → 21℃（上升 1℃）', 24, C.ink, 'start');
-    s += pillL(340, 676, '吸收熱量 ＝ 1 卡 (cal)', 'hi', 22);
+    s += T(245, 654, '1 g 水', 28, F.lo.txt);
+    s += T(340, 624, '溫度計 20℃ → 21℃（上升 1℃）', 28, C.ink, 'start');
+    s += pillL(340, 676, '吸收熱量 ＝ 1 卡 (cal)', 'hi', 28);
 
     s += fadeIn(lt, 1.4, card(100, 782, 880, 210, '#fff', F.hi.col, 4, 22) +
-      T(126, 862, '• 卡（cal）＝使 1 公克水上升 1℃ 的熱量', 24, C.ink, 'start') +
-      T(126, 930, '• 1 大卡（kcal）＝ 1000 卡，營養標示常用大卡', 24, F.hi.txt, 'start'));
+      T(126, 862, '• 卡（cal）＝使 1 公克水上升 1℃ 的熱量', 31, C.ink, 'start') +
+      T(126, 930, '• 1 大卡（kcal）＝ 1000 卡，營養標示常用大卡', 31, F.hi.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1014, 880, 216, '#fff', F.flow.col, 4, 22) +
-      pillL(126, 1066, '燃燒洋芋片實驗', 'flow', 22) +
-      T(126, 1150, '燃燒洋芋片讓試管裡的水溫上升 → 食物裡有能量', 24, C.ink, 'start'));
+      pillL(126, 1066, '燃燒洋芋片實驗', 'flow', 28) +
+      T(126, 1150, '燃燒洋芋片讓試管裡的水溫上升 → 食物裡有能量', 31, C.ink, 'start'));
 
     s += caption(lt, '單位', F.hi.col, [
       { at: .6, segs: [['1 大卡＝']] },
@@ -332,11 +332,11 @@ const SCENES = [
     let s = card(100, 540, 880, 250, '#fff', F.flow.col, 4, 24);
     // 實驗裝置圖（左側）
     s += `<g transform="translate(120,554)">${rigSvg()}</g>`;
-    s += pillL(310, 588, '穩定熱源實驗裝置注意', 'flow', 21);
-    s += T(310, 636, '• 陶瓷纖維網（受熱均勻）', 21, C.ink, 'start');
-    s += T(310, 674, '• 溫度計套攪拌器，持續上下攪拌', 21, F.flow.txt, 'start');
-    s += T(310, 712, '• 液囊不可碰杯底 ✘', 21, C.exc, 'start');
-    s += T(310, 750, '• 鐵環和燈芯不可再動', 21, C.ink, 'start');
+    s += pillL(310, 588, '穩定熱源實驗裝置注意', 'flow', 27);
+    s += T(310, 636, '• 陶瓷纖維網（受熱均勻）', 27, C.ink, 'start');
+    s += T(310, 674, '• 溫度計套攪拌器，持續上下攪拌', 27, F.flow.txt, 'start');
+    s += T(310, 712, '• 液囊不可碰杯底 ✘', 27, C.exc, 'start');
+    s += T(310, 750, '• 鐵環和燈芯不可再動', 27, C.ink, 'start');
 
     const rows = [
       ['假設一', '操作：加熱時間（熱量）', '控制：質量、物質種類', '應變：上升溫度'],
@@ -346,8 +346,8 @@ const SCENES = [
     rows.forEach(([hd, a, b, c], i) => {
       const yy = 814 + i * 140;
       s += fadeIn(lt, 1.2 + i * .7, card(100, yy, 880, 124, F.lo.light, F.lo.col, 3.5, 18) +
-        pillL(122, yy + 42, hd, 'lo', 20) + T(260, yy + 48, a, 21, F.hi.txt, 'start') +
-        T(122, yy + 96, `${b}　｜　${c}`, 21, C.ink, 'start'));
+        pillL(122, yy + 42, hd, 'lo', 26) + T(260, yy + 48, a, 27, F.hi.txt, 'start') +
+        T(122, yy + 96, `${b}　｜　${c}`, 27, C.ink, 'start'));
     });
 
     s += caption(lt, '實驗', F.flow.col, [
@@ -364,12 +364,12 @@ const SCENES = [
     s += `<g transform="translate(222,556) scale(.55)">${rigSvg()}</g>`;
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 214, F.hi.light, F.hi.col, 4, 22) +
-      T(126, 936, '① 加熱越久，上升越多', 23, C.ink, 'start') +
-      T(126, 990, '② 同物質，質量小升溫快（100 g 約是 200 g 的 2 倍）', 23, F.hi.txt, 'start') +
-      T(126, 1044, '③ 同質量，甘油比水升溫快', 23, F.flow.txt, 'start'));
+      T(126, 936, '① 加熱越久，上升越多', 29, C.ink, 'start') +
+      T(126, 990, '② 同物質，質量小升溫快（100 g 約是 200 g 的 2 倍）', 29, F.hi.txt, 'start') +
+      T(126, 1044, '③ 同質量，甘油比水升溫快', 29, F.flow.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1118, 880, 112, '#fff', C.ink, 4, 20) +
-      T(540, 1184, '看折線圖先畫一條「垂直線」再比高低', 23, C.ink));
+      T(540, 1184, '看折線圖先畫一條「垂直線」再比高低', 29, C.ink));
 
     s += caption(lt, '結果', F.hi.col, [
       { at: .6, segs: [['質量小']] },
@@ -381,24 +381,24 @@ const SCENES = [
   // P10 會考題：甲乙傳熱與混合 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 320, '#fff', F.hi.col, 4, 24);
-    s += pillL(126, 594, '① 熱傳遞方向判斷', 'hi', 22);
-    s += card(140, 640, 180, 86, F.hi.light, F.hi.col, 3, 14) + T(230, 692, '甲 (高溫)', 24, F.hi.txt);
-    s += `<line x1="336" y1="683" x2="476" y2="683" stroke="${F.flow.col}" stroke-width="6"/><polygon points="494,683 472,670 472,696" fill="${F.flow.col}"/>` + T(406, 666, '熱', 22, F.flow.txt);
-    s += card(500, 640, 180, 86, F.lo.light, F.lo.col, 3, 14) + T(590, 692, '乙 (低溫)', 24, F.lo.txt);
-    s += T(126, 790, '「甲熱量多」✘', 24, C.mute, 'start') + `<line x1="126" y1="782" x2="290" y2="782" stroke="${C.exc}" stroke-width="3"/>`;
-    s += T(356, 790, '「甲比熱大」✘', 24, C.mute, 'start') + `<line x1="356" y1="782" x2="520" y2="782" stroke="${C.exc}" stroke-width="3"/>`;
-    s += T(586, 790, '「甲溫度較高」✓', 24, F.eq.txt, 'start');
+    s += pillL(126, 594, '① 熱傳遞方向判斷', 'hi', 28);
+    s += card(140, 640, 180, 86, F.hi.light, F.hi.col, 3, 14) + T(230, 692, '甲 (高溫)', 31, F.hi.txt);
+    s += `<line x1="336" y1="683" x2="476" y2="683" stroke="${F.flow.col}" stroke-width="6"/><polygon points="494,683 472,670 472,696" fill="${F.flow.col}"/>` + T(406, 666, '熱', 28, F.flow.txt);
+    s += card(500, 640, 180, 86, F.lo.light, F.lo.col, 3, 14) + T(590, 692, '乙 (低溫)', 31, F.lo.txt);
+    s += T(126, 790, '「甲熱量多」✘', 31, C.mute, 'start') + `<line x1="126" y1="782" x2="290" y2="782" stroke="${C.exc}" stroke-width="3"/>`;
+    s += T(356, 790, '「甲比熱大」✘', 31, C.mute, 'start') + `<line x1="356" y1="782" x2="520" y2="782" stroke="${C.exc}" stroke-width="3"/>`;
+    s += T(586, 790, '「甲溫度較高」✓', 31, F.eq.txt, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 884, 880, 346, '#fff', F.lo.col, 4, 24) +
-      pillL(126, 932, '② 100℃ 沸水 80 g ＋ 30℃ 冷水 20 g', 'lo', 22) +
+      pillL(126, 932, '② 100℃ 沸水 80 g ＋ 30℃ 冷水 20 g', 'lo', 23) +
       `<g transform="translate(220,1010)">
         <line x1="0" y1="0" x2="0" y2="196" stroke="${C.ink}" stroke-width="3"/>
         <line x1="0" y1="196" x2="620" y2="196" stroke="${C.ink}" stroke-width="3"/>
         <path d="M0,20 Q210,40 440,48 L600,48" fill="none" stroke="${F.hi.col}" stroke-width="5"/>
         <path d="M0,176 Q210,80 440,48 L600,48" fill="none" stroke="${F.lo.col}" stroke-width="5"/>
         <circle cx="440" cy="48" r="7" fill="${F.eq.col}"/>
-        ${T(-14, 28, '100℃', 22, F.hi.txt, 'end')}${T(-14, 182, '30℃', 22, F.lo.txt, 'end')}
-        ${T(520, 30, '約 86℃', 22, F.eq.txt)}${T(520, 84, '比較靠近沸水', 22, F.eq.txt)}
+        ${T(-14, 28, '100℃', 28, F.hi.txt, 'end')}${T(-14, 182, '30℃', 28, F.lo.txt, 'end')}
+        ${T(520, 30, '約 86℃', 28, F.eq.txt)}${T(520, 84, '比較靠近沸水', 28, F.eq.txt)}
       </g>`);
 
     s += caption(lt, '會考題', F.hi.col, [
@@ -420,8 +420,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 556 + i * 168;
       s += fadeIn(lt, at, card(100, y, 690, 144, '#fff', C.exc, 4, 24) +
-        pillL(122, y + 72, hd, 'exc', 22) +
-        T(264, y + 80, desc, 20, C.ink, 'start'));
+        pillL(122, y + 72, hd, 'exc', 28) +
+        T(264, y + 80, desc, 26, C.ink, 'start'));
     });
     s += soup(905, 700, .40, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.1), 873, 708);
@@ -442,7 +442,7 @@ const SCENES = [
       <path d="M10 30 Q120 115 320 120" fill="none" stroke="${F.hi.col}" stroke-width="5"/>
       <path d="M10 190 Q120 125 320 120" fill="none" stroke="${F.lo.col}" stroke-width="5"/>
       <circle cx="320" cy="120" r="7" fill="${F.eq.col}"/>
-      ${T(170, 26, '熱平衡曲線', 20, F.eq.txt)}${T(250, 104, '溫度相等', 20, F.eq.txt)}
+      ${T(170, 26, '熱平衡曲線', 26, F.eq.txt)}${T(250, 104, '溫度相等', 26, F.eq.txt)}
     </g>`;
 
     const sum = [
@@ -453,8 +453,8 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kind, x, y, at]) => {
       s += fadeIn(lt, at, card(x, y, 426, 150, F[kind].light, F[kind].col, 3.5, 20) +
-        pillL(x + 20, y + 40, hd, kind, 22) +
-        desc.map((d, j) => T(x + 20, y + 92 + j * 38, d, 21, C.ink, 'start')).join(''));
+        pillL(x + 20, y + 40, hd, kind, 28) +
+        desc.map((d, j) => T(x + 20, y + 92 + j * 38, d, 27, C.ink, 'start')).join(''));
     });
     s += popIn(lt, 2.0, soup(0, -Math.max(0, Math.sin(lt * 7)) * 8, .3, 'proud', lt), 505, 815);
     s += caption(lt, '總整理', C.ok, [

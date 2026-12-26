@@ -205,11 +205,11 @@ const SCENES = [
     const hop = Math.max(0, Math.sin(lt * 7)) * 8;
     let s = fadeIn(lt, .2, card(160, 910, 170, 170, '#dceaf8', C.ink, 4, 18) +
       `<line x1="245" y1="910" x2="245" y2="1080" stroke="${C.ink}" stroke-width="3"/><line x1="160" y1="995" x2="330" y2="995" stroke="${C.ink}" stroke-width="3"/>` +
-      T(202, 958, '❄', 28, F.water.txt) + T(288, 1040, '❄', 28, F.water.txt));
+      T(202, 958, '❄', 36, F.water.txt) + T(288, 1040, '❄', 36, F.water.txt));
     s += fadeIn(lt, .2, card(740, 940, 160, 260, '#f3e5cf', C.ink, 4, 14) +
-      T(820, 1005, '廁所', 24, F.urine.txt) +
+      T(820, 1005, '廁所', 31, F.urine.txt) +
       `<rect x="790" y="1032" width="60" height="44" rx="10" fill="${F.urine.light}" stroke="${F.urine.col}" stroke-width="3"/>` +
-      T(820, 1063, '3', 28, F.urine.txt));
+      T(820, 1063, '3', 36, F.urine.txt));
     s += popIn(lt, .7, bubble(0, 0, '？', F.urine.txt, 34), 540, 965);
     s += popIn(lt, .3, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'surprise' }) + bottleW(38, 12 - hop, .5), 540 + walk * 70, 1130);
     s += caption(lt, '封面', F.urine.col, [
@@ -222,22 +222,22 @@ const SCENES = [
   // P2 排泄作用 (9s)
   { dur: 9, ch: '排泄', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 120, F.nit.light, F.nit.col, 4, 22) +
-      T(540, 692, `氧氣 ＋ 養分 → 能量 ＋ ${ts('代謝廢物（CO₂、氨、水）', F.nit.txt)}`, 23, C.ink) +
-      T(540, 738, '把細胞代謝廢物排出體外 ＝ 排泄作用', 22, F.nit.txt));
+      T(540, 692, `氧氣 ＋ 養分 → 能量 ＋ ${ts('代謝廢物（CO₂、氨、水）', F.nit.txt)}`, 29, C.ink) +
+      T(540, 738, '把細胞代謝廢物排出體外 ＝ 排泄作用', 28, F.nit.txt));
     const rows = [
       ['醣類', '葡萄糖', '二氧化碳、水', 'co2'],
       ['蛋白質', '胺基酸', '二氧化碳、水、氨', 'nit'],
       ['脂質', '脂肪酸、甘油', '二氧化碳、水', 'water'],
     ];
     s += fadeIn(lt, 1.3, card(110, 780, 860, 320, '#fff', C.ink, 4, 22) +
-      T(230, 834, '養分', 22, C.ink) + T(480, 834, '小分子', 22, C.ink) + T(770, 834, '代謝廢物', 22, C.ink));
+      T(230, 834, '養分', 28, C.ink) + T(480, 834, '小分子', 28, C.ink) + T(770, 834, '代謝廢物', 28, C.ink));
     rows.forEach(([a, b, c, kk], i) => {
       const y = 906 + i * 74;
       s += fadeIn(lt, 1.5 + i * .35, `<line x1="110" y1="${y - 38}" x2="970" y2="${y - 38}" stroke="#eee" stroke-width="2"/>` +
-        T(230, y, a, 23, i === 1 ? F.nit.txt : C.ink) + T(480, y, b, 22, C.ink) + T(770, y, c, 22, F[kk].txt));
+        T(230, y, a, 29, i === 1 ? F.nit.txt : C.ink) + T(480, y, b, 28, C.ink) + T(770, y, c, 28, F[kk].txt));
     });
     s += fadeIn(lt, 2.8, card(110, 1120, 860, 115, C.excL, C.exc, 4, 20) +
-      T(540, 1188, `糞便由肛門排出 ＝ ${ts('排遺', C.exc)}，${ts('不是', C.exc)}排泄作用！`, 25, C.ink));
+      T(540, 1188, `糞便由肛門排出 ＝ ${ts('排遺', C.exc)}，${ts('不是', C.exc)}排泄作用！`, 32, C.ink));
     s += caption(lt, '排泄作用', F.nit.col, [
       { at: .8, segs: [['只有'], seg('nit', '蛋白質', .8)] },
       { at: 2.0, segs: [['會產生氨']] },
@@ -249,8 +249,8 @@ const SCENES = [
   { dur: 10, ch: '排泄', f(lt) {
     let s = nitro(lt, { y: 650, h: 350 });
     s += fadeIn(lt, 2.2, card(110, 1020, 860, 215, F.nit.light, F.nit.col, 4, 22) +
-      T(540, 1095, `毒性越大越需要${ts('水', F.water.txt)}稀釋`, 24, C.ink) +
-      T(540, 1162, `尿酸不用大量水 → 鳥身體更${ts('輕盈', F.nit.txt)}（鳥糞白色部分＝尿酸）`, 23, F.nit.txt));
+      T(540, 1095, `毒性越大越需要${ts('水', F.water.txt)}稀釋`, 31, C.ink) +
+      T(540, 1162, `尿酸不用大量水 → 鳥身體更${ts('輕盈', F.nit.txt)}（鳥糞白色部分＝尿酸）`, 29, F.nit.txt));
     s += caption(lt, '含氮廢物', F.nit.col, [
       { at: .8, segs: [['氨 ＞ 尿素']] },
       { at: 2.0, segs: [['＞ '], seg('nit', '尿酸', 2.0)] },
@@ -268,14 +268,14 @@ const SCENES = [
     let s = '';
     orgs.forEach(([nm, out, kk, x, icon], i) => {
       s += fadeIn(lt, .3 + i * .5, card(x, 640, 270, 360, '#fff', F[kk].col, 4, 22) +
-        pill(x + 135, 700, nm, kk, 23) +
+        pill(x + 135, 700, nm, kk, 29) +
         `<g transform="translate(${x + 135},800) scale(1.15)">${icon}</g>` +
-        T(x + 135, 900, '排出：', 21, C.mute) +
-        T(x + 135, 948, out, 23, F[kk].txt));
+        T(x + 135, 900, '排出：', 27, C.mute) +
+        T(x + 135, 948, out, 29, F[kk].txt));
     });
     s += fadeIn(lt, 2.2, card(110, 1020, 860, 215, F.urine.light, F.urine.col, 4, 22) +
-      T(540, 1098, '成人每天由尿液排出約 30 公克尿素', 24, F.urine.txt) +
-      T(540, 1165, '皮膚汗液中也含有少許尿素！', 24, C.ink));
+      T(540, 1098, '成人每天由尿液排出約 30 公克尿素', 31, F.urine.txt) +
+      T(540, 1165, '皮膚汗液中也含有少許尿素！', 31, C.ink));
     s += caption(lt, '排泄器官', F.nit.col, [
       { at: .8, segs: [['皮膚流汗']] },
       { at: 2.0, segs: [['也排出'], seg('nit', '尿素', 2.0)] },
@@ -299,14 +299,14 @@ const SCENES = [
   // P6 洗腎與尿液路線 (10s)
   { dur: 10, ch: '泌尿系統', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 320, '#fff', C.exc, 4, 22) +
-      pillL(136, 688, '血液透析（洗腎）', 'exc', 22) +
-      T(540, 775, `腎臟${ts('衰竭', C.exc)}、濾不掉尿素 → 血液引到洗腎機過濾、再送回`, 23, C.ink) +
-      T(540, 855, `若不洗腎 → 廢物累積體內 → ${ts('尿毒症', C.exc)}`, 24, C.exc));
+      pillL(136, 688, '血液透析（洗腎）', 'exc', 28) +
+      T(540, 775, `腎臟${ts('衰竭', C.exc)}、濾不掉尿素 → 血液引到洗腎機過濾、再送回`, 29, C.ink) +
+      T(540, 855, `若不洗腎 → 廢物累積體內 → ${ts('尿毒症', C.exc)}`, 31, C.exc));
     s += fadeIn(lt, 2.0, urinary(lt, { on: 'all', mini: true, x: 110, y: 980, w: 320, h: 255 }) +
       card(450, 980, 520, 255, F.urine.light, F.urine.col, 4, 22) +
-      T(710, 1055, '尿液路線：', 22, C.ink) +
-      T(710, 1105, '腎臟 → 輸尿管 → 膀胱 → 尿道', 23, F.urine.txt) +
-      T(710, 1175, '腎臟上方那顆是「腎上腺」，不屬泌尿系統', 20, C.ink));
+      T(710, 1055, '尿液路線：', 28, C.ink) +
+      T(710, 1105, '腎臟 → 輸尿管 → 膀胱 → 尿道', 29, F.urine.txt) +
+      T(710, 1175, '腎臟上方那顆是「腎上腺」，不屬泌尿系統', 22, C.ink));
     s += caption(lt, '洗腎', F.urine.col, [
       { at: .8, segs: [['腎臟壞了']] },
       { at: 2.0, segs: [['要'], seg('urine', '洗腎', 2.0)] },
@@ -317,21 +317,21 @@ const SCENES = [
   // P7 水分恆定 (10s)
   { dur: 10, ch: '水分', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 418, 320, F.water.light, F.water.col, 4, 22) +
-      pillL(134, 686, '水分太少', 'water', 22) +
-      T(319, 776, '腦發指令 → 口渴 → 喝水', 23, F.water.txt) +
-      T(319, 850, '腎臟形成「較少」尿液', 22, C.ink));
+      pillL(134, 686, '水分太少', 'water', 28) +
+      T(319, 776, '腦發指令 → 口渴 → 喝水', 29, F.water.txt) +
+      T(319, 850, '腎臟形成「較少」尿液', 28, C.ink));
     s += fadeIn(lt, 1.0, card(552, 640, 418, 320, F.urine.light, F.urine.col, 4, 22) +
-      pillL(576, 686, '水分太多', 'urine', 22) +
-      T(761, 776, '腎臟濾出多餘水分', 23, F.urine.txt) +
-      T(761, 850, '→ 經由尿液排出體外', 22, C.ink));
+      pillL(576, 686, '水分太多', 'urine', 28) +
+      T(761, 776, '腎臟濾出多餘水分', 29, F.urine.txt) +
+      T(761, 850, '→ 經由尿液排出體外', 28, C.ink));
     s += fadeIn(lt, 2.0, card(110, 980, 860, 140, '#fff', C.ink, 3.5, 18) +
-      T(540, 1018, '每天約排 2 公升水：夏天汗多尿少 ｜ 冬天汗少尿多', 21, C.ink) +
-      T(140, 1068, '夏天', 20, F.urine.txt, 'start') + `<rect x="200" y="1044" width="160" height="22" rx="6" fill="${F.water.col}"/>` + T(370, 1062, '汗多', 20, F.water.txt, 'start') +
-      `<rect x="200" y="1074" width="60" height="22" rx="6" fill="${F.urine.col}"/>` + T(270, 1092, '尿少', 20, F.urine.txt, 'start') +
-      T(550, 1068, '冬天', 20, F.water.txt, 'start') + `<rect x="610" y="1044" width="60" height="22" rx="6" fill="${F.water.col}"/>` + T(680, 1062, '汗少', 20, F.water.txt, 'start') +
-      `<rect x="610" y="1074" width="160" height="22" rx="6" fill="${F.urine.col}"/>` + T(780, 1092, '尿多', 20, F.urine.txt, 'start'));
+      T(540, 1018, '每天約排 2 公升水：夏天汗多尿少 ｜ 冬天汗少尿多', 27, C.ink) +
+      T(140, 1068, '夏天', 26, F.urine.txt, 'start') + `<rect x="200" y="1044" width="160" height="22" rx="6" fill="${F.water.col}"/>` + T(370, 1062, '汗多', 26, F.water.txt, 'start') +
+      `<rect x="200" y="1074" width="60" height="22" rx="6" fill="${F.urine.col}"/>` + T(270, 1092, '尿少', 26, F.urine.txt, 'start') +
+      T(550, 1068, '冬天', 26, F.water.txt, 'start') + `<rect x="610" y="1044" width="60" height="22" rx="6" fill="${F.water.col}"/>` + T(680, 1062, '汗少', 26, F.water.txt, 'start') +
+      `<rect x="610" y="1074" width="160" height="22" rx="6" fill="${F.urine.col}"/>` + T(780, 1092, '尿多', 26, F.urine.txt, 'start'));
     s += fadeIn(lt, 3.0, card(110, 1140, 860, 95, F.water.light, F.water.col, 3.5, 18) +
-      T(540, 1196, `馬拉松：每小時流汗約 1 公升 → 記得${ts('適時補水', F.water.txt)}！`, 23, C.ink));
+      T(540, 1196, `馬拉松：每小時流汗約 1 公升 → 記得${ts('適時補水', F.water.txt)}！`, 29, C.ink));
     s += caption(lt, '水分恆定', F.water.col, [
       { at: .8, segs: [['冬天流汗少']] },
       { at: 2.0, segs: [seg('water', '尿就多', 2.0)] },
@@ -342,25 +342,25 @@ const SCENES = [
   // P8 動植物保水 (10s)
   { dur: 10, ch: '水分', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 180, F.urine.light, F.urine.col, 4, 22) +
-      pillL(136, 686, '陸生動物防水散失構造', 'urine', 21) +
+      pillL(136, 686, '陸生動物防水散失構造', 'urine', 27) +
       // 昆蟲（外骨骼）、龜（骨板）、蛇（鱗片）剪影
       `<g transform="translate(250,742)" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-30 -8 l-10 -10 M-14 6 l-8 14 M0 6 v16 M14 6 l8 14 M-6 -8 l-4 -14 M10 -8 l4 -14" fill="none"/><ellipse cx="-30" cy="0" rx="12" ry="10" fill="#c9a46a"/><ellipse cx="-6" cy="0" rx="14" ry="11" fill="#c9a46a"/><ellipse cx="26" cy="0" rx="22" ry="13" fill="#c9a46a"/><path d="M-36 -8 q-8 -14 -20 -14" fill="none"/></g>` +
       `<g transform="translate(540,746)" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"><ellipse cx="42" cy="2" rx="12" ry="9" fill="#9ccf7a"/><path d="M-28 12 v10 M24 12 v10" stroke-width="6" stroke-linecap="round"/><path d="M-40 12 Q-40 -24 0 -24 Q40 -24 40 12 Z" fill="#8a9a5a"/><path d="M-20 -18 L-12 0 L12 0 L20 -18 M-12 0 L-26 12 M12 0 L26 12" fill="none" stroke-width="2.5"/></g>` +
       `<g transform="translate(820,744)"><path d="M-46 10 Q-30 -16 -10 4 T26 2 Q38 -8 46 -4" fill="none" stroke="${C.ink}" stroke-width="15" stroke-linecap="round"/><path d="M-46 10 Q-30 -16 -10 4 T26 2 Q38 -8 46 -4" fill="none" stroke="#7cb342" stroke-width="10" stroke-linecap="round" stroke-dasharray="5 3"/><circle cx="46" cy="-6" r="2.5" fill="${C.ink}"/></g>` +
-      T(250, 798, '昆蟲：外骨骼', 22, F.urine.txt) + T(540, 798, '龜：骨板', 22, C.ink) + T(820, 798, '蛇：鱗片', 22, F.urine.txt));
+      T(250, 798, '昆蟲：外骨骼', 28, F.urine.txt) + T(540, 798, '龜：骨板', 28, C.ink) + T(820, 798, '蛇：鱗片', 28, F.urine.txt));
     s += fadeIn(lt, 1.4, card(110, 840, 860, 280, C.okL, C.ok, 4, 22) +
-      pillL(136, 886, '陸生植物水分調節', 'ok', 21) +
-      T(136, 950, '水大部分從「氣孔」蒸散 → 夜晚氣孔關閉減少散失', 21, C.ink, 'start') +
-      T(136, 1006, '土壤太溼、空氣溼 → 水經維管束送到', 21, C.ok, 'start') +
-      T(136, 1040, '「葉緣或葉尖」排出（水珠）', 21, C.ok, 'start') +
-      T(136, 1094, `葉表「${ts('角質層', C.ok)}」、木本「${ts('樹皮', C.ok)}」都能防止失水！`, 21, C.ink, 'start') +
+      pillL(136, 886, '陸生植物水分調節', 'ok', 27) +
+      T(136, 950, '水大部分從「氣孔」蒸散 → 夜晚氣孔關閉減少散失', 27, C.ink, 'start') +
+      T(136, 1006, '土壤太溼、空氣溼 → 水經維管束送到', 25, C.ok, 'start') +
+      T(136, 1040, '「葉緣或葉尖」排出（水珠）', 27, C.ok, 'start') +
+      T(136, 1094, `葉表「${ts('角質層', C.ok)}」、木本「${ts('樹皮', C.ok)}」都能防止失水！`, 27, C.ink, 'start') +
       // 葉片（角質層光澤、葉尖水珠）＋關閉的氣孔與月亮＋樹皮
       `<g transform="translate(820,960) rotate(-30)"><path d="M-70 0 Q-20 -40 60 0 Q-20 40 -70 0 Z" fill="#7cc36e" stroke="${C.ink}" stroke-width="3.5"/><path d="M-70 0 H52" stroke="#4c8f43" stroke-width="3"/><path d="M-40 -14 Q-10 -26 24 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M70 -2 q-6 10 0 14 q6 -4 0 -14 Z" fill="${F.water.col}"/><path d="M84 6 q-5 8 0 11 q5 -3 0 -11 Z" fill="${F.water.col}"/></g>` +
       `<g transform="translate(905,1062)"><path d="M-26 0 Q-26 -20 -2 -20 Q-2 0 -2 20 Q-26 20 -26 0 Z M26 0 Q26 -20 2 -20 Q2 0 2 20 Q26 20 26 0 Z" fill="#9ccf7a" stroke="${C.ink}" stroke-width="2.5"/><line x1="0" y1="-18" x2="0" y2="18" stroke="${C.ink}" stroke-width="2.5"/></g>` +
       `<path d="M938 1010 a14 14 0 1 0 12 22 a11 11 0 1 1 -12 -22 Z" fill="#f5c400" stroke="${C.ink}" stroke-width="2"/>` +
       `<g transform="translate(800,1062)"><rect x="-30" y="-24" width="60" height="48" rx="6" fill="#8a623a" stroke="${C.ink}" stroke-width="3"/><path d="M-16 -20 v14 m0 8 v18 M0 -22 v20 m0 8 v10 M16 -18 v12 m0 8 v18" stroke="#5c3f22" stroke-width="3" stroke-linecap="round"/></g>`);
     s += fadeIn(lt, 2.8, card(110, 1140, 860, 95, C.excL, C.exc, 3.5, 18) +
-      T(540, 1196, `考點：維管束負責${ts('運輸', C.exc)}，和防止失水無關！`, 23, C.ink));
+      T(540, 1196, `考點：維管束負責${ts('運輸', C.exc)}，和防止失水無關！`, 29, C.ink));
     s += caption(lt, '動植物', F.water.col, [
       { at: .8, segs: [['角質層和樹皮']] },
       { at: 2.0, segs: [seg('water', '防止失水', 2.0)] },
@@ -394,13 +394,13 @@ const SCENES = [
       const lit = i <= step, fill = lit ? (F[kk]?.light || C.okL) : '#f7f7f7', stroke = lit ? (F[kk]?.col || C.ok) : '#ccc';
       if (i === 3) {
         s += `<circle cx="${nx}" cy="${ny}" r="98" fill="${fill}" stroke="${stroke}" stroke-width="4"/>` +
-          pill(nx, ny - 44, hd, lit ? kk : 'grey', 21) +
-          lines.map((l, j) => T(nx, ny + 12 + j * 34, l, 20, lit ? C.ink : C.mute)).join('');
+          pill(nx, ny - 44, hd, lit ? kk : 'grey', 27) +
+          lines.map((l, j) => T(nx, ny + 12 + j * 34, l, 26, lit ? C.ink : C.mute)).join('');
         return;
       }
       const x0 = nx - w / 2, y0 = ny - h / 2;
-      s += card(x0, y0, w, h, fill, stroke, 3.5, 18) + pill(nx, y0 + 34, hd, lit ? kk : 'grey', 21) +
-        lines.map((l, j) => T(nx, y0 + 84 + j * 34, l, 20, lit ? C.ink : C.mute)).join('');
+      s += card(x0, y0, w, h, fill, stroke, 3.5, 18) + pill(nx, y0 + 34, hd, lit ? kk : 'grey', 27) +
+        lines.map((l, j) => T(nx, y0 + 84 + j * 34, l, 26, lit ? C.ink : C.mute)).join('');
     });
     s += caption(lt, '系統合作', F.water.col, [
       { at: .8, segs: [['四大系統合作']] },
@@ -420,12 +420,12 @@ const SCENES = [
     qs.forEach(([hd, desc, kk], i) => {
       const y = 640 + i * 155, [l1, l2] = desc.split('\n');
       s += fadeIn(lt, .3 + i * .7, card(110, y, 860, 140, '#fff', F[kk].col, 4, 20) +
-        pillL(132, y + 44, hd, kk, 20) +
-        T(350, y + 52, l1, 21, C.ink, 'start') +
-        T(350, y + 102, l2, 21, F[kk].txt, 'start'));
+        pillL(132, y + 44, hd, kk, 26) +
+        T(350, y + 52, l1, 27, C.ink, 'start') +
+        T(350, y + 102, l2, 27, F[kk].txt, 'start'));
     });
     s += fadeIn(lt, 2.8, card(110, 1120, 860, 115, F.urine.light, F.urine.col, 4, 20) +
-      T(540, 1188, `毒性最弱的是${ts('蝗蟲', F.urine.txt)}排的尿酸（大肚魚、變形蟲排氨，人排尿素）`, 22, C.ink));
+      T(540, 1188, `毒性最弱的是${ts('蝗蟲', F.urine.txt)}排的尿酸（大肚魚、變形蟲排氨，人排尿素）`, 28, C.ink));
     s += caption(lt, '會考題', F.co2.col, [
       { at: .8, segs: [['尿素在'], seg('nit', '肝臟', .8), ['做']] },
       { at: 2.0, segs: [['在腎臟濾']] },
@@ -445,8 +445,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 150;
       s += fadeIn(lt, at, card(110, y, 730, 140, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 70, hd, 'exc', 22) +
-        T(264, y + 78, desc, 21, C.ink, 'start'));
+        pillL(132, y + 70, hd, 'exc', 28) +
+        T(264, y + 78, desc, 27, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += bottleW(934, 706, .35);
@@ -471,9 +471,9 @@ const SCENES = [
     sum.forEach(([hd, desc, kk, x, y], i) => {
       const [l1, l2] = desc.split('\n'), tx = x + 18 + pillW(hd, 20);
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 48, hd, kk, 20) +
-        T(tx, y + 38, l1, 20, C.ink, 'start') +
-        T(tx, y + 68, l2, 20, C.ink, 'start'));
+        pillL(x + 12, y + 48, hd, kk, 26) +
+        T(tx, y + 38, l1, 26, C.ink, 'start') +
+        T(tx, y + 68, l2, 26, C.ink, 'start'));
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + bottleW(42, 8 - hop, .55), 540, 1225);

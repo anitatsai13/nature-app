@@ -201,12 +201,12 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '醃泡菜', 76, C.ink);
     s += T(540, 725, `為什麼${ts('會出水', F.water.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.water.txt);
+    s += T(540, 815, FOOT, 36, F.water.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     s += `<ellipse cx="360" cy="1070" rx="64" ry="42" fill="#8fd081" stroke="${C.ink}" stroke-width="4"/><text x="360" y="1078" text-anchor="middle" font-size="22" font-weight="900" fill="${C.ink}">高麗菜+鹽</text>`;
-    s += arrowR(445, 1070, 60) + T(475, 1044, '半小時', 20, C.mute);
+    s += arrowR(445, 1070, 60) + T(475, 1044, '半小時', 26, C.mute);
     const wh = 12 + k(lt, .6, 2.4) * 34;
-    s += card(550, 995, 170, 145, '#fff', C.ink, 4, 16) + `<rect x="554" y="${1136 - wh}" width="162" height="${wh}" rx="8" fill="#5da8e0" opacity=".75"/>` + T(635, 1055, '出水了！', 22, F.water.txt);
+    s += card(550, 995, 170, 145, '#fff', C.ink, 4, 16) + `<rect x="554" y="${1136 - wh}" width="162" height="${wh}" rx="8" fill="#5da8e0" opacity=".75"/>` + T(635, 1055, '出水了！', 28, F.water.txt);
     s += cellChar({ x: 155, y: 1135, s: .3, t: lt, mood: 'surprise' });
     s += jar(202, 1138, .65);
     s += popIn(lt, .9, bubble(0, 0, '？', F.water.txt, 32), 155, 1020);
@@ -220,23 +220,23 @@ const SCENES = [
   // P2 組成 (9s)
   { dur: 9, ch: '組成', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 220, 250, '#fff', F.mem.col, 3.5, 20) +
-      `<circle cx="220" cy="740" r="46" fill="#ece2f6" stroke="${F.mem.col}" stroke-width="4"/>` + T(220, 845, '細胞', 26, F.mem.txt));
+      `<circle cx="220" cy="740" r="46" fill="#ece2f6" stroke="${F.mem.col}" stroke-width="4"/>` + T(220, 845, '細胞', 33, F.mem.txt));
     s += fadeIn(lt, 1.0, arrowR(342, 765, 36) + card(390, 640, 270, 250, '#fff', F.sol.col, 3.5, 20) +
-      T(525, 682, '分子', 26, F.sol.txt) +
-      pill(475, 745, '水', 'water', 22) + pill(575, 745, '醣類', 'sol', 22) +
-      pill(465, 815, '蛋白質', 'sol', 20) + pill(585, 815, '脂質', 'sol', 22));
+      T(525, 682, '分子', 33, F.sol.txt) +
+      pill(475, 745, '水', 'water', 28) + pill(575, 745, '醣類', 'sol', 28) +
+      pill(465, 815, '蛋白質', 'sol', 26) + pill(585, 815, '脂質', 'sol', 28));
     s += fadeIn(lt, 1.8, arrowR(672, 765, 36) + card(720, 640, 250, 250, '#fff', C.ink, 3.5, 20) +
-      T(845, 682, '原子', 26, C.ink) +
+      T(845, 682, '原子', 33, C.ink) +
       `<circle cx="790" cy="745" r="26" fill="#444"/><text x="790" y="753" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">C 碳</text>` +
       `<circle cx="895" cy="745" r="26" fill="#ddd" stroke="${C.ink}" stroke-width="2.5"/><text x="895" y="753" text-anchor="middle" font-size="20" font-weight="900" fill="${C.ink}">H 氫</text>` +
       `<circle cx="790" cy="825" r="26" fill="#d9534f"/><text x="790" y="833" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">O 氧</text>` +
       `<circle cx="895" cy="825" r="26" fill="#3a7fc4"/><text x="895" y="833" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">N 氮</text>`);
     s += fadeIn(lt, 3.0, card(110, 920, 860, 310, F.water.light, F.water.col, 3.5, 22) +
       `<circle cx="290" cy="1040" r="26" fill="#d9534f" stroke="${C.ink}" stroke-width="3"/><circle cx="248" cy="1062" r="14" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="332" cy="1062" r="14" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
-      T(290, 1130, `水分子 ＝ ${ts('2 個氫', F.water.txt)} ＋ ${ts('1 個氧', C.exc)}`, 23, C.ink) +
+      T(290, 1130, `水分子 ＝ ${ts('2 個氫', F.water.txt)} ＋ ${ts('1 個氧', C.exc)}`, 29, C.ink) +
       `<line x1="540" y1="950" x2="540" y2="1200" stroke="#b8d0e8" stroke-width="3"/>` +
-      T(755, 1045, '葡萄糖由', 24, C.ink) +
-      T(755, 1098, `${ts('碳、氫、氧', F.sol.txt)} 組成`, 28, F.sol.txt));
+      T(755, 1045, '葡萄糖由', 31, C.ink) +
+      T(755, 1098, `${ts('碳、氫、氧', F.sol.txt)} 組成`, 36, F.sol.txt));
     s += caption(lt, '組成', F.sol.col, [
       { at: 1.8, segs: [['原子組成分子']] },
       { at: 2.6, segs: [['分子組成'], seg('sol', '細胞', 2.6)] },
@@ -248,18 +248,18 @@ const SCENES = [
   { dur: 10, ch: '組成', f(lt) {
     let s = fadeIn(lt, .4, card(110, 640, 860, 180, '#fff', F.sol.col, 3.5, 20) +
       [0, 1, 2, 3].map(j => `<circle cx="${175 + j * 44}" cy="730" r="14" fill="${F.sol.col}" stroke="${C.ink}" stroke-width="2.5"/>`).join('') +
-      T(240, 778, '葡萄糖相連', 20, F.sol.txt) + arrowR(360, 730, 50) +
-      T(680, 710, `${ts('澱粉', F.sol.txt)}（麵粉）、${ts('纖維素', F.wall.txt)}（棉花）`, 24, C.ink) +
-      T(680, 764, '都是醣類！', 24, F.sol.txt));
+      T(240, 778, '葡萄糖相連', 26, F.sol.txt) + arrowR(360, 730, 50) +
+      T(680, 710, `${ts('澱粉', F.sol.txt)}（麵粉）、${ts('纖維素', F.wall.txt)}（棉花）`, 28, C.ink) +
+      T(680, 764, '都是醣類！', 31, F.sol.txt));
     s += fadeIn(lt, 1.8, card(110, 840, 860, 150, '#fff', F.sol.col, 3.5, 20) +
       [0, 1, 2, 3].map(j => `<rect x="${165 + j * 44}" y="900" width="28" height="22" rx="6" fill="${F.sol.body}" stroke="${C.ink}" stroke-width="2.5"/>`).join('') +
-      T(240, 956, '胺基酸相連', 20, F.sol.txt) + arrowR(360, 912, 50) +
-      T(680, 922, ts('蛋白質', F.sol.txt), 30, F.sol.txt));
+      T(240, 956, '胺基酸相連', 26, F.sol.txt) + arrowR(360, 912, 50) +
+      T(680, 922, ts('蛋白質', F.sol.txt), 36, F.sol.txt));
     s += fadeIn(lt, 3.2, card(110, 1014, 860, 218, F.sol.light, F.sol.col, 4, 22) +
-      T(540, 1062, '比一比大小（由小到大排）', 24, C.ink) +
-      pill(260, 1148, '碳原子', 'neutral', 28) + T(400, 1156, '＜', 32, C.ink) +
-      pill(540, 1148, '葡萄糖', 'sol', 28) + T(680, 1156, '＜', 32, C.ink) +
-      pill(820, 1148, '澱粉', 'sol', 28));
+      T(540, 1062, '比一比大小（由小到大排）', 31, C.ink) +
+      pill(260, 1148, '碳原子', 'neutral', 36) + T(400, 1156, '＜', 32, C.ink) +
+      pill(540, 1148, '葡萄糖', 'sol', 36) + T(680, 1156, '＜', 32, C.ink) +
+      pill(820, 1148, '澱粉', 'sol', 36));
     s += caption(lt, '大分子', F.sol.col, [
       { at: .6, segs: [['葡萄糖相連']] },
       { at: 1.4, segs: [['變成'], seg('sol', '澱粉', 1.4)] },
@@ -274,12 +274,12 @@ const SCENES = [
       `<circle cx="215" cy="705" r="14" fill="${F.sol.col}"/>` +
       arrowR(285, 730, 50) +
       `<rect x="355" y="670" width="90" height="120" rx="10" fill="${F.sol.light}" stroke="${C.ink}" stroke-width="3.5"/>` +
-      T(400, 822, '均勻', 20, F.sol.txt) +
-      T(690, 720, '色素從上層往下散開 → 均勻', 22, C.ink) +
-      T(690, 770, `物質由${ts('高濃度', F.sol.txt)}往${ts('低濃度', F.sol.txt)}移動`, 24, C.ink));
+      T(400, 822, '均勻', 26, F.sol.txt) +
+      T(690, 720, '色素從上層往下散開 → 均勻', 28, C.ink) +
+      T(690, 770, `物質由${ts('高濃度', F.sol.txt)}往${ts('低濃度', F.sol.txt)}移動`, 31, C.ink));
     s += membrane(lt, { mode: 'diff', y: 870, h: 270 });
     s += fadeIn(lt, 2.4, card(110, 1156, 860, 76, '#fff', F.mem.col, 3.5, 16) +
-      T(540, 1202, `細胞需要葡萄糖、胺基酸、礦物質、水，由${ts('細胞膜', F.mem.txt)}控制進出`, 21, C.ink));
+      T(540, 1202, `細胞需要葡萄糖、胺基酸、礦物質、水，由${ts('細胞膜', F.mem.txt)}控制進出`, 27, C.ink));
     s += caption(lt, '擴散作用', F.sol.col, [
       { at: .6, segs: [['從濃的地方']] },
       { at: 1.6, segs: [['往'], seg('sol', '稀的地方', 1.6), ['跑']] },
@@ -294,10 +294,10 @@ const SCENES = [
     let s = membrane(lt, { mode, y: 640, h: 350 });
     s += pill(720, 680, lt < 2.8 ? '直接通過' : lt < 5.4 ? '特殊蛋白質' : '不能通過', mode === 'block' ? 'exc' : 'mem', 22);
     s += fadeIn(lt, .4, card(110, 1016, 860, 90, F.mem.light, F.mem.col, 3.5, 18) +
-      T(540, 1072, title, 26, F.mem.txt));
+      T(540, 1072, title, 33, F.mem.txt));
     s += fadeIn(lt, 4.5, card(110, 1134, 860, 96, '#fff', C.ink, 3.5, 18) +
-      T(540, 1172, '小題：哪些能直接擴散進出？水、氧氣、二氧化碳', 21, C.ink) +
-      T(540, 1210, `→ ${ts('以上皆是', F.ok)}`, 24, C.ok));
+      T(540, 1172, '小題：哪些能直接擴散進出？水、氧氣、二氧化碳', 27, C.ink) +
+      T(540, 1210, `→ ${ts('以上皆是', F.ok)}`, 31, C.ok));
     s += caption(lt, '進出方式', F.mem.col, [
       { at: 6.0, segs: [['大分子']] },
       { at: 6.6, segs: [seg('mem', '過不了', 6.6), ['細胞膜']] },
@@ -309,11 +309,11 @@ const SCENES = [
   { dur: 10, ch: '滲透', f(lt) {
     let s = membrane(lt, { mode: 'osmo', dir: 'in', y: 640, h: 350 });
     s += fadeIn(lt, .8, card(110, 1012, 860, 106, F.water.light, F.water.col, 4, 20) +
-      T(540, 1054, `${ts('水', F.water.txt)}通過細胞膜的擴散，特稱${ts('滲透作用', F.water.txt)}`, 26, C.ink) +
-      T(540, 1094, '（專指水的擴散）', 20, F.water.txt));
+      T(540, 1054, `${ts('水', F.water.txt)}通過細胞膜的擴散，特稱${ts('滲透作用', F.water.txt)}`, 33, C.ink) +
+      T(540, 1094, '（專指水的擴散）', 26, F.water.txt));
     s += fadeIn(lt, 2.2, card(110, 1134, 860, 96, '#fff', F.water.col, 3.5, 18) +
-      T(540, 1172, `${ts('水多', F.water.txt)}（溶液稀）的一邊 → 往${ts('水少', F.water.txt)}（溶液濃）的一邊`, 22, C.ink) +
-      T(540, 1212, '方向隨溶液濃度改變', 21, C.ink));
+      T(540, 1172, `${ts('水多', F.water.txt)}（溶液稀）的一邊 → 往${ts('水少', F.water.txt)}（溶液濃）的一邊`, 28, C.ink) +
+      T(540, 1212, '方向隨溶液濃度改變', 27, C.ink));
     s += caption(lt, '滲透作用', F.water.col, [
       { at: .8, segs: [['水通過細胞膜']] },
       { at: 1.8, segs: [['叫'], seg('water', '滲透作用', 1.8)] },
@@ -325,9 +325,9 @@ const SCENES = [
   { dur: 10, ch: '滲透', f(lt) {
     let s = osmo(lt, { row: 'animal', y: 640, h: 420 });
     s += fadeIn(lt, 1.2, card(110, 1078, 860, 152, F.water.light, F.water.col, 4, 20) +
-      T(250, 1134, '濃食鹽水 → 進＜出', 21, C.ink) + T(250, 1188, '萎縮', 26, F.water.txt) +
-      T(540, 1134, '生理食鹽水 → 進＝出', 21, C.ink) + T(540, 1188, '不變（雙凹圓盤）', 23, C.ink) +
-      T(830, 1134, '清水 → 進＞出', 21, C.ink) + T(830, 1188, '膨脹、破裂', 26, C.exc));
+      T(250, 1134, '濃食鹽水 → 進＜出', 27, C.ink) + T(250, 1188, '萎縮', 33, F.water.txt) +
+      T(540, 1134, '生理食鹽水 → 進＝出', 27, C.ink) + T(540, 1188, '不變（雙凹圓盤）', 29, C.ink) +
+      T(830, 1134, '清水 → 進＞出', 27, C.ink) + T(830, 1188, '膨脹、破裂', 33, C.exc));
     s += caption(lt, '動物細胞', F.water.col, [
       { at: 1.2, segs: [['紅血球放清水']] },
       { at: 2.4, segs: [['會'], seg('water', '破裂', 2.4)] },
@@ -339,9 +339,9 @@ const SCENES = [
   { dur: 10, ch: '滲透', f(lt) {
     let s = osmo(lt, { row: 'plant', y: 640, h: 420 });
     s += fadeIn(lt, 1.2, card(110, 1078, 860, 68, F.wall.light, F.wall.col, 3.5, 16) +
-      T(540, 1120, `萎縮 ｜ 不變 ｜ ${ts('膨脹但不破', F.wall.txt)}（${ts('細胞壁', F.wall.txt)}保護）`, 23, C.ink));
+      T(540, 1120, `萎縮 ｜ 不變 ｜ ${ts('膨脹但不破', F.wall.txt)}（${ts('細胞壁', F.wall.txt)}保護）`, 29, C.ink));
     s += fadeIn(lt, 2.8, card(110, 1158, 860, 74, '#fff', F.wall.col, 3.5, 16) +
-      T(540, 1204, `白血球和保衛細胞放蒸餾水，誰不會破？→ ${ts('保衛細胞', F.wall.txt)}（有細胞壁）`, 21, C.ink));
+      T(540, 1204, `白血球和保衛細胞放蒸餾水，誰不會破？→ ${ts('保衛細胞', F.wall.txt)}（有細胞壁）`, 27, C.ink));
     s += caption(lt, '植物細胞', F.wall.col, [
       { at: 1.2, segs: [['有細胞壁']] },
       { at: 2.2, segs: [seg('wall', '脹了也不破', 2.2)] },
@@ -380,8 +380,8 @@ const SCENES = [
     items.forEach(([hd, lines, col, row, at], i) => {
       const x = 110 + col * 442, y = 640 + row * 298, n = lines.length, y0 = n === 3 ? y + 200 : n === 2 ? y + 214 : y + 230;
       s += fadeIn(lt, at, card(x, y, 418, 276, '#fff', row === 1 && col === 0 ? F.water.col : F.wall.col, 3.5, 22) +
-        pillL(x + 16, y + 40, hd, row === 1 && col === 0 ? 'water' : 'wall', 20) + pics[i](x + 209, y) +
-        lines.map((ln, j) => T(x + 209, y0 + j * 30, ln, 21, C.ink)).join(''));
+        pillL(x + 16, y + 40, hd, row === 1 && col === 0 ? 'water' : 'wall', 26) + pics[i](x + 209, y) +
+        lines.map((ln, j) => T(x + 209, y0 + j * 30, ln, 27, C.ink)).join(''));
     });
     s += caption(lt, '生活應用', F.water.col, [
       { at: 2.4, segs: [['加鹽加糖']] },
@@ -393,18 +393,18 @@ const SCENES = [
   // P10 解題 (10s)
   { dur: 10, ch: '生活', f(lt) {
     let s = fadeIn(lt, .4, card(110, 640, 860, 274, '#fff', F.water.col, 4, 22) +
-      pillL(136, 682, '① 醃高麗菜', 'water', 22) +
+      pillL(136, 682, '① 醃高麗菜', 'water', 28) +
       `<rect x="150" y="730" width="120" height="90" rx="14" fill="#dff0e2" stroke="${F.wall.col}" stroke-width="4"/><text x="210" y="848" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ink}">正常細胞</text>` +
       arrowR(295, 775, 46) +
       `<rect x="360" y="730" width="120" height="90" rx="14" fill="#dff0e2" stroke="${F.wall.col}" stroke-width="4"/><rect x="380" y="746" width="80" height="58" rx="10" fill="#f5fbf2" stroke="${F.mem.col}" stroke-width="3"/><text x="420" y="848" text-anchor="middle" font-size="20" font-weight="800" fill="${F.water.txt}">醃漬後萎縮</text>` +
-      T(715, 760, '細胞失水萎縮', 24, F.water.txt) +
-      T(715, 804, '水由細胞內流到外界', 22, C.ink));
+      T(715, 760, '細胞失水萎縮', 31, F.water.txt) +
+      T(715, 804, '水由細胞內流到外界', 28, C.ink));
     s += fadeIn(lt, 2.4, card(110, 936, 860, 294, '#fff', F.mem.col, 4, 22) +
       pillL(136, 978, '② 馬鈴薯實驗（洞內 20% 蔗糖，泡蒸餾水）', 'mem', 20) +
       `<ellipse cx="240" cy="1090" rx="64" ry="42" fill="#e6c391" stroke="${C.ink}" stroke-width="3.5"/><rect x="220" y="1058" width="40" height="36" fill="#fff" stroke="${C.ink}" stroke-width="2"/><text x="240" y="1158" text-anchor="middle" font-size="20" font-weight="800" fill="${C.ok}">未煮過：未漏出</text>` +
       `<ellipse cx="470" cy="1090" rx="64" ry="42" fill="#d8aa72" stroke="${C.ink}" stroke-width="3.5"/><rect x="450" y="1058" width="40" height="36" fill="${F.sol.light}" stroke="${C.ink}" stroke-width="2"/><circle cx="395" cy="1095" r="7" fill="${F.sol.col}"/><circle cx="545" cy="1095" r="7" fill="${F.sol.col}"/><text x="470" y="1158" text-anchor="middle" font-size="20" font-weight="800" fill="${C.exc}">煮過：測到蔗糖</text>` +
-      T(760, 1082, '煮過的細胞', 22, C.ink) +
-      T(760, 1126, `${ts('細胞膜', F.mem.txt)}失去功能`, 24, F.mem.txt));
+      T(760, 1082, '煮過的細胞', 28, C.ink) +
+      T(760, 1126, `${ts('細胞膜', F.mem.txt)}失去功能`, 31, F.mem.txt));
     s += caption(lt, '解題', F.mem.col, [
       { at: 2.4, segs: [['煮熟的細胞膜']] },
       { at: 3.4, segs: [seg('mem', '管不住', 3.4), ['物質']] },
@@ -424,8 +424,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(250, y + 77, desc, 23, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(250, y + 77, desc, 29, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += jar(934, 706, .35);
@@ -449,7 +449,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 45, hd, kk, 20) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start') : T(tx, y + 54, l1, 20, C.ink, 'start'); })());
+        pillL(x + 12, y + 45, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + jar(42, 8 - hop, .55), 540, 1225);

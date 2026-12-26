@@ -161,7 +161,7 @@ const SCENES = [
     let s = card(100, 480, 880, 380, '#fff', C.ink, 6, 36);
     s += T(540, 620, '手臂打的藥', 76, C.ink);
     s += T(540, 725, `怎麼跑到${ts('腳', F.oxy.txt)}？`, 76, C.ink);
-    s += T(540, 815, FOOT, 30, F.oxy.txt);
+    s += T(540, 815, FOOT, 36, F.oxy.txt);
     s += card(100, 890, 880, 340, '#fffdf8', C.ink, 5, 32);
     // 人形剪影＋發光藥滴＋問號
     s += `<circle cx="420" cy="950" r="24" fill="#f7efe4" stroke="${C.ink}" stroke-width="3.5"/>`;
@@ -184,9 +184,9 @@ const SCENES = [
   { dur: 9, ch: '體循環', f(lt) {
     let s = loops(lt, { on: 'both', y: 640, h: 390 });
     s += fadeIn(lt, 1.0, card(110, 1048, 860, 182, '#fff', F.oxy.col, 4, 22) +
-      T(540, 1094, `體循環（心臟 ↔ 全身）與肺循環（心臟 ↔ 肺）${ts('相連、同時進行', F.oxy.txt)}，在心臟交會`, 21, C.ink) +
-      T(540, 1148, `${ts('左心室', F.oxy.txt)} ＝ 體循環起點（氧氣多）`, 23, F.oxy.txt) +
-      T(540, 1198, `${ts('右心室', F.deoxy.txt)} ＝ 肺循環起點（二氧化碳多）`, 23, F.deoxy.txt));
+      T(540, 1094, `體循環（心臟 ↔ 全身）與肺循環（心臟 ↔ 肺）${ts('相連、同時進行', F.oxy.txt)}，在心臟交會`, 27, C.ink) +
+      T(540, 1148, `${ts('左心室', F.oxy.txt)} ＝ 體循環起點（氧氣多）`, 29, F.oxy.txt) +
+      T(540, 1198, `${ts('右心室', F.deoxy.txt)} ＝ 肺循環起點（二氧化碳多）`, 29, F.deoxy.txt));
     s += caption(lt, '兩個循環', F.oxy.col, [
       { at: 1.0, segs: [['兩個循環']] },
       { at: 2.2, segs: [['在'], seg('oxy', '心臟', 2.2), ['交會']] },
@@ -198,10 +198,10 @@ const SCENES = [
   { dur: 10, ch: '體循環', f(lt) {
     let s = loops(lt, { on: 'body', drop: 'body', label: true, y: 640, h: 370 });
     s += fadeIn(lt, 1.0, card(110, 1028, 860, 88, F.oxy.light, F.oxy.col, 3.5, 18) +
-      T(540, 1082, `${ts('左心室', F.oxy.txt)} → 主動脈 → 小動脈 → 組織微血管 → 小靜脈 → 上下大靜脈 → ${ts('右心房', F.deoxy.txt)}`, 20, C.ink));
+      T(540, 1082, `${ts('左心室', F.oxy.txt)} → 主動脈 → 小動脈 → 組織微血管 → 小靜脈 → 上下大靜脈 → ${ts('右心房', F.deoxy.txt)}`, 26, C.ink));
     s += fadeIn(lt, 2.4, card(110, 1130, 860, 100, F.deoxy.light, F.deoxy.col, 4, 18) +
-      T(540, 1174, '氧氣從微血管擴散進組織細胞、二氧化碳等廢物進血液', 21, C.ink) +
-      T(540, 1212, `→ 充氧血變成暗紅色的${ts('缺氧血', F.deoxy.txt)}`, 22, F.deoxy.txt));
+      T(540, 1174, '氧氣從微血管擴散進組織細胞、二氧化碳等廢物進血液', 27, C.ink) +
+      T(540, 1212, `→ 充氧血變成暗紅色的${ts('缺氧血', F.deoxy.txt)}`, 28, F.deoxy.txt));
     s += caption(lt, '體循環', F.deoxy.col, [
       { at: 1.0, segs: [['在全身交換後']] },
       { at: 2.4, segs: [['變'], seg('deoxy', '缺氧血', 2.4)] },
@@ -213,10 +213,10 @@ const SCENES = [
   { dur: 10, ch: '肺循環', f(lt) {
     let s = loops(lt, { on: 'lung', drop: 'lung', label: true, y: 640, h: 370 });
     s += fadeIn(lt, 1.0, card(110, 1028, 860, 84, F.deoxy.light, F.deoxy.col, 3.5, 18) +
-      T(540, 1080, `${ts('右心室', F.deoxy.txt)} → 肺動脈 → 肺部微血管 → 肺靜脈 → ${ts('左心房', F.oxy.txt)}`, 22, C.ink));
+      T(540, 1080, `${ts('右心室', F.deoxy.txt)} → 肺動脈 → 肺部微血管 → 肺靜脈 → ${ts('左心房', F.oxy.txt)}`, 28, C.ink));
     s += fadeIn(lt, 2.4, card(110, 1126, 860, 104, '#fff', C.exc, 4, 18) +
-      T(540, 1168, '肺泡：二氧化碳呼出、氧氣進血液 → 缺氧血變回充氧血', 21, C.ink) +
-      T(540, 1210, `重要：${ts('肺動脈流缺氧血', F.deoxy.txt)}、${ts('肺靜脈流充氧血', F.oxy.txt)}！`, 22, C.exc));
+      T(540, 1168, '肺泡：二氧化碳呼出、氧氣進血液 → 缺氧血變回充氧血', 27, C.ink) +
+      T(540, 1210, `重要：${ts('肺動脈流缺氧血', F.deoxy.txt)}、${ts('肺靜脈流充氧血', F.oxy.txt)}！`, 28, C.exc));
     s += caption(lt, '肺循環', F.deoxy.col, [
       { at: 1.0, segs: [['肺動脈裡']] },
       { at: 2.4, segs: [['是'], seg('deoxy', '缺氧血', 2.4)] },
@@ -228,10 +228,10 @@ const SCENES = [
   { dur: 10, ch: '體循環', f(lt) {
     let s = loops(lt, { on: 'both', drop: 'drug', label: true, y: 640, h: 360 });
     s += fadeIn(lt, 1.0, card(110, 1018, 860, 118, F.swap.light, F.swap.col, 4, 20) +
-      T(540, 1064, '手臂靜脈 → 上大靜脈 → 右心房 → 右心室 → 肺動脈 → 肺', 21, C.ink) +
-      T(540, 1108, `→ 肺靜脈 → 左心房 → 左心室 → 主動脈 → 下肢動脈 → ${ts('腳', F.oxy.txt)}`, 21, F.oxy.txt));
+      T(540, 1064, '手臂靜脈 → 上大靜脈 → 右心房 → 右心室 → 肺動脈 → 肺', 27, C.ink) +
+      T(540, 1108, `→ 肺靜脈 → 左心房 → 左心室 → 主動脈 → 下肢動脈 → ${ts('腳', F.oxy.txt)}`, 27, F.oxy.txt));
     s += fadeIn(lt, 2.8, card(110, 1150, 860, 80, F.deoxy.light, F.deoxy.col, 3.5, 18) +
-      T(540, 1198, `打進靜脈的藥${ts('都先到右心房', F.deoxy.txt)}；腸道吸收的藥也是先回心臟再送全身`, 21, C.ink));
+      T(540, 1198, `打進靜脈的藥${ts('都先到右心房', F.deoxy.txt)}；腸道吸收的藥也是先回心臟再送全身`, 27, C.ink));
     s += caption(lt, '解答', F.deoxy.col, [
       { at: 1.0, segs: [['打進靜脈的藥']] },
       { at: 2.8, segs: [['先到'], seg('deoxy', '右心房', 2.8)] },
@@ -243,10 +243,10 @@ const SCENES = [
   { dur: 10, ch: '淋巴', f(lt) {
     let s = lymph(lt, { y: 640, h: 350 });
     s += fadeIn(lt, 1.2, card(110, 1010, 860, 94, F.lymph.light, F.lymph.col, 4, 20) +
-      T(540, 1066, `${ts('血漿（部分物質滲出）', F.oxy.txt)} → ${ts('組織液', F.lymph.txt)} → 進淋巴管變${ts('淋巴', F.lymph.txt)} → 注入${ts('靜脈', F.deoxy.txt)}`, 22, C.ink));
+      T(540, 1066, `${ts('血漿（部分物質滲出）', F.oxy.txt)} → ${ts('組織液', F.lymph.txt)} → 進淋巴管變${ts('淋巴', F.lymph.txt)} → 注入${ts('靜脈', F.deoxy.txt)}`, 28, C.ink));
     s += fadeIn(lt, 2.8, card(110, 1122, 860, 108, '#fff', F.lymph.col, 3.5, 20) +
-      T(540, 1166, '淋巴管內有瓣膜防止逆流 ｜ 淋巴系統＝淋巴＋淋巴管＋淋巴結', 21, C.ink) +
-      T(540, 1208, `功能：維持${ts('血液組成的恆定', F.lymph.txt)}！`, 23, F.lymph.txt));
+      T(540, 1166, '淋巴管內有瓣膜防止逆流 ｜ 淋巴系統＝淋巴＋淋巴管＋淋巴結', 27, C.ink) +
+      T(540, 1208, `功能：維持${ts('血液組成的恆定', F.lymph.txt)}！`, 29, F.lymph.txt));
     s += caption(lt, '淋巴', F.lymph.col, [
       { at: 1.2, segs: [['組織液進淋巴管']] },
       { at: 2.4, segs: [['就叫'], seg('lymph', '淋巴', 2.4)] },
@@ -257,15 +257,15 @@ const SCENES = [
   // P7 淋巴結與比較 (10s)
   { dur: 10, ch: '淋巴', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 236, F.lymph.light, F.lymph.col, 4, 22) +
-      pillL(136, 680, '淋巴結（頸、腋下、鼠蹊）', 'lymph', 22) +
-      T(540, 742, `${ts('過濾病原體', F.lymph.txt)}、引發${ts('白血球', F.lymph.txt)}防禦作用`, 24, F.lymph.txt) +
-      T(540, 796, '喉嚨（扁桃腺）發炎 → 淋巴結白血球聚集 → 腫脹！', 22, C.ink));
+      pillL(136, 680, '淋巴結（頸、腋下、鼠蹊）', 'lymph', 28) +
+      T(540, 742, `${ts('過濾病原體', F.lymph.txt)}、引發${ts('白血球', F.lymph.txt)}防禦作用`, 31, F.lymph.txt) +
+      T(540, 796, '喉嚨（扁桃腺）發炎 → 淋巴結白血球聚集 → 腫脹！', 28, C.ink));
     s += fadeIn(lt, 2.0, card(110, 896, 860, 206, '#fff', C.ink, 3.5, 20) +
-      T(240, 944, '心血管系統', 23, F.oxy.txt) + T(620, 944, '血液、血管、心臟 → 運輸物質', 22, C.ink) +
+      T(240, 944, '心血管系統', 29, F.oxy.txt) + T(620, 944, '血液、血管、心臟 → 運輸物質', 28, C.ink) +
       `<line x1="110" y1="988" x2="970" y2="988" stroke="#eee" stroke-width="2"/>` +
-      T(240, 1044, '淋巴系統', 23, F.lymph.txt) + T(620, 1044, '淋巴、淋巴管、淋巴結 → 協助運輸、防禦', 22, C.ink));
+      T(240, 1044, '淋巴系統', 29, F.lymph.txt) + T(620, 1044, '淋巴、淋巴管、淋巴結 → 協助運輸、防禦', 28, C.ink));
     s += fadeIn(lt, 3.6, card(110, 1122, 860, 108, '#fff', C.exc, 4, 20) +
-      T(540, 1184, `會考比較：動脈、靜脈裡${ts('有', C.ok)}紅血球；淋巴管裡${ts('沒有', C.exc)}紅血球！`, 24, C.ink));
+      T(540, 1184, `會考比較：動脈、靜脈裡${ts('有', C.ok)}紅血球；淋巴管裡${ts('沒有', C.exc)}紅血球！`, 31, C.ink));
     s += caption(lt, '淋巴結', F.lymph.col, [
       { at: .8, segs: [['淋巴結']] },
       { at: 1.6, segs: [seg('lymph', '過濾病原體', 1.6)] },
@@ -276,17 +276,17 @@ const SCENES = [
   // P8 會考心室含氧量 (10s)
   { dur: 10, ch: '考題', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 196, '#fff', F.oxy.col, 4, 22) +
-      pillL(136, 680, '心室含氧量（mL/100 mL）', 'oxy', 21) +
-      T(340, 748, `甲：19.8 → ${ts('左心室', F.oxy.txt)} → 接主動脈`, 24, F.oxy.txt) +
-      T(730, 748, `乙：15.2 → ${ts('右心室', F.deoxy.txt)} → 接肺動脈`, 24, F.deoxy.txt) +
-      T(540, 804, '含氧量較高＝充氧血（左心室）；較低＝缺氧血（右心室）', 20, '#555'));
+      pillL(136, 680, '心室含氧量（mL/100 mL）', 'oxy', 27) +
+      T(340, 748, `甲：19.8 → ${ts('左心室', F.oxy.txt)} → 接主動脈`, 29, F.oxy.txt) +
+      T(730, 748, `乙：15.2 → ${ts('右心室', F.deoxy.txt)} → 接肺動脈`, 29, F.deoxy.txt) +
+      T(540, 804, '含氧量較高＝充氧血（左心室）；較低＝缺氧血（右心室）', 26, '#555'));
     s += fadeIn(lt, 2.0, card(110, 856, 860, 150, F.deoxy.light, F.deoxy.col, 3.5, 20) +
-      pillL(136, 896, '① 腦細胞的廢物去哪？', 'deoxy', 20) +
-      T(540, 962, `腦細胞廢物 → 上大靜脈 → 最先回到${ts('右心房', F.deoxy.txt)}`, 24, C.ink));
+      pillL(136, 896, '① 腦細胞的廢物去哪？', 'deoxy', 26) +
+      T(540, 962, `腦細胞廢物 → 上大靜脈 → 最先回到${ts('右心房', F.deoxy.txt)}`, 31, C.ink));
     s += fadeIn(lt, 3.4, card(110, 1024, 860, 206, F.oxy.light, F.oxy.col, 4, 20) +
-      pillL(136, 1064, '② 器官含氧量對比', 'oxy', 20) +
-      T(540, 1124, '甲器官：動脈高、靜脈低（一般器官）｜乙器官：動脈低、靜脈高 → 乙＝肺！', 20, C.ink) +
-      T(540, 1184, `紅血球從乙（肺）出發 → ${ts('肺靜脈 → 左心房 → 左心室 → 主動脈 → 甲', F.oxy.txt)}`, 21, F.oxy.txt));
+      pillL(136, 1064, '② 器官含氧量對比', 'oxy', 26) +
+      T(540, 1124, '甲器官：動脈高、靜脈低（一般器官）｜乙器官：動脈低、靜脈高 → 乙＝肺！', 26, C.ink) +
+      T(540, 1184, `紅血球從乙（肺）出發 → ${ts('肺靜脈 → 左心房 → 左心室 → 主動脈 → 甲', F.oxy.txt)}`, 27, F.oxy.txt));
     s += caption(lt, '會考題', F.oxy.col, [
       { at: 1.0, segs: [['含氧多的心室']] },
       { at: 2.0, segs: [['是'], seg('oxy', '左心室', 2.0)] },
@@ -297,15 +297,15 @@ const SCENES = [
   // P9 會考路線 (10s)
   { dur: 10, ch: '考題', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 224, F.deoxy.light, F.deoxy.col, 4, 22) +
-      pillL(136, 680, '① 肝 → 手臂怎麼走？', 'deoxy', 22) +
-      T(540, 756, `肝 → ${ts('心臟（右心）', F.deoxy.txt)} → ${ts('肺（交換氣體）', F.swap.txt)} → ${ts('心臟（左心）', F.oxy.txt)} → 手臂`, 24, C.ink) +
-      T(540, 820, '一定要先繞肺一圈變成充氧血，才能再從左心送到手臂！', 21, F.deoxy.txt));
+      pillL(136, 680, '① 肝 → 手臂怎麼走？', 'deoxy', 28) +
+      T(540, 756, `肝 → ${ts('心臟（右心）', F.deoxy.txt)} → ${ts('肺（交換氣體）', F.swap.txt)} → ${ts('心臟（左心）', F.oxy.txt)} → 手臂`, 31, C.ink) +
+      T(540, 820, '一定要先繞肺一圈變成充氧血，才能再從左心送到手臂！', 27, F.deoxy.txt));
     s += fadeIn(lt, 2.2, card(110, 886, 860, 210, '#fff', F.oxy.col, 4, 22) +
-      pillL(136, 926, '② 腎臟進出血管', 'oxy', 22) +
-      T(540, 990, `乙血管含氧多 ＝ ${ts('動脈', F.oxy.txt)}；甲血管含氧少 ＝ ${ts('靜脈', F.deoxy.txt)}`, 23, C.ink) +
-      T(540, 1052, `血流方向：${ts('乙 → 腎臟 → 甲', F.oxy.txt)}（腎臟過濾血液形成尿液）`, 23, F.oxy.txt));
+      pillL(136, 926, '② 腎臟進出血管', 'oxy', 28) +
+      T(540, 990, `乙血管含氧多 ＝ ${ts('動脈', F.oxy.txt)}；甲血管含氧少 ＝ ${ts('靜脈', F.deoxy.txt)}`, 29, C.ink) +
+      T(540, 1052, `血流方向：${ts('乙 → 腎臟 → 甲', F.oxy.txt)}（腎臟過濾血液形成尿液）`, 29, F.oxy.txt));
     s += fadeIn(lt, 4.0, card(110, 1116, 860, 114, '#fff', C.ink, 3.5, 18) +
-      T(540, 1182, `血液流動的動力來自${ts('心臟收縮', F.oxy.txt)}，不是動脈收縮！`, 24, C.ink));
+      T(540, 1182, `血液流動的動力來自${ts('心臟收縮', F.oxy.txt)}，不是動脈收縮！`, 31, C.ink));
     s += caption(lt, '會考題', F.deoxy.col, [
       { at: .8, segs: [['肝到手臂']] },
       { at: 1.8, segs: [['要先'], seg('deoxy', '繞肺', 1.8)] },
@@ -316,15 +316,15 @@ const SCENES = [
   // P10 人工心肺機與一氧化碳 (10s)
   { dur: 10, ch: '體循環', f(lt) {
     let s = fadeIn(lt, .3, card(110, 640, 860, 290, '#fff', F.oxy.col, 4, 22) +
-      pillL(136, 680, '人工心肺機與葉克膜', 'oxy', 21) +
-      T(540, 742, `上、下大靜脈（紫）→ 儲血槽 → ${ts('人工心臟', F.oxy.txt)} → ${ts('人工肺（加氧去CO₂）', F.swap.txt)} → 送回身體（紅）`, 20, C.ink) +
-      T(540, 804, '打肝素防凝血 ｜ 降低血液溫度減少耗氧', 21, F.deoxy.txt) +
-      T(540, 866, `葉克膜（ECMO）：${ts('沒有儲血槽', F.oxy.txt)}、心臟不用停`, 22, F.oxy.txt));
+      pillL(136, 680, '人工心肺機與葉克膜', 'oxy', 27) +
+      T(540, 742, `上、下大靜脈（紫）→ 儲血槽 → ${ts('人工心臟', F.oxy.txt)} → ${ts('人工肺（加氧去CO₂）', F.swap.txt)} → 送回身體（紅）`, 26, C.ink) +
+      T(540, 804, '打肝素防凝血 ｜ 降低血液溫度減少耗氧', 27, F.deoxy.txt) +
+      T(540, 866, `葉克膜（ECMO）：${ts('沒有儲血槽', F.oxy.txt)}、心臟不用停`, 28, F.oxy.txt));
     s += fadeIn(lt, 2.4, card(110, 950, 860, 280, C.excL, C.exc, 4, 22) +
-      pillL(136, 990, '一氧化碳（CO）中毒', 'exc', 21) +
-      T(540, 1054, '瓦斯燃燒不完全 → 無色無味的一氧化碳（CO）', 22, C.ink) +
-      T(540, 1106, `CO 搶先和${ts('血紅素', C.exc)}結合（是氧的 200～250 倍）→ 運氧效率急降`, 21, C.exc) +
-      T(540, 1168, `急救處理：${ts('開窗通風、給氧氣', C.ok)}（不是二氧化碳！）`, 23, C.ok));
+      pillL(136, 990, '一氧化碳（CO）中毒', 'exc', 27) +
+      T(540, 1054, '瓦斯燃燒不完全 → 無色無味的一氧化碳（CO）', 28, C.ink) +
+      T(540, 1106, `CO 搶先和${ts('血紅素', C.exc)}結合（是氧的 200～250 倍）→ 運氧效率急降`, 27, C.exc) +
+      T(540, 1168, `急救處理：${ts('開窗通風、給氧氣', C.ok)}（不是二氧化碳！）`, 29, C.ok));
     s += caption(lt, '心肺機與一氧化碳', F.oxy.col, [
       { at: 2.4, segs: [['一氧化碳讓血']] },
       { at: 3.4, segs: [seg('oxy', '載不動氧', 3.4)] },
@@ -344,8 +344,8 @@ const SCENES = [
     traps.forEach(([hd, desc, at], i) => {
       const y = 640 + i * 154;
       s += fadeIn(lt, at, card(110, y, 730, 136, '#fff', C.exc, 4, 22) +
-        pillL(132, y + 68, hd, 'exc', 22) +
-        T(264, y + 76, desc, 21, C.ink, 'start'));
+        pillL(132, y + 68, hd, 'exc', 28) +
+        T(264, y + 76, desc, 27, C.ink, 'start'));
     });
     s += cellChar({ x: 905, y: 700, s: .18, t: lt, mood: 'surprise' });
     s += syringe(934, 706, .35);
@@ -369,8 +369,8 @@ const SCENES = [
     sum.forEach(([hd, desc, kk, x, y], i) => {
       const [l1, l2] = desc.split('\n'), pw = pillW(hd, 20), tx = x + 18 + pw;
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 46, hd, kk, 20) +
-        T(tx, y + 38, l1, 20, C.ink, 'start') + T(tx, y + 68, l2, 20, C.ink, 'start'));
+        pillL(x + 12, y + 46, hd, kk, 26) +
+        T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start'));
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + syringe(42, 8 - hop, .55), 540, 1225);

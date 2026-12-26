@@ -136,18 +136,18 @@ const SCENES = [
   // P2 修法 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 140, F.civ.light, F.civ.col, 4, 24);
-    s += pillL(126, 586, '公民參與權利與義務', 'civ', 22);
-    s += T(126, 646, '維護生物多樣性不只是科學家的工作，所有民眾都有權利和義務參與！', 23, C.ink, 'start');
+    s += pillL(126, 586, '公民參與權利與義務', 'civ', 28);
+    s += T(126, 646, '維護生物多樣性不只是科學家的工作，所有民眾都有權利和義務參與！', 28, C.ink, 'start');
 
     s += fadeIn(lt, 1.0, card(100, 702, 880, 190, '#fff', F.civ.col, 4, 24) +
-      pill(220, 768, '請願', 'civ', 26) + pill(410, 768, '連署', 'civ', 26) + pill(600, 768, '遊行', 'civ', 26) +
-      T(710, 776, '→', 28, C.ink) + pill(836, 768, '促使政府修法', 'sus', 24));
+      pill(220, 768, '請願', 'civ', 33) + pill(410, 768, '連署', 'civ', 33) + pill(600, 768, '遊行', 'civ', 33) +
+      T(710, 776, '→', 36, C.ink) + pill(836, 768, '促使政府修法', 'sus', 31));
 
     s += fadeIn(lt, 2.4, card(100, 914, 880, 302, F.sus.light, F.sus.col, 4, 24) +
-      pillL(126, 962, '真實成功例子：黑面琵鷺', 'sus', 24) +
-      T(126, 1026, '• 黑面琵鷺的保育受到環保團體高度重視', 23, C.ink, 'start') +
-      T(126, 1080, `• 催生了臺灣的《${ts('濕地保育法', F.civ.txt)}》`, 24, C.ink, 'start') +
-      T(126, 1134, `• ${ts('曾文溪口、四草溼地', F.sus.txt)}被指定為國際級溼地加以保護！`, 24, C.ink, 'start'));
+      pillL(126, 962, '真實成功例子：黑面琵鷺', 'sus', 31) +
+      T(126, 1026, '• 黑面琵鷺的保育受到環保團體高度重視', 29, C.ink, 'start') +
+      T(126, 1080, `• 催生了臺灣的《${ts('濕地保育法', F.civ.txt)}》`, 31, C.ink, 'start') +
+      T(126, 1134, `• ${ts('曾文溪口、四草溼地', F.sus.txt)}被指定為國際級溼地加以保護！`, 31, C.ink, 'start'));
 
     s += caption(lt, '修法', F.civ.col, [
       { at: .6, segs: [['請願、連署、遊行']] },
@@ -160,18 +160,18 @@ const SCENES = [
   { dur: 9, f(lt) {
     let s = card(100, 540, 880, 310, '#fff', F.civ.col, 4, 24);
     s += pillL(126, 588, '公民科學：路殺社（臺灣動物路死觀察網）', 'civ', 22);
-    s += pill(230, 676, '民眾手機拍照紀錄', 'civ', 22) + T(366, 684, '→', 26, C.ink) +
-         pill(520, 676, '回報路死動物資料', 'civ', 22) + T(676, 684, '→', 26, C.ink) +
-         pill(820, 676, '政府改善道路', 'sus', 22);
-    s += T(540, 776, `由農業部發起，彙整資料改善道路安全，${ts('減緩野生動物威脅', F.sus.txt)}！`, 24, C.ink);
+    s += pill(230, 676, '民眾手機拍照紀錄', 'civ', 28) + T(366, 684, '→', 33, C.ink) +
+         pill(520, 676, '回報路死動物資料', 'civ', 28) + T(676, 684, '→', 33, C.ink) +
+         pill(820, 676, '政府改善道路', 'sus', 28);
+    s += T(540, 776, `由農業部發起，彙整資料改善道路安全，${ts('減緩野生動物威脅', F.sus.txt)}！`, 31, C.ink);
 
     s += fadeIn(lt, 1.6, card(100, 874, 880, 210, F.civ.light, F.civ.col, 4, 24) +
-      pillL(126, 920, '加入民間保育組織當志工', 'civ', 22) +
-      T(126, 980, '• 加入野鳥協會、蝶會、生態基金會等組織', 23, C.ink, 'start') +
+      pillL(126, 920, '加入民間保育組織當志工', 'civ', 28) +
+      T(126, 980, '• 加入野鳥協會、蝶會、生態基金會等組織', 29, C.ink, 'start') +
       T(126, 1032, `• 幫忙調查生物種類與數量、協助${ts('通報外來物種', C.exc)}`, 23, C.ink, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1108, 880, 108, F.sus.light, F.sus.col, 4, 22) +
-      T(540, 1172, `人人都能當${ts('公民科學調查員', F.civ.txt)}，個人就能參與保育活動！`, 26, C.ink));
+      T(540, 1172, `人人都能當${ts('公民科學調查員', F.civ.txt)}，個人就能參與保育活動！`, 33, C.ink));
 
     s += caption(lt, '公民科學', F.civ.col, [
       { at: .6, segs: [['人人都能當']] },
@@ -183,21 +183,21 @@ const SCENES = [
   // P4 友善雞舍 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 210, C.excL, C.exc, 4, 24);
-    s += pillL(126, 586, '經濟 vs 保育的兩難衝突', 'exc', 22);
-    s += pill(290, 668, '石虎闖進雞舍吃雞(農民損失)', 'exc', 21) + T(506, 676, '⚡', 28, C.exc) +
-         pill(730, 668, '石虎瀕臨絕種・不得獵捕', 'sus', 21);
+    s += pillL(126, 586, '經濟 vs 保育的兩難衝突', 'exc', 28);
+    s += pill(290, 668, '石虎闖進雞舍吃雞(農民損失)', 'exc', 27) + T(506, 676, '⚡', 36, C.exc) +
+         pill(730, 668, '石虎瀕臨絕種・不得獵捕', 'sus', 27);
 
     s += fadeIn(lt, 1.2, card(100, 774, 880, 116, '#fff', C.ink, 4, 22) +
-      T(200, 840, '參與對象：', 22, C.ink) +
-      pill(400, 832, '政府部門', 'civ', 22) + pill(580, 832, '科學家', 'foot', 22) + pill(760, 832, '當地農民', 'sus', 22));
+      T(200, 840, '參與對象：', 28, C.ink) +
+      pill(400, 832, '政府部門', 'civ', 28) + pill(580, 832, '科學家', 'foot', 28) + pill(760, 832, '當地農民', 'sus', 28));
 
     s += fadeIn(lt, 2.4, card(100, 912, 880, 174, F.sus.light, F.sus.col, 4, 24) +
-      pillL(126, 958, '解方：友善雞舍（2018 年起推廣）', 'sus', 22) +
-      T(126, 1018, `台灣石虎保育協會已協助改善超過 ${ts('200 戶', F.sus.txt)} 雞舍！`, 24, C.ink, 'start') +
-      T(126, 1062, '5 年來有效降低人與石虎的衝突', 22, C.ink, 'start'));
+      pillL(126, 958, '解方：友善雞舍（2018 年起推廣）', 'sus', 25) +
+      T(126, 1018, `台灣石虎保育協會已協助改善超過 ${ts('200 戶', F.sus.txt)} 雞舍！`, 31, C.ink, 'start') +
+      T(126, 1062, '5 年來有效降低人與石虎的衝突', 28, C.ink, 'start'));
 
     s += fadeIn(lt, 3.6, card(100, 1108, 880, 108, '#fff', F.sus.col, 4, 22) +
-      T(540, 1172, `結論：保育與經濟發展衝突時，要找到平衡點 ＝ ${ts('永續發展', F.sus.txt)}！`, 25, C.ink));
+      T(540, 1172, `結論：保育與經濟發展衝突時，要找到平衡點 ＝ ${ts('永續發展', F.sus.txt)}！`, 32, C.ink));
 
     s += caption(lt, '友善雞舍', F.sus.col, [
       { at: .6, segs: [['兼顧經濟與保育']] },
@@ -219,13 +219,13 @@ const SCENES = [
     acts.forEach((hd, i) => {
       const y = 540 + i * 106;
       s += fadeIn(lt, .3 + i * .7, card(100, y, 880, 90, '#fff', F.life.col, 3.5, 18) +
-        pillL(124, y + 45, hd, 'life', 22));
+        pillL(124, y + 45, hd, 'life', 28));
     });
 
     s += fadeIn(lt, 3.8, card(100, 1084, 880, 132, C.excL, C.exc, 4, 22) +
-      pillL(124, 1126, '錯誤觀念 ✘', 'exc', 20) +
-      T(290, 1134, '「砍伐森林，用木材取代所有房屋建材」不是環保觀念！', 21, C.exc, 'start') +
-      T(124, 1184, '→ 應多用永續林業產品，避免過度利用森林資源', 22, C.ink, 'start'));
+      pillL(124, 1126, '錯誤觀念 ✘', 'exc', 26) +
+      T(290, 1134, '「砍伐森林，用木材取代所有房屋建材」不是環保觀念！', 27, C.exc, 'start') +
+      T(124, 1184, '→ 應多用永續林業產品，避免過度利用森林資源', 28, C.ink, 'start'));
 
     s += caption(lt, '生活行動', F.life.col, [
       { at: .6, segs: [['小小行動']] },
@@ -250,14 +250,14 @@ const SCENES = [
       const x = 104 + i * 176, [l1, l2] = desc.split('\n');
       const lit = step === 'all' || step === i;
       s += fadeIn(lt, .4 + i * .8, card(x, 856, 164, 250, lit ? F.life.light : '#fff', lit ? F.life.col : '#d9cdbd', 3.5, 18) +
-        T(x + 82, 910, nm.split(' ')[0], 20, F.life.txt) +
-        T(x + 82, 946, nm.split(' ')[1], 22, C.ink) +
-        T(x + 82, 1004, l1, 20, C.ink) +
-        T(x + 82, 1036, l2, 20, F.life.txt));
+        T(x + 82, 910, nm.split(' ')[0], 26, F.life.txt) +
+        T(x + 82, 946, nm.split(' ')[1], 28, C.ink) +
+        T(x + 82, 1004, l1, 26, C.ink) +
+        T(x + 82, 1036, l2, 26, F.life.txt));
     });
 
     s += fadeIn(lt, 4.4, card(100, 1130, 880, 86, F.life.light, F.life.col, 4, 20) +
-      T(540, 1182, `考試最常考：Reuse＝原樣再用；${ts('改變型態或材質', C.exc)}才是 ${ts('Recycle', F.life.txt)}！`, 24, C.ink));
+      T(540, 1182, `考試最常考：Reuse＝原樣再用；${ts('改變型態或材質', C.exc)}才是 ${ts('Recycle', F.life.txt)}！`, 31, C.ink));
 
     s += caption(lt, '5R', F.life.col, [
       { at: .6, segs: [['改變型態材質']] },
@@ -269,16 +269,16 @@ const SCENES = [
   // P7 生態足跡與碳足跡 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 290, '#fff', F.foot.col, 4, 24);
-    s += pillL(126, 586, '生態足跡（評估環境負荷壓力）', 'foot', 22);
-    s += T(126, 646, `足跡${ts('越大', C.exc)} ＝ 對環境傷害越大（消耗資源＋處理廢棄物所需土地面積）`, 22, C.ink, 'start');
-    s += T(126, 694, '換算成「六大類生產土地」：', 21, F.foot.txt, 'start');
-    s += pill(190, 756, '森林', 'sus', 20) + pill(320, 756, '牧地', 'sus', 20) + pill(460, 756, '可耕地', 'foot', 20) +
-         pill(610, 756, '建築用地', 'foot', 20) + pill(740, 756, '水域', 'civ', 20) + pill(884, 756, '化石能源地', 'life', 20);
+    s += pillL(126, 586, '生態足跡（評估環境負荷壓力）', 'foot', 28);
+    s += T(126, 646, `足跡${ts('越大', C.exc)} ＝ 對環境傷害越大（消耗資源＋處理廢棄物所需土地面積）`, 28, C.ink, 'start');
+    s += T(126, 694, '換算成「六大類生產土地」：', 27, F.foot.txt, 'start');
+    s += pill(190, 756, '森林', 'sus', 26) + pill(320, 756, '牧地', 'sus', 26) + pill(460, 756, '可耕地', 'foot', 26) +
+         pill(610, 756, '建築用地', 'foot', 26) + pill(740, 756, '水域', 'civ', 26) + pill(884, 756, '化石能源地', 'life', 26);
 
     s += fadeIn(lt, 1.4, card(100, 852, 880, 130, F.civ.light, F.civ.col, 4, 22) +
-      pillL(126, 898, '碳足跡', 'civ', 22) +
-      T(256, 906, `產品從出生到死亡（生命週期）直接或間接產生的${ts('二氧化碳排放量', F.civ.txt)}`, 22, C.ink, 'start') +
-      T(126, 956, '搭大眾運輸、吃當地當季食物都能有效降低碳足跡！', 22, F.sus.txt, 'start'));
+      pillL(126, 898, '碳足跡', 'civ', 28) +
+      T(256, 906, `產品從出生到死亡（生命週期）直接或間接產生的${ts('二氧化碳排放量', F.civ.txt)}`, 28, C.ink, 'start') +
+      T(126, 956, '搭大眾運輸、吃當地當季食物都能有效降低碳足跡！', 28, F.sus.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, C.excL, C.exc, 4, 24) +
       // 地球＋大小腳印圖示
@@ -289,7 +289,7 @@ const SCENES = [
          <ellipse cx="90" cy="6" rx="14" ry="18" fill="${F.sus.col}" opacity=".85"/>
          <circle cx="81" cy="-16" r="3.5" fill="${F.sus.col}"/><circle cx="90" cy="-19" r="3.5" fill="${F.sus.col}"/><circle cx="99" cy="-16" r="3.5" fill="${F.sus.col}"/>
        </g>` +
-      T(540, 1072, `生態足跡 ＞ 地球能提供的資源面積 → ${ts('生態負債（地球超載）', C.exc)}`, 26, C.ink));
+      T(540, 1072, `生態足跡 ＞ 地球能提供的資源面積 → ${ts('生態負債（地球超載）', C.exc)}`, 33, C.ink));
 
     s += caption(lt, '生態足跡', F.foot.col, [
       { at: .6, segs: [['足跡'], seg('foot', '越小', .6)] },
@@ -302,28 +302,28 @@ const SCENES = [
   { dur: 10, f(lt) {
     // 左：淨灘準備
     let s = card(100, 540, 426, 676, '#fff', F.civ.col, 4, 24);
-    s += pillL(124, 586, '淨灘行動指南', 'civ', 22);
+    s += pillL(124, 586, '淨灘行動指南', 'civ', 28);
     s += explorer(210, 704, .34, 'happy', lt, false, true);
-    s += T(380, 676, '先記錄一天垃圾', 20, C.ink) + T(380, 710, '（早餐、飲料、外帶）', 20, F.life.txt);
+    s += T(380, 676, '先記錄一天垃圾', 26, C.ink) + T(380, 710, '（早餐、飲料、外帶）', 26, F.life.txt);
     s += card(124, 790, 378, 396, F.civ.light, F.civ.col, 3, 18);
-    s += T(146, 840, '淨灘行前準備：', 23, F.civ.txt, 'start');
-    s += T(146, 896, '① 分組行動', 21, C.ink, 'start');
-    s += T(146, 948, '② 選安全熟悉的地點', 21, C.ink, 'start');
-    s += T(146, 1000, `③ 確認${ts('退潮時間', F.civ.txt)}與天氣`, 21, C.ink, 'start');
-    s += T(146, 1052, `④ ${ts('颱風天嚴禁', C.exc)}前往海邊`, 21, C.ink, 'start');
-    s += T(146, 1104, '⑤ 先聯繫環保局確認垃圾放哪', 20, C.ink, 'start');
+    s += T(146, 840, '淨灘行前準備：', 29, F.civ.txt, 'start');
+    s += T(146, 896, '① 分組行動', 27, C.ink, 'start');
+    s += T(146, 948, '② 選安全熟悉的地點', 27, C.ink, 'start');
+    s += T(146, 1000, `③ 確認${ts('退潮時間', F.civ.txt)}與天氣`, 27, C.ink, 'start');
+    s += T(146, 1052, `④ ${ts('颱風天嚴禁', C.exc)}前往海邊`, 27, C.ink, 'start');
+    s += T(146, 1104, '⑤ 先聯繫環保局確認垃圾放哪', 26, C.ink, 'start');
 
     // 右：砍樹骨牌
     s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', F.foot.col, 4, 24) +
-      pillL(578, 586, '森林是生態之母', 'foot', 22) +
+      pillL(578, 586, '森林是生態之母', 'foot', 28) +
       `<g transform="translate(918,586)"><rect x="-14" y="4" width="28" height="10" rx="3" fill="#8b5e3c" stroke="${C.ink}" stroke-width="2"/><line x1="-22" y1="0" x2="18" y2="-14" stroke="#65b874" stroke-width="6" stroke-linecap="round"/></g>` +
-      T(767, 646, '亂砍樹的連鎖骨牌：', 22, C.exc) +
+      T(767, 646, '亂砍樹的連鎖骨牌：', 28, C.exc) +
       card(578, 680, 378, 140, C.excL, C.exc, 3, 16) +
-      T(767, 734, '① 群集複雜性下降', 23, C.exc) + T(767, 778, '生物死亡或被迫搬走', 20, C.ink) +
+      T(767, 734, '① 群集複雜性下降', 29, C.exc) + T(767, 778, '生物死亡或被迫搬走', 26, C.ink) +
       card(578, 846, 378, 140, F.foot.light, F.foot.col, 3, 16) +
-      T(767, 900, '② 固著土壤能力變差', 23, F.foot.txt) + T(767, 944, '引發土石流', 20, C.ink) +
+      T(767, 900, '② 固著土壤能力變差', 29, F.foot.txt) + T(767, 944, '引發土石流', 26, C.ink) +
       card(578, 1012, 378, 140, F.civ.light, F.civ.col, 3, 16) +
-      T(767, 1084, '③ 涵養水源・淨化空氣減弱', 21, F.civ.txt));
+      T(767, 1084, '③ 涵養水源・淨化空氣減弱', 27, F.civ.txt));
 
     s += caption(lt, '淨灘與森林', F.foot.col, [
       { at: .6, segs: [['砍一棵樹']] },
@@ -344,9 +344,9 @@ const SCENES = [
       const y = 580 + i * 198;
       const lines = txt.split('\n');
       s += fadeIn(lt, .3 + i * .9, card(100, y, 720, 162, '#fff', C.exc, 4, 22) +
-        pillL(124, y + 81, tag, 'exc', 24) +
-        (lines.length === 1 ? T(250, y + 89, lines[0], 20, C.ink, 'start') :
-          T(250, y + 68, lines[0], 20, C.ink, 'start') + T(250, y + 104, lines[1], 20, C.ink, 'start')));
+        pillL(124, y + 81, tag, 'exc', 31) +
+        (lines.length === 1 ? T(250, y + 89, lines[0], 26, C.ink, 'start') :
+          T(250, y + 68, lines[0], 26, C.ink, 'start') + T(250, y + 104, lines[1], 26, C.ink, 'start')));
     });
     s += explorer(939, 940, .54, 'surprise', lt);
     s += popIn(lt, .6, warnSign(1.2), 895, 962);
@@ -369,9 +369,9 @@ const SCENES = [
     items.forEach(([k1, v1, kind, x, y, cw], i) => {
       const lines = v1.split('\n');
       s += fadeIn(lt, .3 + i * .4, card(x, y, cw, 144, '#fff', F[kind].col, 4, 20) +
-        pillL(x + 20, y + 44, k1, kind, 20) +
-        (lines.length === 1 ? T(x + 18, y + 104, lines[0], 20, C.ink, 'start') :
-          T(x + 18, y + 92, lines[0], 20, C.ink, 'start') + T(x + 18, y + 124, lines[1], 20, C.ink, 'start')));
+        pillL(x + 20, y + 44, k1, kind, 26) +
+        (lines.length === 1 ? T(x + 18, y + 104, lines[0], 26, C.ink, 'start') :
+          T(x + 18, y + 92, lines[0], 26, C.ink, 'start') + T(x + 18, y + 124, lines[1], 26, C.ink, 'start')));
     });
     s += explorer(934, 1140, .42, 'happy', lt, true);
 

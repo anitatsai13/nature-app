@@ -170,77 +170,77 @@ const SCENES = [
   } },
   { dur: 9, ch: '活性', f: lt => {   // 2 活性
     let s = routeStrip('all');
-    s += fadeIn(lt, .2, card(110, 625, 415, 165, F.hi.light, F.hi.col, 4) + pill(318, 670, '鐵釘・鐵窗・鐵船', 'hi', 22) + T(318, 745, '容易和氧反應 → 鏽蝕！', 26, F.hi.txt));
-    s += fadeIn(lt, 1.0, card(555, 625, 415, 165, F.lo.light, F.lo.col, 4) + pill(762, 670, '金箔・白金項鍊', 'lo', 22) + T(762, 745, '不易和氧作用 → 不易鏽蝕', 24, F.lo.txt));
+    s += fadeIn(lt, .2, card(110, 625, 415, 165, F.hi.light, F.hi.col, 4) + pill(318, 670, '鐵釘・鐵窗・鐵船', 'hi', 28) + T(318, 745, '容易和氧反應 → 鏽蝕！', 33, F.hi.txt));
+    s += fadeIn(lt, 1.0, card(555, 625, 415, 165, F.lo.light, F.lo.col, 4) + pill(762, 670, '金箔・白金項鍊', 'lo', 28) + T(762, 745, '不易和氧作用 → 不易鏽蝕', 31, F.lo.txt));
     s += rankBar(lt, { y: 895, items: ['鈉', '鐵', '銅', '金'] });
     s += fadeIn(lt, 2.6, card(110, 965, 860, 100, '#fff', C.ink, 4) +
-      T(540, 1024, `容易和氧反應 ＝ 對氧的${ts('活性較大', F.hi.txt)}；不易作用 ＝ ${ts('活性較小', F.lo.txt)}`, 27));
+      T(540, 1024, `容易和氧反應 ＝ 對氧的${ts('活性較大', F.hi.txt)}；不易作用 ＝ ${ts('活性較小', F.lo.txt)}`, 35));
     s += fadeIn(lt, 3.8, card(110, 1085, 860, 125, F.ox.light, F.ox.col, 3.5) +
-      T(540, 1138, '比喻：活性 ＝ 對氧氣的「熱情程度」', 26, F.ox.txt) +
-      T(540, 1186, '激動組（鉀、鈉）撲向 O₂  vs  冷靜組（金、鉑）打坐不理 O₂', 23, C.ink));
+      T(540, 1138, '比喻：活性 ＝ 對氧氣的「熱情程度」', 33, F.ox.txt) +
+      T(540, 1186, '激動組（鉀、鈉）撲向 O₂  vs  冷靜組（金、鉑）打坐不理 O₂', 29, C.ink));
     s += caption(lt, '活性', F.hi.txt, [{ at: 1.5, segs: [['愈容易和氧反應']] }, { at: 3.0, segs: [seg('hi', '活性愈大', 3.2)] }]);
     return s;
   } },
   { dur: 9, ch: '活性', f: lt => {   // 3 誰先被發現
     let s = routeStrip(3);
-    s += fadeIn(lt, .2, card(110, 625, 415, 310, '#fff', C.ink, 4) + T(318, 672, '地球蘊含量比較', 26, F.lo.txt) +
-      T(145, 750, '鎂', 24, C.ink, 'start') + `<rect x="190" y="726" width="280" height="32" rx="8" fill="${F.hi.col}"/>` +
-      T(145, 825, '銅', 24, C.ink, 'start') + `<rect x="190" y="801" width="60" height="32" rx="8" fill="${F.lo.col}"/>` +
-      T(318, 895, '鎂含量比銅多很多！', 22, C.mute));
-    s += fadeIn(lt, 1.4, card(555, 625, 415, 310, F.lo.light, F.lo.col, 4) + T(762, 672, '發現年代時間軸', 26, F.lo.txt) +
+    s += fadeIn(lt, .2, card(110, 625, 415, 310, '#fff', C.ink, 4) + T(318, 672, '地球蘊含量比較', 33, F.lo.txt) +
+      T(145, 750, '鎂', 31, C.ink, 'start') + `<rect x="190" y="726" width="280" height="32" rx="8" fill="${F.hi.col}"/>` +
+      T(145, 825, '銅', 31, C.ink, 'start') + `<rect x="190" y="801" width="60" height="32" rx="8" fill="${F.lo.col}"/>` +
+      T(318, 895, '鎂含量比銅多很多！', 28, C.mute));
+    s += fadeIn(lt, 1.4, card(555, 625, 415, 310, F.lo.light, F.lo.col, 4) + T(762, 672, '發現年代時間軸', 33, F.lo.txt) +
       `<line x1="600" y1="785" x2="925" y2="785" stroke="${C.ink}" stroke-width="5"/>` +
-      pill(650, 745, '銅（很早）', 'lo', 20) + pill(860, 825, '鎂（很晚）', 'hi', 20) +
-      T(762, 895, '銅比鎂早數千年被發現', 22, C.ink));
+      pill(650, 745, '銅（很早）', 'lo', 26) + pill(860, 825, '鎂（很晚）', 'hi', 26) +
+      T(762, 895, '銅比鎂早數千年被發現', 28, C.ink));
     s += fadeIn(lt, 2.8, card(110, 960, 860, 145, '#fff', C.ink, 4) +
-      T(540, 1018, `以${ts('元素形式', F.lo.txt)}存在的金屬，比氧化物更容易被發現`, 26) +
-      T(540, 1070, '銅的活性小 → 自然界找得到元素態的銅！', 25, F.lo.txt));
+      T(540, 1018, `以${ts('元素形式', F.lo.txt)}存在的金屬，比氧化物更容易被發現`, 33) +
+      T(540, 1070, '銅的活性小 → 自然界找得到元素態的銅！', 32, F.lo.txt));
     s += fadeIn(lt, 4.2, card(110, 1125, 860, 86, F.hi.light, F.hi.col, 3.5) +
-      T(540, 1178, `「真金不怕火煉」→ 金在自然界多以${ts('元素狀態', F.lo.txt)}存在`, 26));
+      T(540, 1178, `「真金不怕火煉」→ 金在自然界多以${ts('元素狀態', F.lo.txt)}存在`, 33));
     s += caption(lt, '誰先被發現', F.lo.txt, [{ at: 1.5, segs: [['活性小的金屬']] }, { at: 3.0, segs: [['比較'], seg('lo', '早被發現', 3.2)] }]);
     return s;
   } },
   { dur: 9, ch: '實驗', f: lt => {   // 4 實驗・鎂
     let s = routeStrip(0) + spoons(lt, { active: 0 });
-    s += fadeIn(lt, .4, pill(250, 995, '產生白色氧化鎂 MgO', 'hi', 22));
+    s += fadeIn(lt, .4, pill(250, 995, '產生白色氧化鎂 MgO', 'hi', 28));
     s += fadeIn(lt, 2.4, card(110, 1065, 860, 130, C.excL, C.exc, 4) +
-      pillL(135, 1130, '安全警告', 'exc', 24) + T(285, 1138, '鎂帶燃燒會發出強烈白光，不要一直注視！', 25, C.exc, 'start'));
+      pillL(135, 1130, '安全警告', 'exc', 31) + T(285, 1138, '鎂帶燃燒會發出強烈白光，不要一直注視！', 32, C.exc, 'start'));
     s += caption(lt, '實驗・鎂', F.hi.txt, [{ at: 1.5, segs: [['鎂最容易燒']] }, { at: 3.0, segs: [['發出'], seg('hi', '白光', 3.2)] }]);
     return s;
   } },
   { dur: 10, ch: '實驗', f: lt => {   // 5 實驗・鋅
     let s = routeStrip(1) + spoons(lt, { active: 1, done: [0] });
-    s += fadeIn(lt, 1.5, pill(540, 995, '挑開白色表層（氧化鋅）→ 裡面又燒起來！', 'hi', 22));
+    s += fadeIn(lt, 1.5, pill(540, 995, '挑開白色表層（氧化鋅）→ 裡面又燒起來！', 'hi', 28));
     s += fadeIn(lt, 2.8, card(110, 1040, 860, 100, F.film.light, F.film.col, 4) +
-      T(540, 1100, `氧化鋅很${ts('緻密', F.film.txt)}，像保護膜讓內部鋅粉碰不到氧！`, 27));
-    s += fadeIn(lt, 4.2, T(540, 1192, '2Zn ＋ O₂ → 2ZnO （氧化鋅難溶於水）', 25, C.mute));
+      T(540, 1100, `氧化鋅很${ts('緻密', F.film.txt)}，像保護膜讓內部鋅粉碰不到氧！`, 35));
+    s += fadeIn(lt, 4.2, T(540, 1192, '2Zn ＋ O₂ → 2ZnO （氧化鋅難溶於水）', 32, C.mute));
     s += caption(lt, '實驗・鋅', F.hi.txt, [{ at: 1.5, segs: [['挑開表層']] }, { at: 3.0, segs: [['又'], seg('hi', '燒起來', 3.2)] }]);
     return s;
   } },
   { dur: 10, ch: '實驗', f: lt => {   // 6 實驗結論
     let s = routeStrip(2) + spoons(lt, { active: 2, done: [0, 1] });
-    s += fadeIn(lt, 1.0, pill(830, 990, '不起火，約 2 分鐘變黑 CuO', 'lo', 20));
+    s += fadeIn(lt, 1.0, pill(830, 990, '不起火，約 2 分鐘變黑 CuO', 'lo', 26));
     s += fadeIn(lt, 2.2, card(110, 1030, 860, 80, F.hi.light, F.hi.col, 4) +
-      T(540, 1080, '對氧的活性：鎂 ＞ 鋅 ＞ 銅  （2Cu＋O₂ → 2CuO，不溶於水）', 25, F.hi.txt));
+      T(540, 1080, '對氧的活性：鎂 ＞ 鋅 ＞ 銅  （2Cu＋O₂ → 2CuO，不溶於水）', 32, F.hi.txt));
     s += fadeIn(lt, 3.6, card(110, 1125, 860, 92, '#fff', C.ink, 3.5) +
-      T(540, 1166, '焰色：鈉黃色 ｜ 鎂白光 ｜ 鋅黃綠色 ｜ 銅不燃燒', 23, C.ink) +
-      T(540, 1202, '甲發白光、乙離火就停、丙加熱變黑 → 甲乙丙＝鎂、鋅、銅', 22, F.hi.txt));
+      T(540, 1166, '焰色：鈉黃色 ｜ 鎂白光 ｜ 鋅黃綠色 ｜ 銅不燃燒', 29, C.ink) +
+      T(540, 1202, '甲發白光、乙離火就停、丙加熱變黑 → 甲乙丙＝鎂、鋅、銅', 28, F.hi.txt));
     s += caption(lt, '實驗結論', F.hi.txt, [{ at: 1.5, segs: [['對氧的活性']] }, { at: 3.0, segs: [seg('hi', '鎂＞鋅＞銅', 3.2)] }]);
     return s;
   } },
   { dur: 10, ch: '保護膜', f: lt => {   // 7 保護膜
     let s = routeStrip(1);
     s += fadeIn(lt, .2, card(110, 625, 415, 290, C.excL, C.exc, 4) +
-      pill(318, 672, '鐵：氧化鐵 Fe₂O₃', 'exc', 24) +
-      T(318, 755, '疏鬆多孔（像破毛衣）', 24, C.exc) + T(318, 815, 'O₂ 一直鑽進去 → 繼續鏽！', 23, C.ink));
+      pill(318, 672, '鐵：氧化鐵 Fe₂O₃', 'exc', 31) +
+      T(318, 755, '疏鬆多孔（像破毛衣）', 31, C.exc) + T(318, 815, 'O₂ 一直鑽進去 → 繼續鏽！', 29, C.ink));
     s += fadeIn(lt, 1.4, card(555, 625, 415, 290, F.film.light, F.film.col, 4) +
-      pill(762, 672, '鋅・鋁：氧化鋁 Al₂O₃', 'film', 24) +
-      T(762, 755, '質地緻密（像緊身防護衣）', 24, F.film.txt) + T(762, 815, '把 O₂ 彈開 → 不易鏽蝕！', 23, C.ink));
+      pill(762, 672, '鋅・鋁：氧化鋁 Al₂O₃', 'film', 31) +
+      T(762, 755, '質地緻密（像緊身防護衣）', 31, F.film.txt) + T(762, 815, '把 O₂ 彈開 → 不易鏽蝕！', 29, C.ink));
     s += fadeIn(lt, 2.8, card(110, 940, 860, 98, '#fff', C.ink, 4) +
-      T(540, 998, `鋅、鋁對氧活性${ts('比鐵大', F.hi.txt)}，但緻密氧化物擋住氧氣！`, 27));
+      T(540, 998, `鋅、鋁對氧活性${ts('比鐵大', F.hi.txt)}，但緻密氧化物擋住氧氣！`, 35));
     [['防鏽噴漆（含鋅）', 110, 3.8], ['鋁罐・鋁箔包', 405, 4.3], ['馬口鐵（鍍錫或鋅）', 700, 4.8]].forEach(([nm, x, at]) => {
-      s += fadeIn(lt, at, card(x, 1058, 270, 74, F.film.light, F.film.col, 3, 14) + T(x + 135, 1104, nm, 21, F.film.txt));
+      s += fadeIn(lt, at, card(x, 1058, 270, 74, F.film.light, F.film.col, 3, 14) + T(x + 135, 1104, nm, 27, F.film.txt));
     });
-    s += fadeIn(lt, 5.4, T(540, 1192, '約兩百年前鋁比金還貴，法國王室才用得起鋁製餐具！', 22, C.mute));
+    s += fadeIn(lt, 5.4, T(540, 1192, '約兩百年前鋁比金還貴，法國王室才用得起鋁製餐具！', 28, C.mute));
     s += caption(lt, '保護膜', F.film.txt, [{ at: 1.5, segs: [['鋁比鐵活潑']] }, { at: 3.0, segs: [['卻'], seg('film', '不易鏽壞', 3.2)] }]);
     return s;
   } },
@@ -248,11 +248,11 @@ const SCENES = [
     let s = routeStrip('all') + rankBar(lt, { y: 725, full: true, rhyme: true });
     s += carbGog({ x: 355, y: 635, s: .16, t: lt, mood: 'happy' });
     s += fadeIn(lt, 3.6, card(110, 885, 860, 145, F.hi.light, F.hi.col, 4) +
-      T(540, 945, '對氧活性順序（重要常考）：鋁 ＞ 碳 ＞ 鋅 ＞ 銅 ＞ 金', 27, F.hi.txt) +
-      T(540, 995, '鉀最容易燒、鋁較不易、金不會燒 → 鉀 ＞ 鋁 ＞ 金', 25, C.ink));
+      T(540, 945, '對氧活性順序（重要常考）：鋁 ＞ 碳 ＞ 鋅 ＞ 銅 ＞ 金', 35, F.hi.txt) +
+      T(540, 995, '鉀最容易燒、鋁較不易、金不會燒 → 鉀 ＞ 鋁 ＞ 金', 32, C.ink));
     s += fadeIn(lt, 4.8, card(110, 1055, 860, 145, '#fff', C.ink, 3.5) +
-      T(540, 1118, '記法：鉀鈉鈣鎂鋁｜碳鋅鉻鐵錫｜鉛氫｜銅汞銀鉑金', 26, C.ink) +
-      T(540, 1168, '（左邊最愛搶氧，右邊幾乎不反應）', 22, C.mute));
+      T(540, 1118, '記法：鉀鈉鈣鎂鋁｜碳鋅鉻鐵錫｜鉛氫｜銅汞銀鉑金', 33, C.ink) +
+      T(540, 1168, '（左邊最愛搶氧，右邊幾乎不反應）', 28, C.mute));
     s += caption(lt, '排行榜', F.hi.txt, [{ at: 1.5, segs: [['鉀鈉鈣鎂鋁']] }, { at: 3.0, segs: [['……銅汞銀鉑金']] }]);
     return s;
   } },
@@ -260,7 +260,7 @@ const SCENES = [
     let s = routeStrip('all');
     const hdr = [['組別', 120], ['代表元素', 140], ['活性', 90], ['氧化物特性', 230], ['保存／命運', 256]];
     let hx = 110;
-    hdr.forEach(([t, w]) => { s += card(hx, 625, w, 54, '#efe7da', C.ink, 3, 10) + T(hx + w / 2, 661, t, 21); hx += w + 6; });
+    hdr.forEach(([t, w]) => { s += card(hx, 625, w, 54, '#efe7da', C.ink, 3, 10) + T(hx + w / 2, 661, t, 27); hx += w + 6; });
     const rows = [
       ['激動組', '鉀、鈉', '極大', '易剝落', '存放在礦物油裡', 'hi'],
       ['防護組', '鋅、鋁', '大', '緻密保護內部', '不易鏽蝕', 'film'],
@@ -272,26 +272,26 @@ const SCENES = [
       let cx = 110, rowS = '';
       for (let c = 0; c < 5; c++) {
         rowS += `<rect x="${cx}" y="${y}" width="${ws[c]}" height="68" rx="8" fill="${c === 0 ? F[r[5]].light : '#fff'}" stroke="${C.ink}" stroke-width="2.5"/>` +
-          T(cx + ws[c] / 2, y + 43, r[c], 21, c === 0 ? F[r[5]].txt : C.ink);
+          T(cx + ws[c] / 2, y + 43, r[c], 27, c === 0 ? F[r[5]].txt : C.ink);
         cx += ws[c] + 6;
       }
       s += fadeIn(lt, .3 + i * .7, rowS);
     });
-    s += fadeIn(lt, 3.4, card(110, 1025, 860, 82, '#fff', C.ink, 3.5) + T(540, 1076, '鋰、鈉、鉀切面很快變暗，遇水劇烈反應產生氫氣', 24, C.ink));
-    s += fadeIn(lt, 4.4, card(110, 1125, 860, 82, F.hi.light, F.hi.col, 3.5) + T(540, 1176, '鐵劍比銅劍晚出現，卻鏽得更嚴重 → 鐵的活性比銅大！', 24, F.hi.txt));
+    s += fadeIn(lt, 3.4, card(110, 1025, 860, 82, '#fff', C.ink, 3.5) + T(540, 1076, '鋰、鈉、鉀切面很快變暗，遇水劇烈反應產生氫氣', 31, C.ink));
+    s += fadeIn(lt, 4.4, card(110, 1125, 860, 82, F.hi.light, F.hi.col, 3.5) + T(540, 1176, '鐵劍比銅劍晚出現，卻鏽得更嚴重 → 鐵的活性比銅大！', 31, F.hi.txt));
     s += caption(lt, '生存大師', F.hi.txt, [{ at: 1.5, segs: [['活性大的']] }, { at: 3.0, segs: [['要'], seg('hi', '泡在油裡', 3.2)] }]);
     return s;
   } },
   { dur: 10, ch: '排行', f: lt => {   // 10 氮氣保鮮
-    let s = routeStrip(null) + rankBar(lt, { y: 690, items: ['氧', '氮', '鈍氣'] }) + T(910, 612, '（氦氖氬）', 18, C.mute);
+    let s = routeStrip(null) + rankBar(lt, { y: 690, items: ['氧', '氮', '鈍氣'] }) + T(910, 612, '（氦氖氬）', 24, C.mute);
     s += fadeIn(lt, 1.4, card(110, 775, 860, 195, F.lo.light, F.lo.col, 4) +
-      T(540, 835, '洋芋片袋裡充滿 N₂（阻擋外面 O₂ 進來）', 28, F.lo.txt) +
-      T(540, 895, '防止運送時壓碎，也避免油脂氧化產生油耗味！', 24, C.ink) +
-      T(540, 945, '（氮氣常溫下很懶惰，高溫還是會反應）', 20, C.mute));
+      T(540, 835, '洋芋片袋裡充滿 N₂（阻擋外面 O₂ 進來）', 36, F.lo.txt) +
+      T(540, 895, '防止運送時壓碎，也避免油脂氧化產生油耗味！', 31, C.ink) +
+      T(540, 945, '（氮氣常溫下很懶惰，高溫還是會反應）', 26, C.mute));
     s += fadeIn(lt, 3.0, card(110, 995, 860, 115, '#fff', C.ink, 3.5) +
-      T(540, 1045, '貴重畫冊放在充滿氮氣的密閉容器 → 防止氧化', 25, C.ink) +
-      T(540, 1090, `→ 用氮氣是因為它${ts('活性小', F.lo.txt)}！`, 26));
-    s += fadeIn(lt, 4.4, pill(540, 1175, '惰性順序：鈍氣（氦氖氬）最不活潑', 'lo', 24));
+      T(540, 1045, '貴重畫冊放在充滿氮氣的密閉容器 → 防止氧化', 32, C.ink) +
+      T(540, 1090, `→ 用氮氣是因為它${ts('活性小', F.lo.txt)}！`, 33));
+    s += fadeIn(lt, 4.4, pill(540, 1175, '惰性順序：鈍氣（氦氖氬）最不活潑', 'lo', 31));
     s += caption(lt, '氮氣保鮮', F.lo.txt, [{ at: 1.5, segs: [['氮氣'], seg('lo', '活性小', 1.8)] }, { at: 3.0, segs: [['拿來保鮮']] }]);
     return s;
   } },
@@ -307,7 +307,7 @@ const SCENES = [
     traps.forEach(([hd, body], i) => {
       const y = 625 + i * 124;
       s += fadeIn(lt, .3 + i * 1.1, card(110, y, 860, 112, '#fff', C.exc, 3.5) +
-        pillL(132, y + 56, hd, 'exc', 22) + T(265, y + 64, body, 22, C.ink, 'start', 800));
+        pillL(132, y + 56, hd, 'exc', 28) + T(265, y + 64, body, 28, C.ink, 'start', 800));
     });
     s += carbGog({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['鋁不易鏽是靠']] }, { at: 2.2, segs: [['緻密', C.exc, C.excL], ['氧化鋁']] }]);
@@ -317,8 +317,8 @@ const SCENES = [
     let s = routeStrip('all') + rankBar(lt, { y: 685, full: true });
     s += fadeIn(lt, 1.4, spoons(lt, { active: 0, done: [1, 2], yOff: 120 }));
     s += fadeIn(lt, 2.4, card(110, 1085, 650, 130, C.okL, C.ok, 4) +
-      T(435, 1134, '對氧活性：鎂 ＞ 鋅 ＞ 銅  ｜  鋅、鋁靠保護膜防鏽', 24, F.hi.txt) +
-      T(435, 1184, '活性大 ＝ 愛搶氧、容易燃燒', 26, C.ok));
+      T(435, 1134, '對氧活性：鎂 ＞ 鋅 ＞ 銅  ｜  鋅、鋁靠保護膜防鏽', 31, F.hi.txt) +
+      T(435, 1184, '活性大 ＝ 愛搶氧、容易燃燒', 33, C.ok));
     s += carbGog({ x: 875, y: 1150, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
     return s;

@@ -206,8 +206,8 @@ const SCENES = [
     const icons = [bread, bact(), `<g transform="translate(20,30)">${sheep()}</g>`, cabbage];
     DOORS.forEach(([kk, nm], j) => { const x = 210 + j * 220, at = 1.6 + j * .6;
       s += popIn(lt, at, bigDoor(0, -115, kk, icons[j]), x, 925) + fadeIn(lt, at + .1, T(x, 1090, nm, 32, F[kk].txt)); });
-    s += fadeIn(lt, 4.6, T(540, 1170, '四種方法，接下來一扇一扇打開', 30, C.ink, 'middle', 800));
-    s += fadeIn(lt, 5.4, T(540, 1218, '補充：生物技術也用在醫藥，例如製造激素、疫苗', 24, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.6, T(540, 1170, '四種方法，接下來一扇一扇打開', 36, C.ink, 'middle', 800));
+    s += fadeIn(lt, 5.4, T(540, 1218, '補充：生物技術也用在醫藥，例如製造激素、疫苗', 31, C.mute, 'middle', 800));
     s += caption(lt, '生物技術', PUR, [{ at: 1.0, segs: [['利用生物或產物']] }, { at: 2.2, segs: [['改善人類生活', C.ok, C.okL]] }]);
     return s;
   } },
@@ -219,17 +219,17 @@ const SCENES = [
     P.forEach(([ic, nm], j) => { const x = 225 + j * 210, at = 2.0 + j * .6;
       s += fadeIn(lt, at - .2, `<path d="M540 830 Q${(540 + x) / 2} 880 ${x} 915" fill="none" stroke="${FER}" stroke-width="5" stroke-dasharray="10 8"/>`);
       s += popIn(lt, at, ic, x, 985) + fadeIn(lt, at, lab(x, 1085, nm, 30)); });
-    s += fadeIn(lt, 4.8, card(250, 1130, 580, 70, F.fer.light, FER, 3, 35) + T(540, 1176, `${ts('發酵', F.fer.txt)}＝最傳統的生物技術`, 30, C.ink, 'middle', 800));
+    s += fadeIn(lt, 4.8, card(250, 1130, 580, 70, F.fer.light, FER, 3, 35) + T(540, 1176, `${ts('發酵', F.fer.txt)}＝最傳統的生物技術`, 36, C.ink, 'middle', 800));
     s += caption(lt, '發酵', FER, [{ at: 1.0, segs: [['利用'], ['微生物發酵', F.fer.txt, F.fer.light]] }, { at: 2.6, segs: [['做出麵包、醬油、優酪乳']] }]);
     return s;
   } },
   { dur: 9, ch: '基改', f: lt => {   // 4 胰島素：以前 vs 現在
     let s = doorStrip('gm') + fadeIn(lt, .1, room('gm'));
-    s += fadeIn(lt, .3, card(140, 650, 380, 570, '#f6f3ee', '#b9ab9c', 4) + pill(330, 650, '以前', 'grey', 30));
+    s += fadeIn(lt, .3, card(140, 650, 380, 570, '#f6f3ee', '#b9ab9c', 4) + pill(330, 650, '以前', 'grey', 36));
     s += fadeIn(lt, .6, G(260, 750, 1, pig) + G(400, 750, 1, cow) + lab(260, 825, '豬', 26) + lab(400, 825, '牛', 26));
     s += fadeIn(lt, 1.0, arrowD(330, 845, 36) + lab(330, 920, '從胰臟取出胰島素', 26) + G(330, 990, .9, vial));
     s += fadeIn(lt, 1.6, T(200, 1100, '產量少', 32, C.ink, 'start') + cross(450, 1090, .8) + T(200, 1170, '價格高', 32, C.ink, 'start') + cross(450, 1160, .8));
-    s += fadeIn(lt, 3.0, card(560, 650, 380, 570, F.gm.light, GM, 4) + pill(750, 650, '現在', 'gm', 30));
+    s += fadeIn(lt, 3.0, card(560, 650, 380, 570, F.gm.light, GM, 4) + pill(750, 650, '現在', 'gm', 36));
     s += fadeIn(lt, 3.3, G(645, 755, 1, geneBar(80)) + T(718, 768, '＋', 34) + G(840, 755, .85, bact()) + lab(645, 825, '人類胰島素基因', 22) + lab(840, 825, '細菌', 26));
     s += fadeIn(lt, 3.8, arrowD(750, 845, 36) + G(670, 945, .45, bact({ gene: true })) + G(750, 920, .45, bact({ gene: true })) + G(830, 945, .45, bact({ gene: true })) + lab(750, 1010, '細菌大量繁殖', 26));
     s += fadeIn(lt, 4.4, T(620, 1100, '大量生產', 32, C.ink, 'start') + check(880, 1090, .8) + T(620, 1170, '純度高', 32, C.ink, 'start') + check(880, 1160, .8));
@@ -245,19 +245,19 @@ const SCENES = [
       [G(250, 8, .45, bact({ gene: true })) + G(330, -14, .45, bact({ gene: true })) + G(340, 26, .45, bact({ gene: true })) + [[290, -36], [380, 0], [292, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#9cc8ef" stroke="${C.ink}" stroke-width="2"/>`).join(''), '放回細菌、大量繁殖', '細菌製造出大量胰島素'],
     ];
     R.forEach(([ic, a, b], j) => { const y = 695 + j * 125, at = .5 + j * 1.6;
-      s += fadeIn(lt, at, `<g transform="translate(0,${y})">${card(140, -54, 800, 108, j % 2 ? '#fff' : F.gm.light, GM, 3, 20)}<circle cx="185" r="24" fill="${GM}" stroke="${C.ink}" stroke-width="3"/>${T(185, 11, j + 1, 30, '#fff')}${ic}${T(420, -4, a, 32, C.ink, 'start')}${T(420, 34, b, 24, C.mute, 'start', 800)}</g>`); });
-    s += fadeIn(lt, 7.0, T(540, 1190, `接受外來基因的生物＝${ts('基因改造生物', F.gm.txt)}（GMO）`, 30, C.ink, 'middle', 800));
+      s += fadeIn(lt, at, `<g transform="translate(0,${y})">${card(140, -54, 800, 108, j % 2 ? '#fff' : F.gm.light, GM, 3, 20)}<circle cx="185" r="24" fill="${GM}" stroke="${C.ink}" stroke-width="3"/>${T(185, 11, j + 1, 36, '#fff')}${ic}${T(420, -4, a, 32, C.ink, 'start')}${T(420, 34, b, 31, C.mute, 'start', 800)}</g>`); });
+    s += fadeIn(lt, 7.0, T(540, 1190, `接受外來基因的生物＝${ts('基因改造生物', F.gm.txt)}（GMO）`, 36, C.ink, 'middle', 800));
     s += caption(lt, '基因轉殖', GM, [{ at: 1.2, segs: [['把'], ['別種生物的基因', F.gm.txt, F.gm.light]] }, { at: 2.4, segs: [['放進另一種生物']] }]);
     return s;
   } },
   { dur: 9, ch: '基改', f: lt => {   // 6 應用與風險
     let s = doorStrip('gm') + fadeIn(lt, .1, room('gm'));
     const cols = [['藥品', 267], ['農業', 540], ['觀賞', 813]];
-    cols.forEach(([nm, x], j) => s += fadeIn(lt, .4 + j * 1.0, card(x - 128, 650, 256, 290, F.gm.light, GM, 3) + pill(x, 650, nm, 'gm', 28)));
-    s += fadeIn(lt, .6, G(267, 740, 1, vial) + T(267, 830, '胰島素', 28) + T(267, 872, '生長激素', 28) + T(267, 914, 'B 型肝炎疫苗', 26));
+    cols.forEach(([nm, x], j) => s += fadeIn(lt, .4 + j * 1.0, card(x - 128, 650, 256, 290, F.gm.light, GM, 3) + pill(x, 650, nm, 'gm', 36)));
+    s += fadeIn(lt, .6, G(267, 740, 1, vial) + T(267, 830, '胰島素', 36) + T(267, 872, '生長激素', 36) + T(267, 914, 'B 型肝炎疫苗', 33));
     s += fadeIn(lt, 1.6, G(540, 770, 1.1, papaya) + T(540, 880, '抗病木瓜', 32));
     s += fadeIn(lt, 2.6, G(813, 770, .95, fish('#7ee07a', false, '#c6ff9e')) + T(813, 880, '螢光魚', 32));
-    s += fadeIn(lt, 4.2, card(140, 975, 800, 250, '#fff', C.exc, 4) + pillL(170, 975, '要注意', 'exc', 28));
+    s += fadeIn(lt, 4.2, card(140, 975, 800, 250, '#fff', C.exc, 4) + pillL(170, 975, '要注意', 'exc', 36));
     s += fadeIn(lt, 4.6, T(180, 1045, '• 可能和野生種競爭', 32, C.ink, 'start', 800));
     s += fadeIn(lt, 5.2, T(180, 1105, '• 花粉讓野生植物的基因改變', 32, C.ink, 'start', 800));
     s += fadeIn(lt, 5.8, T(180, 1165, `• 基改食品要${ts('標示', C.exc)}`, 32, C.ink, 'start', 800));
@@ -280,20 +280,20 @@ const SCENES = [
   } },
   { dur: 9, ch: '複製', f: lt => {   // 8 長得像誰
     let s = doorStrip('cl') + fadeIn(lt, .1, room('cl'));
-    s += fadeIn(lt, .2, pill(820, 668, '無性生殖', 'cl', 30) + T(820, 724, '沒有精子和卵受精', 22, C.mute, 'middle', 800));
+    s += fadeIn(lt, .2, pill(820, 668, '無性生殖', 'cl', 36) + T(820, 724, '沒有精子和卵受精', 28, C.mute, 'middle', 800));
     const S = [['#fff', '白面母羊', '提供細胞核', 'cl'], [C.ink, '黑面母羊', '提供去核卵', 'grey'], [C.ink, '黑面母羊', '代理孕母', 'grey']];
     S.forEach(([fc, nm, role, kind], j) => { const x = 240 + j * 300, at = .4 + j * .5;
-      s += fadeIn(lt, at, G(x + 10, 850, .8, sheep(fc)) + lab(x, 890, nm, 26) + pill(x, 935, role, kind, 26)); });
+      s += fadeIn(lt, at, G(x + 10, 850, .8, sheep(fc)) + lab(x, 890, nm, 26) + pill(x, 935, role, kind, 33)); });
     s += popIn(lt, 2.6, G(0, 0, .65, sheep('#fff')), 560, 1135);
-    s += fadeIn(lt, 2.8, pill(540, 1175, '桃莉（白面）', 'cl', 28));
-    s += fadeIn(lt, 3.6, `<path d="M240 975 Q260 1080 430 1090" fill="none" stroke="${CL}" stroke-width="6" stroke-dasharray="12 8"/><path d="M414 1076 l18 14 l-18 14" fill="none" stroke="${CL}" stroke-width="6" stroke-linecap="round"/>` + check(650, 1060, .9) + T(683, 1072, '像提供細胞核的羊', 28, F.cl.txt, 'start'));
-    s += fadeIn(lt, 5.4, T(540, 1228, '補充：之後也複製出牛、豬、貓、狗；複製也有倫理爭議', 22, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.8, pill(540, 1175, '桃莉（白面）', 'cl', 36));
+    s += fadeIn(lt, 3.6, `<path d="M240 975 Q260 1080 430 1090" fill="none" stroke="${CL}" stroke-width="6" stroke-dasharray="12 8"/><path d="M414 1076 l18 14 l-18 14" fill="none" stroke="${CL}" stroke-width="6" stroke-linecap="round"/>` + check(650, 1060, .9) + T(683, 1072, '像提供細胞核的羊', 36, F.cl.txt, 'start'));
+    s += fadeIn(lt, 5.4, T(540, 1228, '補充：之後也複製出牛、豬、貓、狗；複製也有倫理爭議', 28, C.mute, 'middle', 800));
     s += caption(lt, '長得像誰？', CL, [{ at: 3.6, segs: [['像提供'], ['細胞核', F.cl.txt, F.cl.light], ['的羊']] }, { at: 4.6, segs: [['屬於'], ['無性生殖', F.cl.txt, F.cl.light]] }]);
     return s;
   } },
   { dur: 9, ch: '育種', f: lt => {   // 9 育種
     let s = doorStrip('br') + fadeIn(lt, .1, room('br'));
-    s += fadeIn(lt, .2, pill(830, 662, '有性生殖', 'br', 28));
+    s += fadeIn(lt, .2, pill(830, 662, '有性生殖', 'br', 36));
     s += fadeIn(lt, .4, G(220, 770, 1, fish('#9a9a72')) + lab(220, 845, '鯽魚', 28));
     s += fadeIn(lt, 1.0, arrowR(330, 770, 330) + lab(495, 745, '挑選、交配好幾代', 26, F.br.txt));
     s += popIn(lt, 1.8, fish('#f08a2c', true), 790, 770) + fadeIn(lt, 1.8, lab(800, 845, '金魚', 28));
@@ -303,7 +303,7 @@ const SCENES = [
     const V = [[broccoli, '青花菜', '吃花'], [kohlrabi, '大頭菜', '吃莖'], [cabbage, '高麗菜', '吃葉']];
     V.forEach(([ic, nm, part], j) => { const x = 490 + j * 190, at = 3.8 + j * .6;
       s += popIn(lt, at, ic, x, 1000) + fadeIn(lt, at, lab(x, 1095, nm, 28) + lab(x, 1132, part, 24, F.br.txt)); });
-    s += fadeIn(lt, 6.0, T(540, 1205, '補充：秘魯有 3000 多種馬鈴薯', 24, C.mute, 'middle', 800));
+    s += fadeIn(lt, 6.0, T(540, 1205, '補充：秘魯有 3000 多種馬鈴薯', 31, C.mute, 'middle', 800));
     s += caption(lt, '育種', BR, [{ at: 1.0, segs: [['挑選、交配好幾代']] }, { at: 2.4, segs: [['培育出'], ['新品種', F.br.txt, F.br.light]] }]);
     return s;
   } },
@@ -313,7 +313,7 @@ const SCENES = [
     s += fadeIn(lt, .3, `<rect x="320" y="640" width="315" height="70" fill="${F.br.light}" stroke="${C.ink}" stroke-width="3"/><rect x="635" y="640" width="315" height="70" fill="${F.gm.light}" stroke="${C.ink}" stroke-width="3"/>` + T(477, 688, '育種', 34, F.br.txt) + T(792, 688, '基因轉殖', 34, F.gm.txt));
     const rows = [['方法', '挑選、交配', '直接放入別的基因'], ['基因來源', '同種或親緣相近', '可以跨物種'], ['速度', '要好幾代', '比較快'], ['例子', '金魚、高麗菜', '基改鮭魚']];
     rows.forEach(([h, a, b], j) => { const y = 710 + j * 105, at = 1.0 + j * 1.1, mid = y + 64;
-      s += fadeIn(lt, at, `<rect x="130" y="${y}" width="190" height="105" fill="#f4eee4" stroke="${C.ink}" stroke-width="3"/><rect x="320" y="${y}" width="315" height="105" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="635" y="${y}" width="315" height="105" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + T(225, mid, h, 30) + T(477, mid, a, a.length > 6 ? 26 : 30, C.ink, 'middle', 800) + T(792, mid, b, b.length > 6 ? 26 : 30, C.ink, 'middle', 800));
+      s += fadeIn(lt, at, `<rect x="130" y="${y}" width="190" height="105" fill="#f4eee4" stroke="${C.ink}" stroke-width="3"/><rect x="320" y="${y}" width="315" height="105" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="635" y="${y}" width="315" height="105" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` + T(225, mid, h, 36) + T(477, mid, a, a.length > 6 ? 26 : 30, C.ink, 'middle', 800) + T(792, mid, b, b.length > 6 ? 26 : 30, C.ink, 'middle', 800));
     });
     s += fadeIn(lt, 5.4, `<rect x="650" y="827" width="285" height="76" rx="14" fill="none" stroke="${GM}" stroke-width="6"/><rect x="335" y="932" width="285" height="76" rx="14" fill="none" stroke="${BR}" stroke-width="6"/>`);
     s += fadeIn(lt, 6.2, G(215, 1190, .55, fish('#e8a0a0')) + T(270, 1200, `基改鮭魚：放入${ts('生長激素基因', F.gm.txt)}，長得比較快`, 26, C.ink, 'start', 800));
@@ -323,22 +323,22 @@ const SCENES = [
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     let s = doorStrip(['gm', 'cl', 'br']);
     const Y = [635, 840, 1045];
-    Y.forEach((y, j) => s += fadeIn(lt, .3 + j * 2.6, card(130, y, 820, 190, '#fff', C.exc, 4) + pillL(150, y, ['陷阱一', '陷阱二', '陷阱三'][j], 'exc', 26)));
+    Y.forEach((y, j) => s += fadeIn(lt, .3 + j * 2.6, card(130, y, 820, 190, '#fff', C.exc, 4) + pillL(150, y, ['陷阱一', '陷阱二', '陷阱三'][j], 'exc', 33)));
     let y = Y[0];
     s += fadeIn(lt, .5, G(230, y + 110, .95, mouse) + G(340, y + 100, 1, nucCell(26, '#fbdcdd', GENE)) + lab(340, y + 158, '受精卵', 22));
     s += fadeIn(lt, .7, T(420, y + 66, '基因植入老鼠受精卵', 32, C.ink, 'start'));
-    s += fadeIn(lt, 1.4, T(420, y + 114, `→ 仍是${ts('有性生殖', C.exc)}（有精卵結合）`, 28, C.ink, 'start', 800));
-    s += fadeIn(lt, 2.0, T(420, y + 158, '長大後全身細胞都有這個基因', 26, C.ink, 'start', 800));
+    s += fadeIn(lt, 1.4, T(420, y + 114, `→ 仍是${ts('有性生殖', C.exc)}（有精卵結合）`, 36, C.ink, 'start', 800));
+    s += fadeIn(lt, 2.0, T(420, y + 158, '長大後全身細胞都有這個基因', 33, C.ink, 'start', 800));
     y = Y[1];
     s += fadeIn(lt, 3.1, G(235, y + 160, .55, sheep('#fff')) + G(340, y + 160, .55, sheep(C.ink)));
     s += fadeIn(lt, 3.3, T(420, y + 66, '桃莉羊長得像誰？', 32, C.ink, 'start'));
-    s += fadeIn(lt, 4.0, T(420, y + 114, `像提供${ts('細胞核', C.exc)}的白面母羊`, 28, C.ink, 'start', 800) + check(890, y + 104, .7));
-    s += fadeIn(lt, 4.6, T(420, y + 158, '不像提供卵的、不像代理孕母', 26, C.ink, 'start', 800) + cross(890, y + 150, .7));
+    s += fadeIn(lt, 4.0, T(420, y + 114, `像提供${ts('細胞核', C.exc)}的白面母羊`, 36, C.ink, 'start', 800) + check(890, y + 104, .7));
+    s += fadeIn(lt, 4.6, T(420, y + 158, '不像提供卵的、不像代理孕母', 33, C.ink, 'start', 800) + cross(890, y + 150, .7));
     y = Y[2];
     s += fadeIn(lt, 5.7, G(220, y + 110, .85, chili) + arrowR(272, y + 110, 40) + G(345, y + 100, .6, bell('#f2c230')) + G(375, y + 130, .6, bell('#e8743b')));
     s += fadeIn(lt, 5.9, T(420, y + 66, '辣椒培育成彩色甜椒', 32, C.ink, 'start'));
-    s += fadeIn(lt, 6.6, T(420, y + 114, `是${ts('育種', C.exc)}（有性生殖）`, 28, C.ink, 'start', 800) + check(890, y + 104, .7));
-    s += fadeIn(lt, 7.2, T(420, y + 158, '不是基因改造', 28, C.ink, 'start', 800) + cross(890, y + 150, .7));
+    s += fadeIn(lt, 6.6, T(420, y + 114, `是${ts('育種', C.exc)}（有性生殖）`, 36, C.ink, 'start', 800) + check(890, y + 104, .7));
+    s += fadeIn(lt, 7.2, T(420, y + 158, '不是基因改造', 36, C.ink, 'start', 800) + cross(890, y + 150, .7));
     const q = back(lt, 1.0, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.4, segs: [['基改受精卵仍是'], ['有性', C.exc, C.excL]] }, { at: 6.6, segs: [['甜椒是'], ['育種', C.exc, C.excL], ['不是基改']] }]);
@@ -348,7 +348,7 @@ const SCENES = [
     let s = doorStrip('all');
     const B = [['fer', '微生物發酵', '麵包、醬油、酒、優酪乳'], ['gm', '別種生物的基因放進去', '胰島素、抗病木瓜'], ['cl', '細胞核＋去核卵', '無性生殖・桃莉羊'], ['br', '挑選、交配好幾代', '有性生殖・金魚']];
     B.forEach(([kk, a, b], j) => { const x = j % 2 ? 555 : 130, y = j < 2 ? 630 : 880, at = .2 + j * .35;
-      s += fadeIn(lt, at, card(x, y, 395, 230, '#fff', F[kk].col, 5) + `<path d="M${x} ${y + 62} V${y + 22} Q${x} ${y} ${x + 22} ${y} H${x + 373} Q${x + 395} ${y} ${x + 395} ${y + 22} V${y + 62}Z" fill="${F[kk].col}" stroke="${C.ink}" stroke-width="4"/>` + G(x + 40, y + 31, .7, doorG('#fff', true)) + T(x + 70, y + 44, DOORS[j][1], 32, '#fff', 'start') + T(x + 197, y + 125, a, a.length > 8 ? 28 : 30) + T(x + 197, y + 180, b, 26, F[kk].txt, 'middle', 800)); });
+      s += fadeIn(lt, at, card(x, y, 395, 230, '#fff', F[kk].col, 5) + `<path d="M${x} ${y + 62} V${y + 22} Q${x} ${y} ${x + 22} ${y} H${x + 373} Q${x + 395} ${y} ${x + 395} ${y + 22} V${y + 62}Z" fill="${F[kk].col}" stroke="${C.ink}" stroke-width="4"/>` + G(x + 40, y + 31, .7, doorG('#fff', true)) + T(x + 70, y + 44, DOORS[j][1], 32, '#fff', 'start') + T(x + 197, y + 125, a, a.length > 8 ? 28 : 30) + T(x + 197, y + 180, b, 33, F[kk].txt, 'middle', 800)); });
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
