@@ -207,6 +207,10 @@ header.app-topbar .sub{color:var(--muted);font-size:.76rem;font-weight:600;margi
 .toc .tu .n{background:var(--sub-t,var(--brand));color:#fff;border-radius:7px;padding:1px 7px;font-size:.73rem;font-weight:900;flex:none}
 .toc .tu .c{color:var(--muted);font-size:.73rem;font-weight:700;white-space:nowrap}
 .toc .tu .c b{color:var(--ok)}
+.toc .tu .cap-pill{font-size:.72rem;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap}
+.toc .tu .cap-pill.hot{border-color:#eab308;background:rgba(234,179,8,.16);color:#b45309}
+@media(prefers-color-scheme:dark){:root:not(:has(meta[name="color-scheme"][content="light"])) .toc .tu .cap-pill.hot{color:#fde047}}
+:root:has(meta[name="color-scheme"][content="dark"]) .toc .tu .cap-pill.hot{color:#fde047}
 .toc .tx{display:block;margin:14px auto 0;background:var(--surface-muted);border:1px solid var(--line);border-radius:999px;padding:5px 18px;font-size:.78rem;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit}
 .toc .tx:hover{border-color:var(--sub-t,var(--brand));color:var(--sub-t,var(--brand))}
 
@@ -15213,13 +15217,18 @@ function renderToc(){
   if(!sj||!tocOpen||!onLearn){box.hidden=true;return;}
   box.hidden=false;
   box.style.setProperty("--sub-t",sj.color);
+  let T=null; try{T=qTree();}catch(_){}
+  const capById={};
+  if(T)T.vols.forEach(V=>V.units.forEach(U=>{capById[U.id]=U.cap||0;}));
   let h="",i=0;
   sj.vols.forEach(v=>{
     h+='<div class="tv"><span class="vb">'+esc(v.name)+'</span><span class="vn">'+v.us.length+' 個單元</span></div><div class="tl">';
     v.us.forEach(u=>{
       const done=u.ps.filter(p=>p.c).length;
+      const capCnt=capById[String(u.n)]||0;
       h+='<button class="tu" data-i="'+i+'" title="'+esc(u.t)+'">'+
          '<span class="n">'+esc(typeof u.n==="number"?String(u.n):u.n)+'</span>'+esc(u.t)+
+         (capCnt?'<span class="cap-pill'+(capCnt>=10?' hot':'')+'">會考 '+capCnt+' 題</span>':'')+
          '<span class="c">'+(done?'<b>\u2713'+done+'</b>/':'')+u.ps.length+' 重點</span></button>';
       i++;
     });
@@ -15285,7 +15294,7 @@ function qTree(){
   const sj=SUBJECTS.find(s=>s.k===unit), al=PG_SECALIAS[unit]||{};
   const T={vols:[],other:[],map:new Map()}, bySec={}, byN={}, items={};
   sj.vols.forEach(v=>{const V={name:v.name,units:[]};T.vols.push(V);
-    v.us.forEach(u=>{const U={id:String(u.n),u:u,keys:[]};V.units.push(U);byN[U.id]=U;
+    v.us.forEach(u=>{const U={id:String(u.n),u:u,keys:[],cap:0};V.units.push(U);byN[U.id]=U;
       if(!u.noq)u.ps.forEach(p=>{(bySec[p.t]=bySec[p.t]||[]).push(U);});});});
   let prev=null;
   bank().forEach(q=>{
@@ -15295,8 +15304,9 @@ function qTree(){
     const key=U?U.id+"|"+q.sec:"x|"+q.sec;
     if(U)prev=U;
     T.map.set(q,key);
-    if(!items[key]){items[key]={key:key,sec:q.sec,n:0};(U?U.keys:T.other).push(items[key]);}
+    if(!items[key]){items[key]={key:key,sec:q.sec,n:0,cap:0};(U?U.keys:T.other).push(items[key]);}
     items[key].n++;
+    if(/會考/.test(q.src||"")){items[key].cap++;if(U)U.cap++;}
   });
   /* 單元內依課本重點順序排 */
   T.vols.forEach(V=>V.units.forEach(U=>{const ord=U.u.ps.map(p=>p.t);U.keys.sort((a,b)=>{const x=ord.indexOf(a.sec),y=ord.indexOf(b.sec);return (x<0?99:x)-(y<0?99:y);});}));
@@ -15325,7 +15335,7 @@ function renderScope(qs){
     if(multiVol)mk("qvol",vk.every(k=>QSEL.has(k.key)),"📚 "+V.name+"　"+sum(vk)+" 題",()=>toggle(vk),"選取／取消整個"+V.name);
     V.units.forEach(U=>{if(!U.keys.length)return;
       const lab=(typeof U.u.n==="number"?"第 "+U.u.n+" 單元":U.u.n)+"　"+U.u.t;
-      mk("qunit",U.keys.every(k=>QSEL.has(k.key)),lab+"　"+sum(U.keys)+" 題",()=>toggle(U.keys),"選取／取消整個單元");
+      mk("qunit",U.keys.every(k=>QSEL.has(k.key)),lab+"　"+sum(U.keys)+" 題"+(U.cap?"（會考 "+U.cap+"）":""),()=>toggle(U.keys),"選取／取消整個單元");
       if(U.keys.length>1||U.keys[0].sec!==U.u.t)U.keys.forEach(k=>mk("",QSEL.has(k.key),k.sec+"（"+k.n+"）",()=>toggle([k])));
     });
   });
