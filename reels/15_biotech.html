@@ -246,7 +246,7 @@ const SCENES = [
     ];
     R.forEach(([ic, a, b], j) => { const y = 695 + j * 125, at = .5 + j * 1.6;
       s += fadeIn(lt, at, `<g transform="translate(0,${y})">${card(140, -54, 800, 108, j % 2 ? '#fff' : F.gm.light, GM, 3, 20)}<circle cx="185" r="24" fill="${GM}" stroke="${C.ink}" stroke-width="3"/>${T(185, 11, j + 1, 36, '#fff')}${ic}${T(420, -4, a, 32, C.ink, 'start')}${T(420, 34, b, 31, C.mute, 'start', 800)}</g>`); });
-    s += fadeIn(lt, 7.0, T(540, 1190, `接受外來基因的生物＝${ts('基因改造生物', F.gm.txt)}（GMO）`, 36, C.ink, 'middle', 800));
+    s += fadeIn(lt, 7.0, T(540, 1190, `接受外來基因的生物＝${ts('基因改造生物', F.gm.txt)}（GMO）`, 27, C.ink, 'middle', 800));
     s += caption(lt, '基因轉殖', GM, [{ at: 1.2, segs: [['把'], ['別種生物的基因', F.gm.txt, F.gm.light]] }, { at: 2.4, segs: [['放進另一種生物']] }]);
     return s;
   } },
@@ -286,7 +286,7 @@ const SCENES = [
       s += fadeIn(lt, at, G(x + 10, 850, .8, sheep(fc)) + lab(x, 890, nm, 26) + pill(x, 935, role, kind, 33)); });
     s += popIn(lt, 2.6, G(0, 0, .65, sheep('#fff')), 560, 1135);
     s += fadeIn(lt, 2.8, pill(540, 1175, '桃莉（白面）', 'cl', 36));
-    s += fadeIn(lt, 3.6, `<path d="M240 975 Q260 1080 430 1090" fill="none" stroke="${CL}" stroke-width="6" stroke-dasharray="12 8"/><path d="M414 1076 l18 14 l-18 14" fill="none" stroke="${CL}" stroke-width="6" stroke-linecap="round"/>` + check(650, 1060, .9) + T(683, 1072, '像提供細胞核的羊', 36, F.cl.txt, 'start'));
+    s += fadeIn(lt, 3.6, `<path d="M240 975 Q260 1080 430 1090" fill="none" stroke="${CL}" stroke-width="6" stroke-dasharray="12 8"/><path d="M414 1076 l18 14 l-18 14" fill="none" stroke="${CL}" stroke-width="6" stroke-linecap="round"/>` + check(650, 1060, .9) + T(683, 1072, '像提供細胞核的羊', 30, F.cl.txt, 'start'));
     s += fadeIn(lt, 5.4, T(540, 1228, '補充：之後也複製出牛、豬、貓、狗；複製也有倫理爭議', 28, C.mute, 'middle', 800));
     s += caption(lt, '長得像誰？', CL, [{ at: 3.6, segs: [['像提供'], ['細胞核', F.cl.txt, F.cl.light], ['的羊']] }, { at: 4.6, segs: [['屬於'], ['無性生殖', F.cl.txt, F.cl.light]] }]);
     return s;

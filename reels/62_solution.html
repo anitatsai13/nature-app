@@ -147,7 +147,7 @@ const SCENES = [
     let s = card(100, 540, 880, 166, F.solvent.light, F.solvent.col, 4, 24);
     s += pillL(126, 586, '誰是溶劑？', 'solvent', 28);
     s += T(126, 646, '• 一般而言：量多的叫「溶劑」、量少的叫「溶質」', 29, C.ink, 'start');
-    s += T(126, 686, `• 特例：只要是${ts('水溶液', F.solvent.txt)}，不管水多還是水少，${ts('水一定是溶劑', F.solvent.txt)}！`, 31, C.ink, 'start');
+    s += T(126, 686, `• 特例：只要是${ts('水溶液', F.solvent.txt)}，不管水多還是水少，${ts('水一定是溶劑', F.solvent.txt)}！`, 30, C.ink, 'start');
 
     s += fadeIn(lt, 1.4, card(100, 728, 880, 488, '#fff', F.solute.col, 4, 24) +
       pillL(126, 774, '練習：50 g 黑糖 ＋ 20 g 水', 'solute', 28) +
@@ -193,7 +193,7 @@ const SCENES = [
       pillL(578, 930, '溶劑不是水？', 'exc', 28) +
       T(767, 1018, '卸妝油溶解油性化妝品：', 28, C.ink) +
       T(767, 1070, '它也是溶液（均勻混合）', 28, F.soln.txt) +
-      T(767, 1134, `但溶劑不是水 → ${ts('不能叫水溶液', C.exc)}！`, 29, C.ink));
+      T(767, 1134, `但溶劑不是水 → ${ts('不能叫水溶液', C.exc)}！`, 27, C.ink));
 
     s += caption(lt, '溶劑', F.solvent.col, [
       { at: .6, segs: [['溶劑不是水']] },
@@ -217,7 +217,7 @@ const SCENES = [
       T(126, 968, '最後達到濃度處處相同的均勻分布！', 26, F.soln.txt, 'start'));
 
     s += fadeIn(lt, 3.2, card(100, 1024, 426, 192, '#fff', F.solvent.col, 4, 22) +
-      T(313, 1088, '均勻以後粒子「仍然不停運動」！', 28, F.solvent.txt) +
+      T(313, 1088, '均勻以後粒子「仍然不停運動」！', 27, F.solvent.txt) +
       T(313, 1144, '液體、氣體中都會發生擴散', 27, C.ink));
 
     s += fadeIn(lt, 3.8, card(554, 1024, 426, 192, '#fff', F.solute.col, 4, 22) +
@@ -242,7 +242,7 @@ const SCENES = [
       pillL(528, 588, '飽和 vs 未飽和', 'sat', 28) +
       T(528, 654, '定溫、定量的水，能溶的溶質有限', 28, C.ink, 'start') +
       card(528, 690, 428, 130, '#fff', F.sat.col, 3, 16) +
-      T(548, 760, `再也溶不下、攪拌也沒用 ＝ ${ts('飽和溶液', F.sat.txt)}`, 27, C.ink, 'start') +
+      T(548, 760, `再也溶不下、攪拌也沒用 ＝ ${ts('飽和溶液', F.sat.txt)}`, 23, C.ink, 'start') +
       card(528, 842, 428, 130, '#fff', F.soln.col, 3, 16) +
       T(548, 912, `還能再繼續溶解 ＝ ${ts('未飽和溶液', F.soln.txt)}`, 27, C.ink, 'start'));
 
@@ -261,7 +261,7 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 140, F.solute.light, F.solute.col, 4, 24);
     s += pillL(126, 586, '溶解度定義', 'solute', 28);
-    s += T(310, 594, `${ts('定溫', F.solute.txt)}下，定量溶劑能溶解的${ts('最大量溶質', F.sat.txt)}（每 100 g 溶劑）`, 29, C.ink, 'start');
+    s += T(310, 594, `${ts('定溫', F.solute.txt)}下，定量溶劑能溶解的${ts('最大量溶質', F.sat.txt)}（每 100 g 溶劑）`, 26, C.ink, 'start');
     s += T(540, 650, '講溶解度一定要同時說明「溫度」！', 28, F.solute.txt);
 
     s += fadeIn(lt, 1.2, card(100, 704, 426, 220, '#fff', F.solute.col, 4, 22) +
@@ -277,7 +277,7 @@ const SCENES = [
 
     s += fadeIn(lt, 3.0, card(100, 946, 880, 270, '#fff', F.sat.col, 4, 24) +
       pillL(126, 994, '計算練習', 'sat', 28) +
-      T(126, 1058, '100 g 水加入 60 g 食鹽，充分攪拌後過濾，濾紙上剩 20 g 食鹽：', 29, C.ink, 'start') +
+      T(126, 1058, '100 g 水加入 60 g 食鹽，充分攪拌後過濾，濾紙上剩 20 g 食鹽：', 28, C.ink, 'start') +
       T(126, 1116, `實際溶解了 60 − 20 ＝ ${ts('40 g', F.solute.txt)}`, 31, C.ink, 'start') +
       T(126, 1168, `→ 此溫度下溶解度 ＝ ${ts('40 g / 100 g 水', F.sat.txt)}`, 33, C.ink, 'start'));
 

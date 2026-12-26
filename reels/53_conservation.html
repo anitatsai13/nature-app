@@ -122,7 +122,7 @@ const SCENES = [
 
     s += fadeIn(lt, 1.0, card(100, 774, 880, 130, F.cons.light, F.cons.col, 4, 22) +
       pillL(126, 818, '保育定義', 'cons', 28) +
-      T(290, 826, `人類對自然資源進行${ts('有計畫的管理', F.cons.txt)}，防止破壞與過度利用`, 31, C.ink, 'start') +
+      T(290, 826, `人類對自然資源進行${ts('有計畫的管理', F.cons.txt)}，防止破壞與過度利用`, 27, C.ink, 'start') +
       T(290, 876, `現代趨勢：以維護${ts('生物多樣性', F.cons.txt)}代替只保育單一物種！`, 29, C.ink, 'start'));
 
     s += fadeIn(lt, 2.4, card(100, 926, 880, 290, '#fff', F.cons.col, 4, 24) +
@@ -183,8 +183,8 @@ const SCENES = [
 
     s += fadeIn(lt, 1.4, card(554, 540, 426, 676, '#fff', F.red.col, 4, 24) +
       pillL(578, 588, '② 華盛頓公約 (CITES)', 'red', 28) +
-      T(578, 654, '瀕臨絕種野生動植物國際貿易公約', 26, C.mute, 'start') +
-      T(578, 718, `• 管制野生動植物的${ts('國際非法貿易', C.exc)}`, 28, C.ink, 'start') +
+      T(578, 654, '瀕臨絕種野生動植物國際貿易公約', 21, C.mute, 'start') +
+      T(578, 718, `• 管制野生動植物的${ts('國際非法貿易', C.exc)}`, 25, C.ink, 'start') +
       T(578, 782, '• 「沒有買賣就沒有殺害」', 29, C.exc, 'start') +
       T(578, 846, '• 臺灣也受此公約限制！', 28, C.ink, 'start') +
       card(578, 916, 378, 220, F.red.light, F.red.col, 3, 18) +
@@ -218,16 +218,16 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 130, F.red.light, F.red.col, 4, 24);
     s += pillL(126, 586, 'IUCN（國際自然保育聯盟）', 'red', 28);
-    s += T(444, 594, '制定「瀕危物種紅色名錄」，評估瀕危等級', 29, C.ink, 'start');
+    s += T(444, 594, '制定「瀕危物種紅色名錄」，評估瀕危等級', 16, C.ink, 'start');
     s += T(540, 646, '評估結果可作為列入公約保護的科學依據！', 28, F.red.txt);
 
     // 等級階梯
     s += fadeIn(lt, 1.0, card(100, 692, 880, 240, '#fff', C.ink, 4, 24) +
       T(540, 738, '紅色名錄等級階梯（由最嚴重到安全）：', 29, C.ink) +
-      pill(200, 804, '絕滅(含野外)', 'grey', 26) + T(306, 812, '→', 31, C.ink) +
+      pill(200, 804, '絕滅(含野外)', 'grey', 25) + T(306, 812, '→', 31, C.ink) +
       card(336, 756, 368, 128, F.red.light, F.red.col, 3.5, 18) +
       T(520, 788, '受威脅', 26, C.exc) +
-      pill(404, 834, '極危 CR', 'red', 26) + pill(520, 834, '瀕危 EN', 'red', 26) + pill(636, 834, '易危 VU', 'red', 26) +
+      pill(404, 834, '極危 CR', 'red', 24) + pill(520, 834, '瀕危 EN', 'red', 26) + pill(636, 834, '易危 VU', 'red', 24) +
       T(724, 812, '→', 31, C.ink) +
       pill(796, 804, '近危', 'ozone', 26) + T(862, 812, '→', 31, C.ink) +
       pill(920, 804, '無危', 'cons', 26));
@@ -241,7 +241,7 @@ const SCENES = [
     s += fadeIn(lt, 3.2, card(554, 954, 426, 262, '#fff', F.red.col, 4, 24) +
       pillL(580, 1002, '例子二：食蛇龜', 'red', 28) +
       T(580, 1066, `等級：${ts('瀕危 (EN)', C.exc)}`, 26, C.ink, 'start') +
-      T(580, 1118, '因市場需求遭大量捕捉（過度捕捉）', 27, C.ink, 'start') +
+      T(580, 1118, '因市場需求遭大量捕捉（過度捕捉）', 24, C.ink, 'start') +
       T(580, 1168, '也是「生存受威脅」物種！', 28, C.exc, 'start'));
 
     s += caption(lt, '紅色名錄', F.red.col, [
@@ -270,7 +270,7 @@ const SCENES = [
       T(785, 868, '冬天：低緯度溼地', 29, F.cons.txt) + T(785, 914, '（如臺南沿海過冬）', 27, C.ink));
 
     s += fadeIn(lt, 3.0, card(100, 1084, 880, 132, F.cons.light, F.cons.col, 4, 24) +
-      T(540, 1158, `結論：各國一起保護溼地，候鳥${ts('不同季節的家', F.cons.txt)}都能受到保護！`, 33, C.ink));
+      T(540, 1158, `結論：各國一起保護溼地，候鳥${ts('不同季節的家', F.cons.txt)}都能受到保護！`, 31, C.ink));
 
     s += caption(lt, '拉姆薩公約', F.treat.col, [
       { at: .6, segs: [['保護'], seg('treat', '溼地', .6)] },
@@ -303,7 +303,7 @@ const SCENES = [
     });
 
     s += fadeIn(lt, 3.8, card(100, 1120, 880, 96, F.treat.light, F.treat.col, 4, 22) +
-      T(540, 1178, `考題秒配：貿易 → ${ts('華盛頓', C.exc)}　｜　溼地 → ${ts('拉姆薩', F.treat.txt)}　｜　臭氧 → ${ts('蒙特婁', F.ozone.txt)}`, 31, C.ink));
+      T(540, 1178, `考題秒配：貿易 → ${ts('華盛頓', C.exc)}　｜　溼地 → ${ts('拉姆薩', F.treat.txt)}　｜　臭氧 → ${ts('蒙特婁', F.ozone.txt)}`, 27, C.ink));
 
     s += caption(lt, '五大公約', F.treat.col, [
       { at: .6, segs: [['貿易＝'], seg('treat', '華盛頓', .6)] },

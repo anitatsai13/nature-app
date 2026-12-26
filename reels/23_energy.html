@@ -129,16 +129,16 @@ function line(lt, o = {}) {
   s += G(270, 1155, .9, bacteria) + G(410, 1155, .9, mushroom);
   // 角色框
   const onP = hi.includes('prod'), onC = hi.includes('cons'), onD = hi.includes('deco');
-  if (onP) s += pill(500, 1020, '生產者', 'prod', 26);
-  if (onC) s += pill(500, 800, '消費者', 'cons', 26);
-  if (onD) s += pill(500, 1155, '分解者', 'deco', 26);
+  if (onP) s += pill(500, 1020, '生產者', 'prod', 32);
+  if (onC) s += pill(500, 800, '消費者', 'cons', 32);
+  if (onD) s += pill(500, 1155, '分解者', 'deco', 32);
   if (energy) {
-    s += fadeIn(lt, .8, `<path d="M225 710 Q270 860 310 960" fill="none" stroke="${ENER}" stroke-width="20" stroke-linecap="round"/>` + T(225, 860, '100%', 24, F.ener.txt));
-    s += fadeIn(lt, 2.0, `<path d="M340 945 V890" stroke="${ENER}" stroke-width="10" stroke-linecap="round"/>` + T(405, 920, '約 10%', 24, F.ener.txt));
-    s += fadeIn(lt, 3.2, `<path d="M340 815 V740" stroke="${ENER}" stroke-width="5" stroke-linecap="round"/>` + T(405, 775, '約 1%', 24, F.ener.txt));
+    s += fadeIn(lt, .8, `<path d="M225 710 Q270 860 310 960" fill="none" stroke="${ENER}" stroke-width="20" stroke-linecap="round"/>` + T(225, 860, '100%', 30, F.ener.txt));
+    s += fadeIn(lt, 2.0, `<path d="M340 945 V890" stroke="${ENER}" stroke-width="10" stroke-linecap="round"/>` + T(405, 920, '約 10%', 30, F.ener.txt));
+    s += fadeIn(lt, 3.2, `<path d="M340 815 V740" stroke="${ENER}" stroke-width="5" stroke-linecap="round"/>` + T(405, 775, '約 1%', 30, F.ener.txt));
   }
   if (heat) {
-    s += fadeIn(lt, 1.2, heatWave(420, 1010) + heatWave(420, 855) + heatWave(395, 700) + T(110 + w - 16, 706, '散失約 90%', 21, C.exc, 'end'));
+    s += fadeIn(lt, 1.2, heatWave(420, 1010) + heatWave(420, 855) + heatWave(395, 700) + T(110 + w - 16, 706, '散失約 90%', 26, C.exc, 'end'));
   }
   return s;
 }
@@ -170,7 +170,7 @@ const SCENES = [
     s += fadeIn(lt, 2.0, T(540, 900, '⇄', 46, PUR) + T(540, 945, '交互作用', 26, PUR));
     s += fadeIn(lt, 2.4, card(575, 675, 370, 480, '#f4f9ef', PROD, 4) + T(760, 720, '生物群集（生物因子）', 33, F.prod.txt));
     [['prod', '生產者', '自行製造養分', 755], ['cons', '消費者', '攝食獲得養分', 895], ['deco', '分解者', '分解遺體排泄物', 1035]].forEach(([kk, nm, sub, yy], i) => {
-      s += fadeIn(lt, 2.8 + i * .6, card(595, yy, 330, 108, F[kk].light, F[kk].col, 3.5, 16) + pill(675, yy + 54, nm, kk, 31) + T(755, yy + 62, sub, 28, C.ink, 'start', 800));
+      s += fadeIn(lt, 2.8 + i * .6, card(595, yy, 330, 108, F[kk].light, F[kk].col, 3.5, 16) + pill(675, yy + 54, nm, kk, 31) + T(755, yy + 62, sub, 23, C.ink, 'start', 800));
     });
     s += caption(lt, '生態系', ENER, [{ at: 1.0, segs: [['生物群集＋'], seg('ener', '環境')] }, { at: 2.4, segs: [['彼此交互作用']] }]);
     return s;
@@ -191,9 +191,9 @@ const SCENES = [
     s += fadeIn(lt, .8, card(635, 630, 335, 500, F.deco.light, DECO, 4) + pill(802, 682, '分解者', 'deco', 36) +
       T(802, 742, '分解生物碎屑、排泄物', 31, F.deco.txt) + T(802, 782, '來獲得養分', 31, F.deco.txt) +
       G(690, 880, 1.2, bacteria) + T(735, 888, '細菌（大腸桿菌）', 27, C.ink, 'start') +
-      G(690, 975, 1.2, mushroom) + T(735, 983, '真菌（靈芝、黴菌）', 27, C.ink, 'start') +
+      G(690, 975, 1.2, mushroom) + T(735, 983, '真菌（靈芝、黴菌）', 24, C.ink, 'start') +
       G(690, 1062, 1.2, slimeMold) + T(735, 1070, '原生菌類（黏菌）', 27, C.ink, 'start'));
-    s += fadeIn(lt, 3.6, T(802, 1175, '不行光合作用，也協助物質循環', 28, C.mute, 'middle', 700));
+    s += fadeIn(lt, 3.6, T(802, 1175, '不行光合作用，也協助物質循環', 22, C.mute, 'middle', 700));
     s += caption(lt, '分解者', DECO, [{ at: 1.0, segs: [['細菌、真菌']] }, { at: 2.2, segs: [['把遺體'], seg('deco', '分解'), ['掉']] }]);
     return s;
   } },
@@ -239,8 +239,8 @@ const SCENES = [
     if (alt) {
       s += fadeIn(lt, 4.0, `<path d="M360 1065 L520 900 M360 1065 L520 1065" stroke="${C.ok}" stroke-width="5"/>` +
         card(520, 845, 450, 100, C.okL, C.ok, 4) + T(745, 905, '也吃：長葉木薑子', 36, C.ok) +
-        card(520, 1015, 450, 100, C.okL, C.ok, 4) + T(745, 1075, '也吃：其他植物果實種子', 36, C.ok) +
-        T(745, 1170, '食物來源多，就不易受嚴重影響！', 28, C.ok));
+        card(520, 1015, 450, 100, C.okL, C.ok, 4) + T(745, 1075, '也吃：其他植物果實種子', 18, C.ok) +
+        T(745, 1170, '食物來源多，就不易受嚴重影響！', 18, C.ok));
     }
     s += caption(lt, '牽一髮動全身', CONS, [{ at: 1.5, segs: [['一種生物減少']] }, { at: 2.4, segs: [['會'], ['影響', C.exc, C.excL], ['其他生物']] }]);
     return s;
@@ -269,9 +269,9 @@ const SCENES = [
         lbl + arrowR(305 + w / 2 + 8, y + 45, 32) + T(305 + w / 2 + 46, y + 53, '散失', 26, C.exc, 'start'));
     }).join('');
     // 右側三階 vs 四階
-    s += fadeIn(lt, 3.2, card(600, 660, 370, 300) + T(785, 706, '食物鏈越長，損耗越多', 33, F.ener.txt) +
+    s += fadeIn(lt, 3.2, card(600, 660, 370, 300) + T(785, 706, '食物鏈越長，損耗越多', 28, F.ener.txt) +
       T(616, 770, '三階：100% → 10% → 1%', 26, C.ink, 'start', 800) +
-      T(616, 830, `四階：100% → 10% → 1% → ${ts('0.1%', C.exc)}`, 24, C.ink, 'start', 800) +
+      T(616, 830, `四階：100% → 10% → 1% → ${ts('0.1%', C.exc)}`, 22, C.ink, 'start', 800) +
       T(785, 910, '所以食物鏈不會太長！', 31, C.exc));
     s += fadeIn(lt, 4.6, card(110, 1020, 860, 160, F.ener.light, ENER, 4) +
       T(540, 1086, '吃草食的虱目魚 vs 吃肉食的鮪魚', 36) +
@@ -307,7 +307,7 @@ const SCENES = [
     const Y = [625, 780, 935, 1090];
     let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 1.5, card(110, y, 860, 140, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三', '陷阱四'][idx], 'exc', 28))).join('');
     s += fadeIn(lt, .5, T(270, Y[0] + 84, `能量會散失、${ts('不能循環', C.exc)}；物質才會循環`, 36, C.ink, 'start'));
-    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `禿鷹、埋葬蟲吃遺體 → 是${ts('消費者', F.cons.txt)}（清除者），不是分解者`, 29, C.ink, 'start'));
+    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `禿鷹、埋葬蟲吃遺體 → 是${ts('消費者', F.cons.txt)}（清除者），不是分解者`, 27, C.ink, 'start'));
     s += fadeIn(lt, 3.5, T(270, Y[2] + 84, `能量塔最上層的蛇，總能量${ts('最少', C.exc)}`, 36, C.ink, 'start'));
     s += fadeIn(lt, 5.0, T(270, Y[3] + 84, `午後雷陣雨是水循環，${ts('不參與', C.exc)}碳循環`, 36, C.ink, 'start'));
     const q = back(lt, .8, .45);

@@ -86,7 +86,7 @@ function routeStrip(act) {
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.prod.light : '#f5f1ea'}" stroke="${on ? F.prod.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? F.prod.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 32, on ? F.prod.txt : '#a89c8e');
   });
   return s;
 }
@@ -209,7 +209,7 @@ const SCENES = [
       pill(762, 672, '④ 光與熱', 'gas', 33) +
       T(762, 760, '蠟燭燃燒（發光發熱）', 31, C.ink) +
       pill(762, 855, '暖暖包 → 放熱', 'gas', 31) +
-      pill(762, 945, '小蘇打加熱 → 吸熱（持續加熱）', 'neutral', 26));
+      pill(762, 945, '小蘇打加熱 → 吸熱（持續加熱）', 'neutral', 25));
     s += fadeIn(lt, 3.2, card(110, 1055, 860, 145, F.gas.light, F.gas.col, 4) +
       T(540, 1118, '看到「氣泡、沉澱、變色、發光發熱」', 36, F.gas.txt) +
       T(540, 1168, '→ 多半是化學變化！', 36, C.ink));
@@ -224,7 +224,7 @@ const SCENES = [
       right: bottle(lt, !open, mix, mix), rightNum: '110.5 g',
     });
     if (mix) s += fadeIn(lt, 1.5, pill(760, 880, '白色沉澱・軟硬不變（無氣體）', 'ppt', 26));
-    if (open) s += fadeIn(lt, 3.0, pill(890, 680, '開蓋也不變', 'prod', 28));
+    if (open) s += fadeIn(lt, 3.0, pill(890, 680, '開蓋也不變', 'prod', 23));
     s += fadeIn(lt, 4.2, card(110, 1100, 860, 105, '#fff', C.ink, 4) +
       T(540, 1162, `${ts('Na₂CO₃ ＋ CaCl₂', F.reac.txt)} → ${ts('2NaCl ＋ CaCO₃↓', F.prod.txt)}`, 36));
     s += caption(lt, '實驗甲', F.prod.txt, [{ at: 1.5, segs: [['沒產生氣體']] }, { at: 3.0, segs: [['開蓋也'], seg('prod', '不變', 3.2)] }]);
@@ -263,10 +263,10 @@ const SCENES = [
     let s = routeStrip([1, 2]) + fadeIn(lt, .2, pill(540, 635, '反應前總質量 ＝ 反應後總質量', 'prod', 36));
     s += balance(lt, { cx: 540, beamY: 790, baseY: 945, s: .78, tilt: 0, left: bottle(lt), right: bottle(lt, true, true, true) });
     s += fadeIn(lt, 1.6, card(110, 980, 320, 235, '#fff', C.ink, 4) +
-      T(270, 1025, '拉瓦節（法國）', 33, F.prod.txt) + T(270, 1062, '1743～1794（1789 提出）', 26, C.mute) +
+      T(270, 1025, '拉瓦節（法國）', 33, F.prod.txt) + T(270, 1062, '1743～1794（1789 提出）', 24, C.mute) +
       T(270, 1108, '推翻「燃素說」', 28, C.ink) + T(270, 1146, '替氧氣命名', 28, C.ink) + T(270, 1184, '近代化學之父', 28, F.prod.txt));
     s += fadeIn(lt, 2.8, card(450, 980, 520, 235, F.prod.light, F.prod.col, 4) +
-      T(710, 1075, '只要把氣體也算進去（密閉系統）', 28, C.ink) +
+      T(710, 1075, '只要把氣體也算進去（密閉系統）', 19, C.ink) +
       T(710, 1135, '天平永遠是平的！', 32, F.prod.txt));
     s += caption(lt, '質量守恆定律', F.prod.txt, [{ at: 1.5, segs: [['反應前＝反應後']] }, { at: 3.0, segs: [['總質量'], seg('prod', '不變', 3.2)] }]);
     return s;
@@ -285,7 +285,7 @@ const SCENES = [
       T(270, 1038, '道耳頓（1804）', 33, F.prod.txt) + T(270, 1078, '1766～1844 年', 26, C.mute) +
       T(270, 1134, '化學反應是原子間', 29, C.ink) + T(270, 1172, '重新排列組合', 32, F.prod.txt));
     s += fadeIn(lt, 2.8, card(450, 985, 520, 104, F.prod.light, F.prod.col, 3.5) +
-      T(710, 1028, '不變：原子的種類、數目、總質量', 28, F.prod.txt) +
+      T(710, 1028, '不變：原子的種類、數目、總質量', 19, F.prod.txt) +
       T(710, 1068, '（紅藍積木一樣 8 塊）', 26, C.mute));
     s += fadeIn(lt, 3.8, card(450, 1106, 520, 104, F.gas.light, F.gas.col, 3.5) +
       T(710, 1148, '會變：分子種類（排列）、物質性質', 26, F.gas.txt) +
@@ -303,9 +303,9 @@ const SCENES = [
     });
     if (burn) s += fadeIn(lt, 1.2, pill(540, 638, '鐵 ＋ 氧氣 → 氧化鐵（抓住空氣中氧氣）', 'exc', 31));
     s += fadeIn(lt, 2.4, card(110, 1030, 860, 88, F.gas.light, F.gas.col, 3.5) +
-      T(540, 1084, `鐵 22.4 g 燃燒 → 氧化鐵 32.0 g，氧氣 ＝ 32.0 － 22.4 ＝ ${ts('9.6 g', C.exc)}`, 32));
+      T(540, 1084, `鐵 22.4 g 燃燒 → 氧化鐵 32.0 g，氧氣 ＝ 32.0 － 22.4 ＝ ${ts('9.6 g', C.exc)}`, 18));
     s += fadeIn(lt, 3.8, card(110, 1134, 860, 88, '#fff', C.ink, 3.5) +
-      T(540, 1188, '氫氣 0.2 g ＋ 氧氣 1.6 g → 水 1.8 g（沒用完的反應物也要算）', 32, C.ink));
+      T(540, 1188, '氫氣 0.2 g ＋ 氧氣 1.6 g → 水 1.8 g（沒用完的反應物也要算）', 18, C.ink));
     s += caption(lt, '變重了？', C.exc, [{ at: 1.5, segs: [['抓住空氣中的']] }, { at: 2.8, segs: [['氧氣', C.exc, C.excL]] }]);
     return s;
   } },

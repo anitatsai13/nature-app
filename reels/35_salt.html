@@ -115,10 +115,10 @@ function cabinet(lt, idx, sub) {
     `<rect x="190" y="670" width="170" height="150" rx="16" fill="#fff" stroke="${Fk.col}" stroke-width="4"/>` +
     G(275, 745, 3.2, SALT_ICONS[idx]) +
     T(630, 738, st.f, 56, Fk.txt) + T(630, 795, st.name, 30, C.ink) +
-    (sub ? T(630, 838, sub, 22, C.mute) : ''));
-  s += fadeIn(lt, .8, pillL(140, 912, `溶解度：${st.sol}`, st.key, 24));
-  s += fadeIn(lt, 1.4, pillL(410, 912, `酸鹼性：${st.ph}`, st.key, 24));
-  s += fadeIn(lt, 2.0, pillL(675, 912, `用途：${st.use}`, 'neutral', 24));
+    (sub ? T(630, 838, sub, 28, C.mute) : ''));
+  s += fadeIn(lt, .8, pillL(140, 912, `溶解度：${st.sol}`, st.key, 30));
+  s += fadeIn(lt, 1.4, pillL(410, 912, `酸鹼性：${st.ph}`, st.key, 30));
+  s += fadeIn(lt, 2.0, pillL(675, 912, `用途：${st.use}`, 'neutral', 30));
   return s;
 }
 
@@ -201,11 +201,11 @@ const SCENES = [
   { dur: 9, ch: '五種鹽', f: lt => {   // 6 碳酸鈉
     let s = saltStrip(3) + cabinet(lt, 3, '白色固體，俗稱「蘇打」');
     s += fadeIn(lt, 2.4, card(110, 965, 270, 225, F.base.light, F.base.col, 3.5) +
-      pill(245, 1018, '洗滌鹼', 'base', 33) + T(245, 1098, '清潔劑，讓溶液 [OH⁻] 增加', 27, C.ink));
+      pill(245, 1018, '洗滌鹼', 'base', 33) + T(245, 1098, '清潔劑，讓溶液 [OH⁻] 增加', 19, C.ink));
     s += fadeIn(lt, 3.2, card(405, 965, 270, 225, F.gas.light, F.gas.col, 3.5) +
       check(540, 1025, .85) + T(540, 1105, '遇酸會冒 CO₂', 31, F.gas.txt));
     s += fadeIn(lt, 4.0, card(700, 965, 270, 225, '#fff', C.exc, 3.5) +
-      cross(835, 1025, .85) + T(835, 1105, '加熱不會產生 CO₂', 31, C.exc));
+      cross(835, 1025, .85) + T(835, 1105, '加熱不會產生 CO₂', 30, C.exc));
     s += caption(lt, '碳酸鈉', F.base.txt, [{ at: 1.5, segs: [['俗稱'], seg('base', '蘇打', 1.8)] }, { at: 3.0, segs: [['又叫洗滌鹼']] }]);
     return s;
   } },
@@ -228,16 +228,16 @@ const SCENES = [
     let s = saltStrip(4);
     s += fadeIn(lt, .2, card(110, 625, 860, 285, '#fff', C.ink, 4) +
       `<g transform="translate(260,765) rotate(12)"><rect x="-75" y="-22" width="150" height="44" rx="22" fill="#fbf0cf" ${SW}/></g>` +
-      T(260, 845, '小蘇打加熱（管口略朝下）', 28, C.exc) +
+      T(260, 845, '小蘇打加熱（管口略朝下）', 23, C.exc) +
       `<path d="M335 782 Q450 782 520 715 T660 760" fill="none" stroke="${C.ink}" stroke-width="4.5"/>` +
       `<rect x="640" y="725" width="48" height="125" rx="24" fill="${lt >= 2.0 ? '#ecebe6' : '#e8f3fb'}" stroke="${C.ink}" stroke-width="4"/>` +
       T(664, 882, lt >= 2.0 ? '石灰水變白色混濁！' : '澄清石灰水 5 mL', 29, F.gas.txt));
     s += fadeIn(lt, 2.2, card(110, 930, 860, 145, F.gas.light, F.gas.col, 4) +
-      T(540, 986, '2NaHCO₃  —△→  CO₂↑ ＋ H₂O ＋ Na₂CO₃', 33, C.ink) +
-      T(540, 1042, 'Ca(OH)₂ ＋ CO₂ → CaCO₃↓ ＋ H₂O', 33, F.gas.txt));
+      T(540, 986, '2NaHCO₃  —△→  CO₂↑ ＋ H₂O ＋ Na₂CO₃', 18, C.ink) +
+      T(540, 1042, 'Ca(OH)₂ ＋ CO₂ → CaCO₃↓ ＋ H₂O', 18, F.gas.txt));
     s += fadeIn(lt, 4.2, card(110, 1095, 860, 115, '#fff', C.ink, 3.5) +
-      T(540, 1142, `通入${ts('過多', C.exc)} CO₂ → 混濁又變回${ts('澄清', F.base.txt)}！`, 32) +
-      T(540, 1188, 'CaCO₃ ＋ H₂O ＋ CO₂ → Ca(HCO₃)₂', 29, C.mute));
+      T(540, 1142, `通入${ts('過多', C.exc)} CO₂ → 混濁又變回${ts('澄清', F.base.txt)}！`, 18) +
+      T(540, 1188, 'CaCO₃ ＋ H₂O ＋ CO₂ → Ca(HCO₃)₂', 18, C.mute));
     s += caption(lt, '小蘇打加熱', F.gas.txt, [{ at: 1.5, segs: [['加熱產生 '], seg('gas', 'CO₂', 1.8)] }, { at: 3.0, segs: [['石灰水變混濁']] }]);
     return s;
   } },
@@ -255,7 +255,7 @@ const SCENES = [
       T(540, 895, `名字有「${ts('碳酸', F.gas.txt)}」→ 遇酸一定冒 CO₂`, 35) +
       T(540, 942, `名字有「${ts('氫', C.exc)}」的碳酸氫鈉 → 加熱才會冒氣體！`, 33));
     s += fadeIn(lt, 4.4, card(110, 995, 860, 205, '#fff', C.ink, 3.5) +
-      T(540, 1042, '辨別四瓶白色粉末（加醋）：', 32, C.ink) +
+      T(540, 1042, '辨別四瓶白色粉末（加醋）：', 19, C.ink) +
       ['檸檬酸', '氫氧化鈣', '硫酸鈣', '碳酸氫鈉 ✔冒氣泡'].map((nm, j) => pill(215 + j * 215, 1125, nm, j === 3 ? 'gas' : 'grey', j === 3 ? 20 : 22)).join(''));
     s += caption(lt, '碳酸家族', F.gas.txt, [{ at: 1.5, segs: [['名字有「碳酸」']] }, { at: 3.0, segs: [['遇酸冒 '], seg('gas', 'CO₂', 3.2)] }]);
     return s;
@@ -285,9 +285,9 @@ const SCENES = [
       }
       s += fadeIn(lt, .3 + i * .7, rowS);
     });
-    s += fadeIn(lt, 4.0, T(540, 1118, '* 碳酸鈣要很高的溫度才會分解出 CO₂', 27, C.mute) +
+    s += fadeIn(lt, 4.0, T(540, 1118, '* 碳酸鈣要很高的溫度才會分解出 CO₂', 18, C.mute) +
       card(110, 1142, 860, 74, '#fff', F.insol.col, 3.5, 16) +
-      T(540, 1188, '提示：題目寫「白色粉末難溶於水」→ 通常是碳酸鈣或硫酸鈣', 31, F.insol.txt));
+      T(540, 1188, '提示：題目寫「白色粉末難溶於水」→ 通常是碳酸鈣或硫酸鈣', 18, F.insol.txt));
     s += caption(lt, '五種鹽比一比', F.insol.txt, [{ at: 1.5, segs: [['看'], seg('insol', '溶解度', 1.8)] }, { at: 3.0, segs: [['和遇酸冒不冒泡']] }]);
     return s;
   } },
@@ -305,7 +305,7 @@ const SCENES = [
         pillL(132, y + 57, hd, 'exc', 28) + T(265, y + 65, body, 29, C.ink, 'start', 800));
     });
     s += fadeIn(lt, 4.8, card(110, 1135, 860, 88, F.gas.light, F.gas.col, 3.5, 16) +
-      T(540, 1188, `王水（濃硝酸：濃鹽酸＝1：3）可溶解金、鉑，產生紅棕色二氧化氮`, 28, F.gas.txt));
+      T(540, 1188, `王水（濃硝酸：濃鹽酸＝1：3）可溶解金、鉑，產生紅棕色二氧化氮`, 18, F.gas.txt));
     s += carbChar({ x: 920, y: 680, s: .18, t: lt, mood: 'surprise' });
     s += caption(lt, '陷阱', C.exc, [{ at: 1.0, segs: [['加熱冒 CO₂ 的是']] }, { at: 2.2, segs: [['碳酸氫鈉', C.exc, C.excL]] }]);
     return s;

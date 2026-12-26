@@ -78,7 +78,7 @@ const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<re
 const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
 const T = text;
 const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
-const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.gas.col}" ${SW}/>${T(0, 9, '!', 18, C.ink)}`);
+const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.gas.col}" ${SW}/>${T(0, 9, '!', 23, C.ink)}`);
 
 // 戴護目鏡＋橡膠手套的小碳
 function carbSafe(o) {
@@ -117,7 +117,7 @@ function teams(lt, o = {}) {
   const opA = side === 'base' ? .35 : 1, opN = side === 'both' ? 1 : .35, opB = side === 'acid' ? .35 : 1;
   let s = `<g opacity="${opA}">` + card(110, 620, 360, 440, F.acid.light, F.acid.col, 4) +
     `<path d="M140 690 V635 L200 652 L140 669" fill="${F.acid.col}" ${SW}/>` + T(290, 668, '酸隊（H⁺）', 28, F.acid.txt) + `</g>`;
-  s += `<g opacity="${opN}">` + card(480, 620, 120, 440, F.neu.light, F.neu.col, 3.5) + T(540, 668, '中性', 24, F.neu.txt) + `</g>`;
+  s += `<g opacity="${opN}">` + card(480, 620, 120, 440, F.neu.light, F.neu.col, 3.5) + T(540, 668, '中性', 30, F.neu.txt) + `</g>`;
   s += `<g opacity="${opB}">` + card(610, 620, 360, 440, F.base.light, F.base.col, 4) +
     `<path d="M640 690 V635 L700 652 L640 669" fill="${F.base.col}" ${SW}/>` + T(790, 668, '鹼隊（OH⁻）', 28, F.base.txt) + `</g>`;
   return s;
@@ -143,7 +143,7 @@ const SCENES = [
   } },
   { dur: 9, ch: '鹼的定義', f: lt => {   // 2 鹼的定義
     let s = baseStrip(null) + fadeIn(lt, .2, card(110, 620, 860, 108, F.base.light, F.base.col, 4) +
-      T(540, 684, `溶於水後，增加水溶液中${ts('氫氧根離子（OH⁻）', F.base.txt)}濃度＝鹼性物質`, 35));
+      T(540, 684, `溶於水後，增加水溶液中${ts('氫氧根離子（OH⁻）', F.base.txt)}濃度＝鹼性物質`, 31));
     const eqs = [
       ['氫氧化鈉 → ', 'OH⁻', ' ＋ Na⁺'],
       ['氫氧化鈣 → ', '2OH⁻', ' ＋ Ca²⁺'],
@@ -164,7 +164,7 @@ const SCENES = [
     let s = baseStrip(null);
     s += fadeIn(lt, .2, card(110, 625, 415, 315, F.base.light, F.base.col, 4) +
       pill(318, 668, '強鹼（氫氧化鈉）', 'base', 31) +
-      `<circle cx="455" cy="668" r="20" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="3.5"/>` + T(455, 706, '很亮', 26, F.gas.txt) +
+      `<circle cx="455" cy="668" r="20" fill="${F.gas.col}" stroke="${C.ink}" stroke-width="3.5"/>` + T(455, 706, '很亮', 22, F.gas.txt) +
       T(318, 790, 'Na⁺  OH⁻  Na⁺  OH⁻', 33, F.base.txt) + T(318, 845, 'Na⁺  OH⁻  Na⁺  OH⁻', 33, F.base.txt) +
       T(318, 902, '幾乎全解離成離子', 31, C.ink));
     s += fadeIn(lt, 1.4, card(555, 625, 415, 315, '#f5f5f3', C.ink, 4) +
@@ -201,7 +201,7 @@ const SCENES = [
     s += fadeIn(lt, .2, card(110, 625, 860, 215, F.base.light, F.base.col, 4) +
       pillL(135, 672, '燒鹼／苛性鈉', 'base', 31) + T(360, 680, '白色顆粒狀固體', 33, C.ink, 'start') +
       G(670, 735, 1.1, thermoUp) + T(720, 745, `溶於水${ts('放熱', F.gas.txt)}`, 36, F.gas.txt, 'start') +
-      T(360, 765, '常用於：肥皂、水管疏通劑', 31, C.ink, 'start'));
+      T(360, 765, '常用於：肥皂、水管疏通劑', 18, C.ink, 'start'));
     s += fadeIn(lt, 1.6, card(110, 865, 415, 290, '#fff', C.ink, 4) +
       pill(318, 912, '① 潮解（物理變化）', 'neu', 31) +
       T(318, 985, '放在空氣中吸收水氣', 31, C.ink) + T(318, 1035, '表面溶成溼溼一層', 31, F.base.txt));
@@ -219,8 +219,8 @@ const SCENES = [
       pillL(135, 672, '生石灰（白色塊狀）', 'base', 31) +
       T(410, 680, '吸水力強 → 當乾燥劑（餅乾袋裡）', 27, C.ink, 'start') +
       G(260, 800, 1.2, thermoUp) +
-      T(330, 785, `生石灰加水 → 變成氫氧化鈣，放出${ts('大量的熱', F.gas.txt)}！`, 33, C.ink, 'start') +
-      T(330, 845, '溫度計衝高、水冒白煙（化學變化）', 26, F.gas.txt, 'start'));
+      T(330, 785, `生石灰加水 → 變成氫氧化鈣，放出${ts('大量的熱', F.gas.txt)}！`, 18, C.ink, 'start') +
+      T(330, 845, '溫度計衝高、水冒白煙（化學變化）', 18, F.gas.txt, 'start'));
     s += fadeIn(lt, 2.2, card(110, 955, 415, 250, F.gas.light, F.gas.col, 4) +
       pill(318, 1002, '虎門銷煙', 'gas', 33) +
       T(318, 1072, '池子裡放鴉片＋鹽水＋生石灰', 28, C.ink) +
@@ -344,7 +344,7 @@ const SCENES = [
       s += fadeIn(lt, .2 + i * .45, card(x, y, 320, 76, '#fff', F.base.col, 3, 14) +
         T(x + 14, y + 46, `${nm}：${desc}`, 26, C.ink, 'start'));
     });
-    s += fadeIn(lt, .8, T(290, 840, '鹽酸・醋酸\n硫酸・硝酸', 31, F.acid.txt));
+    s += fadeIn(lt, .8, T(290, 840, '鹽酸・醋酸\n硫酸・硝酸', 30, F.acid.txt));
     s += fadeIn(lt, 2.0, card(110, 1085, 650, 102, C.okL, C.ok, 4) +
       T(435, 1146, `${ts('H⁺ 酸性', F.acid.txt)}  ｜  ${ts('OH⁻ 鹼性', F.base.txt)}`, 32));
     s += carbSafe({ x: 875, y: 1135, s: .32, t: lt, mood: 'happy' });

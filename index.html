@@ -15389,6 +15389,8 @@ function applyUnitView(){
           el.style.display=show?"":"none";
           if(show)visibleKpCard=el;
           kIdx++;
+        }else if(el.classList&&el.classList.contains("rdk-strip")){
+          el.style.display="";
         }else{el.style.display="none";}
       });
     }else{

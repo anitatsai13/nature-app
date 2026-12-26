@@ -109,7 +109,7 @@ function tank(lt, o = {}) {
         s += ray(bx + 158, 96, bx + 213, 0, F.inc.col, 5, .55, 11);
         s += ray(bx + 213, 0, bx + 336, -80, F.refr.col, 5, .55, 11);
       }
-      s += pill(bx + 213, -108, hd, 'normal', 20) + T(bx + 213, 122, sub, 20, F.normal.txt);
+      s += pill(bx + 213, -108, hd, 'normal', 25) + T(bx + 213, 122, sub, 25, F.normal.txt);
     });
     return s + `</g>`;
   }
@@ -123,15 +123,15 @@ function tank(lt, o = {}) {
     s += `<line x1="330" y1="-100" x2="400" y2="0" stroke="#9a9ea8" stroke-width="12" stroke-linecap="round"/>`;
     s += `<line x1="400" y1="0" x2="480" y2="86" stroke="#c9c4bd" stroke-width="10" stroke-linecap="round"/>`;
     s += `<line x1="400" y1="0" x2="480" y2="29" stroke="${F.appar.col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="10,7"/>`;
-    s += `<circle cx="480" cy="86" r="9" fill="#8a857f"/>` + T(466, 114, '實深 O', 20, '#6f6a64', 'end');
-    s += `<circle cx="480" cy="29" r="9" fill="${F.appar.col}"/>` + T(410, 36, "視深 O'", 20, F.appar.txt, 'end');
+    s += `<circle cx="480" cy="86" r="9" fill="#8a857f"/>` + T(466, 114, '實深 O', 25, '#6f6a64', 'end');
+    s += `<circle cx="480" cy="29" r="9" fill="${F.appar.col}"/>` + T(410, 36, "視深 O'", 25, F.appar.txt, 'end');
     s += ray(480, 86, 540, 0, F.inc.col, 4, .55, 10);
     s += ray(540, 0, 720, -88, F.refr.col, 5, .5, 12);
     s += `<line x1="540" y1="0" x2="480" y2="29" stroke="${F.appar.col}" stroke-width="3.5" stroke-dasharray="6,5"/>`;
     s += `<path d="M726,-98 Q756,-88 726,-78 Z" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
   } else if (o.bird) {
-    s += `<circle cx="460" cy="-42" r="12" fill="${C.mute}"/>` + T(430, -40, '實際鳥', 20, C.mute, 'end');
-    s += `<circle cx="460" cy="-82" r="12" fill="${F.appar.col}"/>` + T(430, -80, '看起來更高', 20, F.appar.txt, 'end');
+    s += `<circle cx="460" cy="-42" r="12" fill="${C.mute}"/>` + T(430, -40, '實際鳥', 25, C.mute, 'end');
+    s += `<circle cx="460" cy="-82" r="12" fill="${F.appar.col}"/>` + T(430, -80, '看起來更高', 25, F.appar.txt, 'end');
     s += ray(460, -42, 540, 0, F.inc.col, 4, .55, 10);
     s += ray(540, 0, 620, 82, F.refr.col, 5, .55, 12);
     s += `<line x1="540" y1="0" x2="460" y2="-82" stroke="${F.appar.col}" stroke-width="3.5" stroke-dasharray="6,5"/>`;
@@ -161,8 +161,8 @@ function picCards(lt, cards) {
     const y = 550 + i * 224;
     s += fadeIn(lt, at, card(100, y, 880, 200, '#fff', F[kind].col, 4, 22) +
       pic(y) +
-      pillL(420, y + 50, hd, kind, 22) +
-      lines.map((l, j) => T(420, y + 112 + j * 44, l, 21, j === lines.length - 1 ? F[kind].txt : C.ink, 'start')).join(''));
+      pillL(420, y + 50, hd, kind, 28) +
+      lines.map((l, j) => T(420, y + 112 + j * 44, l, 26, j === lines.length - 1 ? F[kind].txt : C.ink, 'start')).join(''));
   });
   return s;
 }
@@ -211,7 +211,7 @@ const SCENES = [
   // P3 折射實驗：斜射 vs 垂直 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 112, F.normal.light, F.normal.col, 4, 20);
-    s += T(540, 608, '透明水槽加水＋幾滴鮮奶（水微濁）、上方點線香（白煙）→ 看清光路！', 28, F.normal.txt);
+    s += T(540, 608, '透明水槽加水＋幾滴鮮奶（水微濁）、上方點線香（白煙）→ 看清光路！', 26, F.normal.txt);
 
     // 大水槽：水面 y 830
     const WY = 830;
@@ -249,7 +249,7 @@ const SCENES = [
     let s = tank(lt, { y: 660, dir: 'a2w' });
 
     s += fadeIn(lt, 1.2, card(100, 804, 880, 166, F.refr.light, F.refr.col, 4, 22) +
-      T(540, 864, `光「斜向」由一種介質進入另一種介質，因為「${ts('傳播速率不同', F.refr.txt)}」`, 31, C.ink) +
+      T(540, 864, `光「斜向」由一種介質進入另一種介質，因為「${ts('傳播速率不同', F.refr.txt)}」`, 30, C.ink) +
       T(540, 922, `行進方向發生偏折 ＝ ${ts('光的折射', F.refr.txt)}（夾角都和法線比！）`, 32, C.ink));
 
     s += fadeIn(lt, 2.4, card(100, 992, 880, 238, '#fff', F.normal.col, 4, 22) +
@@ -311,7 +311,7 @@ const SCENES = [
     let s = tank(lt, { y: 660, straw: true });
 
     s += fadeIn(lt, 1.4, card(100, 804, 880, 146, F.appar.light, F.appar.col, 4, 22) +
-      T(540, 862, `實際位置 ＝ ${ts('實深', C.ink)}　｜　看起來的位置 ＝ ${ts('視深', F.appar.txt)}（視深 ＜ 實深）`, 31, C.ink) +
+      T(540, 862, `實際位置 ＝ ${ts('實深', C.ink)}　｜　看起來的位置 ＝ ${ts('視深', F.appar.txt)}（視深 ＜ 實深）`, 30, C.ink) +
       T(540, 914, '水面下每一點都往上「抬」 → 所以吸管看起來變彎折！', 29, F.appar.txt));
 
     s += fadeIn(lt, 2.6, card(100, 972, 880, 258, '#fff', F.refr.col, 4, 24) +

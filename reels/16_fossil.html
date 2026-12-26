@@ -124,7 +124,7 @@ function strata(lt, o = {}) {
   if (scale) {
     const sx = x0 + 36;
     s += `<rect x="${x0 + 12}" y="${y0 + 14}" width="110" height="${totH - 28}" rx="14" fill="#fffdf8" opacity=".88" stroke="#b9ab9c" stroke-width="2"/>`;
-    s += T(sx, y0 + 42, '新', 24, C.ink) + `<path d="M${sx} ${y0 + 54} V${y0 + totH - 54}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M${sx - 8} ${y0 + totH - 64} l8 10 l8 -10" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + T(sx, y0 + totH - 24, '古', 24, C.ink);
+    s += T(sx, y0 + 42, '新', 30, C.ink) + `<path d="M${sx} ${y0 + 54} V${y0 + totH - 54}" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M${sx - 8} ${y0 + totH - 64} l8 10 l8 -10" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` + T(sx, y0 + totH - 24, '古', 30, C.ink);
     ['越', '下', '面', '越', '古', '老'].forEach((ch, idx) => s += T(sx + 48, y0 + 54 + idx * ((totH - 96) / 5), ch, 20, '#6e5239', 'middle', 800));
   }
   return s;

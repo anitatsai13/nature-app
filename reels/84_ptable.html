@@ -102,7 +102,7 @@ function ptable(lt, o = {}) {
   s += `<rect x="${132 + 2 * 46}" y="${-126 + 3 * 40}" width="${10 * 46 - 4}" height="${4 * 40 - 4}" rx="8" fill="#f3eee6" stroke="#d6ccc0" stroke-width="2"/>`;
   rows.forEach((row, rIdx) => {
     const ry = -126 + rIdx * 40;
-    s += T(120, ry + 25, `${rIdx + 1}`, 20, hl.row === rIdx + 1 ? F.per.txt : C.mute, 'end');
+    s += T(120, ry + 25, `${rIdx + 1}`, 25, hl.row === rIdx + 1 ? F.per.txt : C.mute, 'end');
     row.forEach((cell, cIdx) => {
       if (!cell) return;
       const [gNum, sym] = cell, rx = 132 + cIdx * 46;
@@ -114,7 +114,7 @@ function ptable(lt, o = {}) {
       const fill = isCell ? F.per.light : isCol ? colColor.light : isRow ? F.per.light : '#fff';
       const stroke = isCell || isCol ? colColor.col : isRow ? F.per.col : '#d6ccc0';
       s += `<rect x="${rx}" y="${ry}" width="42" height="36" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${isCell || isCol || isRow ? 3 : 1.5}"/>`;
-      if (sym) s += T(rx + 21, ry + 25, sym, 20, isCol || isCell ? colColor.txt : C.ink);
+      if (sym) s += T(rx + 21, ry + 25, sym, 25, isCol || isCell ? colColor.txt : C.ink);
       if (strike.includes(sym)) s += `<line x1="${rx + 4}" y1="${ry + 4}" x2="${rx + 38}" y2="${ry + 32}" stroke="${C.exc}" stroke-width="3"/>`;
     });
   });
@@ -123,7 +123,7 @@ function ptable(lt, o = {}) {
 
 // 週期表格子位置（ptable 的座標）：第 r 週期（1 起）、第 c 欄（0 起）
 const cellXY = (y, r, c) => [132 + c * 46, y - 126 + (r - 1) * 40];
-const qMark = (y, r, c) => { const [x, yy] = cellXY(y, r, c); return `<rect x="${x}" y="${yy}" width="42" height="36" rx="6" fill="#fff" stroke="${F.per.col}" stroke-width="3"/>` + T(x + 21, yy + 26, '?', 24, F.per.txt); };
+const qMark = (y, r, c) => { const [x, yy] = cellXY(y, r, c); return `<rect x="${x}" y="${yy}" width="42" height="36" rx="6" fill="#fff" stroke="${F.per.col}" stroke-width="3"/>` + T(x + 21, yy + 26, '?', 30, F.per.txt); };
 const frame = (y, r1, c1, r2, c2, col) => { const [x1, y1] = cellXY(y, r1, c1), [x2, y2] = cellXY(y, r2, c2); return `<rect x="${x1 - 4}" y="${y1 - 4}" width="${x2 - x1 + 50}" height="${y2 - y1 + 44}" rx="8" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="8 5"/>`; };
 const beaker = (x, y, liquid, inner = '') => `<path d="M${x - 60} ${y} v130 q0 14 14 14 h92 q14 0 14 -14 v-130" fill="none" stroke="${C.ink}" stroke-width="5"/>`
   + `<path d="M${x - 57} ${y + 50} h114 v80 q0 11 -11 11 h-92 q-11 0 -11 -11z" fill="${liquid}"/>` + inner

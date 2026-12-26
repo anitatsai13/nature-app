@@ -104,7 +104,7 @@ function scope(lt, o = {}) {
     let s = card(100, y, 880, 240, '#23302b', C.ink, 5, 22);
     s += `<path d="${wavePath(140, y + 76, 800, 18, 4)}" fill="none" stroke="#8ad99e" stroke-width="4.5"/>`;
     s += `<path d="${wavePath(140, y + 170, 800, 46, 4)}" fill="none" stroke="${F.loud.col}" stroke-width="5"/>`;
-    s += T(860, y + 48, '小聲（振幅小）', 20, '#8ad99e', 'end') + T(860, y + 220, '大聲（振幅大）', 20, F.loud.body, 'end');
+    s += T(860, y + 48, '小聲（振幅小）', 25, '#8ad99e', 'end') + T(860, y + 220, '大聲（振幅大）', 25, F.loud.body, 'end');
     return s;
   }
   const boxes = [
@@ -118,7 +118,7 @@ function scope(lt, o = {}) {
     s += card(x, y, 280, 184, active ? '#23302b' : '#4a4a52', active ? F[key].col : '#9a9a9a', 4, 20);
     s += `<path d="${p1}" fill="none" stroke="${active ? '#8ad99e' : '#aaa'}" stroke-width="3.5"/>`;
     s += `<path d="${p2}" fill="none" stroke="${active ? F[key].body : '#ccc'}" stroke-width="4"/>`;
-    if (!o.noPill) s += pill(x + 140, y + 208, nm, active ? key : 'grey', 22);
+    if (!o.noPill) s += pill(x + 140, y + 208, nm, active ? key : 'grey', 28);
   });
   return s;
 }
@@ -274,7 +274,7 @@ const SCENES = [
       T(126, 1084, '• 每增加 10 dB，聲音強度變成「10 倍」！', 31, F.loud.txt, 'start'));
 
     s += fadeIn(lt, 3.2, card(100, 1132, 880, 98, '#fff', C.ink, 4, 20) +
-      T(540, 1190, '樂譜上的力度記號 f (強音)、p (弱音) → 和「振幅」最相關！', 31, F.loud.txt));
+      T(540, 1190, '樂譜上的力度記號 f (強音)、p (弱音) → 和「振幅」最相關！', 30, F.loud.txt));
 
     s += caption(lt, '響度', F.loud.col, [
       { at: .6, segs: [['振幅越大']] },

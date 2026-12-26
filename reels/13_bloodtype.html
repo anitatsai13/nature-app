@@ -249,7 +249,7 @@ const SCENES = [
   { dur: 9, ch: '方格', f: lt => {   // 5 A 型 × B 型
     let s = parents(lt, .2, 'Ai', '爸爸 A 型', 'Bi', '媽媽 B 型');
     s += grid(lt, { top: ['A', 'i'], left: ['B', 'i'], cells: ['AB', 'Bi', 'Ai', 'ii'], frameAt: -1, topAt: .7, leftAt: 1.0, cellAt: [1.6, 1.9, 2.2, 2.5], tintAt: 2.8, phen: ['AB 型', 'B 型', 'A 型', 'O 型'], phenAt: 3.0 });
-    s += fadeIn(lt, 3.6, card(780, 760, 210, 280) + text(885, 820, 'AB：A：B：O', 33, C.ink, 'middle', 900) + `<path d="M800 846 H970" stroke="#e6dccd" stroke-width="3"/>`) + popIn(lt, 4.0, text(0, 14, '1：1：1：1', 34, C.exc), 885, 900);
+    s += fadeIn(lt, 3.6, card(780, 760, 210, 280) + text(885, 820, 'AB：A：B：O', 28, C.ink, 'middle', 900) + `<path d="M800 846 H970" stroke="#e6dccd" stroke-width="3"/>`) + popIn(lt, 4.0, text(0, 14, '1：1：1：1', 34, C.exc), 885, 900);
     s += fadeIn(lt, 4.4, ring(colX(1), rowY(1), 68, 68, C.exc));
     s += popIn(lt, 5.0, person(0, 0, .55, { body: '#f5d38a', hair: 'b', lbl: 'O', lblCol: F.rec.txt }), 210, 1200) + popIn(lt, 5.4, check(0, 0, .8), 270, 1100);
     s += fadeIn(lt, 5.4, text(885, 990, '會生出', 33, C.ink, 'middle', 800) + text(885, 1020, 'O 型！', 36, F.rec.txt));
@@ -301,13 +301,13 @@ const SCENES = [
     });
     s += fadeIn(lt, 3.6, card(110, 880, 420, 180) + text(320, 930, '體細胞', 36) + text(320, 988, '46 條', 42, PUR) + text(320, 1034, '44＋XX 或 44＋XY', 31, C.ink, 'middle', 800));
     s += fadeIn(lt, 4.2, card(550, 880, 420, 180) + text(760, 930, '精子、卵', 36) + text(760, 988, '23 條', 42, PUR) + text(760, 1034, '22＋X 或 22＋Y', 31, C.ink, 'middle', 800));
-    s += fadeIn(lt, 5.2, card(110, 1080, 860, 160, '#fffdf8', '#d9cdbd', 3) + pillL(130, 1114, '108 會考', 'neutral', 31) + text(140, 1170, '黑熊糞便裡的腸壁細胞（體細胞）', 36, C.ink, 'start', 800) + text(140, 1214, `→ 看${ts('性染色體', PUR)}就能鑑定雌雄`, 36, C.ink, 'start', 800));
+    s += fadeIn(lt, 5.2, card(110, 1080, 860, 160, '#fffdf8', '#d9cdbd', 3) + pillL(130, 1114, '108 會考', 'neutral', 31) + text(140, 1170, '黑熊糞便裡的腸壁細胞（體細胞）', 25, C.ink, 'start', 800) + text(140, 1214, `→ 看${ts('性染色體', PUR)}就能鑑定雌雄`, 30, C.ink, 'start', 800));
     s += caption(lt, '哪些細胞有？', '#4a9d5b', [{ at: 2.4, segs: [['每個細胞都有']] }, { at: 2.8, segs: [['性染色體', PUR, '#ece2fa']] }]);
     return s;
   } },
   { dur: 9, ch: '性別', f: lt => {   // 10 爸爸的 X 給誰
     const DX = F.dom.col, MX = PUR;
-    let s = fadeIn(lt, .1, pillL(110, 640, '103 會考', 'neutral', 31) + text(260, 650, '爸爸 X 上的基因，子女哪種細胞一定有？', 33, C.ink, 'start', 800));
+    let s = fadeIn(lt, .1, pillL(110, 640, '103 會考', 'neutral', 31) + text(260, 650, '爸爸 X 上的基因，子女哪種細胞一定有？', 18, C.ink, 'start', 800));
     s += popIn(lt, .4, person(0, 0, .8, { body: '#8fb8d8', hair: 'm' }), 300, 900) + popIn(lt, .6, person(0, 0, .8, { body: '#f3b3c1', hair: 'f' }), 780, 900);
     s += fadeIn(lt, .8, text(270, 952, 'X', 44, DX) + text(330, 952, 'Y', 44) + text(750, 952, 'X', 44, MX) + text(810, 952, 'X', 44, MX) + lab(300, 760, '爸爸', 24) + lab(780, 760, '媽媽', 24));
     s += fadeIn(lt, 1.2, `<circle cx="270" cy="918" r="7" fill="${C.exc}"/>`);
@@ -322,11 +322,11 @@ const SCENES = [
     return s;
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
-    let s = fadeIn(lt, .2, card(110, 600, 860, 270) + pillL(130, 634, '陷阱一', 'exc', 31) + text(140, 700, '生了三個女兒，第四胎一定生男？', 36, C.ink, 'start'));
+    let s = fadeIn(lt, .2, card(110, 600, 860, 270) + pillL(130, 634, '陷阱一', 'exc', 31) + text(140, 700, '生了三個女兒，第四胎一定生男？', 25, C.ink, 'start'));
     s += popIn(lt, .8, cross(0, 0, .85), 920, 690);
     s += fadeIn(lt, 1.2, [0, 1, 2].map(i => person(170 + i * 80, 850, .38, { body: '#fde8ec', hair: 'f' })).join('') + `<circle cx="410" cy="810" r="30" fill="#fff" stroke="${C.mute}" stroke-width="4" stroke-dasharray="8 6"/>` + text(410, 824, '?', 36, C.mute));
     s += fadeIn(lt, 1.8, text(500, 780, '每一胎都重新算', 36, C.ink, 'start') + text(500, 830, `生男還是 ${ts('1/2', C.exc)}`, 32, C.ink, 'start'));
-    s += fadeIn(lt, 3.0, card(110, 890, 860, 350) + pillL(130, 924, '111 會考', 'neutral', 31) + text(140, 984, '哪一組父母不可能生 O 型？', 36, C.ink, 'start'));
+    s += fadeIn(lt, 3.0, card(110, 890, 860, 350) + pillL(130, 924, '111 會考', 'neutral', 31) + text(140, 984, '哪一組父母不可能生 O 型？', 30, C.ink, 'start'));
     [['甲', 'A × A', true], ['乙', 'A × B', true], ['丙', 'O × AB', false], ['丁', 'O × O', true]].forEach(([g, pr, ok], i) => {
       const y = 1040 + i * 46, at = 3.6 + i * .5;
       s += fadeIn(lt, at, text(170, y, g, 36, C.ink) + text(220, y, pr, 36, C.ink, 'start') + text(420, y, ok ? '可能' : '不可能', 33, ok ? C.ok : C.exc, 'start', 900));

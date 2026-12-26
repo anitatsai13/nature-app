@@ -96,7 +96,7 @@ function phRuler(lt, o = {}) {
     s += `<line x1="${tx}" y1="${y}" x2="${tx}" y2="${y + (bold ? h : 12)}" stroke="${bold ? '#fff' : C.ink}" stroke-width="${bold ? 4 : 2}"/>`;
     s += T(tx, y - 10, `${p}`, bold ? 26 : 21, bold ? F.neu.txt : C.ink);
   }
-  s += T(x0 + 28, y + h + 30, '酸性', 24, F.acid.txt) + T(px(7), y + h + 30, '中性', 24, F.neu.txt) + T(x1 - 28, y + h + 30, '鹼性', 24, F.base.txt);
+  s += T(x0 + 28, y + h + 30, '酸性', 30, F.acid.txt) + T(px(7), y + h + 30, '中性', 24, F.neu.txt) + T(x1 - 28, y + h + 30, '鹼性', 30, F.base.txt);
   if (o.ph != null) {
     const val = typeof o.ph === 'function' ? o.ph(lt) : o.ph;
     const tx = px(Math.max(0, Math.min(14, val)));
@@ -106,7 +106,7 @@ function phRuler(lt, o = {}) {
     o.flags.forEach((fl, i) => {
       const fx = px(fl.ph), fy = y - 46 - (i % 2) * 56;
       s += `<line x1="${fx}" y1="${y}" x2="${fx}" y2="${fy + 16}" stroke="${C.ink}" stroke-width="2.5"/>`;
-      s += pill(fx, fy, fl.label, fl.kind || 'neutral', 20);
+      s += pill(fx, fy, fl.label, fl.kind || 'neutral', 25);
     });
   }
   return s;
@@ -134,7 +134,7 @@ function seesaw(lt, o = {}) {
   };
   s += drawPan(lx, ly, h, F.acid.col, F.acid.txt, '[H⁺]');
   s += drawPan(rx, ry, oh, F.base.col, F.base.txt, '[OH⁻]');
-  if (o.eq || Math.abs(h - oh) < .2) s += pill(pivX, pivY - 48 * sc, '＝', 'neu', 24);
+  if (o.eq || Math.abs(h - oh) < .2) s += pill(pivX, pivY - 48 * sc, '＝', 'neu', 30);
   return s;
 }
 
@@ -155,7 +155,7 @@ function beaker(lt, o = {}) {
     const [bx, by] = pts[i];
     s += `<rect x="${bx - 10}" y="${by - 10}" width="20" height="20" rx="4" fill="${F.sol.col}" stroke="${C.ink}" stroke-width="2.5"/>`;
   }
-  if (o.label) s += T(0, 126, o.label, 24, C.ink);
+  if (o.label) s += T(0, 126, o.label, 30, C.ink);
   return s + '</g>';
 }
 
@@ -196,15 +196,15 @@ const SCENES = [
   { dur: 10, ch: '濃度', f: lt => {   // 3 莫耳濃度
     let s = fadeIn(lt, .2, beaker(lt, { cx: 240, cy: 785, s: .9, flask: true, blocks: 8, label: '1 莫耳葡萄糖' }));
     s += fadeIn(lt, .8, card(410, 625, 560, 185, F.sol.light, F.sol.col, 4) +
-      T(690, 682, '莫耳濃度 ＝ 溶質莫耳數(mol) ÷ 溶液體積(L)', 29, F.sol.txt) +
+      T(690, 682, '莫耳濃度 ＝ 溶質莫耳數(mol) ÷ 溶液體積(L)', 18, F.sol.txt) +
       T(690, 738, '[C₆H₁₂O₆] ＝ 1 莫耳 ÷ 1 公升 ＝ 1 M', 33, C.ink) +
-      T(690, 786, '[ ] 表示濃度，[H⁺]＝0.1 M 即 1 L 含 0.1 mol H⁺', 26, C.mute, 'middle', 800));
+      T(690, 786, '[ ] 表示濃度，[H⁺]＝0.1 M 即 1 L 含 0.1 mol H⁺', 23, C.mute, 'middle', 800));
     s += fadeIn(lt, 2.4, card(410, 835, 560, 105, '#fff', C.exc, 3.5) +
       pillL(432, 875, '注意單位', 'exc', 28) + T(580, 883, '體積一定要換成公升！', 31, C.exc, 'start') +
       T(690, 922, '400 mL ＝ 0.4 L', 31, C.ink));
     s += fadeIn(lt, 3.8, card(110, 975, 860, 225, '#fff', C.ink, 4) +
       pillL(135, 1020, '例題', 'sol', 31) +
-      T(260, 1028, '0.1 M 氫氧化鈉水溶液 0.2 公升，含多少溶質？', 33, C.ink, 'start') +
+      T(260, 1028, '0.1 M 氫氧化鈉水溶液 0.2 公升，含多少溶質？', 32, C.ink, 'start') +
       T(540, 1102, `溶質莫耳數 ＝ 0.1 × 0.2 ＝ ${ts('0.02 莫耳', F.sol.txt)}`, 36) +
       T(540, 1158, '質量 ＝ 0.02 × 40 ＝ 0.8 公克', 33, C.mute));
     s += caption(lt, '莫耳濃度', F.sol.txt, [{ at: 1.5, segs: [['溶質莫耳數']] }, { at: 2.8, segs: [['÷ 溶液'], seg('sol', '公升', 3.0), ['數']] }]);
@@ -218,7 +218,7 @@ const SCENES = [
     s += fadeIn(lt, 1.8, card(620, 650, 350, 270, F.sol.light, F.sol.col, 4) +
       T(795, 718, '稀釋公式', 33, F.sol.txt) +
       T(795, 782, 'M₁ × V₁ ＝ M₂ × V₂', 36, C.ink) +
-      T(795, 845, '稀釋前莫耳數＝稀釋後莫耳數', 26, C.mute));
+      T(795, 845, '稀釋前莫耳數＝稀釋後莫耳數', 25, C.mute));
     s += fadeIn(lt, 3.6, card(110, 965, 860, 225, '#fff', C.ink, 4) +
       pillL(135, 1012, '混合溶液', 'neutral', 31) +
       T(540, 1072, 'A 液 ＋ B 液 → C 液', 36, F.sol.txt) +
@@ -258,7 +258,7 @@ const SCENES = [
     const ph = lt < 3.0 ? 1 : lt < 5.5 ? 7 : 13;
     let s = fadeIn(lt, .2, card(110, 625, 220, 120, '#fff', C.ink, 3.5) +
       T(220, 675, '索任生', 33, C.ink) + pill(220, 718, '1909 提出', 'neu', 26));
-    s += fadeIn(lt, .4, pill(455, 685, 'pH＜7 酸性', 'acid', 31) + pill(655, 685, 'pH＝7 中性', 'neu', 31) + pill(855, 685, 'pH＞7 鹼性', 'base', 31));
+    s += fadeIn(lt, .4, pill(455, 685, 'pH＜7 酸性', 'acid', 31) + pill(655, 685, 'pH＝7 中性', 'neu', 29) + pill(855, 685, 'pH＞7 鹼性', 'base', 27));
     s += phRuler(lt, { y: 805, ph });
     s += fadeIn(lt, 1.8, card(110, 945, 860, 90, F.neu.light, F.neu.col, 3.5) +
       T(540, 1000, `[H⁺] ＝ 1 × 10⁻ⁿ M  →  ${ts('pH ＝ n', F.neu.txt)}（25℃）`, 36));
@@ -272,8 +272,8 @@ const SCENES = [
     let s = phRuler(lt, { y: 660, ph: lt < 3.0 ? 2 : 11 });
     s += fadeIn(lt, .4, pill(290, 775, '[H⁺] 越大 → 越酸', 'acid', 31) + pill(790, 775, '[H⁺] 越小 → 越鹼', 'base', 31));
     s += fadeIn(lt, 1.6, card(110, 825, 860, 185, F.acid.light, F.acid.col, 4) +
-      T(540, 875, `pH 每差 1，[H⁺] 差 ${ts('10 倍', C.exc)}！`, 36) +
-      T(540, 926, 'pH 3 的 [H⁺] 是 pH 5 的 100 倍（不是 2 倍）', 33, C.ink) +
+      T(540, 875, `pH 每差 1，[H⁺] 差 ${ts('10 倍', C.exc)}！`, 18) +
+      T(540, 926, 'pH 3 的 [H⁺] 是 pH 5 的 100 倍（不是 2 倍）', 18, C.ink) +
       T(540, 976, 'pH 3：100 顆 H⁺  vs  pH 5：1 顆 H⁺', 31, F.acid.txt));
     s += fadeIn(lt, 3.4, card(110, 1035, 860, 175, '#fff', C.ink, 4) +
       T(540, 1090, '同濃度的「鹽酸」vs「醋酸」', 33, C.ink) +
@@ -295,7 +295,7 @@ const SCENES = [
     });
     s += fadeIn(lt, .4, card(110, 630, 860, 145, '#fff', C.ink, 3.5) +
       T(540, 690, '常見溶液的 pH 值分布', 36, F.neu.txt) +
-      T(540, 740, '汽水、洗面乳微酸 ｜ 糖水、純水中性 ｜ 小蘇打、海水弱鹼', 29, C.ink));
+      T(540, 740, '汽水、洗面乳微酸 ｜ 糖水、純水中性 ｜ 小蘇打、海水弱鹼', 18, C.ink));
     s += fadeIn(lt, 3.4, card(110, 1095, 860, 125, F.neu.light, F.neu.col, 4) +
       T(540, 1148, `血液 pH 維持在 ${ts('7.35～7.45', F.neu.txt)}，人體會自己調節`, 35) +
       T(540, 1194, '沒有「酸性體質、鹼性體質」！', 33, C.exc));
@@ -307,7 +307,7 @@ const SCENES = [
     const ph = lt < 4.5 ? (3 + p * 3.8) : (12 - k(lt, 4.5, 2.5) * 4.8);
     let s = phRuler(lt, { y: 710, ph });
     s += `<line x1="540" y1="670" x2="540" y2="765" stroke="${C.exc}" stroke-width="5" stroke-dasharray="8 6"/>`;
-    s += fadeIn(lt, .6, pill(540, 645, '加水稀釋：pH 往 7 靠近，不會超過 7！', 'neu', 31));
+    s += fadeIn(lt, .6, pill(540, 645, '加水稀釋：pH 往 7 靠近，不會超過 7！', 'neu', 20));
     const cards = [
       ['口香糖', '刺激唾液，餐後變酸的口腔 pH 上升', 110, 2.2],
       ['養殖池', '投入熟石灰，讓池水 pH 增加', 405, 3.4],

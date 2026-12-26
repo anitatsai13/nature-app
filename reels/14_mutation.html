@@ -275,8 +275,8 @@ const SCENES = [
     }
     s += fadeIn(lt, 2.0, `<rect x="${172 + 4 * 104 - 34}" y="${724 + 2 * 80 - 28}" width="68" height="68" rx="12" fill="none" stroke="${C.exc}" stroke-width="5"/>`);
     s += fadeIn(lt, 2.6, card(110, 990, 860, 250, '#fff', C.exc, 4) +
-      pillL(138, 1034, '唐氏症', 'exc', 36) + text(310, 1044, `第 21 對染色體${ts('多一條', C.exc)}（共 3 條）`, 36, C.ink, 'start') +
-      text(140, 1114, '症狀：智力及反應較遲緩，或器官未完整發育', 36, C.ink, 'start', 800) +
+      pillL(138, 1034, '唐氏症', 'exc', 36) + text(310, 1044, `第 21 對染色體${ts('多一條', C.exc)}（共 3 條）`, 18, C.ink, 'start') +
+      text(140, 1114, '症狀：智力及反應較遲緩，或器官未完整發育', 18, C.ink, 'start', 800) +
       text(140, 1170, '（體細胞共 47 條染色體）', 31, C.ink, 'start', 700) +
       text(140, 1212, '孕婦年齡越高，比例越高', 31, C.mute, 'start', 700));
     s += caption(lt, '唐氏症', DOM, [{ at: 1.6, segs: [['唐氏症：第 21 對']] }, { at: 2.6, segs: [['多一條', C.exc, C.excL], ['染色體']] }]);
@@ -306,7 +306,7 @@ const SCENES = [
   } },
   { dur: 9, ch: '疾病', f: lt => {   // 8 正常爸媽生出白化（Aa × Aa）
     let s = popIn(lt, .2, tag(0, 0, 'Aa'), 560, 646) + fadeIn(lt, .2, pill(415, 646, '爸 膚色正常', 'neutral', 31)) +
-      popIn(lt, .5, tag(0, 0, 'Aa'), 190, 900) + fadeIn(lt, .5, pill(190, 846, '媽 膚色正常', 'neutral', 31));
+      popIn(lt, .5, tag(0, 0, 'Aa'), 190, 900) + fadeIn(lt, .5, pill(190, 846, '媽 膚色正常', 'neutral', 22));
     s += grid(lt, { top: ['A', 'a'], left: ['A', 'a'], cells: ['AA', 'Aa', 'Aa', 'aa'], frameAt: .3, topAt: .8, leftAt: 1.2, cellAt: [1.8, 2.1, 2.4, 2.7], tintAt: 3.0, phen: ['正常', '正常', '正常', '白化'], phenAt: 3.2 });
     s += fadeIn(lt, 3.8, card(750, 760, 220, 320) + text(860, 818, '正常 ×3', 36, F.dom.txt) + text(860, 868, '75%', 40, F.dom.txt) +
       `<path d="M770 900 H950" stroke="#e6dccd" stroke-width="3"/>` + text(860, 950, '白化 ×1', 36, F.rec.txt) + text(860, 1000, '1/4', 42, C.exc) +
@@ -345,7 +345,7 @@ const SCENES = [
     s += fadeIn(lt, 1.8, card(405, 640, 270, 420, '#fff', C.ok, 4) + pill(540, 690, '②', 'ok', 36) + talk + text(540, 940, '遺傳諮詢', 36) + text(540, 990, '婚前／孕前', 28, C.mute, 'middle', 800) + text(540, 1020, '評估家族遺傳', 28, C.mute, 'middle', 800));
     // ③ 超音波螢幕＋「定期產前檢查」
     const screen = `<g transform="translate(835,810)"><rect x="-56" y="-46" width="112" height="84" rx="12" fill="#3b4d63" stroke="${C.ink}" stroke-width="4"/><path d="M-36 10 Q-10 -20 14 4 T38 -6" fill="none" stroke="#9fd8ff" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-6" r="14" fill="#cfe2f5" opacity=".7"/><rect x="-24" y="38" width="48" height="14" fill="${C.ink}"/><rect x="-40" y="52" width="80" height="8" rx="4" fill="${C.ink}"/></g>`;
-    s += fadeIn(lt, 3.2, card(700, 640, 270, 420, '#fff', C.ok, 4) + pill(835, 690, '③', 'ok', 36) + screen + text(835, 940, '定期產前檢查', 36) + text(835, 990, '及早發現異常', 28, C.mute, 'middle', 800) + text(835, 1020, '並妥善處置', 28, C.mute, 'middle', 800));
+    s += fadeIn(lt, 3.2, card(700, 640, 270, 420, '#fff', C.ok, 4) + pill(835, 690, '③', 'ok', 36) + screen + text(835, 940, '定期產前檢查', 25) + text(835, 990, '及早發現異常', 25, C.mute, 'middle', 800) + text(835, 1020, '並妥善處置', 28, C.mute, 'middle', 800));
     s += fadeIn(lt, 4.6, text(540, 1110, '近親結婚：夫妻帶相同隱性基因的機率變高', 36, C.ink, 'middle', 800));
     s += fadeIn(lt, 5.2, text(540, 1160, '補充：新生兒也可以做篩檢', 31, C.mute, 'middle', 700));
     s += caption(lt, '怎麼預防？', C.ok, [{ at: 1.0, segs: [['禁止近親結婚']] }, { at: 3.0, segs: [['遺傳諮詢、'], ['產前檢查', C.ok, C.okL]] }]);
@@ -353,14 +353,14 @@ const SCENES = [
   } },
   { dur: 10, ch: '陷阱', f: lt => {   // 11 陷阱
     // 上卡：112 會考
-    let s = fadeIn(lt, .2, card(110, 600, 860, 330) + pillL(130, 634, '112 會考', 'neutral', 31) + text(280, 644, `阿佑有軟骨發育不全症（${ts('顯性 F', F.dom.txt)}）`, 36, C.ink, 'start'));
+    let s = fadeIn(lt, .2, card(110, 600, 860, 330) + pillL(130, 634, '112 會考', 'neutral', 31) + text(280, 644, `阿佑有軟骨發育不全症（${ts('顯性 F', F.dom.txt)}）`, 18, C.ink, 'start'));
     s += fadeIn(lt, .8, person(200, 824, .62, { body: '#8fb8d8', hair: 'm' }) + tag(200, 856, 'ff', 26) + text(270, 790, '×', 38) +
       person(340, 824, .62, { body: '#f3b3c1', hair: 'f' }) + tag(340, 856, 'ff', 26) + arrowR(410, 790, 56));
     s += fadeIn(lt, 1.6, person(540, 824, .62, { body: '#f5d38a', hair: 'b' }) + tag(540, 856, 'Ff', 26)) + badge(lt, '突變！', 690, 770, 2.0);
     s += fadeIn(lt, 2.4, text(770, 834, '父母都正常 → 不是遺傳來的', 31, C.exc, 'middle'));
-    s += fadeIn(lt, 2.8, text(540, 906, '爸爸、媽媽都只有 f，不可能遺傳給阿佑 F', 31, C.mute, 'middle', 800));
+    s += fadeIn(lt, 2.8, text(540, 906, '爸爸、媽媽都只有 f，不可能遺傳給阿佑 F', 18, C.mute, 'middle', 800));
     // 下卡：習作第 17 題
-    s += fadeIn(lt, 4.0, card(110, 950, 860, 290) + pillL(130, 984, '習作第 17 題', 'neutral', 31) + text(320, 994, '哪一個是遺傳性疾病？', 36, C.ink, 'start'));
+    s += fadeIn(lt, 4.0, card(110, 950, 860, 290) + pillL(130, 984, '習作第 17 題', 'neutral', 31) + text(320, 994, '哪一個是遺傳性疾病？', 18, C.ink, 'start'));
     [['B 型肝炎', false], ['紅綠色盲', true], ['愛滋病', false], ['流行性感冒', false]].forEach(([nm, ok], i) => {
       const cx = 220 + i * 213, at = 4.6 + i * .35;
       s += fadeIn(lt, at, text(cx, 1068, nm, 33, ok ? C.ok : C.ink, 'middle', 900)) + popIn(lt, at + .2, ok ? check(0, 0, .8) : cross(0, 0, .8), cx, 1120);

@@ -306,12 +306,12 @@ const SCENES = [
     let s = card(100, 540, 880, 224, '#fff', C.exc, 4, 22);
     s += pillL(126, 588, '① 針孔挖大', 'exc', 27);
     s += pinhole(lt, { x: 110, y: 676, s: .54, big: true });
-    s += T(640, 650, '像「不會」變大，只剩模糊亮區！', 25, C.exc, 'start') + T(640, 700, '「孔越大越清楚」✘ 無法成像', 27, C.ink, 'start');
+    s += T(640, 650, '像「不會」變大，只剩模糊亮區！', 21, C.exc, 'start') + T(640, 700, '「孔越大越清楚」✘ 無法成像', 24, C.ink, 'start');
 
     s += fadeIn(lt, 1.4, card(100, 782, 880, 224, '#fff', F.image.col, 4, 22) +
       pillL(126, 830, '② 多個針孔 (3 個孔)', 'image', 27) +
       pinhole(lt, { x: 110, y: 918, s: .54, holes: 3 }) +
-      T(620, 892, '3 個小孔 → 屏上出現 3 個倒立像！', 25, F.image.txt, 'start') +
+      T(620, 892, '3 個小孔 → 屏上出現 3 個倒立像！', 22, F.image.txt, 'start') +
       T(620, 942, '每個孔各自成一個像', 26, C.mute, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1024, 880, 206, F.ray.light, F.ray.col, 4, 22) +

@@ -145,13 +145,13 @@ function climateMap(lt, o = {}) {
   });
   // 750、250 刻度虛線
   if (!fill || lt >= 1.8) {
-    s += `<line x1="${x0 + cw}" y1="${y0 + th}" x2="${x0 + cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + cw, y0 + h + 30, '750 毫米', 22, C.ink);
-    s += `<line x1="${x0 + 2 * cw}" y1="${y0 + th}" x2="${x0 + 2 * cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + 2 * cw, y0 + h + 30, '250 毫米', 22, C.ink);
+    s += `<line x1="${x0 + cw}" y1="${y0 + th}" x2="${x0 + cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + cw, y0 + h + 30, '750 毫米', 28, C.ink);
+    s += `<line x1="${x0 + 2 * cw}" y1="${y0 + th}" x2="${x0 + 2 * cw}" y2="${y0 + h}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="8 6"/>` + T(x0 + 2 * cw, y0 + h + 30, '250 毫米', 28, C.ink);
   }
   if (!fill || lt >= 1.0) {
-    s += arrowR(x0 + 40, y0 + h + 56, w - 80) + T(x0 + 20, y0 + h + 64, '多', 24) + T(x0 + w - 20, y0 + h + 64, '少', 24) + T(x0 + w / 2, y0 + h + 86, '年雨量', 24, C.mute);
+    s += arrowR(x0 + 40, y0 + h + 56, w - 80) + T(x0 + 20, y0 + h + 64, '多', 30) + T(x0 + w - 20, y0 + h + 64, '少', 30) + T(x0 + w / 2, y0 + h + 86, '年雨量', 30, C.mute);
   }
-  s += T(x0 - 26, y0 + 40, '低', 22, F.tun.txt) + T(x0 - 26, y0 + 70, '↑', 24, F.tun.txt) + T(x0 - 26, y0 + 100, '溫', 22, F.tun.txt) + T(x0 - 26, y0 + 126, '度', 22, F.tun.txt);
+  s += T(x0 - 26, y0 + 40, '低', 28, F.tun.txt) + T(x0 - 26, y0 + 70, '↑', 30, F.tun.txt) + T(x0 - 26, y0 + 100, '溫', 28, F.tun.txt) + T(x0 - 26, y0 + 126, '度', 28, F.tun.txt);
   s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="18" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
   return s;
 }
@@ -193,7 +193,7 @@ const SCENES = [
     let s = miniMap('for');
     s += fadeIn(lt, .2, pillL(110, 645, '年雨量約 750 毫米以上', 'for', 36));
     s += ['水土保持', '調節氣候', '淨化空氣'].map((fn, i) => fadeIn(lt, .8 + i * .4, pill(210 + i * 200, 725, fn, 'neutral', 31))).join('');
-    s += fadeIn(lt, 2.0, T(110, 795, `生產者：${ts('大型樹木', F.for.txt)}為主（食物充足、空間多層次）`, 33, C.ink, 'start'));
+    s += fadeIn(lt, 2.0, T(110, 795, `生產者：${ts('大型樹木', F.for.txt)}為主（食物充足、空間多層次）`, 24, C.ink, 'start'));
     const F3 = [
       ['五色鳥', '特有種・啄樹洞築巢', bird, 110, 3.0],
       ['穿山甲', '角質鱗片・長舌舔螞蟻', pangolin, 405, 4.0],
@@ -229,8 +229,8 @@ const SCENES = [
     s += fadeIn(lt, .2, T(110, 650, '雨量介於森林和沙漠之間', 36, F.gra.txt, 'start') + T(110, 695, '不足以發展成森林', 36, C.ink, 'start'));
     s += fadeIn(lt, 1.0, card(110, 735, 270, 150, F.gra.light, GRA, 4) + T(245, 792, '草食動物長期啃食', 31) + T(245, 844, '→ 維持草原', 31, F.gra.txt));
     s += fadeIn(lt, 2.0, card(400, 735, 270, 150, C.excL, C.exc, 4) + T(535, 792, '閃電火災破壞土壤', 31) + T(535, 844, '→ 慢慢變草原', 31, C.exc));
-    s += fadeIn(lt, 3.2, card(110, 910, 410, 140) + T(315, 965, '溫帶草原：常開墾為農地、牧場', 30) + T(315, 1015, '高海拔（八通關草原）：生物稀少', 28, C.mute, 'middle', 800));
-    s += fadeIn(lt, 4.2, card(560, 910, 410, 140) + T(765, 965, '生產者：草本植物（牛筋草）', 31, F.gra.txt) + T(765, 1015, '金合歡（有尖刺，減少被啃食）', 28, C.ink, 'middle', 800));
+    s += fadeIn(lt, 3.2, card(110, 910, 410, 140) + T(315, 965, '溫帶草原：常開墾為農地、牧場', 27) + T(315, 1015, '高海拔（八通關草原）：生物稀少', 26, C.mute, 'middle', 800));
+    s += fadeIn(lt, 4.2, card(560, 910, 410, 140) + T(765, 965, '生產者：草本植物（牛筋草）', 30, F.gra.txt) + T(765, 1015, '金合歡（有尖刺，減少被啃食）', 27, C.ink, 'middle', 800));
     s += fadeIn(lt, 5.2, G(540, 1140, 1.4, grass) + T(540, 1200, '草原以耐乾旱的草本植物為主', 31, C.mute));
     s += caption(lt, '草原', GRA, [{ at: 1.0, segs: [['雨不夠多']] }, { at: 2.0, segs: [['長不成'], seg('for', '森林')] }]);
     return s;
@@ -238,7 +238,7 @@ const SCENES = [
   { dur: 10, ch: '草原', f: lt => {   // 8 草原動物
     let s = miniMap('gra');
     s += fadeIn(lt, .3, card(110, 640, 560, 340, F.gra.light, GRA, 4) + G(230, 820, 1.5, zebra) + G(420, 820, 1.5, deer) + G(560, 820, 1.4, pangolin) +
-      T(390, 690, '草食：羚羊、斑馬、長頸鹿', 33, F.gra.txt) + T(390, 926, '肉食：獅子（母獅狩獵）｜清除者：鬣狗', 31, C.ink));
+      T(390, 690, '草食：羚羊、斑馬、長頸鹿', 33, F.gra.txt) + T(390, 926, '肉食：獅子（母獅狩獵）｜清除者：鬣狗', 18, C.ink));
     s += fadeIn(lt, 2.2, card(110, 1010, 410, 190) + pill(315, 1066, '遮蔽物少 → 擅長奔跑', 'gra', 33) + T(315, 1140, '獵豹、羚羊、斑馬', 33));
     s += fadeIn(lt, 3.6, card(560, 1010, 410, 190) + pill(765, 1066, '有些擅長躲藏', 'neutral', 33) + T(765, 1140, '疣豬躲進地洞', 33));
     s += caption(lt, '草原的動物', GRA, [{ at: 1.4, segs: [['遮蔽少']] }, { at: 2.6, segs: [['擅長'], seg('gra', '奔跑'), ['或躲藏']] }]);
@@ -246,12 +246,12 @@ const SCENES = [
   } },
   { dur: 9, ch: '沙漠', f: lt => {   // 9 沙漠植物
     let s = miniMap('des');
-    s += fadeIn(lt, .2, pillL(110, 645, '年雨量＜ 250 毫米（或蒸發遠大於降雨）', 'des', 31) + T(110, 710, '植被稀少、日夜溫差大', 36, F.des.txt, 'start'));
+    s += fadeIn(lt, .2, pillL(110, 645, '年雨量＜ 250 毫米（或蒸發遠大於降雨）', 'des', 28) + T(110, 710, '植被稀少、日夜溫差大', 36, F.des.txt, 'start'));
     s += fadeIn(lt, .8, card(110, 750, 520, 390, F.des.light, DES, 4) + G(200, 930, 2.2, cactus) +
       T(295, 825, '• 葉變成針狀：減少散失', 26, F.des.txt, 'start') +
-      T(295, 905, '• 肥厚肉質莖：儲存水分', 26, C.ink, 'start') +
-      T(295, 985, '• 根廣而淺：快速吸水', 26, F.des.txt, 'start') +
-      T(295, 1065, '• 莖和果實供動物食用', 24, C.mute, 'start'));
+      T(295, 905, '• 肥厚肉質莖：儲存水分', 18, C.ink, 'start') +
+      T(295, 985, '• 根廣而淺：快速吸水', 20, F.des.txt, 'start') +
+      T(295, 1065, '• 莖和果實供動物食用', 20, C.mute, 'start'));
     s += fadeIn(lt, 2.6, card(660, 780, 310, 360) + T(815, 845, '沙漠玫瑰', 36, F.des.txt) +
       `<ellipse cx="815" cy="960" rx="44" ry="56" fill="#b08960" ${SW}/><circle cx="815" cy="895" r="14" fill="#e07a9a" ${SW}/>` +
       T(815, 1065, '肉質莖膨大儲水', 31));
@@ -286,7 +286,7 @@ const SCENES = [
   { dur: 7, ch: 'all', f: lt => {   // 12 總整理
     let s = climateMap(lt, { y0: 615, h: 325, act: 'all', icons: true });
     s += fadeIn(lt, .8, card(110, 1055, 390, 145, F.for.light, FOR, 4) + T(305, 1110, '臺灣森林隨海拔變化', 33, F.for.txt) + T(305, 1156, '常綠闊葉→混合→針葉', 31, C.ink));
-    s += fadeIn(lt, 1.2, card(580, 1055, 390, 145, F.des.light, DES, 4) + T(775, 1110, '生物適應環境', 33, F.des.txt) + T(775, 1156, '凍原保暖・草原奔跑・沙漠省水', 28, C.ink));
+    s += fadeIn(lt, 1.2, card(580, 1055, 390, 145, F.des.light, DES, 4) + T(775, 1110, '生物適應環境', 33, F.des.txt) + T(775, 1156, '凍原保暖・草原奔跑・沙漠省水', 26, C.ink));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

@@ -280,7 +280,7 @@ const SCENES = [
       const y = 880 + i * 68, at0 = 1.0 + i * .8;
       s += fadeIn(lt, at0, `<path d="M${X0 + 4} ${y} H${X3 - 4}" stroke="#e6dccd" stroke-width="3"/>` + text((X0 + X1) / 2, y + 46, a, 36, C.ink, 'middle', 800) + text((X1 + X2) / 2, y + 46, b, 32, i === 3 ? F.st.txt : '#2f7aa6') + text((X2 + X3) / 2, y + 46, c, 32, i === 3 ? F.st.txt : '#c0506a'));
     });
-    s += fadeIn(lt, 5.0, text(540, 1214, '補充：風媒花的柱頭常呈羽毛狀、伸出花外，方便抓花粉', 31, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.0, text(540, 1214, '補充：風媒花的柱頭常呈羽毛狀、伸出花外，方便抓花粉', 18, C.mute, 'middle', 700));
     s += caption(lt, '風媒和蟲媒', PI, [{ at: 2.0, segs: [['風媒：花粉'], ['輕又多', F.st.txt, F.st.light]] }, { at: 3.4, segs: [['蟲媒：花大、'], ['有香氣花蜜', F.st.txt, F.st.light]] }]);
     return s;
   } },
@@ -369,7 +369,7 @@ const SCENES = [
       for (let j = 0; j < 7; j++) g += ovule(cx - 22, 712 + j * 36, 12, 13, '#fbf4e4') + ovule(cx + 22, 712 + j * 36, 12, 13, '#fbf4e4');
       return g + `<path d="M${cx + 70} 700 l40 -40" stroke="#9a9a9a" stroke-width="8" stroke-linecap="round"/>`;
     }, `子房縱切後`, `看到一排${ts('胚珠', F.ov.txt)}`, 3.8);
-    s += fadeIn(lt, 5.6, text(540, 1200, '百合是蟲媒花：花大、鮮豔、有香氣；胚珠很多', 33, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.6, text(540, 1200, '百合是蟲媒花：花大、鮮豔、有香氣；胚珠很多', 20, C.mute, 'middle', 700));
     s += caption(lt, '實驗 1-3', PI, [{ at: 3.8, segs: [['百合子房縱切']] }, { at: 4.6, segs: [['看見一排'], ['胚珠', F.ov.txt, F.ov.light]] }]);
     return s;
   } },
@@ -392,7 +392,7 @@ const SCENES = [
     s += fadeIn(lt, 1.4, text(440, 680, '把花粉沾到哪裡？', 36, C.ink, 'start', 800));
     [['柱頭', true], ['子房', false], ['花瓣', false]].forEach(([nm, ok], i) => s += popIn(lt, 1.8 + i * .2, (ok ? check(0, 0, .7) : cross(0, 0, .7)) + text(30, 11, nm, 36, ok ? C.ok : C.mute, 'start'), 470 + i * 160, 740));
     // ② 104 抗蟲棉
-    s += fadeIn(lt, 2.8, card(110, 810, 860, 250, '#fff', C.ink, 4) + pillL(130, 844, '104 會考 抗蟲棉', 'neutral', 31) +
+    s += fadeIn(lt, 2.8, card(110, 810, 860, 250, '#fff', C.ink, 4) + pillL(130, 844, '104 會考 抗蟲棉', 'neutral', 23) +
       `<rect x="140" y="890" width="150" height="130" rx="12" fill="#dff0d6" stroke="${C.ink}" stroke-width="3"/><rect x="300" y="890" width="40" height="130" fill="#cfc6b8"/><rect x="350" y="890" width="150" height="130" rx="12" fill="#dff0d6" stroke="${C.ink}" stroke-width="3"/>` +
       [165, 215, 265].map(x => cotton(x, 950) + cotton(x, 990 - 20)).join('') + [375, 425, 475].map(x => cotton(x, 950) + cotton(x, 970)).join('') +
       lab(215, 1046, '甲：抗蟲棉', 22) + lab(425, 1046, '乙：一般棉', 22));
@@ -400,7 +400,7 @@ const SCENES = [
     if (pf > 0 && pf < 1) for (let j = 0; j < 4; j++) s += pollen(230 + 200 * pf + j * 14, 920 - Math.sin(pf * Math.PI) * 50 + j * 8, 8);
     s += fadeIn(lt, 3.2, bee(250 + 180 * pf, 905 - Math.sin(pf * Math.PI) * 40, .7));
     s += fadeIn(lt, 3.6, text(540, 920, '乙區也有抗蟲基因，', 36, C.ink, 'start', 800) + text(540, 962, '是誰跑過去的？', 36, C.ink, 'start', 800));
-    s += popIn(lt, 4.6, check(0, 0, .7) + text(30, 11, '花粉', 36, C.ok, 'start'), 560, 1018) + fadeIn(lt, 5.0, text(690, 1028, '花柱、胚珠、子房不會跑', 30, C.mute, 'start', 700));
+    s += popIn(lt, 4.6, check(0, 0, .7) + text(30, 11, '花粉', 36, C.ok, 'start'), 560, 1018) + fadeIn(lt, 5.0, text(690, 1028, '花柱、胚珠、子房不會跑', 24, C.mute, 'start', 700));
     // ③ 順序
     const O = ['授粉', '長花粉管', '受精'];
     let ox = 330;

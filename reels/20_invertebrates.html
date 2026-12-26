@@ -131,17 +131,17 @@ function cardStrip(act) {
   KEYS.forEach((kk, j) => {
     const x = x0 + j * (w + gap), cx = x + w / 2, on = act === 'all' || act === kk;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F[kk].light : '#f5f1ea'}" stroke="${on ? F[kk].col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += G(cx - 34, 564, .52, ICONS[kk]) + T(cx + 18, 573, F[kk].name, 22, on ? F[kk].txt : '#a89c8e');
+    s += G(cx - 34, 564, .52, ICONS[kk]) + T(cx + 18, 573, F[kk].name, 28, on ? F[kk].txt : '#a89c8e');
     if (act === kk) s += `<polygon points="${cx - 10},595 ${cx + 10},595 ${cx},609" fill="${F[kk].col}"/>`;
   });
   return s;
 }
 function featCard(kk, segVal, shellVal, homeVal) {
   const x = 720, y = 615, w = 250, h = 200, col = F[kk].txt;
-  let s = card(x, y, w, h, '#fff', F[kk].col, 4, 20) + T(x + w / 2, y + 32, '特徵檢查卡', 20, C.mute);
+  let s = card(x, y, w, h, '#fff', F[kk].col, 4, 20) + T(x + w / 2, y + 32, '特徵檢查卡', 25, C.mute);
   [['身體分節？', segVal], ['外殼/骨骼？', shellVal], ['住哪裡？', homeVal]].forEach(([lbl, val], i) => {
     const ry = y + 72 + i * 48;
-    s += T(x + 14, ry, lbl, 19, C.ink, 'start', 800) + T(x + w - 14, ry, val, 19, col, 'end');
+    s += T(x + 14, ry, lbl, 24, C.ink, 'start', 800) + T(x + w - 14, ry, val, 24, col, 'end');
   });
   return s;
 }
@@ -188,7 +188,7 @@ const SCENES = [
       `<path d="M220 975 Q220 1120 290 1120 Q360 1120 360 975" fill="${F.cn.light}" stroke="${F.cn.col}" stroke-width="5"/>` +
       `<path d="M265 950 V1050 M315 1050 V950" stroke="${C.exc}" stroke-width="4" stroke-dasharray="6 4"/>` +
       T(290, 956, '一個開口（口）', 31, F.cn.txt) +
-      T(440, 1006, '食物從口進去、殘渣從同一個口出來', 36, C.ink, 'start', 800) +
+      T(440, 1006, '食物從口進去、殘渣從同一個口出來', 32, C.ink, 'start', 800) +
       T(440, 1066, `→ 消化道${ts('只有一個開口', F.cn.txt)}`, 32, C.ink, 'start') +
       T(440, 1124, '都是肉食性動物', 31, C.mute, 'start', 700));
     s += caption(lt, '刺絲胞動物', F.cn.col, [{ at: 1.0, segs: [['用'], seg('cn', '刺絲胞'), ['捕食']] }, { at: 2.8, segs: [['消化道只有一個口']] }]);
@@ -197,24 +197,24 @@ const SCENES = [
   { dur: 9, ch: '四個門', f: lt => {   // 4 扁形動物
     let s = cardStrip('fl') + featCard('fl', '否', '無', '水中/寄生');
     s += fadeIn(lt, .3, card(110, 620, 590, 390, F.fl.light, F.fl.col, 4) +
-      G(250, 750, 2.0, planarian) + T(250, 836, '渦蟲（腹背扁平）', 33, F.fl.txt) + T(250, 874, '無骨骼・有神經', 28, C.mute, 'middle', 800));
+      G(250, 750, 2.0, planarian) + T(250, 836, '渦蟲（腹背扁平）', 32, F.fl.txt) + T(250, 874, '無骨骼・有神經', 28, C.mute, 'middle', 800));
     // 斷裂生殖動畫
     s += fadeIn(lt, 1.5, `<line x1="360" y1="750" x2="430" y2="750" stroke="${C.exc}" stroke-width="4" stroke-dasharray="6 4"/>` +
       T(395, 735, '切兩段', 28, C.exc) + arrowR(440, 750, 36));
     s += fadeIn(lt, 2.5, G(565, 700, 1.25, planarian) + G(565, 800, 1.25, planarian) + pill(545, 920, '斷裂生殖（無性）', 'fl', 31));
-    s += fadeIn(lt, 3.8, card(110, 1040, 860, 160) + T(540, 1130, '絛蟲、吸蟲：體表扁平，會寄生在人體或動物體內', 36, C.ink));
+    s += fadeIn(lt, 3.8, card(110, 1040, 860, 160) + T(540, 1130, '絛蟲、吸蟲：體表扁平，會寄生在人體或動物體內', 18, C.ink));
     s += caption(lt, '扁形動物', F.fl.col, [{ at: .8, segs: [['腹背'], seg('fl', '扁平')] }, { at: 2.5, segs: [['渦蟲能斷裂生殖']] }]);
     return s;
   } },
   { dur: 9, ch: '四個門', f: lt => {   // 5 軟體動物
     let s = cardStrip('mo') + featCard('mo', '否', '多數有外殼', '水中/陸地');
-    s += fadeIn(lt, .2, T(405, 650, `身體柔軟、${ts('不分節', F.mo.txt)}、有肌肉構成的足`, 36));
+    s += fadeIn(lt, .2, T(405, 650, `身體柔軟、${ts('不分節', F.mo.txt)}、有肌肉構成的足`, 35));
     s += fadeIn(lt, .8, card(110, 690, 290, 480, F.mo.light, F.mo.col, 4) + pill(255, 740, '有外殼 → 走得慢', 'mo', 31) +
       G(255, 860, 1.7, clam) + T(255, 932, '文蛤', 36) +
       G(255, 1045, 1.7, snail) + T(255, 1126, '蝸牛', 36));
     s += fadeIn(lt, 2.4, card(420, 690, 280, 480, '#fff', F.mo.col, 4) + pill(560, 740, '殼退化或消失', 'neutral', 31) +
       G(560, 860, 1.7, squid) + `<rect x="554" y="836" width="12" height="32" rx="6" fill="none" stroke="${C.ink}" stroke-width="2.5" stroke-dasharray="4 3"/>` + T(560, 936, '烏賊（殼在體內）', 31) +
-      G(560, 1045, 1.7, octopus) + T(560, 1126, '章魚（殼消失）', 31));
+      G(560, 1045, 1.7, octopus) + T(560, 1126, '章魚（殼消失）', 20));
     s += caption(lt, '軟體動物', F.mo.col, [{ at: .8, segs: [['柔軟'], seg('mo', '不分節')] }, { at: 1.6, segs: [['多數有'], seg('mo', '外殼')] }]);
     return s;
   } },
@@ -236,7 +236,7 @@ const SCENES = [
     let s = cardStrip('ar') + featCard('ar', '是', '外骨骼', '到處都有');
     s += fadeIn(lt, .2, T(405, 650, `動物界${ts('種類最多', F.ar.txt)}、分布最廣的一門`, 36));
     [['身體分節', '頭・胸・腹', 200, .6], ['外骨骼', '保護身體、防散失', 405, 1.4], ['分節附肢', '足、觸角可彎曲', 610, 2.2]].forEach(([a, b, x, at]) => {
-      s += fadeIn(lt, at, card(x - 92, 695, 184, 240, F.ar.light, F.ar.col, 4) + G(x, 775, 1.25, crab) + T(x, 858, a, 33, F.ar.txt) + T(x, 898, b, 26, C.ink, 'middle', 800));
+      s += fadeIn(lt, at, card(x - 92, 695, 184, 240, F.ar.light, F.ar.col, 4) + G(x, 775, 1.25, crab) + T(x, 858, a, 33, F.ar.txt) + T(x, 898, b, 21, C.ink, 'middle', 800));
     });
     // 蛻皮
     s += fadeIn(lt, 3.4, card(110, 970, 860, 230) + G(260, 1085, 1.5, `<g opacity=".45">${cicada}</g>`) + T(260, 1156, '舊外骨骼', 28, C.mute) +
@@ -259,7 +259,7 @@ const SCENES = [
         G(x + 135, 790, 2.2, ic) + T(x + 135, 886, nm, 36) + T(x + 135, 938, segs, 28, C.ink, 'middle', 800) +
         pill(x + 135, 998, legs, 'neutral', 31) + T(x + 135, 1068, wing, 28, F.ar.txt, 'middle', 800));
     });
-    s += fadeIn(lt, 5.2, T(540, 1180, '補充：蚊、蠅 1 對翅；衣魚、頭蝨、工蟻沒有翅', 33, C.mute, 'middle', 700));
+    s += fadeIn(lt, 5.2, T(540, 1180, '補充：蚊、蠅 1 對翅；衣魚、頭蝨、工蟻沒有翅', 18, C.mute, 'middle', 700));
     s += caption(lt, '數數看幾隻腳', F.ar.col, [{ at: 1.0, segs: [['昆蟲 '], seg('ar', '3 對'), ['、蜘蛛 '], seg('ar', '4 對')] }, { at: 3.6, segs: [['蝦蟹 '], seg('ar', '5 對')] }]);
     return s;
   } },
@@ -273,9 +273,9 @@ const SCENES = [
       `<circle cx="240" cy="1045" r="76" fill="${F.ec.light}" stroke="${F.ec.col}" stroke-width="5"/>` +
       [-36, -12, 12, 36].map(dx => `<rect x="${240 + dx - 6}" y="1015" width="12" height="54" rx="6" fill="${F.ec.col}" stroke="${C.ink}" stroke-width="2.5"/>`).join('') +
       T(240, 995, '管足放大', 28, F.ec.txt) +
-      T(360, 1004, `體表多有${ts('棘', F.ec.txt)}`, 32, C.ink, 'start') +
-      T(360, 1062, `用${ts('管足', F.ec.txt)}運動`, 32, C.ink, 'start') +
-      pillL(360, 1122, '全部住在海裡！', 'ec', 33));
+      T(360, 1004, `體表多有${ts('棘', F.ec.txt)}`, 29, C.ink, 'start') +
+      T(360, 1062, `用${ts('管足', F.ec.txt)}運動`, 29, C.ink, 'start') +
+      pillL(360, 1122, '全部住在海裡！', 'ec', 18));
     s += caption(lt, '棘皮動物', F.ec.col, [{ at: 1.0, segs: [['體表有'], seg('ec', '棘')] }, { at: 2.4, segs: [['用'], seg('ec', '管足'), ['運動']] }]);
     return s;
   } },
@@ -317,7 +317,7 @@ const SCENES = [
   } },
   { dur: 7, ch: 'all', f: lt => {   // 12 總整理
     let s = cardStrip('all');
-    s += fadeIn(lt, .2, pill(540, 650, '沒有脊椎骨的動物（六個門）', 'neutral', 36));
+    s += fadeIn(lt, .2, pill(540, 650, '沒有脊椎骨的動物（六個門）', 'neutral', 21));
     KEYS.forEach((kk, i) => {
       const x = 110 + (i % 3) * 295, y = 700 + Math.floor(i / 3) * 230;
       s += fadeIn(lt, .4 + i * .2, card(x, y, 270, 200, F[kk].light, F[kk].col, 4) + G(x + 135, y + 72, 1.4, ICONS[kk]) + T(x + 135, y + 158, F[kk].name + '動物', 36, F[kk].txt));

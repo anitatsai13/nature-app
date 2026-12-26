@@ -127,8 +127,8 @@ function forest(lt, o = {}) {
   s += G(250, 1036, 1.0, squirrel()) + G(360, 1036, 1.0, squirrel()) + G(510, 1036, 1.0, squirrel()) + G(620, 1036, 1.0, squirrel());
   s += G(430, 760, .9, butterfly) + G(580, 720, .9, butterfly);
   s += G(250, 840, 1.0, bird) + G(700, 830, 1.0, bird);
-  if (ring === 'one') s += `<circle cx="250" cy="1036" r="40" fill="none" stroke="${C.ink}" stroke-width="5"/>` + pill(250, 980, '個體', 'neutral', 24);
-  if (ring === 'pop') s += `<rect x="200" y="990" width="470" height="80" rx="40" fill="none" stroke="${POP}" stroke-width="6" stroke-dasharray="12 8"/>` + pill(435, 964, '族群（同種）', 'pop', 26);
+  if (ring === 'one') s += `<circle cx="250" cy="1036" r="40" fill="none" stroke="${C.ink}" stroke-width="5"/>` + pill(250, 980, '個體', 'neutral', 30);
+  if (ring === 'pop') s += `<rect x="200" y="990" width="470" height="80" rx="40" fill="none" stroke="${POP}" stroke-width="6" stroke-dasharray="12 8"/>` + pill(435, 964, '族群（同種）', 'pop', 32);
   if (ring === 'four') s += `<rect x="200" y="990" width="470" height="80" rx="40" fill="none" stroke="${POP}" stroke-width="4" stroke-dasharray="10 6"/><ellipse cx="505" cy="740" rx="120" ry="50" fill="none" stroke="${POP}" stroke-width="4" stroke-dasharray="10 6"/><ellipse cx="290" cy="910" rx="100" ry="120" fill="none" stroke="${POP}" stroke-width="4" stroke-dasharray="10 6"/><ellipse cx="700" cy="830" rx="50" ry="35" fill="none" stroke="${POP}" stroke-width="4" stroke-dasharray="10 6"/>`;
   if (ring === 'com') s += `<rect x="195" y="685" width="630" height="385" rx="34" fill="none" stroke="${COM}" stroke-width="6" stroke-dasharray="14 8"/>` + pill(510, 685, '群集（所有生物）', 'com', 28);
   if (ring === 'eco') s += `<rect x="122" y="632" width="836" height="476" rx="22" fill="none" stroke="${ENV}" stroke-width="7"/>` + pill(540, 632, '生態系（生物＋環境）', 'env', 28);
@@ -170,7 +170,7 @@ const SCENES = [
     s += fadeIn(lt, 1.8, card(700, 640, 270, 380) +
       `<circle cx="835" cy="790" r="68" fill="#e8505b" stroke="${C.ink}" stroke-width="10"/><circle cx="835" cy="790" r="60" fill="#fff5e6"/><path d="M835 720 Q845 700 855 706" fill="none" stroke="#6b482f" stroke-width="5"/>` +
       T(835, 910, '生物圈就像', 33) + T(835, 952, '蘋果皮這麼薄', 36, F.env.txt));
-    s += fadeIn(lt, 3.6, T(540, 1140, '生物圈的範圍會隨著生物的發現或滅絕而擴大或縮小', 36, C.mute, 'middle', 700));
+    s += fadeIn(lt, 3.6, T(540, 1140, '生物圈的範圍會隨著生物的發現或滅絕而擴大或縮小', 32, C.mute, 'middle', 700));
     s += caption(lt, '生物圈', ENV, [{ at: 1.0, segs: [['海平面上下各'], seg('env', '10公里')] }, { at: 2.2, segs: [['像蘋果皮一樣薄']] }]);
     return s;
   } },
@@ -198,10 +198,10 @@ const SCENES = [
       s += `<rect x="${x}" y="${y}" width="104" height="130" rx="12" fill="${lit ? F.pop.light : '#fff'}" stroke="${lit ? POP : '#c4b6a5'}" stroke-width="${lit ? 5 : 3}"/>`;
       if (lit) s += T(x + 52, y + 60, `${CNT[i]} 棵`, 36, F.pop.txt) + G(x + 52, y + 100, .5, tree(.6));
     }
-    s += fadeIn(lt, 2.8, card(620, 680, 350, 340) + T(795, 740, '樣區取平均再乘回：', 33, C.mute) +
-      T(795, 804, `(4＋5＋3)÷3 ＝ ${ts('4 棵/格', F.pop.txt)}`, 36) +
+    s += fadeIn(lt, 2.8, card(620, 680, 350, 340) + T(795, 740, '樣區取平均再乘回：', 18, C.mute) +
+      T(795, 804, `(4＋5＋3)÷3 ＝ ${ts('4 棵/格', F.pop.txt)}`, 18) +
       arrowD(795, 830, 36, POP) +
-      T(795, 920, `4 × 8 格 ＝ ${ts('32 棵', F.pop.txt)}`, 36));
+      T(795, 920, `4 × 8 格 ＝ ${ts('32 棵', F.pop.txt)}`, 21));
     s += fadeIn(lt, 4.4, T(540, 1140, '多用於植物或移動緩慢的生物', 36, C.mute, 'middle', 700));
     s += caption(lt, '樣區採樣法', POP, [{ at: 2.8, segs: [['數幾格取'], seg('pop', '平均')] }, { at: 3.6, segs: [['再乘回整片']] }]);
     return s;
@@ -233,7 +233,7 @@ const SCENES = [
     s += fadeIn(lt, 1.4, pill(330, 860, '出生＋遷入 ＞ 死亡＋遷出', 'pop', 28) + T(330, 902, '→ 變大', 33, F.pop.txt));
     s += fadeIn(lt, 2.8, `<line x1="200" y1="735" x2="900" y2="735" stroke="${ENV}" stroke-width="4" stroke-dasharray="10 6"/>` + pill(740, 695, '負荷量（穩定最大值）', 'env', 31));
     s += fadeIn(lt, 4.2, card(110, 1080, 860, 140) + `<path d="M210 1120 Q280 1125 350 1185" fill="none" stroke="${C.exc}" stroke-width="6" stroke-linecap="round"/>` +
-      T(410, 1148, `出生＋遷入 ＜ 死亡＋遷出 → 族群${ts('變小', C.exc)}`, 33, C.ink, 'start') +
+      T(410, 1148, `出生＋遷入 ＜ 死亡＋遷出 → 族群${ts('變小', C.exc)}`, 31, C.ink, 'start') +
       T(410, 1192, '環境資源有限，族群不會無限變大', 28, C.mute, 'start', 700));
     s += caption(lt, '族群大小', ENV, [{ at: 1.4, segs: [['出生遷入多就'], seg('pop', '變大')] }, { at: 2.8, segs: [['最後停在'], seg('env', '負荷量')] }]);
     return s;
@@ -241,8 +241,8 @@ const SCENES = [
   { dur: 9, ch: '負荷量', f: lt => {   // 8 負荷量會變
     let s = fadeIn(lt, .3, card(110, 660, 340, 320, '#dcefda', SUCC, 4) + T(280, 710, '原本：10 隻綿羊', 36, F.succ.txt) +
       [0,1,2,3,4,5,6,7,8,9].map(i => G(168 + (i % 5) * 56, 800 + Math.floor(i / 5) * 80, .8, sheep)).join(''));
-    s += fadeIn(lt, 1.8, arrowR(475, 815, 130) + T(540, 785, '加入搶食的牛', 28, C.exc));
-    s += fadeIn(lt, 2.6, card(630, 660, 340, 320, '#ffd9d6', C.exc, 4) + T(800, 710, `綿羊剩 ${ts('5 隻 ↓', C.exc)}（＋3 頭牛）`, 33) +
+    s += fadeIn(lt, 1.8, arrowR(475, 815, 130) + T(540, 785, '加入搶食的牛', 18, C.exc));
+    s += fadeIn(lt, 2.6, card(630, 660, 340, 320, '#ffd9d6', C.exc, 4) + T(800, 710, `綿羊剩 ${ts('5 隻 ↓', C.exc)}（＋3 頭牛）`, 18) +
       [0,1,2,3,4].map(i => G(688 + i * 56, 800, .8, sheep)).join('') +
       [0,1,2].map(i => G(700 + i * 96, 895, .85, cow)).join(''));
     s += fadeIn(lt, 4.2, T(540, 1080, '資源被分走，綿羊的負荷量就變小了', 36, C.ink) +
@@ -286,7 +286,7 @@ const SCENES = [
     const Y = [625, 780, 935, 1090];
     let s = Y.map((y, idx) => fadeIn(lt, .2 + idx * 1.5, card(110, y, 860, 140, '#fff', C.exc, 4) + pillL(136, y + 36, ['陷阱一', '陷阱二', '陷阱三', '陷阱四'][idx], 'exc', 28))).join('');
     s += fadeIn(lt, .5, T(270, Y[0] + 62, '「池塘中所有的魚」不是族群（有很多種魚）', 33, C.ink, 'start') + T(270, Y[0] + 106, `「所有的福壽螺」才是${ts('族群', F.pop.txt)}`, 33, C.ink, 'start'));
-    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `生物圈的範圍${ts('不是固定的', C.exc)}（會隨發現或滅絕改變）`, 33, C.ink, 'start'));
+    s += fadeIn(lt, 2.0, T(270, Y[1] + 84, `生物圈的範圍${ts('不是固定的', C.exc)}（會隨發現或滅絕改變）`, 31, C.ink, 'start'));
     s += fadeIn(lt, 3.5, T(270, Y[2] + 84, `荒地變成樹林是${ts('演替', F.succ.txt)}，不是演化`, 36, C.ink, 'start'));
     s += fadeIn(lt, 5.0, T(270, Y[3] + 84, `捉放法${ts('不適合', C.exc)}估算植物（例如鬼針草）`, 36, C.ink, 'start'));
     const q = back(lt, .8, .45);

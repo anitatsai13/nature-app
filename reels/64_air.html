@@ -101,13 +101,13 @@ function pie(cx, cy, r, pop = null) {
   const arRad = (-93.24) * Math.PI / 180, arX = cx + Math.cos(arRad) * r, arY = cy + Math.sin(arRad) * r;
   s += `<path d="M${cx} ${cy} L${arX} ${arY} A${r} ${r} 0 0 1 ${x1} ${y1} Z" fill="${F.ar.col}" stroke="${C.ink}" stroke-width="2"/>`;
   s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r}" stroke="${F.co2.col}" stroke-width="3"/>`;
-  s += T(cx - r * .35, cy + 16, '氮 78%', 24, F.n2.txt);
-  s += T(cx + r * .42, cy - r * .34, '氧 21%', 22, F.o2.txt);
+  s += T(cx - r * .35, cy + 16, '氮 78%', 30, F.n2.txt);
+  s += T(cx + r * .42, cy - r * .34, '氧 21%', 28, F.o2.txt);
   if (r >= 140) {
     s += `<polyline points="${arX},${arY} ${cx - 48},${cy - r - 24} ${cx - 110},${cy - r - 24}" fill="none" stroke="${F.ar.col}" stroke-width="2.5"/>` +
-      T(cx - 116, cy - r - 18, '氬 0.9%', 20, F.ar.txt, 'end');
+      T(cx - 116, cy - r - 18, '氬 0.9%', 25, F.ar.txt, 'end');
     s += `<polyline points="${cx},${cy - r} ${cx + 26},${cy - r - 24} ${cx + 80},${cy - r - 24}" fill="none" stroke="${F.co2.col}" stroke-width="2.5"/>` +
-      T(cx + 86, cy - r - 18, '其他 0.1%', 20, F.co2.txt, 'start');
+      T(cx + 86, cy - r - 18, '其他 0.1%', 25, F.co2.txt, 'start');
   }
   return s;
 }
@@ -218,8 +218,8 @@ const SCENES = [
 
     s += fadeIn(lt, 2.0, card(100, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
       pillL(126, 932, '用途一：零食充氮包裝', 'n2', 28) +
-      T(126, 1004, '零食袋裡充入氮氣，看起來鼓鼓的', 27, C.ink, 'start') +
-      T(126, 1062, `→ 隔絕氧氣、${ts('防止食品氧化變質', F.n2.txt)}！`, 29, C.ink, 'start') +
+      T(126, 1004, '零食袋裡充入氮氣，看起來鼓鼓的', 25, C.ink, 'start') +
+      T(126, 1062, `→ 隔絕氧氣、${ts('防止食品氧化變質', F.n2.txt)}！`, 25, C.ink, 'start') +
       T(126, 1122, '', 27, C.mute, 'start', 700));
 
     s += fadeIn(lt, 3.0, card(554, 884, 426, 332, '#fff', F.n2.col, 4, 24) +
@@ -243,7 +243,7 @@ const SCENES = [
     s += T(124, 712, `• ${ts('不易溶於水', F.n2.txt)}`, 31, C.ink, 'start');
     s += T(124, 766, `• ${ts('不可燃', C.exc)}，但具有${ts('助燃性', F.o2.txt)}！`, 31, C.ink, 'start');
     s += T(124, 826, '• 供生物呼吸（潛水氣瓶）', 28, C.ink, 'start');
-    s += T(124, 880, '• 活潑、易起化學變化（如鐵生鏽）', 26, C.ink, 'start');
+    s += T(124, 880, '• 活潑、易起化學變化（如鐵生鏽）', 23, C.ink, 'start');
 
     s += fadeIn(lt, 1.8, card(554, 540, 426, 676, '#fff', F.ar.col, 4, 24) +
       pillL(578, 588, '氬氣 (Ar) 約 0.9%', 'ar', 31) +
@@ -302,12 +302,12 @@ const SCENES = [
 
     s += card(100, 680, 880, 420, '#fff', C.ink, 4, 24);
     s += rig(460, 860, 1.15, lt > 2.2 ? 'h2o2' : 'water', .4, false);
-    s += fadeIn(lt, .6, `<line x1="340" y1="788" x2="280" y2="752" stroke="${C.ink}" stroke-width="2.5"/>` + pill(252, 730, '薊頭漏斗(長管沒入液面下)', 'neutral', 26));
-    s += fadeIn(lt, 1.2, `<line x1="340" y1="960" x2="260" y2="1008" stroke="${C.ink}" stroke-width="2.5"/>` + pill(220, 1030, '吸濾瓶(二氧化錳＋水)', 'neutral', 26));
+    s += fadeIn(lt, .6, `<line x1="340" y1="788" x2="280" y2="752" stroke="${C.ink}" stroke-width="2.5"/>` + pill(252, 730, '薊頭漏斗(長管沒入液面下)', 'neutral', 21));
+    s += fadeIn(lt, 1.2, `<line x1="340" y1="960" x2="260" y2="1008" stroke="${C.ink}" stroke-width="2.5"/>` + pill(220, 1030, '吸濾瓶(二氧化錳＋水)', 'neutral', 19));
     s += fadeIn(lt, 1.8, `<line x1="630" y1="840" x2="720" y2="762" stroke="${F.n2.col}" stroke-width="2.5"/>` + pill(760, 740, '廣口瓶＋水槽(排水集氣)', 'n2', 26));
 
     s += fadeIn(lt, 2.4, card(100, 1120, 880, 96, '#fff', '#4a9a5a', 4, 20) +
-      T(540, 1178, '對照操作：先滴 2 mL 純水 → 沒反應；再滴雙氧水 → 冒出大量氧氣氣泡！', 29, '#357a44'));
+      T(540, 1178, '對照操作：先滴 2 mL 純水 → 沒反應；再滴雙氧水 → 冒出大量氧氣氣泡！', 26, '#357a44'));
 
     s += caption(lt, '製氧', '#4a9a5a', [
       { at: .6, segs: [['雙氧水＋']] },

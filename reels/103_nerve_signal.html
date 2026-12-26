@@ -188,7 +188,7 @@ const SCENES = [
       pill(762, 680, '反射作用', 'exc', 28) + T(762, 742, '不經大腦（脊髓或腦幹）', 28, C.exc));
     s += path(lt, { route: 'brain', rec: '耳', eff: '口部和喉部肌肉', y: 794, h: 320 });
     s += fadeIn(lt, 2.2, card(110, 1132, 860, 98, '#fff', F.brain.col, 3.5, 18) +
-      T(540, 1190, `例：聽到旋律 → 跟著哼歌：耳 → 感覺神經元 → ${ts('大腦', F.brain.txt)} → 運動神經元 → 口喉肌肉`, 26, C.ink));
+      T(540, 1190, `例：聽到旋律 → 跟著哼歌：耳 → 感覺神經元 → ${ts('大腦', F.brain.txt)} → 運動神經元 → 口喉肌肉`, 23, C.ink));
     s += caption(lt, '意識行為', F.brain.col, [
       { at: .6, segs: [['大腦控制的']] },
       { at: 2.2, segs: [['叫'], seg('brain', '意識行為', 2.2)] },
@@ -289,7 +289,7 @@ const SCENES = [
         pill(x + 136, 686, hd, 'eff', 26) + desc.split('|').map((d, j, a) => T(x + 136, 772 - (a.length - 1) * 16 + j * 32, d, 26, C.ink)).join(''));
     });
     s += fadeIn(lt, 2.8, card(110, 860, 860, 108, F.eff.light, F.eff.col, 3.5, 18) +
-      T(540, 904, '做 5 次取平均、查表換算反應時間（例：10 cm → 0.14 秒；20 cm → 0.20 秒）', 26, C.ink) +
+      T(540, 904, '做 5 次取平均、查表換算反應時間（例：10 cm → 0.14 秒；20 cm → 0.20 秒）', 23, C.ink) +
       T(540, 944, '第 5 次通常比第 1 次短 → 練習能縮短反應時間！', 27, F.eff.txt));
     s += fadeIn(lt, 4.0, path(lt, { route: 'brainCord', rec: '眼', eff: '手部肌肉', x: 110, y: 988, w: 860, h: 242, mini: true }));
     s += caption(lt, '接尺', F.eff.col, [
@@ -379,7 +379,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 10, y + 45, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
+        pillL(x + 10, y + 45, hd, kk, 24) + (()=>{ const pw = pillW(hd, 24), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(24, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, fs2, C.ink, 'start') + T(tx, y + 68, l2, fs2, C.ink, 'start') : T(tx, y + 54, l1, fs2, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + ruler(42, 8 - hop, .55), 540, 1225);

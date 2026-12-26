@@ -107,7 +107,7 @@ function rig(lt, o = {}) {
   // 導線、電池、LED
   s += `<path d="M-45 -88 V-175 H-22 M45 -88 V-175 H16 M-22 -175" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>`;
   s += `<rect x="-26" y="-200" width="52" height="46" rx="8" fill="#ffe7a3" stroke="${C.ink}" stroke-width="3.5"/>` +
-    T(-12, -170, '＋', 20, C.exc) + T(12, -170, '－', 20, F.an.txt);
+    T(-12, -170, '＋', 25, C.exc) + T(12, -170, '－', 25, F.an.txt);
   // LED 燈
   s += `<path d="M-45 -132 H-85 V-175 H-26" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`;
   s += `<circle cx="-85" cy="-196" r="22" fill="${on ? F.e.col : '#d6d2cc'}" stroke="${C.ink}" stroke-width="4"/>`;
@@ -117,7 +117,7 @@ function rig(lt, o = {}) {
       s += `<line x1="${-85 + Math.cos(r) * 28}" y1="${-196 + Math.sin(r) * 28}" x2="${-85 + Math.cos(r) * 40}" y2="${-196 + Math.sin(r) * 40}" stroke="${F.e.col}" stroke-width="4" stroke-linecap="round"/>`;
     });
   }
-  if (o.label) s += T(0, 184, o.label, 26, C.ink);
+  if (o.label) s += T(0, 184, o.label, 32, C.ink);
   return s + '</g>';
 }
 
@@ -130,7 +130,7 @@ function lens(lt, o = {}) {
   if (o.poles) {
     s += `<rect x="${-r + 16}" y="-72" width="28" height="144" rx="6" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
     s += `<rect x="${r - 44}" y="-72" width="28" height="144" rx="6" fill="#555" stroke="${C.ink}" stroke-width="3"/>`;
-    s += T(-r + 30, 96, '負極', 20, F.cat.txt) + T(r - 30, 96, '正極', 20, F.an.txt);
+    s += T(-r + 30, 96, '負極', 25, F.cat.txt) + T(r - 30, 96, '正極', 25, F.an.txt);
   }
   ions.forEach((p, i) => {
     const a = i * 2.1, rad = r * .46;
@@ -231,19 +231,19 @@ const SCENES = [
     }));
     s += fadeIn(lt, 2.2, card(110, 1048, 860, 96, F.cat.light, F.cat.col, 3.5) +
       T(540, 1106, `離子是帶電粒子：帶正電＝${ts('陽離子', F.cat.txt)}、帶負電＝${ts('陰離子', F.an.txt)}`, 35));
-    s += fadeIn(lt, 4.0, T(540, 1194, '當時認為原子不可分割而被懷疑；發現電子後才被接受，1903 年獲諾貝爾化學獎', 27, C.mute, 'middle', 700));
+    s += fadeIn(lt, 4.0, T(540, 1194, '當時認為原子不可分割而被懷疑；發現電子後才被接受，1903 年獲諾貝爾化學獎', 23, C.mute, 'middle', 700));
     s += caption(lt, '電離說', F.cat.txt, [{ at: 1.5, segs: [['電解質在水中']] }, { at: 2.8, segs: [seg('cat', '解離', 3.0), ['成離子']] }]);
     return s;
   } },
   { dur: 9, ch: '離子', f: lt => {   // 6 離子的形成
     const p = k(lt, 1.2, 1.4);
     let s = fadeIn(lt, .2, card(110, 635, 415, 435, F.cat.light, F.cat.col, 4) +
-      pill(318, 680, '陽離子（帶正電）', 'cat', 31) +
+      pill(318, 680, '陽離子（帶正電）', 'cat', 18) +
       `<circle cx="230" cy="810" r="36" fill="${F.mol.body}" ${SW}/>` + T(230, 818, 'Na', 31, C.ink) +
       T(230, 875, '電中性', 26, C.mute) + arrowR(280, 810, 56) +
       `<circle cx="395" cy="810" r="36" fill="${F.cat.col}" ${SW}/>` + T(395, 818, 'Na⁺', 31, '#fff') +
       `<circle cx="${260 + p * 120}" cy="${760 - Math.sin(p * Math.PI) * 35}" r="14" fill="${F.e.col}" stroke="${C.ink}" stroke-width="3"/>` +
-      T(318, 955, '失去 1 個電子', 33, F.cat.txt) + T(318, 1005, '→ 帶 1 個正電荷', 31, C.ink));
+      T(318, 955, '失去 1 個電子', 23, F.cat.txt) + T(318, 1005, '→ 帶 1 個正電荷', 19, C.ink));
     s += fadeIn(lt, 1.6, card(555, 635, 415, 435, F.an.light, F.an.col, 4) +
       pill(762, 680, '陰離子（帶負電）', 'an', 31) +
       `<circle cx="675" cy="810" r="36" fill="${F.mol.body}" ${SW}/>` + T(675, 818, 'Cl', 31, C.ink) +
@@ -259,7 +259,7 @@ const SCENES = [
   } },
   { dur: 9, ch: '離子', f: lt => {   // 7 原子和離子
     let s = fadeIn(lt, .2, card(110, 640, 415, 455, C.excL, C.exc, 4) +
-      pill(318, 688, '鈉金屬（鈉原子組成）', 'exc', 31) +
+      pill(318, 688, '鈉金屬（鈉原子組成）', 'exc', 18) +
       `<rect x="170" y="760" width="295" height="220" rx="14" fill="#dff0fa" stroke="${C.ink}" stroke-width="3.5"/>` +
       `<rect x="292" y="885" width="52" height="40" rx="6" fill="#c4c4c4" ${SW}/>` +
       `<path d="M270 865 q-20 -35 -45 -25 M366 865 q20 -35 45 -25" fill="none" stroke="${C.exc}" stroke-width="5" stroke-linecap="round"/>` +
@@ -277,15 +277,15 @@ const SCENES = [
   } },
   { dur: 10, ch: '離子', f: lt => {   // 8 根
     let s = fadeIn(lt, .2, card(110, 625, 860, 165, '#fff', C.ink, 4) +
-      T(150, 675, 'NaCl → Na⁺ ＋ Cl⁻', 36, C.ink, 'start') +
-      T(150, 745, 'NaOH → Na⁺ ＋ ', 36, C.ink, 'start') +
+      T(150, 675, 'NaCl → Na⁺ ＋ Cl⁻', 26, C.ink, 'start') +
+      T(150, 745, 'NaOH → Na⁺ ＋ ', 31, C.ink, 'start') +
       `<rect x="372" y="708" width="96" height="48" rx="12" fill="${F.e.light}" stroke="${F.e.col}" stroke-width="4"/>` +
       T(420, 743, 'OH⁻', 36, F.e.txt) +
       T(490, 743, '氫氧根：氫和氧組成的原子團', 31, F.e.txt, 'start'));
     s += fadeIn(lt, 1.6, card(110, 815, 415, 405, F.cat.light, F.cat.col, 4) +
-      pill(318, 858, '常見陽離子', 'cat', 33) +
+      pill(318, 858, '常見陽離子', 'cat', 24) +
       T(318, 922, 'K⁺、Na⁺', 36, F.cat.txt) +
-      T(318, 982, 'Mg²⁺、Ca²⁺', 36, F.cat.txt) +
+      T(318, 982, 'Mg²⁺、Ca²⁺', 27, F.cat.txt) +
       T(318, 1042, 'Al³⁺', 36, F.cat.txt) +
       T(318, 1112, 'NH₄⁺（銨根）', 36, F.cat.txt));
     s += fadeIn(lt, 2.6, card(555, 815, 415, 405, F.an.light, F.an.col, 4) +
@@ -304,7 +304,7 @@ const SCENES = [
     // 天平（水平）
     s += fadeIn(lt, .6, `<polygon points="540,860 516,905 564,905" fill="#8e7f71" ${SW}/><rect x="290" y="848" width="500" height="12" rx="6" fill="#c7b299" ${SW}/>` +
       `<path d="M265 836 H425 L410 850 H280 Z" fill="#fff" ${SW}/>` +
-      `<circle cx="345" cy="792" r="26" fill="${F.cat.col}" ${SW}/>` + T(345, 800, 'Ca²⁺', 24, '#fff') + T(345, 750, '總正電：＋2', 28, F.cat.txt) +
+      `<circle cx="345" cy="792" r="26" fill="${F.cat.col}" ${SW}/>` + T(345, 800, 'Ca²⁺', 24, '#fff') + T(345, 750, '總正電：＋2', 18, F.cat.txt) +
       `<path d="M655 836 H815 L800 850 H670 Z" fill="#fff" ${SW}/>` +
       `<circle cx="705" cy="796" r="22" fill="${F.an.col}" ${SW}/>` + T(705, 803, 'Cl⁻', 16, '#fff') +
       `<circle cx="765" cy="796" r="22" fill="${F.an.col}" ${SW}/>` + T(765, 803, 'Cl⁻', 16, '#fff') + T(735, 750, '總負電：－2', 28, F.an.txt));
@@ -315,7 +315,7 @@ const SCENES = [
       s += fadeIn(lt, 2.8 + i * .5, card(x, 1025, 200, 106, '#fff', C.ink, 3, 16) + T(x + 100, 1068, nm, 31, C.mute) + T(x + 100, 1110, fm, 36, C.ink));
     });
     s += fadeIn(lt, 5.2, card(110, 1148, 860, 72, F.e.light, F.e.col, 3, 16) +
-      T(540, 1194, `Na₂SO₄ → 2 個 Na⁺ ＋ 1 個 SO₄²⁻，陽離子：陰離子 ＝ ${ts('2：1', F.cat.txt)}`, 32));
+      T(540, 1194, `Na₂SO₄ → 2 個 Na⁺ ＋ 1 個 SO₄²⁻，陽離子：陰離子 ＝ ${ts('2：1', F.cat.txt)}`, 31));
     s += caption(lt, '電中性', C.ok, [{ at: 1.5, segs: [['正電總量']] }, { at: 2.5, segs: [['＝負電總量', C.ok, C.okL]] }]);
     return s;
   } },
@@ -327,7 +327,7 @@ const SCENES = [
     });
     if (on) {
       s += fadeIn(lt, 2.5, `<circle cx="540" cy="625" r="24" fill="${F.e.col}" stroke="${C.ink}" stroke-width="4"/>` +
-        pill(210, 720, '陽離子往負極', 'cat', 31) + pill(870, 720, '陰離子往正極', 'an', 31));
+        pill(210, 720, '陽離子往負極', 'cat', 26) + pill(870, 720, '陰離子往正極', 'an', 26));
     } else {
       s += pill(540, 625, '未通電：離子自由移動', 'neutral', 31);
     }
@@ -361,7 +361,7 @@ const SCENES = [
       ions: [{ type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }, { type: 'cat', label: 'Na⁺' }, { type: 'an', label: 'Cl⁻' }],
     }));
     s += fadeIn(lt, 1.5, card(110, 1105, 670, 96, C.okL, C.ok, 4) +
-      T(445, 1162, '電解質 → 解離出陰陽離子 → 電中性 → 移動導電', 32, C.ok));
+      T(445, 1162, '電解質 → 解離出陰陽離子 → 電中性 → 移動導電', 29, C.ok));
     s += carbChar({ x: 880, y: 1150, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
     return s;

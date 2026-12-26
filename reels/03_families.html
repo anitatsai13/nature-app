@@ -219,7 +219,7 @@ const SCENES = [
       s += fam('al', { x: 760, y: 1060, s: .7 * q2, t: lt + 2, mood: 'surprise' });
       s += `<g opacity="${Math.min(1, q2)}">${pill(760, 1190, '甲醇 CH₃OH', 'al', 36)}</g>`;
       s += popIn(lt, 3.0, `<rect x="-90" y="-44" width="180" height="88" rx="18" fill="#fff" stroke="${C.exc}" stroke-width="6"/>${skull(-48, 0, .7)}${text(22, 14, '有毒', 38, C.exc)}`, 760, 880);
-      s += fadeIn(lt, 3.6, text(910, 1010, '誤飲', 36, C.exc) + text(910, 1046, '會失明', 36, C.exc) + text(910, 1100, '工業酒精', 31, C.mute) + text(910, 1128, '（變性酒精）', 28, C.mute));
+      s += fadeIn(lt, 3.6, text(910, 1010, '誤飲', 36, C.exc) + text(910, 1046, '會失明', 36, C.exc) + text(910, 1100, '工業酒精', 31, C.mute) + text(910, 1128, '（變性酒精）', 17, C.mute));
     }
     s += caption(lt, '醇類', F.al.col, [{ at: .3, segs: [seg('al', '醇'), ['＝含 '], seg('al', '−OH')] }, { at: 1.2, segs: [['乙醇：75％ 殺菌最好']] }, { at: 3.0, segs: [['甲醇'], ['有毒', C.exc, C.excL], ['，會失明']] }]);
     return s;

@@ -92,7 +92,7 @@ function routeStrip(act) {
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.disp.light : '#f5f1ea'}" stroke="${on ? F.disp.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 24, on ? F.disp.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 30, on ? F.disp.txt : '#a89c8e');
   });
   return s;
 }
@@ -129,8 +129,8 @@ function cyl(x, y, w, h, loFrac, hiFrac, obj = 'nut', loLbl = '', hiLbl = '') {
   } else if (obj === 'sand' || obj === 'dry_sand') {
     s += `<rect x="${-w / 2 + 6}" y="${h - loH * .7}" width="${w - 12}" height="${loH * .7 - 4}" rx="4" fill="#d9b478"/>`;
   }
-  if (loLbl) s += T(w / 2 + 12, h - loH + 6, loLbl, 20, F.water.txt, 'start');
-  if (hiLbl) s += T(w / 2 + 12, h - hiH + 6, hiLbl, 20, F.disp.txt, 'start');
+  if (loLbl) s += T(w / 2 + 12, h - loH + 6, loLbl, 25, F.water.txt, 'start');
+  if (hiLbl) s += T(w / 2 + 12, h - hiH + 6, hiLbl, 25, F.disp.txt, 'start');
   return s + `</g>`;
 }
 
@@ -218,7 +218,7 @@ const SCENES = [
     s += cyl(290, 710, 90, 260, .48, .66, 'beans', '30.0', '40.0');
     s += T(313, 1044, '空量筒放綠豆＋30.0 mL 水', 28, C.ink);
     s += T(313, 1088, '水面上升到 40.0 mL', 28, F.disp.txt);
-    s += pill(313, 1152, '體積＝40.0−30.0＝10.0 cm³', 'disp', 28);
+    s += pill(313, 1152, '體積＝40.0−30.0＝10.0 cm³', 'disp', 27);
 
     // 右：砂糖食鹽不能
     s += fadeIn(lt, 1.4, card(554, 616, 426, 600, '#fff', C.exc, 4, 24) +
@@ -245,7 +245,7 @@ const SCENES = [
   { dur: 10, f(lt) {
     let s = routeStrip('all');
     s += card(100, 614, 880, 108, F.obj.light, F.obj.col, 4, 22);
-    s += T(540, 660, `桌球會浮在水面 → 下方${ts('綁一個重物', F.obj.txt)}一起沉下去 → 再扣掉重物體積！`, 31, C.ink);
+    s += T(540, 660, `桌球會浮在水面 → 下方${ts('綁一個重物', F.obj.txt)}一起沉下去 → 再扣掉重物體積！`, 28, C.ink);
 
     const tubes = [
       ['一 只裝水', 'X1', .35, 'none', .4],
@@ -316,15 +316,15 @@ const SCENES = [
 
     s += fadeIn(lt, 1.4, card(524, 616, 456, 440, F.gap.light, F.gap.col, 4, 24) +
       pillL(548, 666, '求有空隙物質的實際體積', 'gap', 28) +
-      T(548, 738, '① 量筒先放 144 g 乾沙（內有空隙）', 28, C.ink, 'start') +
+      T(548, 738, '① 量筒先放 144 g 乾沙（內有空隙）', 25, C.ink, 'start') +
       T(548, 796, '② 倒入 100.0 mL 水、攪拌靜置', 28, C.ink, 'start') +
       T(548, 854, `③ 總體積讀數 ＝ ${ts('190.0 mL', F.disp.txt)}`, 29, C.ink, 'start') +
       card(548, 900, 408, 126, '#fff', F.gap.col, 3, 18) +
-      T(752, 952, '沙子實際體積 ＝ 190.0 − 100.0', 28, C.ink) +
+      T(752, 952, '沙子實際體積 ＝ 190.0 − 100.0', 26, C.ink) +
       T(752, 998, `＝ ${ts('90.0 cm³', F.gap.txt)}`, 36, F.gap.txt));
 
     s += fadeIn(lt, 3.0, card(100, 1078, 880, 138, '#fff', F.gap.col, 4, 22) +
-      T(540, 1154, `沙子之間有${ts('空隙', F.gap.txt)}，必須用排水法（水填滿空隙）才能求出${ts('實際體積', F.gap.txt)}！`, 31, C.ink));
+      T(540, 1154, `沙子之間有${ts('空隙', F.gap.txt)}，必須用排水法（水填滿空隙）才能求出${ts('實際體積', F.gap.txt)}！`, 28, C.ink));
 
     s += caption(lt, '有空隙', F.gap.col, [
       { at: .6, segs: [['有空隙的']] },

@@ -96,9 +96,9 @@ function sonar(lt, o = {}) {
     o.floor.forEach((d, i) => {
       const bx = 190 + i * 165, by = 100 + d * 15;
       s += `<line x1="${bx}" y1="0" x2="${bx}" y2="${by}" stroke="${F.out.col}" stroke-width="2.5" stroke-dasharray="5,5"/>`;
-      s += pill(bx, 42, `${d} 秒`, d === 6 ? 'ok' : d === 10 ? 'exc' : 'echo', 20);
+      s += pill(bx, 42, `${d} 秒`, d === 6 ? 'ok' : d === 10 ? 'exc' : 'echo', 25);
     });
-    s += T(160, -52, '西', 24, C.ink) + T(920, -52, '東', 24, C.ink);
+    s += T(160, -52, '西', 30, C.ink) + T(920, -52, '東', 30, C.ink);
     const sx = 190 + Math.min(4, Math.floor(lt * 1.1)) * 165;
     s += `<polygon points="${sx - 44},-24 ${sx + 44},-24 ${sx + 30},0 ${sx - 30},0" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
   } else {
@@ -132,7 +132,7 @@ function ruler(lt, o = {}) {
   s += `<rect x="130" y="-14" width="140" height="28" rx="8" fill="#ececec" stroke="${C.mute}" stroke-width="2.5"/>`;
   s += `<rect x="270" y="-14" width="${(x20k - 270).toFixed(1)}" height="28" rx="8" fill="${F.absorb.light}" stroke="${F.absorb.col}" stroke-width="2.5"/>`;
   s += `<rect x="${x20k.toFixed(1)}" y="-14" width="${(950 - x20k).toFixed(1)}" height="28" rx="8" fill="${F.ultra.light}" stroke="${F.ultra.col}" stroke-width="2.5"/>`;
-  s += T(200, -24, '＜20 Hz', 20, C.mute) + T((270 + x20k) / 2, -24, '20～20,000 Hz（人聽得到）', 20, F.absorb.txt) + T((x20k + 950) / 2, -24, '＞20,000', 20, F.ultra.txt);
+  s += T(200, -24, '＜20 Hz', 25, C.mute) + T((270 + x20k) / 2, -24, '20～20,000 Hz（人聽得到）', 20, F.absorb.txt) + T((x20k + 950) / 2, -24, '＞20,000', 20, F.ultra.txt);
   bars.forEach((b, i) => {
     const by = 32 + i * 44, x1 = xPos(b.lo), x2 = xPos(b.hi);
     s += `<rect x="${x1.toFixed(1)}" y="${by}" width="${(x2 - x1).toFixed(1)}" height="28" rx="10" fill="${F.ultra.light}" stroke="${F.ultra.col}" stroke-width="2.5"/>`;
@@ -193,7 +193,7 @@ const SCENES = [
     s += pillL(126, 604, '① 傳聲筒', 'echo', 31);
     s += `<polygon points="160,690 420,650 420,780 160,740" fill="${F.echo.light}" stroke="${C.ink}" stroke-width="4"/>`;
     s += `<path d="M180,715 L390,674 L390,756 L180,715" fill="none" stroke="${F.echo.col}" stroke-width="4"/>`;
-    s += T(460, 704, '筒壁不斷反射聲波，路徑集中在同一方向', 31, C.ink, 'start');
+    s += T(460, 704, '筒壁不斷反射聲波，路徑集中在同一方向', 28, C.ink, 'start');
     s += T(460, 756, '→ 聲音傳得比較遠！', 32, F.echo.txt, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 900, 880, 320, '#fff', F.out.col, 4, 24) +
@@ -287,7 +287,7 @@ const SCENES = [
     s += ruler(lt, { y: 630, bars: [{ name: '人類', lo: 20, hi: 20000 }] });
 
     s += fadeIn(lt, 1.4, card(100, 820, 880, 110, F.ultra.light, F.ultra.col, 4, 20) +
-      T(540, 886, `人耳聽覺範圍：${ts('20～20,000 Hz', F.absorb.txt)} ｜ 高於 20,000 Hz ＝ ${ts('超聲波', F.ultra.txt)}`, 31, C.ink));
+      T(540, 886, `人耳聽覺範圍：${ts('20～20,000 Hz', F.absorb.txt)} ｜ 高於 20,000 Hz ＝ ${ts('超聲波', F.ultra.txt)}`, 30, C.ink));
 
     s += fadeIn(lt, 2.2, card(100, 950, 426, 128, '#fff', F.ultra.col, 3.5, 20) +
       T(313, 1004, '狗、貓、蝙蝠、海豚', 28, F.ultra.txt) +

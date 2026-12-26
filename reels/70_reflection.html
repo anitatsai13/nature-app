@@ -109,17 +109,17 @@ function mirror(lt, o = {}) {
   }
   s += `<rect x="220" y="0" width="640" height="14" rx="4" fill="${F.normal.light}" stroke="${C.ink}" stroke-width="3.5"/>`;
   s += `<line x1="540" y1="0" x2="540" y2="-210" stroke="${F.normal.col}" stroke-width="4" stroke-dasharray="8,6"/>`;
-  s += T(540, -222, '法線', 22, F.normal.txt);
+  s += T(540, -222, '法線', 28, F.normal.txt);
   if (o.zero) {
     s += ray(530, -190, 530, 0, F.inc.col, 5);
     s += ray(550, 0, 550, -190, F.refl.col, 5);
-    s += T(576, -90, '0°', 24, F.normal.txt, 'start');
+    s += T(576, -90, '0°', 30, F.normal.txt, 'start');
   } else {
     const rad = ang * Math.PI / 180, dx = Math.sin(rad) * 200, dy = Math.cos(rad) * 200;
     s += ray(+(540 - dx).toFixed(1), +(-dy).toFixed(1), 540, 0, F.inc.col, 5);
     s += ray(540, 0, +(540 + dx).toFixed(1), +(-dy).toFixed(1), F.refl.col, 5);
-    s += T(540 - dx * .68 - 16, -dy * .68, `入射角 ${ang}°`, 21, F.inc.txt, 'end');
-    s += T(540 + dx * .68 + 16, -dy * .68, `反射角 ${ang}°`, 21, F.refl.txt, 'start');
+    s += T(540 - dx * .68 - 16, -dy * .68, `入射角 ${ang}°`, 26, F.inc.txt, 'end');
+    s += T(540 + dx * .68 + 16, -dy * .68, `反射角 ${ang}°`, 26, F.refl.txt, 'start');
   }
   return s + `</g>`;
 }
@@ -136,11 +136,11 @@ function plane(lt, o = {}) {
   // 鏡面＝x 534；A(330,-10)，A' 和 A 對稱於鏡面 → (738,-10)
   s += `<rect x="318" y="20" width="24" height="80" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
   s += `<path d="M330,20 Q316,-6 330,-28 Q344,-6 330,20 Z" fill="${F.inc.col}" stroke="${C.ink}" stroke-width="2.5"/>`;
-  s += T(330, 126, '物 A', 22, F.inc.txt);
+  s += T(330, 126, '物 A', 28, F.inc.txt);
   // 鏡後虛像 A'
   s += `<g opacity=".72"><rect x="726" y="20" width="24" height="80" rx="4" fill="${F.image.light}" stroke="${F.image.col}" stroke-width="3" stroke-dasharray="5,4"/>`;
   s += `<path d="M738,20 Q724,-6 738,-28 Q752,-6 738,20 Z" fill="${F.image.body}" stroke="${F.image.col}" stroke-width="2.5"/></g>`;
-  s += T(738, 126, "像 A'", 22, F.image.txt);
+  s += T(738, 126, "像 A'", 28, F.image.txt);
   // 光線（入射→反射，反射線反向延長都交在 A'）
   const A = [330, -10], A2 = [738, -10];
   [[534, -49, 215, -110], [534, 40, 400, 72.8]].forEach(([mx, my, ex, ey]) => {

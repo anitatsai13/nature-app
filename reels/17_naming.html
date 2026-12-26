@@ -120,19 +120,19 @@ function tower(lt, o = {}) {
   if (arrowsAt != null) {
     const H = 7 * h;
     g += fadeIn(lt, arrowsAt, `<path d="M${-wTop / 2 - 40} ${H - 20} V20" stroke="${FAR}" stroke-width="6" stroke-linecap="round"/><path d="M${-wTop / 2 - 52} 36 l12 -16 l12 16" fill="none" stroke="${FAR}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      ${T(-wTop / 2 - 125, H / 2 - 40, '種類多', 26, F.far.txt)}${T(-wTop / 2 - 125, H / 2, '親緣遠', 26, F.far.txt)}${T(-wTop / 2 - 125, H / 2 + 40, '相似度低', 24, F.far.txt)}
+      ${T(-wTop / 2 - 125, H / 2 - 40, '種類多', 32, F.far.txt)}${T(-wTop / 2 - 125, H / 2, '親緣遠', 32, F.far.txt)}${T(-wTop / 2 - 125, H / 2 + 40, '相似度低', 30, F.far.txt)}
       <path d="M${wTop / 2 + 40} 20 V${H - 20}" stroke="${NEAR}" stroke-width="6" stroke-linecap="round"/><path d="M${wTop / 2 + 28} ${H - 36} l12 16 l12 -16" fill="none" stroke="${NEAR}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-      ${T(wTop / 2 + 125, H / 2 - 40, '種類少', 26, F.near.txt)}${T(wTop / 2 + 125, H / 2, '親緣近', 26, F.near.txt)}${T(wTop / 2 + 125, H / 2 + 40, '相似度高', 24, F.near.txt)}`);
+      ${T(wTop / 2 + 125, H / 2 - 40, '種類少', 32, F.near.txt)}${T(wTop / 2 + 125, H / 2, '親緣近', 32, F.near.txt)}${T(wTop / 2 + 125, H / 2 + 40, '相似度高', 30, F.near.txt)}`);
   }
   return `<g transform="translate(${cx},${y0}) scale(${s})">${g}</g>`;
 }
 function nameTag(gen, sp, zh, ul = false) {
   let g = `<rect x="-260" y="-100" width="520" height="200" rx="26" fill="#fff" stroke="${C.ink}" stroke-width="5"/>`;
   g += `<path d="M-260 -52 V-74 Q-260 -100 -234 -100 H234 Q260 -100 260 -74 V-52Z" fill="${GEN}" stroke="${C.ink}" stroke-width="4"/>`;
-  g += T(0, -66, '學名', 26, '#fff');
+  g += T(0, -66, '學名', 32, '#fff');
   g += `<text x="0" y="20" text-anchor="middle" font-size="48" font-weight="900" font-family="${FONT}" font-style="italic"><tspan fill="${F.gen.txt}">${gen}</tspan> <tspan fill="${F.sp.txt}">${sp}</tspan></text>`;
   if (ul) g += `<line x1="-180" y1="30" x2="-10" y2="30" stroke="${F.gen.txt}" stroke-width="4"/><line x1="8" y1="30" x2="180" y2="30" stroke="${F.sp.txt}" stroke-width="4"/>`;
-  if (zh) g += T(0, 74, zh, 26, C.mute, 'middle', 800);
+  if (zh) g += T(0, 74, zh, 32, C.mute, 'middle', 800);
   return g;
 }
 
@@ -267,7 +267,7 @@ const SCENES = [
     let s = tower(lt, { cx: 185, y0: 615, s: .3, noText: true });
     s += fadeIn(lt, .4, card(290, 620, 680, 310, '#fff', C.exc, 4) +
       G(440, 775, 1.8, virusIcon) + T(440, 686, '蛋白質外殼', 31, C.exc) + T(440, 882, '遺傳物質', 31, PUR) +
-      T(600, 730, '1. 沒有細胞構造', 36, C.ink, 'start') + T(600, 785, `2. 只能在${ts('活細胞', C.exc)}裡繁殖`, 36, C.ink, 'start') +
+      T(600, 730, '1. 沒有細胞構造', 36, C.ink, 'start') + T(600, 785, `2. 只能在${ts('活細胞', C.exc)}裡繁殖`, 34, C.ink, 'start') +
       pillL(600, 845, '不屬於任何一界', 'exc', 36));
     // 五界縮小一排＋病毒在外面打叉
     const K5 = ['原核', '原生', '真菌', '植物', '動物'];
@@ -323,8 +323,8 @@ const SCENES = [
     s += popIn(lt, .5, G(0, 0, .74, nameTag('Homo', 'sapiens', '學名＝屬名＋種小名')), 740, 730);
     s += fadeIn(lt, 1.0, card(530, 850, 440, 280, '#fff', PUR, 4) +
       T(560, 916, `• 種＝後代${ts('有生殖能力', F.near.txt)}`, 36, C.ink, 'start') +
-      T(560, 982, `• 五界（${ts('病毒不屬於五界', C.exc)}）`, 36, C.ink, 'start') +
-      T(560, 1048, '• 檢索表＝一次用一個特徵', 36, C.ink, 'start'));
+      T(560, 982, `• 五界（${ts('病毒不屬於五界', C.exc)}）`, 32, C.ink, 'start') +
+      T(560, 1048, '• 檢索表＝一次用一個特徵', 32, C.ink, 'start'));
     const q = back(lt, 2.0, .45);
     if (q > 0) s += cellChar({ x: 540, y: 1225, s: .3 * q, t: lt, hop: Math.max(0, Math.sin(lt * 7)) * 10, mood: 'proud' });
     s += caption(lt, '總整理', C.ok, [{ at: 2.4, segs: [['收藏起來']] }, { at: 2.8, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

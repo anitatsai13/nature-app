@@ -105,7 +105,7 @@ function ruler(x, y, w, mm = false, read = '') {
     }
   }
   if (read) {
-    s += pill(w - 70, -24, read, 'est', 22);
+    s += pill(w - 70, -24, read, 'est', 28);
   }
   return s + `</g>`;
 }
@@ -120,7 +120,7 @@ function blocks(x, y, vals = ['13', '0.7', '公分'], step = 2) {
     const fk = F[cols[i]];
     s += `<rect x="${bx}" y="0" width="150" height="72" rx="16" fill="${fk.light}" stroke="${fk.col}" stroke-width="4"/>`;
     s += T(bx + 75, 48, v, 30, fk.txt);
-    s += T(bx + 75, 102, lbls[i], 20, fk.txt);
+    s += T(bx + 75, 102, lbls[i], 25, fk.txt);
   });
   return s + `</g>`;
 }
@@ -162,7 +162,7 @@ const SCENES = [
 
     s += fadeIn(lt, 1.2, card(100, 832, 880, 130, F.unit.light, F.unit.col, 4, 22) +
       pillL(126, 876, '什麼是測量？', 'unit', 28) +
-      T(310, 884, `選一個參考量當「${ts('單位', F.unit.txt)}」，看待測物是單位的幾倍`, 30, C.ink, 'start') +
+      T(310, 884, `選一個參考量當「${ts('單位', F.unit.txt)}」，看待測物是單位的幾倍`, 29, C.ink, 'start') +
       T(126, 936, '沒有統一標準時，每個人量出來的倍數都不同！', 28, F.unit.txt, 'start'));
 
     s += fadeIn(lt, 2.6, card(100, 986, 880, 230, F.acc.light, F.acc.col, 4, 24) +
@@ -200,7 +200,7 @@ const SCENES = [
     });
 
     s += fadeIn(lt, 3.6, card(100, 1118, 880, 98, F.acc.light, F.acc.col, 4, 22) +
-      T(540, 1176, `字首記法：kilo ＝ 千倍（km）　｜　milli ＝ 千分之一倍（mm）`, 31, F.acc.txt));
+      T(540, 1176, `字首記法：kilo ＝ 千倍（km）　｜　milli ＝ 千分之一倍（mm）`, 29, F.acc.txt));
 
     s += caption(lt, '長度單位', F.unit.col, [
       { at: .6, segs: [['長度基本單位']] },
@@ -298,7 +298,7 @@ const SCENES = [
 
     s += fadeIn(lt, 1.2, card(100, 772, 880, 150, F.err.light, F.err.col, 4, 24) +
       pillL(126, 818, '什麼是誤差？', 'err', 28) +
-      T(126, 878, `同一把尺，也會因測量者不同、每次${ts('估計數值不同', F.est.txt)}，結果略有差異 → ${ts('誤差', F.err.txt)}！`, 28, C.ink, 'start'));
+      T(126, 878, `同一把尺，也會因測量者不同、每次${ts('估計數值不同', F.est.txt)}，結果略有差異 → ${ts('誤差', F.err.txt)}！`, 25, C.ink, 'start'));
 
     s += fadeIn(lt, 2.4, card(100, 944, 426, 272, '#fff', F.err.col, 4, 24) +
       pillL(124, 990, '觀念一', 'err', 28) +
@@ -355,13 +355,13 @@ const SCENES = [
     // 左：阿康重測
     let s = card(100, 540, 426, 676, '#fff', F.acc.col, 4, 24);
     s += pillL(124, 588, '計算一：講桌重測', 'acc', 28);
-    s += T(124, 660, '阿康發現 31.57 cm 明顯寫錯，重測三次：', 22, C.ink, 'start');
+    s += T(124, 660, '阿康發現 31.57 cm 明顯寫錯，重測三次：', 20, C.ink, 'start');
     s += card(124, 696, 378, 140, F.acc.light, F.acc.col, 3, 16) +
-         T(313, 748, '80.23 cm、80.27 cm、80.25 cm', 28, F.acc.txt) +
+         T(313, 748, '80.23 cm、80.27 cm、80.25 cm', 23, F.acc.txt) +
          T(313, 800, '31.57 cm 刪掉不計！', 28, C.exc);
     s += fadeIn(lt, 1.6, card(124, 868, 378, 290, '#fff', C.ink, 3, 18) +
       T(313, 932, '平均計算：', 28, C.mute) +
-      T(313, 986, '(80.23 ＋ 80.27 ＋ 80.25) ÷ 3', 27, C.ink) +
+      T(313, 986, '(80.23 ＋ 80.27 ＋ 80.25) ÷ 3', 23, C.ink) +
       pill(313, 1086, '＝ 80.25 cm', 'acc', 36));
 
     // 右：書櫃五人測量
@@ -369,12 +369,12 @@ const SCENES = [
       pillL(578, 588, '計算二：五人量書櫃', 'err', 28) +
       T(578, 660, '五人測量結果（cm）：', 26, C.ink, 'start') +
       card(578, 696, 378, 170, F.err.light, F.err.col, 3, 16) +
-      T(767, 744, '60.02、60.04、60.01、60.05', 27, C.ink) +
+      T(767, 744, '60.02、60.04、60.01、60.05', 24, C.ink) +
       T(767, 796, '以及小穎的 23.63 cm', 27, C.exc) +
-      T(767, 840, '→ 23.63 明顯有錯，不列入！', 27, C.exc) +
+      T(767, 840, '→ 23.63 明顯有錯，不列入！', 26, C.exc) +
       card(578, 896, 378, 262, '#fff', C.ink, 3, 18) +
       T(767, 960, '平均計算（除以 4 次）：', 27, C.mute) +
-      T(767, 1012, '(60.02＋60.04＋60.01＋60.05)÷4', 25, C.ink) +
+      T(767, 1012, '(60.02＋60.04＋60.01＋60.05)÷4', 20, C.ink) +
       pill(767, 1096, '＝ 60.03 cm', 'acc', 36));
 
     s += caption(lt, '平均值計算', F.err.col, [
@@ -387,7 +387,7 @@ const SCENES = [
   // P10 奈米與積體電路 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 110, '#ece2f6', '#8a5cc2', 4, 22);
-    s += T(540, 606, `奈米 (nm) ＝ 一公尺的${ts('十億分之一', '#6a3fa0')}（1 nm ＝ 10⁻⁹ m）`, 36, C.ink);
+    s += T(540, 606, `奈米 (nm) ＝ 一公尺的${ts('十億分之一', '#6a3fa0')}（1 nm ＝ 10⁻⁹ m）`, 35, C.ink);
 
     s += fadeIn(lt, 1.0, card(100, 674, 880, 310, '#fff', '#8a5cc2', 4, 24) +
       pillL(126, 720, '半導體與積體電路 (IC)', 'neutral', 28) +

@@ -112,18 +112,19 @@ function cells(lt, o = {}) {
   const hl = o.hl || [];
   const hasHl = hl.length > 0;
   const on = nm => !hasHl || hl.includes(nm);
-  const fadeFill = (nm, normal) => on(nm) ? normal : '#f3f1ec';
+  const cytoHi = hasHl && hl.includes('質');
+  const fadeFill = (nm, normal) => on(nm) ? normal : (cytoHi ? '#faf9f6' : '#f3f1ec');
   const fadeStr = (nm, normal) => on(nm) ? normal : '#cfc9bf';
 
   let g = `<g transform="translate(${cx},${cy}) scale(${sc})">`;
   if (!o.noTitle) {
-    g += T(-210, -148, '動物細胞', 24, o.dimAnimal ? '#aaa' : F.both.txt);
-    g += T(210, -148, '植物細胞', 24, F.plant.txt);
+    g += T(-210, -148, '動物細胞', 28, o.dimAnimal ? '#aaa' : F.both.txt);
+    g += T(210, -148, '植物細胞', 28, F.plant.txt);
   }
   // 動物細胞（中心 -210, 0）
   const aDim = o.dimAnimal;
   const aMemC = aDim ? '#ccc' : fadeStr('膜', F.both.col);
-  const aCyto = aDim ? '#f5f5f2' : fadeFill('質', '#fef6e8');
+  const aCyto = aDim ? '#f5f5f2' : (cytoHi ? '#cfe6fb' : fadeFill('質', '#fef6e8'));
   g += `<g transform="translate(-210,0)">`;
   g += `<path d="M-150 -10 C-155 -95 -65 -125 10 -120 C105 -115 158 -70 152 10 C145 95 70 122 -15 118 C-105 115 -148 70 -150 -10 Z" fill="${aCyto}" stroke="${aMemC}" stroke-width="${on('膜') && !aDim ? 6 : 4}"/>`;
   // 液泡（小）
@@ -141,7 +142,7 @@ function cells(lt, o = {}) {
   g += `<g transform="translate(210,0)">`;
   // 細胞壁 + 細胞膜
   g += `<rect x="-156" y="-122" width="312" height="244" rx="34" fill="${fadeFill('壁', '#cde8d1')}" stroke="${fadeStr('壁', F.plant.col)}" stroke-width="${on('壁') ? 9 : 6}"/>`;
-  g += `<rect x="-142" y="-108" width="284" height="216" rx="24" fill="${fadeFill('質', '#f5fbf2')}" stroke="${fadeStr('膜', F.both.col)}" stroke-width="${on('膜') ? 5 : 3}"/>`;
+  g += `<rect x="-142" y="-108" width="284" height="216" rx="24" fill="${cytoHi ? '#cfe6fb' : fadeFill('質', '#f5fbf2')}" stroke="${fadeStr('膜', F.both.col)}" stroke-width="${on('膜') ? 5 : 3}"/>`;
   // 大液泡
   g += `<rect x="-46" y="-76" width="136" height="122" rx="38" fill="${fadeFill('液泡', '#d8ecfa')}" stroke="${fadeStr('液泡', F.both.col)}" stroke-width="${on('液泡') ? 5 : 3}"/>`;
   // 細胞核
@@ -159,12 +160,19 @@ function cells(lt, o = {}) {
 
   // 標註標籤
   if (o.labels || hasHl) {
-    const show = nm => o.labels || hl.includes(nm), pfs = Math.max(20, Math.ceil(20 / sc));
-    if (show('膜')) g += pill(-385, -90, '細胞膜', 'both', pfs);
-    if (show('核')) g += pill(-245, -102, '細胞核', 'both', pfs);
-    if (show('質')) g += pill(-365, 102, '細胞質', 'both', pfs);
-    if (show('液泡')) g += pill(255, -20, '液泡', 'both', pfs);
-    if (show('粒線體')) g += pill(-175, 118, '粒線體', 'both', pfs);
+    const show = nm => o.labels || hl.includes(nm), pfs = Math.max(22, Math.ceil(22 / sc));
+    if (show('膜')) { g += pill(-385, -90, '細胞膜', 'both', pfs); if (hasHl && !o.labels) g += pill(92, -90, '細胞膜', 'both', pfs); }
+    if (show('核')) { g += pill(-245, -102, '細胞核', 'both', pfs); if (hasHl && !o.labels) g += pill(124, 24, '細胞核', 'both', pfs); }
+    if (show('質')) {
+      if (hasHl && !o.labels) {
+        g += `<line x1="-325" y1="90" x2="-270" y2="56" stroke="${F.both.col}" stroke-width="3.5"/><circle cx="-270" cy="56" r="5" fill="${F.both.col}"/>`;
+        g += `<line x1="125" y1="90" x2="152" y2="66" stroke="${F.both.col}" stroke-width="3.5"/><circle cx="152" cy="66" r="5" fill="${F.both.col}"/>`;
+      }
+      g += pill(-365, 102, '細胞質', 'both', pfs);
+      if (hasHl && !o.labels) g += pill(125, 102, '細胞質', 'both', pfs);
+    }
+    if (show('液泡')) { g += pill(255, -20, '液泡', 'both', pfs); if (hasHl && !o.labels) g += pill(-136, 48, '液泡', 'both', pfs); }
+    if (show('粒線體')) { g += pill(-175, 118, '粒線體', 'both', pfs); if (hasHl && !o.labels) g += pill(316, 62, '粒線體', 'both', pfs); }
     if (show('壁')) g += pill(400, -100, '細胞壁', 'plant', pfs);
     if (show('葉綠體')) g += pill(400, 96, '葉綠體', 'plant', pfs);
   }

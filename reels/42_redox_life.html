@@ -93,7 +93,7 @@ function routeStrip(act) {
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.oxi.light : '#f5f1ea'}" stroke="${on ? F.oxi.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? F.oxi.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 32, on ? F.oxi.txt : '#a89c8e');
   });
   return s;
 }
@@ -103,7 +103,7 @@ const furnace = (cx = 280, cy = 890, sc = 1) => `<g transform="translate(${cx},$
   <rect x="-74" y="96" width="148" height="24" rx="6" fill="${F.oxi.col}"/>
   <rect x="-70" y="72" width="140" height="24" rx="6" fill="#d9cdbd"/>
   <path d="M-40 -10 C-20 -40 20 -40 40 -10" fill="none" stroke="#ffad42" stroke-width="10" stroke-linecap="round"/>
-  ${T(0, 148, '高爐（煉鐵）', 24, C.ink)}
+  ${T(0, 148, '高爐（煉鐵）', 30, C.ink)}
 </g>`;
 
 /* ====== 各頁 ====== */
@@ -134,9 +134,9 @@ const SCENES = [
       s += fadeIn(lt, at, card(x, y, 415, 175, F[kk].light, F[kk].col, 4) + pill(x + 207, y + 52, hd, kk, 33) + T(x + 207, y + 124, body, 33, C.ink));
     });
     s += fadeIn(lt, 3.0, card(110, 1025, 860, 86, '#fff', F.oxi.col, 3.5) +
-      T(540, 1078, '光合作用、呼吸作用讓生物合成養分或獲得能量，都是氧化還原！', 32, F.oxi.txt));
+      T(540, 1078, '光合作用、呼吸作用讓生物合成養分或獲得能量，都是氧化還原！', 28, F.oxi.txt));
     s += fadeIn(lt, 4.2, card(110, 1126, 860, 86, '#fff', C.ink, 3.5) +
-      T(540, 1179, '注意：冰飲料外面冒水珠是「凝結」（物理變化），與氧化還原無關！', 31, C.mute));
+      T(540, 1179, '注意：冰飲料外面冒水珠是「凝結」（物理變化），與氧化還原無關！', 27, C.mute));
     s += caption(lt, '身邊的例子', F.oxi.txt, [{ at: 1.5, segs: [['呼吸、光合']] }, { at: 3.0, segs: [['都是'], seg('oxi', '氧化還原', 3.2)] }]);
     return s;
   } },
@@ -164,11 +164,11 @@ const SCENES = [
       pill(732, 672, '爐頂送進三種原料', 'neutral', 31) +
       T(520, 740, `① 鐵礦（提供鐵，${ts('氧化劑', F.red.txt)}）`, 31, C.ink, 'start') +
       T(520, 800, `② 煤焦 C（${ts('還原劑', F.oxi.txt)}、燃料）`, 31, C.ink, 'start') +
-      T(520, 860, '③ 灰石（石灰岩）CaCO₃（去泥沙）', 29, C.ink, 'start') +
+      T(520, 860, '③ 灰石（石灰岩）CaCO₃（去泥沙）', 26, C.ink, 'start') +
       pill(732, 932, '爐底吹入熱空氣（助燃）', 'oxi', 28));
     s += fadeIn(lt, 2.8, card(110, 1040, 860, 165, F.oxi.light, F.oxi.col, 4) +
       T(540, 1098, '2Fe₂O₃ ＋ 3C → 4Fe ＋ 3CO₂', 36, C.ink) +
-      T(540, 1158, `${ts('碳變成 CO₂ ＝ 氧化（還原劑）', F.oxi.txt)}  ｜  ${ts('氧化鐵變成鐵 ＝ 還原（氧化劑）', F.red.txt)}`, 29));
+      T(540, 1158, `${ts('碳變成 CO₂ ＝ 氧化（還原劑）', F.oxi.txt)}  ｜  ${ts('氧化鐵變成鐵 ＝ 還原（氧化劑）', F.red.txt)}`, 27));
     s += caption(lt, '高爐煉鐵', F.red.txt, [{ at: 1.5, segs: [['煤焦是還原劑']] }, { at: 3.0, segs: [['鐵礦是'], seg('red', '氧化劑', 3.2)] }]);
     return s;
   } },
@@ -184,7 +184,7 @@ const SCENES = [
         pillL(415, y + 38, hd, kk, 28) + T(415, y + 90, body, 27, C.ink, 'start'));
     });
     s += fadeIn(lt, 4.0, card(110, 1045, 860, 160, '#fff', C.ink, 4) +
-      T(540, 1105, `熔渣密度小，浮在液態鐵上面 → ${ts('防止高溫的鐵又被氧化', F.oxi.txt)}！`, 33) +
+      T(540, 1105, `熔渣密度小，浮在液態鐵上面 → ${ts('防止高溫的鐵又被氧化', F.oxi.txt)}！`, 32) +
       T(540, 1158, '冷卻後的熔渣還可以拿來做「水泥」原料', 31, C.mute));
     s += caption(lt, '爐子裡', F.red.txt, [{ at: 1.5, segs: [['熔渣浮在上面']] }, { at: 3.0, segs: [['保護'], seg('red', '鐵水', 3.2)] }]);
     return s;
@@ -218,9 +218,9 @@ const SCENES = [
     s += fadeIn(lt, 1.4, card(555, 625, 415, 340, F.red.light, F.red.col, 4) +
       pill(762, 675, '還原型漂白劑', 'red', 33) +
       T(762, 750, '二氧化硫（SO₂）', 33, F.red.txt) +
-      T(762, 865, '把色素的氧「搶走」', 31, C.ink) + T(762, 915, '用途：竹筷、紙漿、食品（金針）', 27, C.mute));
+      T(762, 865, '把色素的氧「搶走」', 31, C.ink) + T(762, 915, '用途：竹筷、紙漿、食品（金針）', 26, C.mute));
     s += fadeIn(lt, 3.0, card(110, 995, 860, 105, C.excL, C.exc, 4) +
-      pillL(135, 1047, '危險警告', 'dng', 31) + T(285, 1055, '含氯漂白水不可和鹽酸混用 → 產生有毒「氯氣」！', 31, C.exc, 'start'));
+      pillL(135, 1047, '危險警告', 'dng', 31) + T(285, 1055, '含氯漂白水不可和鹽酸混用 → 產生有毒「氯氣」！', 29, C.exc, 'start'));
     s += fadeIn(lt, 4.2, card(110, 1118, 860, 88, '#fff', C.exc, 3.5) +
       T(540, 1172, '二氧化硫殘留過量，對健康有風險！', 33, C.exc));
     s += caption(lt, '漂白劑', C.exc, [{ at: 1.5, segs: [['漂白水不可']] }, { at: 3.0, segs: [['混'], ['鹽酸', C.exc, C.excL]] }]);
@@ -241,7 +241,7 @@ const SCENES = [
     s += fadeIn(lt, 2.8, card(110, 965, 860, 235, F.red.light, F.red.col, 4) +
       pillL(135, 1012, '維生素 C 實驗', 'red', 31) +
       T(540, 1076, `維生素 C 能讓棕色碘液${ts('還原', F.red.txt)}變無色`, 36) +
-      T(540, 1138, `綠茶也讓碘液褪色 → 綠茶裡${ts('一定有能被氧化的物質', F.oxi.txt)}（不一定是維 C）`, 31, C.ink));
+      T(540, 1138, `綠茶也讓碘液褪色 → 綠茶裡${ts('一定有能被氧化的物質', F.oxi.txt)}（不一定是維 C）`, 27, C.ink));
     s += caption(lt, '抗氧化', F.oxi.txt, [{ at: 1.5, segs: [['維生素 C']] }, { at: 3.0, segs: [seg('oxi', '先', 3.2), ['跟氧反應']] }]);
     return s;
   } },
@@ -278,7 +278,7 @@ const SCENES = [
     s += fadeIn(lt, 3.4, card(110, 995, 860, 96, '#fff', C.ink, 3.5) +
       T(540, 1052, '砂石車廢土裡的「鋁粉」遇熱水激烈反應 → 灑水反而爆炸！', 31, C.exc));
     s += fadeIn(lt, 4.6, card(110, 1108, 860, 96, F.oxi.light, F.oxi.col, 3.5) +
-      T(540, 1166, '油鍋起火「蓋上鍋蓋」勿潑水  ｜  發現火災先大喊「失火了！」', 31, C.ink));
+      T(540, 1166, '油鍋起火「蓋上鍋蓋」勿潑水  ｜  發現火災先大喊「失火了！」', 29, C.ink));
     s += caption(lt, '金屬火災', C.exc, [{ at: 1.5, segs: [['鎂起火']] }, { at: 3.0, segs: [['不能', C.exc, C.excL], ['用水滅']] }]);
     return s;
   } },

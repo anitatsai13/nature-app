@@ -105,7 +105,7 @@ function routeStrip(act) {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j;
     const Fk = j === 0 ? F.area : j < 3 ? F.liq : F.pas;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 25, on ? Fk.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 31, on ? Fk.txt : '#a89c8e');
   });
   return s;
 }
@@ -162,7 +162,7 @@ const SCENES = [
       T(540, 1018, `壓力 P ＝ ${ts('正向力 F', F.nrm.txt)} ÷ ${ts('受力面積 A', F.area.txt)}`, 32) +
       T(540, 1068, '代表每單位面積所受的正向力', 31, C.ink));
     s += fadeIn(lt, 4.0, card(110, 1110, 860, 95, '#fff', C.ink, 3.5) +
-      T(540, 1168, '常用單位：gw/cm²（公克重/平方公分）、kgw/m²（公斤重/平方公尺）', 30, C.mute));
+      T(540, 1168, '常用單位：gw/cm²（公克重/平方公分）、kgw/m²（公斤重/平方公尺）', 26, C.mute));
     s += caption(lt, '壓力', F.area.txt, [{ at: 1.5, segs: [['壓力＝']] }, { at: 3.0, segs: [['正向力÷'], seg('area', '面積', 3.2)] }]);
     return s;
   } },
@@ -171,7 +171,7 @@ const SCENES = [
     s += fadeIn(lt, .2, card(110, 625, 860, 215, '#fff', C.ink, 4) +
       `<polygon points="340,715 390,695 390,735" fill="#e6cfa8" ${SW}/><rect x="390" y="695" width="300" height="40" fill="#f5d56e" ${SW}/>` +
       T(250, 725, '筆尖（面積小）', 28, F.area.txt) + T(785, 725, '筆尾（面積大）', 28, F.nrm.txt) +
-      T(540, 790, `兩指受力相等（F筆尖＝F筆尾），但筆尖面積小 → ${ts('P筆尖 ＞ P筆尾（比較痛）', F.area.txt)}`, 32));
+      T(540, 790, `兩指受力相等（F筆尖＝F筆尾），但筆尖面積小 → ${ts('P筆尖 ＞ P筆尾（比較痛）', F.area.txt)}`, 23));
     s += fadeIn(lt, 2.0, card(110, 865, 415, 325, F.area.light, F.area.col, 4) +
       pill(318, 915, '增加壓力（面積小）', 'area', 31) +
       T(318, 1005, '• 叉子尖端：容易刺進食物', 29, C.ink) +
@@ -189,22 +189,22 @@ const SCENES = [
     let s = routeStrip(0);
     s += fadeIn(lt, .2, card(110, 625, 860, 185, '#fff', C.ink, 4) +
       pillL(135, 670, '① 履帶挖土機', 'area', 31) +
-      T(135, 728, `履帶讓地面受的力變小？ ${ts('✘（力＝重量不變）', C.exc)}   ｜   壓力變小？ ${ts('✔（面積變大）', C.ok)}`, 28, C.ink, 'start') +
-      T(135, 778, `重量相同，履帶面積比 2：1 → 壓力比 ${ts('1：2', F.area.txt)}（面積與壓力成反比）`, 28, C.ink, 'start'));
+      T(135, 728, `履帶讓地面受的力變小？ ${ts('✘（力＝重量不變）', C.exc)}   ｜   壓力變小？ ${ts('✔（面積變大）', C.ok)}`, 23, C.ink, 'start') +
+      T(135, 778, `重量相同，履帶面積比 2：1 → 壓力比 ${ts('1：2', F.area.txt)}（面積與壓力成反比）`, 27, C.ink, 'start'));
     s += fadeIn(lt, 1.8, card(110, 830, 860, 185, F.area.light, F.area.col, 4) +
       pillL(135, 875, '② 保溫杯容量', 'area', 31) +
-      T(135, 932, '空杯 200 gw，對桌面壓力 10 gw/cm² → 底面積 ＝ 200÷10 ＝ 20 cm²', 28, C.ink, 'start') +
-      T(135, 982, `裝滿水後 30 gw/cm² → 總重 600 gw → 水重 400 gw → 容量 ${ts('400 mL', F.liq.txt)}`, 28, C.ink, 'start'));
+      T(135, 932, '空杯 200 gw，對桌面壓力 10 gw/cm² → 底面積 ＝ 200÷10 ＝ 20 cm²', 18, C.ink, 'start') +
+      T(135, 982, `裝滿水後 30 gw/cm² → 總重 600 gw → 水重 400 gw → 容量 ${ts('400 mL', F.liq.txt)}`, 26, C.ink, 'start'));
     s += fadeIn(lt, 3.4, card(110, 1035, 860, 165, '#fff', C.ink, 4) +
       pillL(135, 1080, '③ 胎壓計', 'neutral', 31) +
-      T(135, 1142, `單位 psi ＝ 磅力 ÷ 平方英寸 ＝ 力 ÷ 面積 → 量的是輪胎內的${ts('氣體壓力', F.liq.txt)}`, 28, C.ink, 'start'));
+      T(135, 1142, `單位 psi ＝ 磅力 ÷ 平方英寸 ＝ 力 ÷ 面積 → 量的是輪胎內的${ts('氣體壓力', F.liq.txt)}`, 26, C.ink, 'start'));
     s += caption(lt, '壓力題', F.area.txt, [{ at: 1.5, segs: [['力不變']] }, { at: 3.0, segs: [['面積大壓力'], seg('area', '小', 3.2)] }]);
     return s;
   } },
   { dur: 9, ch: '液壓', f: lt => {   // 5 液壓
     let s = routeStrip(1);
     s += fadeIn(lt, .2, card(110, 625, 860, 90, F.liq.light, F.liq.col, 4) +
-      T(540, 680, `水有重量，會形成壓力 → 靜止液體造成的壓力 ＝ ${ts('液壓', F.liq.txt)}`, 36));
+      T(540, 680, `水有重量，會形成壓力 → 靜止液體造成的壓力 ＝ ${ts('液壓', F.liq.txt)}`, 34));
     s += fadeIn(lt, 1.0, card(110, 740, 500, 340, '#dff0fa', C.ink, 4) +
       `<circle cx="360" cy="910" r="38" fill="#fff" ${SW}/>` +
       force(360, 822, 48, 90, F.liq.col, '') + force(360, 998, 48, 270, F.liq.col, '') +
@@ -246,10 +246,10 @@ const SCENES = [
       T(270, 955, '杯底受力＝液柱重', 28, C.ink));
     s += fadeIn(lt, 1.4, card(455, 625, 515, 390, F.liq.light, F.liq.col, 4) +
       pill(712, 675, '液壓公式推導', 'liq', 31) +
-      T(712, 745, 'P ＝ F ÷ A ＝ (h × A × d) ÷ A', 31, C.ink) +
-      pill(712, 815, 'P ＝ h × d（深度 × 密度）', 'liq', 33) +
-      T(712, 890, '同一點：P上 ＝ P下 ＝ P左 ＝ P右', 27, F.liq.txt) +
-      T(712, 945, '不規則容器同水平面 A、B 兩點：PA＝PB＝h×d', 26, C.ink));
+      T(712, 745, 'P ＝ F ÷ A ＝ (h × A × d) ÷ A', 18, C.ink) +
+      pill(712, 815, 'P ＝ h × d（深度 × 密度）', 'liq', 18) +
+      T(712, 890, '同一點：P上 ＝ P下 ＝ P左 ＝ P右', 18, F.liq.txt) +
+      T(712, 945, '不規則容器同水平面 A、B 兩點：PA＝PB＝h×d', 18, C.ink));
     s += fadeIn(lt, 3.4, card(110, 1045, 860, 150, '#fff', C.ink, 4) +
       pillL(135, 1090, '例題', 'liq', 31) +
       T(260, 1098, '魚缸中 A 點在水面下 5 cm 處', 33, C.ink, 'start') +
@@ -265,10 +265,10 @@ const SCENES = [
       T(540, 790, `桌面受的壓力：看總水量 → ${ts('B ＞ A ＞ C', F.area.txt)}（水越多越重）`, 33));
     s += fadeIn(lt, 1.8, card(110, 860, 860, 155, F.liq.light, F.liq.col, 4) +
       pillL(135, 905, '② 不同液體比一比', 'liq', 29) +
-      T(540, 972, `甲（水，較高）、乙（水）、丙（油 d＝0.8，和乙等高）→ ${ts('甲 ＞ 乙 ＞ 丙', F.liq.txt)}`, 31));
+      T(540, 972, `甲（水，較高）、乙（水）、丙（油 d＝0.8，和乙等高）→ ${ts('甲 ＞ 乙 ＞ 丙', F.liq.txt)}`, 25));
     s += fadeIn(lt, 3.4, card(110, 1040, 860, 155, '#fff', C.ink, 4) +
       pillL(135, 1085, '③ 同容器內四點', 'neutral', 29) +
-      T(540, 1152, `同深度的丙＝丁，最深的乙最大，最淺的甲最小 → ${ts('乙 ＞ 丙 ＝ 丁 ＞ 甲', F.liq.txt)}`, 31));
+      T(540, 1152, `同深度的丙＝丁，最深的乙最大，最淺的甲最小 → ${ts('乙 ＞ 丙 ＝ 丁 ＞ 甲', F.liq.txt)}`, 26));
     s += caption(lt, '比一比', F.liq.txt, [{ at: 1.5, segs: [['只看'], seg('liq', '深度', 1.8)] }, { at: 3.0, segs: [['和液體密度']] }]);
     return s;
   } },
@@ -303,7 +303,7 @@ const SCENES = [
       T(540, 1002, '應用：液壓千斤頂抬起汽車、馬桶吸盤往下壓傳遞壓力', 29, C.ink));
     s += fadeIn(lt, 3.8, card(110, 1050, 860, 145, F.pas.light, F.pas.col, 4) +
       T(540, 1106, '活塞題：連通管放甲、乙、丙（口徑由小到大）水面齊高', 31, C.ink) +
-      T(540, 1158, `三處壓力相等，面積越大撐住的力越大 → 活塞重量 ${ts('丙 ＞ 乙 ＞ 甲', F.pas.txt)}`, 32));
+      T(540, 1158, `三處壓力相等，面積越大撐住的力越大 → 活塞重量 ${ts('丙 ＞ 乙 ＞ 甲', F.pas.txt)}`, 28));
     s += caption(lt, '帕斯卡原理', F.pas.txt, [{ at: 1.5, segs: [['壓力'], seg('pas', '同樣大小', 1.8)] }, { at: 3.0, segs: [['傳到各處']] }]);
     return s;
   } },

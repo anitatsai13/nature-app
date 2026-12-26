@@ -120,17 +120,17 @@ function houseStrip(act) {
     const roof = `<polygon points="${x - 4},555 ${cx},535 ${x + w + 4},555" fill="${on ? col : '#d8d0c4'}" stroke="${on ? C.ink : '#b9ab9c'}" stroke-width="3.5" stroke-linejoin="round"/>`;
     const body = `<rect x="${x}" y="555" width="${w}" height="38" rx="6" fill="${on ? light : '#f5f1ea'}" stroke="${on ? C.ink : '#b9ab9c'}" stroke-width="3.5"/>`;
     const door = `<rect x="${x + 14}" y="566" width="20" height="27" rx="3" fill="${on ? C.ink : '#d8d0c4'}"/>`;
-    s += roof + body + door + T(x + 92, 583, nm, 24, on ? txt : '#a89c8e');
+    s += roof + body + door + T(x + 92, 583, nm, 30, on ? txt : '#a89c8e');
   });
   return s;
 }
 function checkCard(marks = ['', '', '', ''], notes = []) {
   const x = 730, y = 615, w = 240, h = 230;
-  let s = card(x, y, w, h, '#fff', C.ink, 4, 20) + T(x + w / 2, y + 34, '特徵檢查卡', 22, C.mute);
+  let s = card(x, y, w, h, '#fff', C.ink, 4, 20) + T(x + w / 2, y + 34, '特徵檢查卡', 28, C.mute);
   const ROWS = ['細胞核', '細胞壁', '葉綠體', '菌絲'];
   ROWS.forEach((nm, i) => {
     const ry = y + 72 + i * 44, m = marks[i];
-    s += T(x + 22, ry + 8, nm, 26, C.ink, 'start');
+    s += T(x + 22, ry + 8, nm, 32, C.ink, 'start');
     if (m === 'y') s += check(x + 178, ry, .62);
     else if (m === 'n') s += cross(x + 178, ry, .62);
     else if (m === '?') s += T(x + 178, ry + 10, '?', 28, C.mute);
@@ -205,15 +205,15 @@ const SCENES = [
   } },
   { dur: 9, ch: '原核', f: lt => {   // 4 好細菌、壞細菌
     let s = houseStrip('pro');
-    s += fadeIn(lt, .4, card(110, 640, 410, 500, C.okL, C.ok, 4) + pill(315, 690, '好的細菌', 'ok', 36) +
-      T(140, 770, '• 分解遺體（物質循環）', 33, C.ink, 'start', 800) +
-      T(140, 840, '• 牛羊腸道幫忙消化纖維素', 33, C.ink, 'start', 800) +
-      T(140, 910, '• 乳酸菌製作發酵乳', 33, C.ink, 'start', 800) +
-      T(140, 980, '• 皮膚共生菌擋住有害菌', 33, C.ink, 'start', 800) +
+    s += fadeIn(lt, .4, card(110, 640, 410, 500, C.okL, C.ok, 4) + pill(315, 690, '好的細菌', 'ok', 30) +
+      T(140, 770, '• 分解遺體（物質循環）', 21, C.ink, 'start', 800) +
+      T(140, 840, '• 牛羊腸道幫忙消化纖維素', 20, C.ink, 'start', 800) +
+      T(140, 910, '• 乳酸菌製作發酵乳', 26, C.ink, 'start', 800) +
+      T(140, 980, '• 皮膚共生菌擋住有害菌', 32, C.ink, 'start', 800) +
       G(315, 1070, 1.0, yogurt));
     s += fadeIn(lt, 2.4, card(560, 640, 410, 500, C.excL, C.exc, 4) + pill(765, 690, '壞的細菌（致病）', 'exc', 36) +
-      G(650, 810, 1.1, bacillus) + T(715, 818, '結核桿菌 → 肺結核', 33, C.exc, 'start') +
-      G(650, 950, 1.1, coccus) + T(715, 958, '葡萄球菌 → 食物中毒', 31, C.exc, 'start') +
+      G(650, 810, 1.1, bacillus) + T(715, 818, '結核桿菌 → 肺結核', 28, C.exc, 'start') +
+      G(650, 950, 1.1, coccus) + T(715, 958, '葡萄球菌 → 食物中毒', 25, C.exc, 'start') +
       T(765, 1080, '少數細菌會引起疾病', 31, C.mute, 'middle', 800));
     s += fadeIn(lt, 4.4, T(540, 1195, '食物低溫保存可以減少細菌繁殖', 36, C.ink, 'middle', 800));
     s += caption(lt, '好細菌、壞細菌', PRO, [{ at: 1.0, segs: [['能'], ['分解', C.ok, C.okL], ['、幫消化']] }, { at: 2.8, segs: [['也有的會'], ['致病', C.exc, C.excL]] }]);
@@ -224,15 +224,15 @@ const SCENES = [
     let s = houseStrip('pro') + checkCard(['n', 'y', 'n', ''], ['', '', '有葉綠素', '']);
     s += fadeIn(lt, .3, card(110, 640, 290, 290, on ? F.ps.light : F.pro.light, on ? PS : PRO, 4) + G(255, 765, 2.0, nostoc(on)) + T(255, 886, '念珠藻', 36));
     s += fadeIn(lt, .6, card(420, 640, 290, 290, on ? F.ps.light : F.pro.light, on ? PS : PRO, 4) + G(565, 765, 2.0, oscillatoria(on)) + T(565, 886, '顫藻', 36));
-    s += fadeIn(lt, 1.4, pill(410, 960, '有葉綠素 → 能光合作用', 'ps', 36) + T(410, 1020, `但沒有細胞核 → 仍是${ts('原核生物', F.pro.txt)}`, 36));
-    s += fadeIn(lt, 3.0, card(110, 1055, 860, 105) + G(240, 1108, 1.1, nostoc(true)) + T(330, 1118, '雨來菇（情人的眼淚）：可以吃的藍綠菌', 36, C.ink, 'start', 800));
+    s += fadeIn(lt, 1.4, pill(410, 960, '有葉綠素 → 能光合作用', 'ps', 18) + T(410, 1020, `但沒有細胞核 → 仍是${ts('原核生物', F.pro.txt)}`, 36));
+    s += fadeIn(lt, 3.0, card(110, 1055, 860, 105) + G(240, 1108, 1.1, nostoc(true)) + T(330, 1118, '雨來菇（情人的眼淚）：可以吃的藍綠菌', 20, C.ink, 'start', 800));
     s += fadeIn(lt, 4.4, T(540, 1202, '補充：又叫藍綠藻、藍菌；髮菜也是', 33, C.mute, 'middle', 700));
     s += caption(lt, '藍綠菌', PRO, [{ at: 1.2, segs: [['原核生物也能']] }, { at: 2.0, segs: [seg('ps', '光合作用')] }]);
     return s;
   } },
   { dur: 9, ch: '原生', f: lt => {   // 6 原生生物三群
     let s = houseStrip('prt');
-    s += fadeIn(lt, .2, T(540, 650, '真核生物裡構造最簡單的一界（依營養方式分三群）', 36));
+    s += fadeIn(lt, .2, T(540, 650, '真核生物裡構造最簡單的一界（依營養方式分三群）', 18));
     const G3 = [
       ['藻類', '光合作用', algae, 'ps', 110, .8],
       ['原生動物', '攝食', paramecium, 'prt', 405, 1.8],
@@ -249,11 +249,11 @@ const SCENES = [
     let s = houseStrip('prt') + checkCard(['y', 'y', 'y', 'n']);
     // 一排由小到大
     s += fadeIn(lt, .4, card(110, 620, 600, 360, F.ps.light, PS, 4) +
-      G(210, 820, 1.3, algae) + T(210, 910, '單胞藻、矽藻', 31) + T(210, 946, '（單細胞）', 26, C.mute) +
+      G(210, 820, 1.3, algae) + T(210, 910, '單胞藻、矽藻', 30) + T(210, 946, '（單細胞）', 26, C.mute) +
       arrowR(310, 820, 56) +
       `<path d="M510 920 Q490 800 520 680 Q545 780 530 920Z" fill="#4f9a4a" stroke="${C.ink}" stroke-width="3.5"/><path d="M535 920 Q560 790 545 660 Q515 780 525 920Z" fill="#6bb36a" stroke="${C.ink}" stroke-width="3.5"/>` +
-      T(530, 956, '巨藻（十幾公尺）', 31, F.ps.txt));
-    s += fadeIn(lt, 2.4, card(110, 1005, 860, 105, C.excL, C.exc, 4) + T(540, 1050, `藻類${ts('不屬於植物界', C.exc)}`, 32) + T(540, 1090, '沒有維管束、沒有真正的根莖葉', 33, C.ink, 'middle', 800));
+      T(530, 956, '巨藻（十幾公尺）', 25, F.ps.txt));
+    s += fadeIn(lt, 2.4, card(110, 1005, 860, 105, C.excL, C.exc, 4) + T(540, 1050, `藻類${ts('不屬於植物界', C.exc)}`, 32) + T(540, 1090, '沒有維管束、沒有真正的根莖葉', 22, C.ink, 'middle', 800));
     const USES = ['石蓴、昆布能吃', '石花菜 → 洋菜', '矽藻土 → 吸溼地墊'];
     s += fadeIn(lt, 4.2, USES.map((u, i) => pill(245 + i * 295, 1175, u, 'prt', 31)).join(''));
     s += caption(lt, '藻類', PRT, [{ at: 2.4, segs: [['藻類'], ['不是植物', C.exc, C.excL]] }, { at: 3.4, segs: [['沒有真正根莖葉']] }]);
@@ -263,7 +263,7 @@ const SCENES = [
     let s = houseStrip('prt') + checkCard(['y', 'n', '', ''], ['', '原生動物', '', '']);
     // 左欄：原生動物
     const PA = [['草履蟲', '纖毛運動', paramecium, 730], ['線鞭蟲', '鞭毛運動', euglena, 840], ['變形蟲', '偽足改變外形', amoeba, 950], ['瘧原蟲', '寄生紅血球→瘧疾', `<circle r="16" fill="#e8505b" ${SW}/>`, 1060]];
-    s += fadeIn(lt, .4, card(110, 620, 355, 560, F.prt.light, PRT, 4) + pill(287, 665, '原生動物（無細胞壁）', 'prt', 31) +
+    s += fadeIn(lt, .4, card(110, 620, 355, 560, F.prt.light, PRT, 4) + pill(287, 665, '原生動物（無細胞壁）', 'prt', 18) +
       PA.map(([nm, sub, ic, yy]) => G(185, yy, .95, ic) + T(250, yy - 4, nm, 33, C.ink, 'start') + T(250, yy + 24, sub, 26, F.prt.txt, 'start', 800)).join(''));
     // 右欄：黏菌
     s += fadeIn(lt, 2.4, card(485, 620, 225, 560, '#fff', PRT, 4) + pill(597, 665, '原生菌類', 'prt', 31) +
@@ -275,14 +275,14 @@ const SCENES = [
   } },
   { dur: 9, ch: '真菌', f: lt => {   // 9 真菌怎麼吃？
     let s = houseStrip('fun') + checkCard(['y', 'y', 'n', 'y']);
-    s += fadeIn(lt, .3, T(410, 650, '大多由菌絲構成（沒有葉綠體）', 36));
+    s += fadeIn(lt, .3, T(410, 650, '大多由菌絲構成（沒有葉綠體）', 18));
     const ST4 = [['① 菌絲伸進食物', '接觸麵包', 1.0], ['② 分泌酵素', '到體外', 2.0], ['③ 分解食物', '成小分子', 3.0], ['④ 再吸收', '養分進體內', 4.0]];
     ST4.forEach(([a, b, at], i) => {
       const x = 110 + i * 220;
       s += fadeIn(lt, at, card(x, 880, 200, 190, F.fun.light, FUN, 4) + T(x + 100, 955, a, 31, F.fun.txt) + T(x + 100, 1005, b, 31, C.ink, 'middle', 800));
       if (i < 3) s += fadeIn(lt, at + .3, arrowR(x + 202, 975, 16));
     });
-    s += fadeIn(lt, 4.8, pill(540, 1125, '大多是自然界的「分解者」', 'fun', 32));
+    s += fadeIn(lt, 4.8, pill(540, 1125, '大多是自然界的「分解者」', 'fun', 24));
     s += fadeIn(lt, 5.4, T(540, 1210, '用孢子繁殖，喜歡溫暖潮溼的環境', 36, C.mute, 'middle', 700));
     s += caption(lt, '真菌怎麼吃？', FUN, [{ at: 1.0, segs: [['沒有葉綠體']] }, { at: 2.4, segs: [['分泌酵素'], seg('fun', '分解吸收')] }]);
     return s;
@@ -323,7 +323,7 @@ const SCENES = [
       ['草履蟲', '酵母菌', '大腸桿菌'].map((nm, i) => pill(210 + i * 165, Y[1] + 126, nm, 'grey', 28) + cross(210 + i * 165, Y[1] + 164, .5)).join('') +
       pill(740, Y[1] + 136, '藍綠菌 ✓', 'ps', 31) + T(835, Y[1] + 144, '光合作用', 28, F.ps.txt, 'start'));
     // 陷阱三
-    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, 1.3, mold) + T(310, Y[2] + 102, '黴菌：有細胞核、有細胞壁、沒有葉綠體、有菌絲', 31, C.ink, 'start', 800) +
+    s += fadeIn(lt, 4.9, G(220, Y[2] + 120, 1.3, mold) + T(310, Y[2] + 102, '黴菌：有細胞核、有細胞壁、沒有葉綠體、有菌絲', 29, C.ink, 'start', 800) +
       T(310, Y[2] + 152, `→ 不是植物，是${ts('真菌界', F.fun.txt)}！`, 36, C.ink, 'start'));
     const q = back(lt, .8, .45);
     if (q > 0) s += cellChar({ x: 905, y: 700, s: .2 * q, t: lt, mood: 'surprise' });

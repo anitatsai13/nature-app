@@ -102,7 +102,7 @@ function boxes(lt, o = {}) {
   fills.forEach((tp, i) => {
     const bx = 110 + i * 222, [chem, kind, tag] = meta[tp];
     s += card(bx, -90, 200, 170, '#fff', F[kind].col, 3.5, 18);
-    if (labels[i]) s += T(bx + 100, -104, labels[i], 22, F[kind].txt);
+    if (labels[i]) s += T(bx + 100, -104, labels[i], 28, F[kind].txt);
     if (tp === 'Ar') {
       [[60, -24], [130, -10], [80, 34], [146, 38]].forEach(([dx, dy]) => s += dot(bx + dx, dy, 'Ar'));
     } else if (tp === 'H2' || tp === 'O2' || tp === 'N2') {
@@ -115,7 +115,7 @@ function boxes(lt, o = {}) {
     } else {
       s += dot(bx + 54, -20, 'N') + dot(bx + 76, -20, 'N') + dot(bx + 120, 26, 'O') + dot(bx + 142, 26, 'O') + dot(bx + 66, 36, 'Ar');
     }
-    s += card(bx + 12, 90, 176, 46, F[kind].light, F[kind].col, 2.5, 12) + T(bx + 100, 122, o.tag ? `${chem}｜${tag}` : chem, 20, F[kind].txt);
+    s += card(bx + 12, 90, 176, 46, F[kind].light, F[kind].col, 2.5, 12) + T(bx + 100, 122, o.tag ? `${chem}｜${tag}` : chem, 25, F[kind].txt);
   });
   return s + `</g>`;
 }
@@ -123,15 +123,15 @@ function boxes(lt, o = {}) {
 function vol(lt, o = {}) {
   const y = o.y != null ? o.y : 700, single = o.mode === 'single';
   let s = `<g transform="translate(0,${y})">`;
-  s += card(110, -80, 220, 160, F.el.light, F.el.col, 3.5, 18) + T(220, 108, '2 份氫氣', 22, F.el.txt);
+  s += card(110, -80, 220, 160, F.el.light, F.el.col, 3.5, 18) + T(220, 108, '2 份氫氣', 28, F.el.txt);
   s += T(354, 10, '＋', 30, C.ink);
-  s += card(380, -80, 180, 160, F.el.light, F.el.col, 3.5, 18) + T(470, 108, '1 份氧氣', 22, F.el.txt);
+  s += card(380, -80, 180, 160, F.el.light, F.el.col, 3.5, 18) + T(470, 108, '1 份氧氣', 28, F.el.txt);
   s += T(592, 10, '→', 30, C.ink);
-  s += card(626, -80, 324, 160, F.cpd.light, F.cpd.col, 3.5, 18) + T(788, 108, '2 份水蒸氣', 22, F.cpd.txt);
+  s += card(626, -80, 324, 160, F.cpd.light, F.cpd.col, 3.5, 18) + T(788, 108, '2 份水蒸氣', 28, F.cpd.txt);
   if (single) {
     s += dot(176, 0, 'H') + dot(264, 0, 'H');
     s += `<path d="M470,-24 A24,24 0 0,0 470,24 Z" fill="${ATOM.O}" stroke="${C.exc}" stroke-width="3"/>`;
-    s += T(470, -34, '✘ 切半？', 20, C.exc);
+    s += T(470, -34, '✘ 切半？', 25, C.exc);
     s += dot(720, 0, 'H') + dot(856, 0, 'H');
   } else {
     s += dot(166, -12, 'H') + dot(190, -12, 'H') + dot(254, 14, 'H') + dot(278, 14, 'H');
@@ -152,7 +152,7 @@ function tree(lt, o = {}) {
   s += ln(540, 573, 320, L2) + ln(540, 573, 785, L2) + ln(320, L2 + h2, 210, L3) + ln(320, L2 + h2, 470, L3);
   const node = (cx, y, w, h, title, kind, desc) => {
     const st = kind ? F[kind] : { light: '#fff', col: C.ink, txt: C.ink };
-    return card(cx - w / 2, y, w, h, st.light, st.col, 3.5, 16) + T(cx, y + (desc ? 38 : 38), title, 26, st.txt) + (desc ? desc.map((d, j) => T(cx, y + 74 + j * 28, d, 20, C.ink, 'middle', 800)).join('') : '');
+    return card(cx - w / 2, y, w, h, st.light, st.col, 3.5, 16) + T(cx, y + (desc ? 38 : 38), title, 26, st.txt) + (desc ? desc.map((d, j) => T(cx, y + 74 + j * 28, d, 25, C.ink, 'middle', 800)).join('') : '');
   };
   s += fadeIn(lt, .3, node(320, L2, full ? 420 : 200, h2, '純物質', null, full ? ['由單一種物質組成'] : null));
   s += fadeIn(lt, .6, node(785, L2, full ? 370 : 200, h2, '混合物', 'mix', full ? ['兩種以上純物質混合，例：空氣'] : null));
@@ -225,7 +225,7 @@ const SCENES = [
     const B = w => ts(w, F.mol.txt);
     s += fadeIn(lt, 1.0, card(100, 796, 880, 96, '#fff', F.mol.col, 3.5, 20) + `<path d="M540 812 V876" stroke="${F.mol.col}" stroke-width="3"/>` +
       T(320, 856, `${B('2 個')}原子：H${sub('2')}、O${sub('2')}、CO`, 32, C.ink) +
-      T(760, 856, `${B('超過 2 個')}：H${sub('2')}O、O${sub('3')}、CO${sub('2')}`, 29, C.ink));
+      T(760, 856, `${B('超過 2 個')}：H${sub('2')}O、O${sub('3')}、CO${sub('2')}`, 27, C.ink));
     s += fadeIn(lt, 2.4, card(100, 906, 880, 222, F.mol.light, F.mol.col, 4, 22) +
       `<path d="M150 966 H186" stroke="#6b6b78" stroke-width="6"/>` + ball(150, 966, 'O', 18) + ball(186, 966, 'O', 18) +
       T(250, 978, `${B('氧氣')}：無色無臭`, 36, C.ink, 'start'));

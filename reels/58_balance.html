@@ -89,7 +89,7 @@ function routeStrip(act) {
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || (Array.isArray(act) ? act.includes(j) : act === j);
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.wt.light : '#f5f1ea'}" stroke="${on ? F.wt.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? F.wt.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 32, on ? F.wt.txt : '#a89c8e');
   });
   return s;
 }
@@ -132,9 +132,9 @@ function balance(x, y, sc = 1, o = {}) {
   });
   s += `</g>`;
   if (o.labels) {
-    s += pill(x - 240 * sc, y - 110 * sc, '秤盤', 'neutral', 20) +
-         pill(x, y - 148 * sc, '指針', 'zero', 20) +
-         pill(x + 272 * sc, y - 40 * sc, '校準螺絲', 'zero', 20);
+    s += pill(x - 240 * sc, y - 110 * sc, '秤盤', 'neutral', 25) +
+         pill(x, y - 148 * sc, '指針', 'zero', 25) +
+         pill(x + 272 * sc, y - 40 * sc, '校準螺絲', 'zero', 25);
   }
   return s;
 }
@@ -253,7 +253,7 @@ const SCENES = [
     let s = routeStrip(act);
     s += card(100, 616, 880, 330, '#fff', F.wt.col, 4, 24);
     s += balance(540, 748, .7, { tilt, left: ['待測物'], right: r });
-    s += T(540, 870, '② 待測物放左盤；砝碼夾「由大到小」夾砝碼放右盤；指針偏向較重的一方', 28, C.ink);
+    s += T(540, 870, '② 待測物放左盤；砝碼夾「由大到小」夾砝碼放右盤；指針偏向較重的一方', 25, C.ink);
     // 常見砝碼一排
     ['100 mg', '200 mg', '500 mg', '1 g', '2 g', '5 g', '10 g', '20 g', '50 g', '100 g'].forEach((w, i) => {
       const bx = 114 + i * 86;

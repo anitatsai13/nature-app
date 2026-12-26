@@ -88,7 +88,7 @@ function boxes(y, act = 'all', h = 196) {
   names.forEach((nm, i) => {
     const x = 136 + i * 284, on = act === 'all' || act === i;
     s += card(x, y, 240, h, on ? '#fff' : '#f5f1ea', on ? F.phys.col : '#d9cdbd', on ? 4.5 : 3, 20);
-    s += pill(x + 120, y + h - 30, nm, on ? 'phys' : 'neutral', 20);
+    s += pill(x + 120, y + h - 30, nm, on ? 'phys' : 'neutral', 25);
     // 粒子
     if (i === 0) {
       for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
@@ -313,7 +313,7 @@ const SCENES = [
       T(220, 1094, '(1) 產生新物質？', 27, C.ink) + T(460, 1094, '否', 28, F.phys.txt) +
       T(660, 1094, '否', 28, F.phys.txt) + T(860, 1094, '是', 28, F.chem.txt) +
       `<line x1="126" y1="1122" x2="954" y2="1122" stroke="#ece4d8" stroke-width="2"/>` +
-      T(220, 1168, '(2) 屬於何種變化？', 27, C.ink) + T(460, 1168, '物理變化', 28, F.phys.txt) +
+      T(220, 1168, '(2) 屬於何種變化？', 24, C.ink) + T(460, 1168, '物理變化', 28, F.phys.txt) +
       T(660, 1168, '物理變化', 28, F.phys.txt) + T(860, 1168, '化學變化', 28, F.chem.txt));
 
     s += caption(lt, '蠟燭', F.chem.col, [
@@ -328,7 +328,7 @@ const SCENES = [
     let s = card(100, 540, 426, 420, F.pprop.light, F.pprop.col, 4, 24);
     s += pillL(126, 588, '物理性質', 'pprop', 31);
     s += T(126, 660, '用觀察、測量等', 31, C.ink, 'start');
-    s += T(126, 704, `${ts('不改變物質組成', F.pprop.txt)}的方法就能知道！`, 31, C.ink, 'start');
+    s += T(126, 704, `${ts('不改變物質組成', F.pprop.txt)}的方法就能知道！`, 25, C.ink, 'start');
     s += card(126, 748, 374, 180, '#fff', F.pprop.col, 3, 16) +
          T(313, 810, '常見例子：', 28, C.mute) +
          T(313, 858, '質量、密度、熔點', 29, F.pprop.txt) +
@@ -337,7 +337,7 @@ const SCENES = [
     s += fadeIn(lt, 1.4, card(554, 540, 426, 420, F.cprop.light, F.cprop.col, 4, 24) +
       pillL(580, 588, '化學性質', 'cprop', 31) +
       T(580, 660, '必須在發生', 31, C.ink, 'start') +
-      T(580, 704, `${ts('化學變化', F.cprop.txt)}時才表現出來的特性！`, 31, C.ink, 'start') +
+      T(580, 704, `${ts('化學變化', F.cprop.txt)}時才表現出來的特性！`, 27, C.ink, 'start') +
       card(580, 748, 374, 180, '#fff', F.cprop.col, 3, 16) +
       T(767, 810, '常見例子：', 28, C.mute) +
       T(767, 858, '可燃性、助燃性', 31, F.cprop.txt) +

@@ -98,7 +98,7 @@ function routeStrip(act) {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j || (Array.isArray(act) && act.includes(j));
     const Fk = j === 0 ? F.hi : j === 3 ? F.lo : F.film;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? Fk.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 32, on ? Fk.txt : '#a89c8e');
   });
   return s;
 }
@@ -108,19 +108,19 @@ function rankBar(lt, o = {}) {
   const y = o.y ?? 760, x0 = o.x0 ?? 110, x1 = o.x1 ?? 970, w = x1 - x0;
   let s = `<defs><linearGradient id="rkG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${F.hi.col}"/><stop offset="100%" stop-color="${F.lo.col}"/></linearGradient></defs>`;
   s += `<rect x="${x0}" y="${y}" width="${w}" height="24" rx="12" fill="url(#rkG)" stroke="${C.ink}" stroke-width="3.5"/>`;
-  s += T(x0 + 38, y + 48, '活性大', 22, F.hi.txt) + T(x1 - 38, y + 48, '活性小', 22, F.lo.txt);
+  s += T(x0 + 38, y + 48, '活性大', 28, F.hi.txt) + T(x1 - 38, y + 48, '活性小', 28, F.lo.txt);
   if (o.full) {
     const bw = 46, gap = (w - 17 * bw) / 16;
     const segs = [[0, 4, 0], [5, 9, 1], [10, 11, 2], [12, 16, 3]];
     RANK.forEach((nm, i) => {
       const bx = x0 + i * (bw + gap);
       const col = i < 5 ? F.hi : i < 12 ? F.film : F.lo;
-      s += fadeIn(lt, .2 + i * .08, card(bx, y - 64, bw, 56, col.light, col.col, 2.5, 10) + T(bx + bw / 2, y - 28, nm, 22, col.txt));
+      s += fadeIn(lt, .2 + i * .08, card(bx, y - 64, bw, 56, col.light, col.col, 2.5, 10) + T(bx + bw / 2, y - 28, nm, 28, col.txt));
     });
     if (o.rhyme) {
       segs.forEach(([a, b, si]) => {
         const cx = x0 + ((a + b) / 2) * (bw + gap) + bw / 2;
-        s += fadeIn(lt, 1.4 + si * .9, T(cx, y + 84, RHYME[si], 24, F.hi.txt));
+        s += fadeIn(lt, 1.4 + si * .9, T(cx, y + 84, RHYME[si], 30, F.hi.txt));
       });
     }
   } else if (o.items) {
@@ -128,7 +128,7 @@ function rankBar(lt, o = {}) {
     o.items.forEach((nm, i) => {
       const bx = x0 + 60 + (i / Math.max(1, n - 1)) * (w - 120);
       const kk = i === 0 ? 'hi' : i === n - 1 ? 'lo' : 'film';
-      s += fadeIn(lt, .2 + i * .15, card(bx - 36, y - 68, 72, 60, F[kk].light, F[kk].col, 3, 12) + T(bx, y - 30, nm, 26, F[kk].txt));
+      s += fadeIn(lt, .2 + i * .15, card(bx - 36, y - 68, 72, 60, F[kk].light, F[kk].col, 3, 12) + T(bx, y - 30, nm, 32, F[kk].txt));
     });
   }
   if (o.o2) s += o2(x0 + 95, y - 92, 1.1) + o2(x0 + 165, y - 98, .9);
@@ -142,7 +142,7 @@ function spoons(lt, o = {}) {
   xs.forEach((x, i) => {
     const on = o.active === i || o.done?.includes(i);
     s += `<g transform="translate(0,${dy})">`;
-    s += T(x, 665, nms[i], 26, on ? F.hi.txt : C.mute);
+    s += T(x, 665, nms[i], 32, on ? F.hi.txt : C.mute);
     s += `<line x1="${x}" y1="700" x2="${x}" y2="820" stroke="${on ? '#555' : '#bbb'}" stroke-width="6" stroke-linecap="round"/>`;
     s += `<ellipse cx="${x}" cy="825" rx="44" ry="14" fill="${i === 2 && o.active === 2 ? '#3b2f2a' : '#d6d6d6'}" ${SW}/>`;
     if (o.active === i && i === 0) s += `<circle cx="${x}" cy="795" r="28" fill="#fff" stroke="${F.hi.col}" stroke-width="4"/>`;
@@ -174,7 +174,7 @@ const SCENES = [
     s += fadeIn(lt, 1.0, card(555, 625, 415, 165, F.lo.light, F.lo.col, 4) + pill(762, 670, '金箔・白金項鍊', 'lo', 28) + T(762, 745, '不易和氧作用 → 不易鏽蝕', 31, F.lo.txt));
     s += rankBar(lt, { y: 895, items: ['鈉', '鐵', '銅', '金'] });
     s += fadeIn(lt, 2.6, card(110, 965, 860, 100, '#fff', C.ink, 4) +
-      T(540, 1024, `容易和氧反應 ＝ 對氧的${ts('活性較大', F.hi.txt)}；不易作用 ＝ ${ts('活性較小', F.lo.txt)}`, 35));
+      T(540, 1024, `容易和氧反應 ＝ 對氧的${ts('活性較大', F.hi.txt)}；不易作用 ＝ ${ts('活性較小', F.lo.txt)}`, 33));
     s += fadeIn(lt, 3.8, card(110, 1085, 860, 125, F.ox.light, F.ox.col, 3.5) +
       T(540, 1138, '比喻：活性 ＝ 對氧氣的「熱情程度」', 33, F.ox.txt) +
       T(540, 1186, '激動組（鉀、鈉）撲向 O₂  vs  冷靜組（金、鉑）打坐不理 O₂', 29, C.ink));
@@ -201,7 +201,7 @@ const SCENES = [
   } },
   { dur: 9, ch: '實驗', f: lt => {   // 4 實驗・鎂
     let s = routeStrip(0) + spoons(lt, { active: 0 });
-    s += fadeIn(lt, .4, pill(250, 995, '產生白色氧化鎂 MgO', 'hi', 28));
+    s += fadeIn(lt, .4, pill(250, 995, '產生白色氧化鎂 MgO', 'hi', 25));
     s += fadeIn(lt, 2.4, card(110, 1065, 860, 130, C.excL, C.exc, 4) +
       pillL(135, 1130, '安全警告', 'exc', 31) + T(285, 1138, '鎂帶燃燒會發出強烈白光，不要一直注視！', 32, C.exc, 'start'));
     s += caption(lt, '實驗・鎂', F.hi.txt, [{ at: 1.5, segs: [['鎂最容易燒']] }, { at: 3.0, segs: [['發出'], seg('hi', '白光', 3.2)] }]);
@@ -218,9 +218,9 @@ const SCENES = [
   } },
   { dur: 10, ch: '實驗', f: lt => {   // 6 實驗結論
     let s = routeStrip(2) + spoons(lt, { active: 2, done: [0, 1] });
-    s += fadeIn(lt, 1.0, pill(830, 990, '不起火，約 2 分鐘變黑 CuO', 'lo', 26));
+    s += fadeIn(lt, 1.0, pill(830, 990, '不起火，約 2 分鐘變黑 CuO', 'lo', 19));
     s += fadeIn(lt, 2.2, card(110, 1030, 860, 80, F.hi.light, F.hi.col, 4) +
-      T(540, 1080, '對氧的活性：鎂 ＞ 鋅 ＞ 銅  （2Cu＋O₂ → 2CuO，不溶於水）', 32, F.hi.txt));
+      T(540, 1080, '對氧的活性：鎂 ＞ 鋅 ＞ 銅  （2Cu＋O₂ → 2CuO，不溶於水）', 30, F.hi.txt));
     s += fadeIn(lt, 3.6, card(110, 1125, 860, 92, '#fff', C.ink, 3.5) +
       T(540, 1166, '焰色：鈉黃色 ｜ 鎂白光 ｜ 鋅黃綠色 ｜ 銅不燃燒', 29, C.ink) +
       T(540, 1202, '甲發白光、乙離火就停、丙加熱變黑 → 甲乙丙＝鎂、鋅、銅', 28, F.hi.txt));
@@ -248,7 +248,7 @@ const SCENES = [
     let s = routeStrip('all') + rankBar(lt, { y: 725, full: true, rhyme: true });
     s += carbGog({ x: 355, y: 635, s: .16, t: lt, mood: 'happy' });
     s += fadeIn(lt, 3.6, card(110, 885, 860, 145, F.hi.light, F.hi.col, 4) +
-      T(540, 945, '對氧活性順序（重要常考）：鋁 ＞ 碳 ＞ 鋅 ＞ 銅 ＞ 金', 35, F.hi.txt) +
+      T(540, 945, '對氧活性順序（重要常考）：鋁 ＞ 碳 ＞ 鋅 ＞ 銅 ＞ 金', 34, F.hi.txt) +
       T(540, 995, '鉀最容易燒、鋁較不易、金不會燒 → 鉀 ＞ 鋁 ＞ 金', 32, C.ink));
     s += fadeIn(lt, 4.8, card(110, 1055, 860, 145, '#fff', C.ink, 3.5) +
       T(540, 1118, '記法：鉀鈉鈣鎂鋁｜碳鋅鉻鐵錫｜鉛氫｜銅汞銀鉑金', 33, C.ink) +
@@ -317,7 +317,7 @@ const SCENES = [
     let s = routeStrip('all') + rankBar(lt, { y: 685, full: true });
     s += fadeIn(lt, 1.4, spoons(lt, { active: 0, done: [1, 2], yOff: 120 }));
     s += fadeIn(lt, 2.4, card(110, 1085, 650, 130, C.okL, C.ok, 4) +
-      T(435, 1134, '對氧活性：鎂 ＞ 鋅 ＞ 銅  ｜  鋅、鋁靠保護膜防鏽', 31, F.hi.txt) +
+      T(435, 1134, '對氧活性：鎂 ＞ 鋅 ＞ 銅  ｜  鋅、鋁靠保護膜防鏽', 28, F.hi.txt) +
       T(435, 1184, '活性大 ＝ 愛搶氧、容易燃燒', 33, C.ok));
     s += carbGog({ x: 875, y: 1150, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);

@@ -90,26 +90,26 @@ function cups(x, y, act = 'all', needle = .8) {
     const cx = i * 200;
     const on = act === 'all' || act === i;
     s += `<polygon points="${cx - 56},0 ${cx + 56},0 ${cx + 44},170 ${cx - 44},170" fill="${col}" stroke="${on ? F.pct.col : C.ink}" stroke-width="${on ? 5 : 3.5}"/>`;
-    s += T(cx, 44, '500 cc', 20, C.ink);
+    s += T(cx, 44, '500 cc', 25, C.ink);
     for (let c = 0; c < cnt; c++) {
       s += `<rect x="${cx - 32 + (c % 5) * 13}" y="${138 - Math.floor(c / 5) * 14}" width="10" height="10" rx="2" fill="#fff" stroke="${C.ink}" stroke-width="1.5"/>`;
     }
-    s += pill(cx, 206, nm, on ? 'pct' : 'neutral', 22);
+    s += pill(cx, 206, nm, on ? 'pct' : 'neutral', 28);
   });
   // 濃度計
   s += `<rect x="570" y="10" width="44" height="160" rx="12" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>`;
   const ny = 154 - needle * 130;
   s += `<rect x="576" y="${ny}" width="32" height="${164 - ny}" rx="6" fill="${F.pct.col}"/>`;
-  s += T(592, 198, '濃度計', 20, F.pct.txt);
+  s += T(592, 198, '濃度計', 25, F.pct.txt);
   return s + `</g>`;
 }
 
 function frac(x, y, top, bot, ans = '', isPpm = false, col = F.pct.col) {
   const fk = isPpm ? F.ppm : (col === '#3a7fc4' ? { col: '#3a7fc4', txt: '#2a5f96', light: '#dde9f6' } : F.pct);
   let s = `<g transform="translate(${x},${y})">`;
-  s += `<rect x="-150" y="-64" width="220" height="52" rx="12" fill="${F.solute.light}" stroke="${F.solute.col}" stroke-width="3"/>${T(-40, -30, top, 24, F.solute.txt)}`;
+  s += `<rect x="-150" y="-64" width="220" height="52" rx="12" fill="${F.solute.light}" stroke="${F.solute.col}" stroke-width="3"/>${T(-40, -30, top, 30, F.solute.txt)}`;
   s += `<line x1="-160" y1="0" x2="80" y2="0" stroke="${C.ink}" stroke-width="5"/>`;
-  s += `<rect x="-150" y="12" width="220" height="52" rx="12" fill="${F.soln.light}" stroke="${F.soln.col}" stroke-width="3"/>${T(-40, 46, bot, 24, F.soln.txt)}`;
+  s += `<rect x="-150" y="12" width="220" height="52" rx="12" fill="${F.soln.light}" stroke="${F.soln.col}" stroke-width="3"/>${T(-40, 46, bot, 30, F.soln.txt)}`;
   s += T(96, 10, isPpm ? '＝ ' + (ans || 'ppm') : `× 100% ＝ ${ans}`, 28, fk.txt, 'start');
   return s + `</g>`;
 }
@@ -133,7 +133,7 @@ const SCENES = [
     s += cups(260, 574, lt < 2.0 ? 0 : 1, lt < 2.0 ? .88 : .45);
 
     s += fadeIn(lt, 1.0, card(100, 850, 880, 108, F.soln.light, F.soln.col, 4, 22) +
-      T(540, 914, `濃度 ＝ 定量溶液裡所含${ts('溶質的量', F.solute.txt)}（例：全糖 10 顆糖 vs 半糖 5 顆糖）`, 32, C.ink));
+      T(540, 914, `濃度 ＝ 定量溶液裡所含${ts('溶質的量', F.solute.txt)}（例：全糖 10 顆糖 vs 半糖 5 顆糖）`, 27, C.ink));
 
     s += fadeIn(lt, 2.2, card(100, 980, 426, 236, '#fff', F.solute.col, 4, 22) +
       pillL(124, 1026, '加 1 匙黑糖', 'solute', 28) +

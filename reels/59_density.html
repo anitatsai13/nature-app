@@ -89,8 +89,8 @@ function mvGraph(x, y, w, h, o = {}) {
   let s = `<g transform="translate(${x},${y})">`;
   s += `<line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="${C.ink}" stroke-width="3.5"/>`;
   s += `<line x1="0" y1="${h}" x2="0" y2="0" stroke="${C.ink}" stroke-width="3.5"/>`;
-  s += T(w - 10, h + 30, '體積（cm³）', 20, C.ink, 'end');
-  s += T(12, 20, '質量（g）', 20, C.ink, 'start');
+  s += T(w - 10, h + 30, '體積（cm³）', 25, C.ink, 'end');
+  s += T(12, 20, '質量（g）', 25, C.ink, 'start');
   (o.lines || []).forEach(ln => {
     const col = F[ln.k]?.col || C.ink;
     const x1 = 0, y1 = ln.b ? h - (ln.b / mmax) * h : h;
@@ -104,17 +104,17 @@ function mvGraph(x, y, w, h, o = {}) {
       const nx = sg * -(y2 - y1) / L, ny = sg * (x2 - x1) / L;
       const tw = [...ln.label].reduce((a, c) => a + (c.charCodeAt(0) < 128 ? 11 : 20), 0), th = 20;
       const d = 15 + 3 + Math.abs(nx) * tw / 2 + Math.abs(ny) * th / 2;
-      s += T(px + nx * d, py + ny * d + 7, ln.label, 20, col);
+      s += T(px + nx * d, py + ny * d + 7, ln.label, 25, col);
     }
     if (ln.b) s += `<circle cx="${x1}" cy="${y1}" r="7" fill="${col}" stroke="#fff" stroke-width="2"/>`;
   });
   (o.pts || []).forEach(pt => {
     const px = (pt.v / vmax) * w, py = h - (pt.m / mmax) * h;
     s += `<circle cx="${px}" cy="${py}" r="8" fill="${pt.col || F.metal.col}" stroke="#fff" stroke-width="2.5"/>`;
-    if (pt.label) s += T(px - 10, py - 12, pt.label, 20, pt.col || F.metal.col, 'end');
+    if (pt.label) s += T(px - 10, py - 12, pt.label, 25, pt.col || F.metal.col, 'end');
   });
   if (o.regions) {
-    s += T(w * .25, h * .25, 'I 區', 20, C.mute) + T(w * .55, h * .45, 'II 區', 20, F.water.txt) + T(w * .8, h * .9, 'III 區', 20, C.mute);
+    s += T(w * .25, h * .25, 'I 區', 25, C.mute) + T(w * .55, h * .45, 'II 區', 25, F.water.txt) + T(w * .8, h * .9, 'III 區', 25, C.mute);
   }
   return s + `</g>`;
 }
@@ -226,7 +226,7 @@ const SCENES = [
     s += T(540, 668, '代表：每單位體積內所含的質量大小', 31, C.ink);
 
     s += fadeIn(lt, 1.0, card(100, 722, 880, 94, '#fff', C.ink, 4, 20) +
-      T(540, 778, `常用單位：g/cm³、kg/m³　｜　換算：${ts('1 g/cm³ ＝ 1000 kg/m³', F.dens.txt)}`, 33, C.ink));
+      T(540, 778, `常用單位：g/cm³、kg/m³　｜　換算：${ts('1 g/cm³ ＝ 1000 kg/m³', F.dens.txt)}`, 30, C.ink));
 
     s += fadeIn(lt, 2.0, card(100, 838, 880, 378, '#fff', F.metal.col, 4, 24) +
       pillL(126, 886, '實測辨認金屬塊！', 'metal', 31) +
@@ -265,7 +265,7 @@ const SCENES = [
     });
 
     s += fadeIn(lt, 3.0, card(100, 1050, 880, 166, F.dens.light, F.dens.col, 4, 24) +
-      T(540, 1114, `密度是物質的${ts('基本性質', F.dens.txt)}，每種純物質都有特定密度 → 可用來判斷物質種類`, 31, C.ink) +
+      T(540, 1114, `密度是物質的${ts('基本性質', F.dens.txt)}，每種純物質都有特定密度 → 可用來判斷物質種類`, 21, C.ink) +
       T(540, 1168, '一般而言：固體密度通常較大，氣體較小！', 29, F.dens.txt));
 
     s += caption(lt, '密度表', F.dens.col, [
@@ -295,9 +295,9 @@ const SCENES = [
         lines: [{ k: 'metal', slope: 2.7, label: '甲（2.7）' }, { k: 'alc', slope: .8, label: '乙（0.8）' }],
         pts: [{ v: 20, m: 54, label: 'A', col: F.metal.col }, { v: 30, m: 24, label: 'B', col: F.alc.col }]
       }) +
-      T(508, 900, `• A（54 g、20 cm³，密度 2.7）在較陡的${ts('甲線', F.metal.txt)}`, 22, C.ink, 'start') +
-      T(508, 964, `• B（24 g、30 cm³，密度 0.8）取一半仍在${ts('乙線上', F.alc.txt)}`, 21, C.ink, 'start') +
-      T(508, 1028, `• 50 cm³ 的水（密度 1.0）→ 落在兩線間`, 26, F.water.txt, 'start') +
+      T(508, 900, `• A（54 g、20 cm³，密度 2.7）在較陡的${ts('甲線', F.metal.txt)}`, 21, C.ink, 'start') +
+      T(508, 964, `• B（24 g、30 cm³，密度 0.8）取一半仍在${ts('乙線上', F.alc.txt)}`, 19, C.ink, 'start') +
+      T(508, 1028, `• 50 cm³ 的水（密度 1.0）→ 落在兩線間`, 24, F.water.txt, 'start') +
       pill(730, 1110, '第 II 區！', 'water', 33));
 
     s += caption(lt, '比較', F.dens.col, [
@@ -339,14 +339,14 @@ const SCENES = [
       lines: [{ k: 'alc', slope: .8, b: 24, label: '液體' }],
       pts: [{ v: 10, m: 32 }, { v: 20, m: 40 }, { v: 30, m: 48 }]
     });
-    s += T(460, 660, '• 體積 10.0、20.0、30.0 cm³ → 總重 32、40、48 g', 22, C.ink, 'start');
-    s += T(460, 712, `• 線延伸到縱軸交點 ＝ ${ts('24 g（空量筒質量）', F.alc.txt)}`, 28, C.ink, 'start');
-    s += T(460, 764, `• 每加 10.0 cm³ 多 8 g → 密度＝8÷10＝${ts('0.80 g/cm³', F.dens.txt)}`, 25, C.ink, 'start');
+    s += T(460, 660, '• 體積 10.0、20.0、30.0 cm³ → 總重 32、40、48 g', 20, C.ink, 'start');
+    s += T(460, 712, `• 線延伸到縱軸交點 ＝ ${ts('24 g（空量筒質量）', F.alc.txt)}`, 25, C.ink, 'start');
+    s += T(460, 764, `• 每加 10.0 cm³ 多 8 g → 密度＝8÷10＝${ts('0.80 g/cm³', F.dens.txt)}`, 20, C.ink, 'start');
 
     s += fadeIn(lt, 1.8, card(100, 896, 880, 140, F.water.light, F.water.col, 4, 22) +
       pillL(124, 940, '進階題', 'water', 26) +
       T(250, 948, '水＋量筒（10.0 cm³）＝55.0 g → 空量筒＝45.0 g', 28, C.ink, 'start') +
-      T(124, 998, `換酒精測得 52.9、60.8、68.7 g → 每 10.0 cm³ 多 7.9 g → 酒精密度 ${ts('0.79 g/cm³', F.alc.txt)}`, 25, C.ink, 'start'));
+      T(124, 998, `換酒精測得 52.9、60.8、68.7 g → 每 10.0 cm³ 多 7.9 g → 酒精密度 ${ts('0.79 g/cm³', F.alc.txt)}`, 22, C.ink, 'start'));
 
     s += fadeIn(lt, 3.0, card(100, 1056, 880, 160, '#fff', C.ok, 4, 22) +
       `<g transform="translate(132,1084)"><polyline points="0,0 0,84 96,84" fill="none" stroke="${C.ink}" stroke-width="3"/><line x1="0" y1="84" x2="88" y2="12" stroke="${C.ok}" stroke-width="4"/></g>` +
@@ -394,7 +394,7 @@ const SCENES = [
     s += card(390, 634, 240, 180, C.excL, C.exc, 3, 16) + T(510, 706, '乙牌黑麻油 ✘', 28, C.exc) + T(510, 754, 'g 數字 ＞ mL 數字', 26, C.exc);
     s += T(658, 690, '黑麻油會浮在水面', 28, F.water.txt, 'start') +
          T(658, 738, '→ 密度 ＜ 1 g/cm³', 28, C.ink, 'start') +
-         T(658, 786, '→ 體積數字應大於質量數字！', 27, C.exc, 'start');
+         T(658, 786, '→ 體積數字應大於質量數字！', 23, C.exc, 'start');
     s += T(540, 848, '（1 cc ＝ 1 cm³ 是體積單位；g 是質量單位，乙牌標錯了！）', 26, C.mute);
 
     // ② 空心銅球
@@ -403,7 +403,7 @@ const SCENES = [
       `<circle cx="240" cy="1080" r="72" fill="${F.metal.body}" stroke="${C.ink}" stroke-width="4"/>
        <circle cx="240" cy="1080" r="38" fill="#fff" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="6 4"/>
        ${T(240, 1088, '真空', 26, C.mute)}` +
-      T(360, 1024, '排水法量到的體積 V，包含了中間「空心」的部分', 28, C.ink, 'start') +
+      T(360, 1024, '排水法量到的體積 V，包含了中間「空心」的部分', 27, C.ink, 'start') +
       T(360, 1080, `→ 量出的 V 比銅金屬本身大 → 算出的平均密度`, 28, C.ink, 'start') +
       T(360, 1136, `一定${ts('小於', C.exc)}純銅密度（8.96 g/cm³）！`, 33, C.ink, 'start'));
 

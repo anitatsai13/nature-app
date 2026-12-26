@@ -110,12 +110,12 @@ function scales(lt, o = {}) {
   s += `<circle cx="652" cy="110" r="22" fill="${F.f.col}" stroke="${C.ink}" stroke-width="3"/>`;
   s += `<line x1="364" y1="-80" x2="640" y2="-80" stroke="${C.mute}" stroke-width="2.5" stroke-dasharray="6,5"/>`;
   s += `<line x1="364" y1="60" x2="640" y2="60" stroke="${C.mute}" stroke-width="2.5" stroke-dasharray="6,5"/>`;
-  s += T(322, -74, '100℃', 22, F.c.txt, 'end') + T(322, 66, '0℃', 22, F.c.txt, 'end');
-  s += T(678, -74, '212℉', 22, F.f.txt, 'start') + T(678, 66, '32℉', 22, F.f.txt, 'start');
+  s += T(322, -74, '100℃', 28, F.c.txt, 'end') + T(322, 66, '0℃', 28, F.c.txt, 'end');
+  s += T(678, -74, '212℉', 28, F.f.txt, 'start') + T(678, 66, '32℉', 28, F.f.txt, 'start');
   s += T(352, 158, '攝氏 (100格)', 22, F.c.txt) + T(652, 158, '華氏 (180格)', 22, F.f.txt);
   if (o.mark) {
     s += `<line x1="364" y1="8" x2="640" y2="8" stroke="${F.hot.col}" stroke-width="3.5" stroke-dasharray="6,4"/>`;
-    s += pill(502, 8, '37℃ ＝ 98.6℉', 'hot', 20);
+    s += pill(502, 8, '37℃ ＝ 98.6℉', 'hot', 25);
   }
   return s + `</g>`;
 }

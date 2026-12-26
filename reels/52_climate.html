@@ -99,7 +99,7 @@ function earthBlanket(cx, cy, r, thick = .6, temp = .5, tx = 810, ty = 640, th =
   s += `<rect x="${tx + 7}" y="${ty + th - fillH}" width="18" height="${fillH + 6}" rx="6" fill="${F.heat.col}"/>`;
   const critY = ty + th * .35;
   s += `<line x1="${tx - 16}" y1="${critY}" x2="${tx + 48}" y2="${critY}" stroke="${C.exc}" stroke-width="3" stroke-dasharray="5 4"/>`;
-  s += T(tx + 16, ty - 12, '+2°C', 20, C.exc);
+  s += T(tx + 16, ty - 12, '+2°C', 25, C.exc);
   return s;
 }
 
@@ -129,19 +129,19 @@ const SCENES = [
     let s = card(100, 540, 880, 276, '#fff', F.gas.col, 4, 24);
     s += earthBlanket(230, 678, 86, .65, .5, 370, 580, 170);
     s += T(460, 602, '溫室氣體棉被：包在大氣層中', 31, F.gas.txt, 'start');
-    s += T(460, 650, `西元 ${ts('1750 年', F.heat.txt)}（工業化前）後濃度急劇飆升`, 28, C.ink, 'start');
-    s += T(460, 700, '吸收地表輻射熱：原本保暖 → 現在過度加熱！', 27, C.ink, 'start');
+    s += T(460, 650, `西元 ${ts('1750 年', F.heat.txt)}（工業化前）後濃度急劇飆升`, 26, C.ink, 'start');
+    s += T(460, 700, '吸收地表輻射熱：原本保暖 → 現在過度加熱！', 24, C.ink, 'start');
     s += T(460, 752, '主因：人類大量活動排放', 29, F.gas.txt, 'start');
 
     s += fadeIn(lt, 1.2, card(100, 838, 426, 260, F.gas.light, F.gas.col, 4, 24) +
       pillL(124, 884, '① 二氧化碳 (CO₂)', 'gas', 28) +
-      T(124, 944, `• 增加最猛！濃度比工業革命前${ts('上升 31%', F.heat.txt)}`, 24, C.ink, 'start') +
-      T(124, 996, '• 主要來源：燃燒煤炭、石油等化石燃料', 23, C.ink, 'start'));
+      T(124, 944, `• 增加最猛！濃度比工業革命前${ts('上升 31%', F.heat.txt)}`, 21, C.ink, 'start') +
+      T(124, 996, '• 主要來源：燃燒煤炭、石油等化石燃料', 21, C.ink, 'start'));
 
     s += fadeIn(lt, 2.4, card(554, 838, 426, 260, F.bio.light, F.bio.col, 4, 24) +
       pillL(578, 884, '② 甲烷 (CH₄)', 'bio', 28) +
       T(578, 944, `• 暖化威力比二氧化碳${ts('更強', C.exc)}！`, 28, C.ink, 'start') +
-      T(578, 996, '• 主要來源：農業、畜牧業（牛打嗝放屁）、', 21, C.ink, 'start') +
+      T(578, 996, '• 主要來源：農業、畜牧業（牛打嗝放屁）、', 19, C.ink, 'start') +
       T(598, 1034, '垃圾掩埋場', 26, C.ink, 'start'));
 
     s += fadeIn(lt, 3.6, card(100, 1120, 880, 96, '#fff', C.ink, 4, 22) +
@@ -178,7 +178,7 @@ const SCENES = [
 
     s += fadeIn(lt, 4.4, card(100, 1054, 880, 162, F.bio.light, F.bio.col, 4, 24) +
       pillL(126, 1100, '考題關鍵', 'bio', 28) +
-      T(126, 1158, `考題最愛從「源頭（${ts('排碳', F.gas.txt)}）」一路問到「結果（${ts('珊瑚白化、極地融冰', F.bio.txt)}）」！`, 29, C.ink, 'start'));
+      T(126, 1158, `考題最愛從「源頭（${ts('排碳', F.gas.txt)}）」一路問到「結果（${ts('珊瑚白化、極地融冰', F.bio.txt)}）」！`, 25, C.ink, 'start'));
 
     s += caption(lt, '暖化骨牌', F.heat.col, [
       { at: .6, segs: [['排碳 → 升溫']] },
@@ -193,7 +193,7 @@ const SCENES = [
     s += pillL(126, 588, '珊瑚為什麼會白化？', 'bio', 31);
     s += card(126, 636, 250, 260, F.heat.light, F.heat.col, 3.5, 18) +
          T(251, 720, '① 海水升溫', 32, F.heat.txt) +
-         T(251, 774, '溫室效應使海水變暖', 26, C.ink);
+         T(251, 774, '溫室效應使海水變暖', 25, C.ink);
     // 溫度計小圖＋海浪
     const tq = k(lt, .3, 1.4), tH = 16 + tq * 40;
     s += `<path d="M150 868 q12 -8 24 0 t24 0 t24 0 M280 868 q12 -8 24 0 t24 0 t24 0" fill="none" stroke="#5fa8d3" stroke-width="4" stroke-linecap="round"/>` +
@@ -212,12 +212,12 @@ const SCENES = [
     });
     s += fadeIn(lt, 1.2, card(416, 636, 250, 260, F.bio.light, F.bio.col, 3.5, 18) +
          T(541, 720, '② 失去共生藻', 32, F.bio.txt) +
-         T(541, 774, '珊瑚把體內共生藻排出', 26, C.ink) +
+         T(541, 774, '珊瑚把體內共生藻排出', 23, C.ink) +
          coral(500, F.bio.body) + alg);
     s += T(686, 770, '→', 36, C.ink);
     s += fadeIn(lt, 2.4, card(706, 636, 250, 260, '#ececec', '#8a8a8a', 3.5, 18) +
          T(831, 720, '③ 珊瑚白化', 32, C.exc) +
-         T(831, 774, '失去養分來源逐漸死亡', 26, C.ink) +
+         T(831, 774, '失去養分來源逐漸死亡', 23, C.ink) +
          coral(831, '#fafafa'));
 
     s += fadeIn(lt, 3.4, card(100, 1044, 880, 172, F.bio.light, F.bio.col, 4, 24) +
@@ -265,7 +265,7 @@ const SCENES = [
     s += `<line x1="250" y1="750" x2="376" y2="750" stroke="${F.act.col}" stroke-width="4"/>`;
     s += `<line x1="205" y1="824" x2="421" y2="824" stroke="${F.bio.col}" stroke-width="4"/>`;
     s += T(313, 628, '往山頂搬！↑', 28, C.exc);
-    s += T(313, 944, '山腳太熱，物種分布帶一格格往上移', 26, C.ink);
+    s += T(313, 944, '山腳太熱，物種分布帶一格格往上移', 25, C.ink);
 
     // 右：往高緯度移動
     s += fadeIn(lt, 1.2, card(554, 540, 426, 420, '#fff', F.heat.col, 4, 24) +
@@ -285,7 +285,7 @@ const SCENES = [
     s += fadeIn(lt, 2.4, card(100, 984, 880, 232, F.heat.light, F.heat.col, 4, 24) +
       pillL(126, 1030, '考題問答', 'heat', 28) +
       T(126, 1094, '近年許多生物往更高緯度或更高海拔移動，主要原因是什麼？', 31, C.ink, 'start') +
-      T(126, 1152, `答案：${ts('全球暖化', F.heat.txt)}！地球變熱了，生物只好往較涼爽的地方${ts('避暑', F.heat.txt)}！`, 32, C.ink, 'start'));
+      T(126, 1152, `答案：${ts('全球暖化', F.heat.txt)}！地球變熱了，生物只好往較涼爽的地方${ts('避暑', F.heat.txt)}！`, 30, C.ink, 'start'));
 
     s += caption(lt, '暖化搬家', F.heat.col, [
       { at: .6, segs: [['往高山、高緯度']] },
@@ -299,7 +299,7 @@ const SCENES = [
     // 上：化石燃料
     let s = card(100, 540, 880, 270, '#fff', F.heat.col, 4, 24);
     s += pillL(126, 586, '古代遺骸工廠：化石燃料', 'heat', 28);
-    s += pill(220, 666, '古動植物遺骸', 'grey', 26) + T(330, 674, '→', 31, C.ink) +
+    s += pill(220, 666, '古動植物遺骸', 'grey', 22) + T(330, 674, '→', 31, C.ink) +
          pill(440, 666, '極長時間地底作用', 'grey', 26) + T(570, 674, '→', 31, C.ink) +
          pill(700, 666, '煤炭・石油', 'heat', 28);
     s += T(540, 742, `大規模開採、蘊藏量快速減少 → ${ts('不可再生能源', C.exc)}（像吃老本）`, 29, C.ink);

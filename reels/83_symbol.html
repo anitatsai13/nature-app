@@ -98,7 +98,7 @@ function cardsWall(lt, o = {}) {
       const it = EL_LIST.find(e => e[0] === sym);
       const cx = 140 + idx * 276;
       s += card(cx, -90, 240, 170, F[it[3]].light, F[it[3]].col, 4, 20) +
-        T(cx + 120, -14, it[0], 46, F[it[3]].txt) + T(cx + 120, 44, `${it[1]}（${it[2]}部）`, 24, C.ink);
+        T(cx + 120, -14, it[0], 46, F[it[3]].txt) + T(cx + 120, 44, `${it[1]}（${it[2]}部）`, 30, C.ink);
     });
     return s + `</g>`;
   }

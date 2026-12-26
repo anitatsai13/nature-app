@@ -94,7 +94,7 @@ function timeline(lt, o = {}) {
   sts.forEach((nm, i) => {
     const sx = 170 + i * 185, on = i < at;
     s += `<circle cx="${sx}" cy="${y}" r="10" fill="${on ? F.nuc.col : '#fff'}" stroke="${F.nuc.col}" stroke-width="3.5"/>`;
-    s += T(sx, y + 36, nm, 20, on ? F.nuc.txt : C.mute);
+    s += T(sx, y + 36, nm, 25, on ? F.nuc.txt : C.mute);
   });
   return s;
 }
@@ -105,7 +105,7 @@ function atom(lt, o = {}) {
   let s = `<g transform="translate(${cx},${cy})">`;
   if (st === 1 && !cnt) {
     s += `<circle r="${r}" fill="${F.n.body}" stroke="${C.ink}" stroke-width="4"/><circle cx="${-r * .35}" cy="${-r * .35}" r="${r * .2}" fill="#fff" opacity=".45"/>`;
-    if (r >= 80) s += T(0, 9, '不可分割', 24, C.ink);
+    if (r >= 80) s += T(0, 9, '不可分割', 30, C.ink);
     return s + `</g>`;
   }
   if (st === 2 && !cnt) {

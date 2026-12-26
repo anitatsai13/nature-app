@@ -162,33 +162,33 @@ function membrane(lt, o = {}) {
 }
 
 function osmo(lt, o = {}) {
-  const x = o.x ?? 110, y = o.y ?? 640, w = o.w ?? 860, h = o.h ?? 420;
+  const x = o.x ?? 70, y = o.y ?? 640, w = o.w ?? 940, h = o.h ?? 420;
   const row = o.row || 'both', mini = !!o.mini;
   let s = card(x, y, w, h, '#fff', C.ink, mini ? 3 : 4, 22);
   const cols = ['濃食鹽水', '生理食鹽水', '水'], cw = w / 3;
   cols.forEach((nm, i) => {
     const cx = x + cw * (i + .5);
-    s += T(cx, y + (mini ? 28 : 36), mini && nm === '生理食鹽水' ? '生理鹽水' : nm, mini ? 20 : 23, C.ink);
+    s += T(cx, y + (mini ? 32 : 42), mini && nm === '生理食鹽水' ? '生理鹽水' : nm, mini ? 24 : 34, C.ink);
     // 動物細胞 (上排)
     if (row === 'animal' || row === 'both') {
-      const ay = y + h * (row === 'both' ? .34 : .42);
+      const ay = y + h * (row === 'both' ? .36 : .42);
       if (i === 0) s += `<path d="M${cx - 28} ${ay} q10 -18 28 -12 q18 -8 28 12 q-10 18 -28 12 q-18 8 -28 -12 Z" fill="#e0565b" stroke="${C.ink}" stroke-width="3"/>`;
       else if (i === 1) s += `<ellipse cx="${cx}" cy="${ay}" rx="34" ry="22" fill="#e0565b" stroke="${C.ink}" stroke-width="3"/><ellipse cx="${cx}" cy="${ay}" rx="14" ry="7" fill="#c0393f"/>`;
       else s += `<circle cx="${cx}" cy="${ay}" r="30" fill="#e0565b" stroke="${C.ink}" stroke-width="3" stroke-dasharray="10 6"/><path d="M${cx - 22} ${ay - 22} l-12 -12 M${cx + 22} ${ay + 22} l12 12" stroke="#e0565b" stroke-width="4" stroke-linecap="round"/>`;
       if (!mini && row === 'animal') {
-        s += T(cx, ay + 66, ['進水 ＜ 出水', '進水 ＝ 出水', '進水 ＞ 出水'][i], 21, F.water.txt);
-        s += T(cx, ay + 98, ['萎縮', '不變（雙凹圓盤）', '膨脹、破裂'][i], 22, i === 2 ? C.exc : C.ink);
+        s += T(cx, ay + 68, ['進水 ＜ 出水', '進水 ＝ 出水', '進水 ＞ 出水'][i], 30, F.water.txt);
+        s += T(cx, ay + 108, ['萎縮', '不變（雙凹圓盤）', '膨脹、破裂'][i], 30, i === 2 ? C.exc : C.ink);
       }
     }
     // 植物細胞 (下排)
     if (row === 'plant' || row === 'both') {
-      const py = y + h * (row === 'both' ? .74 : .52);
+      const py = y + h * (row === 'both' ? .76 : .52);
       s += `<rect x="${cx - 46}" y="${py - 34}" width="92" height="68" rx="14" fill="#dff0e2" stroke="${F.wall.col}" stroke-width="5"/>`;
       const mw = i === 0 ? 58 : i === 1 ? 76 : 84, mh = i === 0 ? 38 : i === 1 ? 54 : 60;
       s += `<rect x="${cx - mw / 2}" y="${py - mh / 2}" width="${mw}" height="${mh}" rx="10" fill="#f5fbf2" stroke="${F.mem.col}" stroke-width="3"/>`;
       if (!mini && row === 'plant') {
-        s += T(cx, py + 66, ['進水 ＜ 出水', '進水 ＝ 出水', '進水 ＞ 出水'][i], 21, F.water.txt);
-        s += T(cx, py + 98, ['萎縮（膜縮壁不動）', '不變', '膨脹但不破'][i], 21, i === 2 ? F.wall.txt : C.ink);
+        s += T(cx, py + 68, ['進水 ＜ 出水', '進水 ＝ 出水', '進水 ＞ 出水'][i], 30, F.water.txt);
+        s += T(cx, py + 108, ['萎縮（膜縮壁不動）', '不變', '膨脹但不破'][i], 28, i === 2 ? F.wall.txt : C.ink);
       }
     }
   });
@@ -233,7 +233,7 @@ const SCENES = [
       `<circle cx="895" cy="825" r="26" fill="#3a7fc4"/><text x="895" y="833" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">N 氮</text>`);
     s += fadeIn(lt, 3.0, card(110, 920, 860, 310, F.water.light, F.water.col, 3.5, 22) +
       `<circle cx="290" cy="1040" r="26" fill="#d9534f" stroke="${C.ink}" stroke-width="3"/><circle cx="248" cy="1062" r="14" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="332" cy="1062" r="14" fill="#fff" stroke="${C.ink}" stroke-width="3"/>` +
-      T(290, 1130, `水分子 ＝ ${ts('2 個氫', F.water.txt)} ＋ ${ts('1 個氧', C.exc)}`, 29, C.ink) +
+      T(290, 1130, `水分子 ＝ ${ts('2 個氫', F.water.txt)} ＋ ${ts('1 個氧', C.exc)}`, 28, C.ink) +
       `<line x1="540" y1="950" x2="540" y2="1200" stroke="#b8d0e8" stroke-width="3"/>` +
       T(755, 1045, '葡萄糖由', 31, C.ink) +
       T(755, 1098, `${ts('碳、氫、氧', F.sol.txt)} 組成`, 36, F.sol.txt));
@@ -310,7 +310,7 @@ const SCENES = [
     let s = membrane(lt, { mode: 'osmo', dir: 'in', y: 640, h: 350 });
     s += fadeIn(lt, .8, card(110, 1012, 860, 106, F.water.light, F.water.col, 4, 20) +
       T(540, 1054, `${ts('水', F.water.txt)}通過細胞膜的擴散，特稱${ts('滲透作用', F.water.txt)}`, 33, C.ink) +
-      T(540, 1094, '（專指水的擴散）', 26, F.water.txt));
+      T(540, 1094, '（專指水的擴散）', 22, F.water.txt));
     s += fadeIn(lt, 2.2, card(110, 1134, 860, 96, '#fff', F.water.col, 3.5, 18) +
       T(540, 1172, `${ts('水多', F.water.txt)}（溶液稀）的一邊 → 往${ts('水少', F.water.txt)}（溶液濃）的一邊`, 28, C.ink) +
       T(540, 1212, '方向隨溶液濃度改變', 27, C.ink));
@@ -449,7 +449,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 45, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
+        pillL(x + 12, y + 45, hd, kk, 24) + (()=>{ const pw = pillW(hd, 24), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(24, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, fs2, C.ink, 'start') + T(tx, y + 68, l2, fs2, C.ink, 'start') : T(tx, y + 54, l1, fs2, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + jar(42, 8 - hop, .55), 540, 1225);

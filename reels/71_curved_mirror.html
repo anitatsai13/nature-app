@@ -97,7 +97,7 @@ function curved(lt, o = {}) {
   const drawCvx = (bx, bw) => {
     const off = on === 'concave';
     let out = `<g>` + card(bx, -140, bw, 280, off ? '#f3efe9' : '#fff', off ? '#b0a89f' : F.convex.col, 4, 22);
-    out += pill(bx + bw / 2, -104, '凸面鏡（發散）', off ? 'grey' : 'convex', 20);
+    out += pill(bx + bw / 2, -104, '凸面鏡（發散）', off ? 'grey' : 'convex', 25);
     out += `<path d="M${bx + bw - 90},-64 Q${bx + bw - 130},20 ${bx + bw - 90},104" fill="none" stroke="${F.convex.col}" stroke-width="7" stroke-linecap="round"/>`;
     out += `<line x1="${bx + 24}" y1="20" x2="${bx + bw - 12}" y2="20" stroke="${C.mute}" stroke-width="2" stroke-dasharray="6,5"/>`;
     [-36, 76].forEach(ry => {
@@ -113,11 +113,11 @@ function curved(lt, o = {}) {
   const drawCcv = (bx, bw) => {
     const off = on === 'convex';
     let out = `<g>` + card(bx, -140, bw, 280, off ? '#f3efe9' : '#fff', off ? '#b0a89f' : F.concave.col, 4, 22);
-    out += pill(bx + bw / 2, -104, o.reverse ? '焦點光→平行射出' : '凹面鏡（會聚）', off ? 'grey' : 'concave', 20);
+    out += pill(bx + bw / 2, -104, o.reverse ? '焦點光→平行射出' : '凹面鏡（會聚）', off ? 'grey' : 'concave', 25);
     out += `<path d="M${bx + bw - 104},-64 Q${bx + bw - 60},20 ${bx + bw - 104},104" fill="none" stroke="${F.concave.col}" stroke-width="7" stroke-linecap="round"/>`;
     out += `<line x1="${bx + 24}" y1="20" x2="${bx + bw - 30}" y2="20" stroke="${C.mute}" stroke-width="2" stroke-dasharray="6,5"/>`;
     const fx = bx + bw - 196;
-    out += `<circle cx="${fx}" cy="20" r="8" fill="${F.focus.col}"/>` + T(fx, 48, '焦點 F', 23, off ? '#7a756f' : F.focus.txt);
+    out += `<circle cx="${fx}" cy="20" r="8" fill="${F.focus.col}"/>` + T(fx, 48, '焦點 F', 29, off ? '#7a756f' : F.focus.txt);
     [-36, 76].forEach(ry => {
       if (o.reverse) {
         out += ray(fx, 20, bx + bw - 90, ry, F.concave.col, 3.5, .55, 11);
@@ -130,7 +130,7 @@ function curved(lt, o = {}) {
     return out + `</g>`;
   };
   if (o.three) {
-    s += card(100, -140, 276, 280, '#fff', C.ink, 4, 20) + pill(238, -104, '平面鏡（等大）', 'neutral', 20) +
+    s += card(100, -140, 276, 280, '#fff', C.ink, 4, 20) + pill(238, -104, '平面鏡（等大）', 'neutral', 25) +
       `<line x1="330" y1="-60" x2="330" y2="100" stroke="${C.ink}" stroke-width="6"/>` +
       `<line x1="130" y1="20" x2="330" y2="20" stroke="${C.mute}" stroke-width="2" stroke-dasharray="6,5"/>` +
       ray(150, -50, 326, 20, F.inc.col, 4, .5, 11) +
@@ -163,7 +163,7 @@ const SCENES = [
   // P2 曲面鏡與湯匙實驗 (9s)
   { dur: 9, f(lt) {
     let s = card(100, 540, 880, 112, '#fff', C.ink, 4, 20);
-    s += T(540, 604, `表面彎曲的面鏡 ＝ 曲面鏡：${ts('凸面鏡', F.convex.txt)}（肚子凸）、${ts('凹面鏡', F.concave.txt)}（肚子凹）`, 31, C.ink);
+    s += T(540, 604, `表面彎曲的面鏡 ＝ 曲面鏡：${ts('凸面鏡', F.convex.txt)}（肚子凸）、${ts('凹面鏡', F.concave.txt)}（肚子凹）`, 29, C.ink);
 
     const cols = [
       ['湯匙凸面', '正立縮小', 'convex', 100, .8, 11, 0],
@@ -250,7 +250,7 @@ const SCENES = [
 
     s += fadeIn(lt, 2.8, card(100, 1056, 880, 174, F.concave.light, F.concave.col, 4, 22) +
       pillL(126, 1106, '生活應用：太陽爐', 'concave', 28) +
-      T(126, 1172, '用大凹面鏡把太陽光反射、會聚在焦點上 → 集中熱能煮熟食物！', 31, C.ink, 'start'));
+      T(126, 1172, '用大凹面鏡把太陽光反射、會聚在焦點上 → 集中熱能煮熟食物！', 29, C.ink, 'start'));
 
     s += caption(lt, '凹面鏡', F.focus.col, [
       { at: .6, segs: [['平行光']] },
@@ -290,7 +290,7 @@ const SCENES = [
     let s = card(100, 540, 880, 256, '#fff', F.concave.col, 4, 24);
     s += pillL(126, 592, '① 古代點火器「陽燧」', 'concave', 28);
     s += T(126, 658, '銅錫鑄成，一面凹、一面凸；將「凹面」朝向太陽：', 31, C.ink, 'start');
-    s += T(126, 710, '✔ 陽光「反射」會聚到焦點引燃乾草（金屬鏡子是反射，不是折射 ✘）', 28, F.concave.txt, 'start');
+    s += T(126, 710, '✔ 陽光「反射」會聚到焦點引燃乾草（金屬鏡子是反射，不是折射 ✘）', 26, F.concave.txt, 'start');
 
     s += fadeIn(lt, 1.6, card(100, 818, 880, 236, '#fff', F.focus.col, 4, 24) +
       pillL(126, 870, '② 衛星天線與氣象雷達', 'focus', 28) +
@@ -298,7 +298,7 @@ const SCENES = [
       T(126, 990, '→ 和「凹面鏡」會聚原理一模一樣！', 26, F.focus.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1078, 880, 152, F.concave.light, F.concave.col, 4, 22) +
-      T(540, 1164, '秒殺口訣：題目出現「點火」、「會聚」→ 馬上找「凹面鏡」！', 33, F.concave.txt));
+      T(540, 1164, '秒殺口訣：題目出現「點火」、「會聚」→ 馬上找「凹面鏡」！', 30, F.concave.txt));
 
     s += caption(lt, '會考題', F.concave.col, [
       { at: .6, segs: [['點火會聚']] },
@@ -329,7 +329,7 @@ const SCENES = [
 
     s += fadeIn(lt, 2.8, card(100, 1044, 880, 186, F.convex.light, F.convex.col, 4, 22) +
       T(540, 1112, '正立虛像判斷口訣：', 31, C.ink) +
-      T(540, 1172, `${ts('縮小虛像 → 凸面鏡', F.convex.txt)}　｜　${ts('放大虛像 → 凹面鏡', F.concave.txt)}　｜　相等虛像 → 平面鏡`, 31, C.ink));
+      T(540, 1172, `${ts('縮小虛像 → 凸面鏡', F.convex.txt)}　｜　${ts('放大虛像 → 凹面鏡', F.concave.txt)}　｜　相等虛像 → 平面鏡`, 27, C.ink));
 
     s += caption(lt, '三兄弟', F.convex.col, [
       { at: .6, segs: [['縮小虛像']] },

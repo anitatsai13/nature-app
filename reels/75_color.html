@@ -94,7 +94,7 @@ function darkbox(lt, o = {}) {
   let s = `<g transform="translate(0,${y})">`;
   s += `<rect x="130" y="-120" width="820" height="260" rx="22" fill="${bg}" stroke="${C.ink}" stroke-width="5"/>`;
   s += `<rect x="460" y="-134" width="160" height="24" rx="6" fill="${light === 'none' ? '#6b6b78' : light === 'white' ? '#fff' : F[light].col}" stroke="${C.ink}" stroke-width="3"/>`;
-  s += T(540, -148, light === 'none' ? '檯燈未開（暗室）' : light === 'white' ? '白光（未加玻璃紙）' : `檯燈＋${F[light].name}玻璃紙`, 21, light === 'none' ? C.mute : light === 'white' ? C.ink : F[light].txt);
+  s += T(540, -148, light === 'none' ? '檯燈未開（暗室）' : light === 'white' ? '白光（未加玻璃紙）' : `檯燈＋${F[light].name}玻璃紙`, 26, light === 'none' ? C.mute : light === 'white' ? C.ink : F[light].txt);
   const papers = [
     ['紅紙', F.r.col, '#2b2b30', '#2b2b30'],
     ['綠紙', '#2b2b30', F.g.col, '#2b2b30'],
@@ -106,7 +106,7 @@ function darkbox(lt, o = {}) {
     const px = 190 + i * 144;
     const fill = light === 'none' ? '#3a3a40' : light === 'white' ? [F.r.col, F.g.col, F.b.col, '#fff', '#2b2b30'][i] : light === 'r' ? rc : light === 'g' ? gc : bc;
     s += `<rect x="${px}" y="30" width="110" height="66" rx="10" fill="${fill}" stroke="${light === 'none' ? '#6b6b78' : C.ink}" stroke-width="3"/>`;
-    s += T(px + 55, 122, nm, 20, light === 'none' ? '#fff' : C.ink);
+    s += T(px + 55, 122, nm, 25, light === 'none' ? '#fff' : C.ink);
   });
   return s + `</g>`;
 }
@@ -155,14 +155,14 @@ const SCENES = [
   // P3 色散與彩虹 (10s)
   { dur: 10, f(lt) {
     let s = card(100, 540, 880, 320, '#fff', F.r.col, 4, 24);
-    s += T(540, 588, '牛頓實驗：白光通過三稜鏡 → 紅、橙、黃、綠、藍、靛、紫（可見光譜）', 28, C.ink);
+    s += T(540, 588, '牛頓實驗：白光通過三稜鏡 → 紅、橙、黃、綠、藍、靛、紫（可見光譜）', 26, C.ink);
     s += `<polygon points="440,620 350,790 530,790" fill="${F.b.light}" stroke="${C.ink}" stroke-width="4"/>`;
     s += `<line x1="150" y1="710" x2="392" y2="710" stroke="#e0a800" stroke-width="8"/>`;
     const cols = ['#d9534f', '#e07a2a', '#e0a800', '#4a9a5a', '#3a7fc4', '#4b5cc4', '#8a5cc2'];
     cols.forEach((col, i) => {
       s += `<line x1="484" y1="704" x2="860" y2="${640 + i * 24}" stroke="${col}" stroke-width="6"/>`;
     });
-    s += T(880, 718, '七色光帶', 26, C.ink, 'start');
+    s += T(880, 718, '七色光帶', 22, C.ink, 'start');
 
     s += fadeIn(lt, 1.4, card(100, 884, 880, 196, F.b.light, F.b.col, 4, 22) +
       pillL(126, 936, '雨後為什麼會出現彩虹？', 'b', 28) +
@@ -194,7 +194,7 @@ const SCENES = [
       T(126, 1048, '人眼能分辨約「一千萬種」不同的顏色！', 31, F.g.txt, 'start'));
 
     s += fadeIn(lt, 2.8, card(100, 1102, 880, 128, F.g.light, F.g.col, 4, 22) +
-      T(540, 1176, '注意：顏料混在一起會越來越暗，但「色光三原色」混在一起是白光！', 29, F.g.txt));
+      T(540, 1176, '注意：顏料混在一起會越來越暗，但「色光三原色」混在一起是白光！', 20, F.g.txt));
 
     s += caption(lt, '三原色', F.g.col, [
       { at: .6, segs: [['紅綠藍']] },

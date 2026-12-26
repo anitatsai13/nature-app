@@ -92,7 +92,7 @@ function bowl(lt, o = {}) {
   s += `<rect x="460" y="-26" width="52" height="44" rx="8" fill="#d0d4dc" stroke="${t > .7 ? F.eq.col : F.lo.col}" stroke-width="4"/>`;
   s += `<rect x="568" y="-26" width="52" height="44" rx="8" fill="#d0d4dc" stroke="${t > .7 ? F.eq.col : F.lo.col}" stroke-width="4"/>`;
   if (t < .95) {
-    s += T(540, -82, '熱從高溫湯 → 流向低溫冰塊', 21, F.flow.txt);
+    s += T(540, -82, '熱從高溫湯 → 流向低溫冰塊', 26, F.flow.txt);
   } else {
     s += pill(540, -84, '✔ 熱平衡（溫度相同）', 'eq', o.fs || 20);
   }
@@ -109,8 +109,8 @@ function tcurve(lt, o = {}) {
   s += `<line x1="560" y1="0" x2="860" y2="0" stroke="${F.eq.col}" stroke-width="6"/>`;
   s += `<circle cx="560" cy="0" r="8" fill="${F.eq.col}"/>`;
   if (o.labels) {
-    s += T(158, -66, 'TA', 20, F.hi.txt, 'end') + T(158, 68, 'TB', 20, F.lo.txt, 'end') + T(158, 8, 'T', 20, F.eq.txt, 'end');
-    s += T(710, -20, '熱平衡（不再改變）', 20, F.eq.txt);
+    s += T(158, -66, 'TA', 25, F.hi.txt, 'end') + T(158, 68, 'TB', 25, F.lo.txt, 'end') + T(158, 8, 'T', 25, F.eq.txt, 'end');
+    s += T(710, -20, '熱平衡（不再改變）', 25, F.eq.txt);
   }
   return s + `</g>`;
 }
@@ -268,7 +268,7 @@ const SCENES = [
 
     s += fadeIn(lt, 2.8, card(100, 1018, 880, 212, '#fff', F.hi.col, 4, 22) +
       T(126, 1078, '• 腋下夾體溫計要等幾分鐘 → 就是為了等體溫計和身體「熱平衡」', 28, C.ink, 'start') +
-      T(126, 1136, '• 用室溫溫度計量熱水 → 熱從「熱水」傳給溫度計，讀數微降一點點', 28, F.hi.txt, 'start'));
+      T(126, 1136, '• 用室溫溫度計量熱水 → 熱從「熱水」傳給溫度計，讀數微降一點點', 27, F.hi.txt, 'start'));
 
     s += caption(lt, '溫度計', F.eq.col, [
       { at: .6, segs: [['讀到的是']] },

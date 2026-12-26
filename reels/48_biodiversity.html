@@ -177,7 +177,7 @@ const SCENES = [
     s += `<ellipse cx="272" cy="740" rx="16" ry="10" fill="#c79a52" stroke="${C.ink}" stroke-width="2.5"/><path d="M282 732 l4 -16 M276 732 l-2 -14" stroke="${C.ink}" stroke-width="2.5"/>`;
     s += `<ellipse cx="354" cy="740" rx="18" ry="11" fill="#fff" stroke="${C.ink}" stroke-width="2.5"/><line x1="348" y1="731" x2="348" y2="749" stroke="${C.ink}" stroke-width="2.5"/><line x1="360" y1="731" x2="360" y2="749" stroke="${C.ink}" stroke-width="2.5"/>`;
     s += `<path d="M148 774 Q162 748 176 774 M240 774 Q254 748 268 774 M390 774 Q404 748 418 774" fill="none" stroke="${F.eco.col}" stroke-width="3.5" stroke-linecap="round"/>`;
-    s += T(296, 668, '草原：大象、羚羊、斑馬、草', 27, F.eco.txt);
+    s += T(296, 668, '草原：大象、羚羊、斑馬、草', 24, F.eco.txt);
     s += cross(478, 742, .65);
     s += fadeIn(lt, 1.0, card(128, 806, 384, 382, F.hum.light, F.hum.col, 3.5, 20) +
       pillL(148, 848, '完整定義', 'hum', 28) +
@@ -223,7 +223,7 @@ const SCENES = [
 
     s += fadeIn(lt, 2.4, card(464, 922, 516, 294, F.gen.light, F.gen.col, 4, 26) +
       pillL(492, 972, '為什麼重要？', 'gen', 31) +
-      T(492, 1038, `個體差異越大 → 越能${ts('適應環境變動', F.gen.txt)}`, 31, C.ink, 'start') +
+      T(492, 1038, `個體差異越大 → 越能${ts('適應環境變動', F.gen.txt)}`, 30, C.ink, 'start') +
       T(492, 1094, '環境突然改變時，', 29, C.ink, 'start') +
       T(492, 1142, `才${ts('不容易全軍覆沒', F.gen.txt)}！`, 33, C.ink, 'start'));
 
@@ -302,7 +302,7 @@ const SCENES = [
     // 下方：三個圈串聯箭頭
     s += fadeIn(lt, 2.8, card(100, 1004, 880, 212, F.eco.light, F.eco.col, 4, 24) +
       T(540, 1060, '三個層次會互相帶動：', 31, C.ink) +
-      pill(226, 1144, '生態系多樣性 ↑', 'eco', 31) +
+      pill(226, 1144, '生態系多樣性 ↑', 'eco', 28) +
       T(382, 1152, '→', 36, C.ink) +
       pill(540, 1144, '物種多樣性 ↑', 'sp', 31) +
       T(696, 1152, '→', 36, C.ink) +
@@ -378,21 +378,21 @@ const SCENES = [
     s += card(100, 540, 426, 446, '#fff', F.eco.col, 4, 24);
     s += pillL(124, 586, '雨林 vs 沙漠', 'eco', 28);
     s += card(124, 624, 378, 128, F.eco.light, F.eco.col, 3, 16) +
-      T(142, 668, '熱帶雨林：巨嘴鳥、花豹、猴子、蝴蝶', 25, F.eco.txt, 'start') +
-      T(142, 714, '環境資源豐富 → 物種超多！', 28, C.ink, 'start');
+      T(142, 668, '熱帶雨林：巨嘴鳥、花豹、猴子、蝴蝶', 20, F.eco.txt, 'start') +
+      T(142, 714, '環境資源豐富 → 物種超多！', 27, C.ink, 'start');
     s += card(124, 770, 378, 116, F.sp.light, F.sp.col, 3, 16) +
       T(142, 814, '沙漠：仙人掌、蠍子、蛇', 26, F.sp.txt, 'start') +
       T(142, 858, '環境嚴苛 → 物種較少', 28, C.ink, 'start');
-    s += T(313, 944, `結論：${ts('生態系多樣性帶動物種多樣性', F.eco.txt)}`, 28, C.ink);
+    s += T(313, 944, `結論：${ts('生態系多樣性帶動物種多樣性', F.eco.txt)}`, 25, C.ink);
 
     // 右：A 農場 vs B 農場
     s += fadeIn(lt, 1.4, card(554, 540, 426, 446, '#fff', F.sp.col, 4, 24) +
       pillL(578, 586, 'A 農場 vs B 農場', 'sp', 28) +
       card(578, 624, 378, 136, C.excL, C.exc, 3, 16) +
       T(596, 668, 'A 農場：只種高麗菜', 27, C.exc, 'start') +
-      T(596, 708, '放菜蟲 → 無天敵 → 全滅崩潰！', 27, C.ink, 'start') +
+      T(596, 708, '放菜蟲 → 無天敵 → 全滅崩潰！', 24, C.ink, 'start') +
       card(578, 778, 378, 146, C.okL, C.ok, 3, 16) +
-      T(596, 822, 'B 農場：高麗菜、玉米、青蛙、小鳥', 26, C.ok, 'start') +
+      T(596, 822, 'B 農場：高麗菜、玉米、青蛙、小鳥', 21, C.ok, 'start') +
       T(596, 864, '鳥吃菜蟲 → 食物網複雜', 27, C.ink, 'start') +
       T(596, 904, '→ 生態系維持穩定！', 28, C.ok, 'start'));
 

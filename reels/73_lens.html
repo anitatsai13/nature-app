@@ -169,7 +169,7 @@ const SCENES = [
     s += `<path d="M793,890 Q800,878 807,890" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
          `<line x1="697" y1="890" x2="672" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/><line x1="903" y1="890" x2="928" y2="866" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>` +
          [745, 855].map(cx => `<circle cx="${cx}" cy="900" r="48" fill="${F.ccv.light}" stroke="${C.ink}" stroke-width="7"/>` + T(cx, 909, '字', 31, F.ccv.txt)).join('');
-    s += T(560, 1045, '放大鏡（凸透鏡）', 31, F.cvx.txt) + T(800, 1045, '近視眼鏡（凹透鏡）', 31, F.ccv.txt);
+    s += T(560, 1045, '放大鏡（凸透鏡）', 31, F.cvx.txt) + T(800, 1045, '近視眼鏡（凹透鏡）', 28, F.ccv.txt);
     s += magnifier(270, 1060, .72, 'surprise', lt);
     s += caption(lt, '封面', F.cvx.col, [
       { at: .4, segs: [['放大鏡為什麼']] },
@@ -250,11 +250,11 @@ const SCENES = [
 
     s += fadeIn(lt, 1.4, card(100, 882, 880, 156, F.cvx.light, F.cvx.col, 4, 22) +
       T(126, 938, '• 穿過「鏡心」的光不偏折', 29, C.ink, 'start') +
-      T(126, 994, '• 平行光會聚交會於「焦點 (F)」＝ 實焦點（焦點到鏡心 ＝ 焦距 f）', 28, F.cvx.txt, 'start'));
+      T(126, 994, '• 平行光會聚交會於「焦點 (F)」＝ 實焦點（焦點到鏡心 ＝ 焦距 f）', 26, F.cvx.txt, 'start'));
 
     s += fadeIn(lt, 2.6, card(100, 1060, 880, 170, '#fff', F.real.col, 4, 22) +
       pillL(126, 1110, '正午陽光聚光點火', 'real', 28) +
-      T(126, 1178, '正午拿鏡片對準太陽，火柴棒燃燒 → 鏡片是「凸透鏡」，火柴在「焦點」上！', 25, C.ink, 'start'));
+      T(126, 1178, '正午拿鏡片對準太陽，火柴棒燃燒 → 鏡片是「凸透鏡」，火柴在「焦點」上！', 24, C.ink, 'start'));
 
     s += caption(lt, '凸透鏡', F.cvx.col, [
       { at: .6, segs: [['平行光']] },
@@ -270,10 +270,10 @@ const SCENES = [
 
     s += fadeIn(lt, 1.4, card(100, 902, 880, 160, F.ccv.light, F.ccv.col, 4, 22) +
       T(126, 960, '• 穿過鏡心的光一樣「不偏折」', 30, C.ink, 'start') +
-      T(126, 1018, '• 平行光折射後偏離主軸（發散），反向延伸虛線交在同側焦點 F', 29, F.ccv.txt, 'start'));
+      T(126, 1018, '• 平行光折射後偏離主軸（發散），反向延伸虛線交在同側焦點 F', 28, F.ccv.txt, 'start'));
 
     s += fadeIn(lt, 2.6, card(100, 1084, 880, 146, '#fff', F.virt.col, 4, 22) +
-      T(540, 1166, '這個焦點和光源在同一側，不是實際光線會聚 → 稱為「虛焦點」', 31, F.virt.txt));
+      T(540, 1166, '這個焦點和光源在同一側，不是實際光線會聚 → 稱為「虛焦點」', 30, F.virt.txt));
 
     s += caption(lt, '凹透鏡', F.ccv.col, [
       { at: .6, segs: [['平行光']] },

@@ -285,7 +285,7 @@ const SCENES = [
     let s = fadeIn(lt, .1, `<path d="M540 900 V690 M480 900 H600" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><g transform="rotate(${tilt} 540 690)"><path d="M260 690 H820" stroke="${C.ink}" stroke-width="8" stroke-linecap="round"/><path d="M190 800 H330 Q320 840 260 840 Q200 840 190 800Z M750 800 H890 Q880 840 820 840 Q760 840 750 800Z" fill="#fff" stroke="${C.ink}" stroke-width="5"/><path d="M260 690 L200 800 M260 690 L320 800 M820 690 L760 800 M820 690 L880 800" stroke="${C.mute}" stroke-width="3"/>` +
       Array.from({ length: 24 }, (_, i) => `<circle cx="${208 + (i % 8) * 15}" cy="${790 - Math.floor(i / 8) * 13}" r="7" fill="#ffd9a0" stroke="${C.ink}" stroke-width="2"/>`).join('') + G(820, 762, .5, elephantI()) + `</g>`);
     const S = [[110, '魚海戰術（重數量）', EXT, ['魚類、兩生類', '體外受精、產卵超多', '缺乏照顧'], '存活率低', C.exc], [550, '精兵政策（重品質）', INT, ['鳥類、哺乳類', '體內受精、產卵少或胎生', '細心照顧、哺乳'], '存活率高', C.ok]];
-    S.forEach(([x, t, col, L, r, rc], i) => s += fadeIn(lt, 1.2 + i * 1.4, card(x, 920, 420, 250, '#fff', col, 5) + text(x + 210, 970, t, 36, col) + L.map((l, j) => text(x + 28, 1022 + j * 44, '• ' + l, 33, C.ink, 'start', 800)).join('') + text(x + 392, 1150, `→ ${r}`, 36, rc, 'end')));
+    S.forEach(([x, t, col, L, r, rc], i) => s += fadeIn(lt, 1.2 + i * 1.4, card(x, 920, 420, 250, '#fff', col, 5) + text(x + 210, 970, t, 36, col) + L.map((l, j) => text(x + 28, 1022 + j * 44, '• ' + l, 31, C.ink, 'start', 800)).join('') + text(x + 392, 1150, `→ ${r}`, 36, rc, 'end')));
     s += popIn(lt, 4.4, pill(0, 0, '產卵數和存活率成反比', 'neutral', 32), 540, 1214);
     s += caption(lt, '生殖策略', '#6f8aa0', [{ at: 4.4, segs: [['生得越多，照顧越'], ['少', C.exc, C.excL]] }, { at: 4.8, segs: [['存活率越'], ['低', C.exc, C.excL]] }]);
     return s;
@@ -316,7 +316,7 @@ const SCENES = [
     s += fadeIn(lt, 3.8, lab(540, 930, '四個時期都一樣：靠細胞分裂長大', 28, F.int.txt));
     s += badge(lt, '106 會考', 870, 990, 4.6);
     s += fadeIn(lt, 4.8, card(110, 1020, 860, 220, '#fff', C.ink) + text(140, 1072, '一隻動物同時能產生卵和精子，', 36, C.ink, 'start', 800) + text(140, 1118, '但要和別隻交換精子才能受精。', 36, C.ink, 'start', 800) +
-      text(140, 1176, `→ ${ts('仍是有性生殖', F.int.txt)}，子代有親代的部分特徵`, 36, C.ink, 'start'));
+      text(140, 1176, `→ ${ts('仍是有性生殖', F.int.txt)}，子代有親代的部分特徵`, 20, C.ink, 'start'));
     s += caption(lt, '陷阱二', C.exc, [{ at: 3.8, segs: [['受精卵長大都是'], ['2n', F.int.txt, F.int.light]] }, { at: 5.6, segs: [['精卵結合就是'], ['有性', F.int.txt, F.int.light], ['生殖']] }]);
     return s;
   } },

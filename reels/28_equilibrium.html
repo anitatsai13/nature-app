@@ -101,7 +101,7 @@ const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">$
 const T = text;
 const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
 const stopwatch = `<circle r="18" fill="#fff" ${SW}/><rect x="-5" y="-24" width="10" height="6" rx="2" fill="${C.ink}"/><line x1="0" y1="0" x2="0" y2="-11" stroke="${C.exc}" stroke-width="3" stroke-linecap="round"/>`;
-const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.heat.col}" ${SW}/>${T(0, 9, '!', 18, C.ink)}`);
+const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.heat.col}" ${SW}/>${T(0, 9, '!', 23, C.ink)}`);
 
 /* ====== 路線列 eqStrip(act) ====== */
 const EQ_ICONS = [
@@ -130,7 +130,7 @@ function gauge(x, y, v, col, label) {
     <path d="M-28 4 A28 28 0 0 1 28 4" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".35"/>
     <g transform="rotate(${ang})"><line x1="0" y1="4" x2="0" y2="-28" stroke="${col}" stroke-width="5" stroke-linecap="round"/></g>
     <circle cx="0" cy="4" r="6" fill="${C.ink}"/>
-    ${label ? T(0, 28, label, 19, col) : ''}
+    ${label ? T(0, 28, label, 24, col) : ''}
   </g>`;
 }
 
@@ -185,9 +185,9 @@ function balance(lt, o = {}) {
     let p = `<g transform="translate(${px},${py})">`;
     p += `<path d="M-112 -14 H112 L94 4 H-94 Z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
     if (icon) p += icon;
-    if (label) p += T(0, -24, label, 24, C.ink);
-    if (sub) p += T(0, 28, sub, 20, C.mute, 'middle', 800);
-    if (badge) p += `<rect x="-42" y="-108" width="84" height="32" rx="16" fill="${badge.col}" stroke="${C.ink}" stroke-width="3"/>` + T(0, -85, badge.t, 20, badge.darkTxt ? C.ink : '#fff');
+    if (label) p += T(0, -24, label, 30, C.ink);
+    if (sub) p += T(0, 28, sub, 25, C.mute, 'middle', 800);
+    if (badge) p += `<rect x="-42" y="-108" width="84" height="32" rx="16" fill="${badge.col}" stroke="${C.ink}" stroke-width="3"/>` + T(0, -85, badge.t, 25, badge.darkTxt ? C.ink : '#fff');
     return p + '</g>';
   };
   s += pan(lx, ly, o.left, o.leftSub, o.leftIcon, o.leftBadge);
@@ -218,7 +218,7 @@ const gasBottle = (x, y, col, alpha, label, hi = false) => `<g transform="transl
   <rect x="-86" y="-82" width="172" height="164" rx="20" fill="${hi ? '#fff' : '#faf6ef'}" stroke="${hi ? C.exc : C.ink}" stroke-width="${hi ? 5.5 : 3.5}"/>
   <rect x="-26" y="-56" width="52" height="82" rx="10" fill="#fff" ${SW}/><rect x="-22" y="-52" width="44" height="74" rx="7" fill="${col}" opacity="${alpha}"/>
   <rect x="-14" y="-66" width="28" height="12" rx="3" fill="#8e7f71" ${SW}/>
-  ${T(0, 58, label, 26, hi ? C.exc : C.ink)}
+  ${T(0, 58, label, 32, hi ? C.exc : C.ink)}
 </g>`;
 
 /* ====== 各頁 ====== */
@@ -247,7 +247,7 @@ const SCENES = [
     s += fadeIn(lt, 1.2, card(555, 625, 415, 595, F.eq.light, F.eq.col, 4) +
       pill(762, 668, '有加蓋', 'eq', 36) +
       waterCup(762, 845, .62, true, [{ x: -28, ph: 0, spd: .55 }, { x: 0, ph: .33, spd: .6 }, { x: 26, ph: .66, spd: .5 }], lt) +
-      T(762, 995, '水蒸氣留在杯內、又凝結落回', 31, C.ink, 'middle', 800) +
+      T(762, 995, '水蒸氣留在杯內、又凝結落回', 30, C.ink, 'middle', 800) +
       T(762, 1048, '蒸發速率 ＝ 凝結速率', 36, F.eq.txt) +
       check(762, 1118, .95) + T(762, 1185, '一段時間後達到平衡', 33, F.eq.txt));
     s += caption(lt, '加蓋與未加蓋', F.eq.txt, [{ at: 1.8, segs: [['加蓋：'], seg('eq', '蒸發＝凝結', 2.2)] }, { at: 3.8, segs: [['水量看起來不變']] }]);
@@ -322,7 +322,7 @@ const SCENES = [
   } },
   { dur: 9, ch: '濃度', f: lt => {   // 6 鉻酸鉀
     let s = eqStrip(2);
-    s += fadeIn(lt, .2, testTube(168, 705, MAT.yellow) + T(168, 784, '鉻酸鉀溶液', 26, C.ink));
+    s += fadeIn(lt, .2, testTube(168, 705, MAT.yellow) + T(168, 784, '鉻酸鉀溶液', 19, C.ink));
     s += fadeIn(lt, .4, balance(lt, {
       left: '2CrO₄²⁻ ＋ 2H⁺', right: 'Cr₂O₇²⁻ ＋ H₂O', vf: .5, vr: .5, cy: 15,
       leftBadge: { t: '黃色', col: MAT.yellow, darkTxt: true },

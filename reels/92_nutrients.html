@@ -119,20 +119,20 @@ function plate(lt, o = {}) {
     let s = card(260, 650, 560, 290, F.carb.light, F.carb.col, 5, 28);
     s += pill(540, 692, '醣類（碳水化合物）', 'carb', 28);
     s += `<ellipse cx="410" cy="805" rx="44" ry="26" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/><path d="M372 805 q38 14 76 0" fill="none" stroke="${C.ink}" stroke-width="3"/>` + T(410, 860, '米飯', 22, C.ink);
-    s += `<rect x="498" y="778" width="84" height="54" rx="16" fill="#f2c48d" stroke="${C.ink}" stroke-width="3.5"/>` + T(540, 860, '麵包', 22, C.ink);
-    s += `<ellipse cx="670" cy="805" rx="42" ry="22" fill="#d97a4a" stroke="${C.ink}" stroke-width="3.5"/>` + T(670, 860, '番薯', 22, C.ink);
-    s += T(540, 912, '1 公克 ＝ 4 大卡', 24, F.carb.txt);
+    s += `<rect x="498" y="778" width="84" height="54" rx="16" fill="#f2c48d" stroke="${C.ink}" stroke-width="3.5"/>` + T(540, 864, '麵包', 30, C.ink);
+    s += `<ellipse cx="670" cy="805" rx="42" ry="22" fill="#d97a4a" stroke="${C.ink}" stroke-width="3.5"/>` + T(670, 864, '番薯', 30, C.ink);
+    s += T(540, 916, '1 公克 ＝ 4 大卡', 34, F.carb.txt);
     return s;
   }
   const mini = !!o.mini;
-  const x = o.x ?? 110, y = o.y ?? 645, w = o.w ?? (mini ? 256 : 860), h = o.h ?? (mini ? 220 : 340);
+  const x = o.x ?? 90, y = o.y ?? 645, w = o.w ?? (mini ? 256 : 900), h = o.h ?? (mini ? 220 : 350);
   const onList = o.on || ITEMS.map(it => it[0]);
   let s = '';
   if (!mini && o.tags !== false) {
-    s += pill(x + w * .25, y - 4, '可產生能量', 'carb', 22);
-    s += pill(x + w * .75, y - 4, '不能產生能量', 'reg', 22);
+    s += pill(x + w * .25, y - 10, '可產生能量', 'carb', 34);
+    s += pill(x + w * .75, y - 10, '不能產生能量', 'reg', 34);
   }
-  const py = y + (!mini && o.tags !== false ? 22 : 0), ph = h - (!mini && o.tags !== false ? 22 : 0);
+  const py = y + (!mini && o.tags !== false ? 28 : 0), ph = h - (!mini && o.tags !== false ? 28 : 0);
   s += card(x, py, w, ph, '#fff', C.ink, mini ? 3 : 4, 24);
   const cw = (w - 32) / 2, ch = (ph - 36) / 3;
   ITEMS.forEach(([nm, kk, colIdx, rowIdx, kc]) => {
@@ -142,12 +142,14 @@ function plate(lt, o = {}) {
     const str = isOn ? F[kk].col : '#ccc';
     const txt = isOn ? F[kk].txt : '#999';
     s += card(cx, cy, cw, ch, fill, str, isOn ? (mini ? 2.5 : 4) : 2.5, 14);
-    s += T(cx + (mini ? cw / 2 : 30), cy + ch / 2 + 8, nm, mini ? 20 : 24, txt, mini ? 'middle' : 'start');
-    if (!mini) {
-      if (colIdx === 0 && o.kcal) {
-        s += T(cx + cw - 24, cy + ch / 2 + 10, kc + ' 大卡/g', 22, txt, 'end');
-      } else if (colIdx === 1 && o.kcal) {
-        s += T(cx + cw - 24, cy + ch / 2 + 10, '0 大卡', 20, F.reg.txt, 'end');
+    const showKcal = !mini && o.kcal;
+    const nmFs = mini ? 24 : (showKcal ? 34 : 42);
+    s += T(cx + (showKcal ? 28 : cw / 2), cy + ch / 2 + nmFs * .35, nm, nmFs, txt, showKcal ? 'start' : 'middle');
+    if (showKcal) {
+      if (colIdx === 0) {
+        s += T(cx + cw - 24, cy + ch / 2 + 11, kc + ' 大卡/g', 30, txt, 'end');
+      } else if (colIdx === 1) {
+        s += T(cx + cw - 24, cy + ch / 2 + 11, '0 大卡', 30, F.reg.txt, 'end');
       }
     }
   });
@@ -417,7 +419,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 46, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
+        pillL(x + 12, y + 46, hd, kk, 24) + (()=>{ const pw = pillW(hd, 24), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(24, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, fs2, C.ink, 'start') + T(tx, y + 68, l2, fs2, C.ink, 'start') : T(tx, y + 54, l1, fs2, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + chips(40, 8 - hop, .55), 540, 1225);

@@ -108,7 +108,7 @@ function routeStrip(act) {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j;
     const Fk = j < 3 ? F.hum : F.inv;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? Fk.light : '#f5f1ea'}" stroke="${on ? Fk.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 24, on ? Fk.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 30, on ? Fk.txt : '#a89c8e');
   });
   return s;
 }
@@ -136,8 +136,8 @@ function route(lt, o = {}) {
     s += `<circle cx="${px}" cy="${py}" r="34" fill="${on ? fk.col : '#d9cdbd'}" stroke="${C.ink}" stroke-width="4"/>`;
     s += T(px, py + 11, String(i + 1), 30, '#fff');
     if (!o.noLabel) {
-      s += pill(px, py - 58, labels[i], i < 3 ? 'hum' : 'inv', 20);
-      s += T(px, py + 62, subs[i], 20, on ? C.ink : C.mute);
+      s += pill(px, py - 58, labels[i], i < 3 ? 'hum' : 'inv', 25);
+      s += T(px, py + 62, subs[i], 25, on ? C.ink : C.mute);
     }
   });
   return s;
@@ -177,7 +177,7 @@ const SCENES = [
       `<rect x="610" y="814" width="120" height="44" rx="10" fill="${F.ali.light}" stroke="${F.ali.col}" stroke-width="3"/>${T(670, 844, '貨船', 26, F.ali.txt)}` +
       `<rect x="770" y="814" width="120" height="44" rx="10" fill="${F.ali.light}" stroke="${F.ali.col}" stroke-width="3"/>${T(830, 844, '飛機', 26, F.ali.txt)}` +
       T(580, 910, '• 藏在貨櫃、船艙、行李裡', 29, C.ink, 'start') +
-      T(580, 964, '• 隨著全球貿易與交通偷偷跨海', 29, C.ink, 'start'));
+      T(580, 964, '• 隨著全球貿易與交通偷偷跨海', 27, C.ink, 'start'));
 
     s += fadeIn(lt, 3.0, card(100, 1104, 880, 116, F.inv.light, F.inv.col, 4, 22) +
       T(540, 1172, `不管有意還是無意，只要${ts('破壞生態平衡', F.inv.txt)}就是大危機！`, 33, C.ink));
@@ -208,12 +208,12 @@ const SCENES = [
     // 中：口蹄疫案例
     s += fadeIn(lt, 1.8, card(100, 898, 880, 158, C.excL, C.exc, 4, 24) +
       pillL(124, 944, '真實慘痛案例：民國 86 年豬隻口蹄疫', 'exc', 24) +
-      T(124, 1004, `疑是走私肉品帶入病毒 → 一年農業損失約新臺幣 ${ts('1700 億元！', C.exc)}`, 31, C.ink, 'start'));
+      T(124, 1004, `疑是走私肉品帶入病毒 → 一年農業損失約新臺幣 ${ts('1700 億元！', C.exc)}`, 30, C.ink, 'start'));
 
     // 下：行動三點
     s += fadeIn(lt, 3.0, card(100, 1078, 880, 142, F.nat.light, F.nat.col, 4, 24) +
       pillL(124, 1122, '全民一起防疫', 'nat', 28) +
-      T(124, 1178, `① 出國${ts('不帶', F.hum.txt)}動植物及產品入境　② 不買來源不明產品　③ 全民一起防疫`, 27, C.ink, 'start'));
+      T(124, 1178, `① 出國${ts('不帶', F.hum.txt)}動植物及產品入境　② 不買來源不明產品　③ 全民一起防疫`, 26, C.ink, 'start'));
 
     s += caption(lt, '檢疫', F.hum.col, [
       { at: .6, segs: [['出國'], seg('hum', '不帶', .6)] },
@@ -378,7 +378,7 @@ const SCENES = [
     });
 
     s += fadeIn(lt, 4.2, card(100, 1146, 880, 74, F.inv.light, F.inv.col, 3.5, 18) +
-      T(540, 1192, `秒殺記憶：看到「綠癌」想到${ts('遮光致死', F.inv.txt)}；看到「秋行軍蟲」想到${ts('啃食農作物', F.inv.txt)}`, 28, C.ink));
+      T(540, 1192, `秒殺記憶：看到「綠癌」想到${ts('遮光致死', F.inv.txt)}；看到「秋行軍蟲」想到${ts('啃食農作物', F.inv.txt)}`, 26, C.ink));
 
     s += caption(lt, '四大通緝犯', F.inv.col, [
       { at: .6, segs: [['綠癌＝'], seg('inv', '遮光', .6)] },

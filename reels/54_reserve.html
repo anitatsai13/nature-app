@@ -142,9 +142,9 @@ const SCENES = [
 
     s += fadeIn(lt, .8, card(444, 540, 536, 340, '#eef7fb', F.law.col, 4, 24) +
       pillL(468, 586, '澎湖望安島沙灘', 'area', 28) +
-      T(468, 650, '• 野生動物保育法把「綠蠵龜」列為保育類', 27, C.ink, 'start') +
+      T(468, 650, '• 野生動物保育法把「綠蠵龜」列為保育類', 25, C.ink, 'start') +
       T(468, 704, '• 依法設立望安島綠蠵龜產卵棲地保護區', 27, F.area.txt, 'start') +
-      T(468, 760, '• 孵化後的小綠蠵龜能不受干擾爬向大海！', 27, F.park.txt, 'start') +
+      T(468, 760, '• 孵化後的小綠蠵龜能不受干擾爬向大海！', 25, F.park.txt, 'start') +
       // 沙灘、綠蠵龜與禁止牌圖示
       `<rect x="472" y="792" width="484" height="66" rx="14" fill="#f9ecc8" stroke="${C.ink}" stroke-width="2.5"/>` +
       `<ellipse cx="560" cy="825" rx="28" ry="18" fill="#4a9a5a" stroke="${C.ink}" stroke-width="2.5"/><circle cx="592" cy="825" r="9" fill="#65b874" stroke="${C.ink}" stroke-width="2.5"/>` +
@@ -152,7 +152,7 @@ const SCENES = [
 
     s += fadeIn(lt, 2.2, card(100, 904, 880, 160, C.excL, C.exc, 4, 24) +
       pillL(126, 950, '野保法紅線警示', 'exc', 28) +
-      T(126, 1012, `依野生動物保育法：${ts('觸摸、騷擾、追逐、餵食', C.exc)}都不行，最高可罰 ${ts('30 萬元', C.exc)}！`, 31, C.ink, 'start'));
+      T(126, 1012, `依野生動物保育法：${ts('觸摸、騷擾、追逐、餵食', C.exc)}都不行，最高可罰 ${ts('30 萬元', C.exc)}！`, 25, C.ink, 'start'));
 
     s += fadeIn(lt, 3.4, card(100, 1084, 880, 132, F.law.light, F.law.col, 4, 24) +
       T(540, 1160, `臺灣的做法還有《${ts('濕地保育法', F.law.txt)}》、設立各類保護區`, 32, C.ink));
@@ -215,7 +215,7 @@ const SCENES = [
     });
 
     s += fadeIn(lt, 4.0, card(100, 1120, 880, 96, C.excL, C.exc, 4, 22) +
-      T(540, 1178, `考題地雷：自然保留區聽起來很生物，但其實歸《${ts('文化資產保存法', C.exc)}》管！`, 29, C.ink));
+      T(540, 1178, `考題地雷：自然保留區聽起來很生物，但其實歸《${ts('文化資產保存法', C.exc)}》管！`, 20, C.ink));
 
     s += caption(lt, '法源對照', F.law.col, [
       { at: .6, segs: [['自然保留區']] },
@@ -292,7 +292,7 @@ const SCENES = [
 
     s += fadeIn(lt, 4.0, card(100, 1094, 880, 122, C.excL, C.exc, 4, 20) +
       pillL(122, 1155, '練習二', 'exc', 26) +
-      T(250, 1164, `配對錯在哪？櫻花鉤吻鮭配的是「${ts('雪霸', F.park.txt)}」，不是東沙環礁！`, 28, C.ink, 'start'));
+      T(250, 1164, `配對錯在哪？櫻花鉤吻鮭配的是「${ts('雪霸', F.park.txt)}」，不是東沙環礁！`, 27, C.ink, 'start'));
 
     s += caption(lt, '國家公園練習', F.park.col, [
       { at: .6, segs: [['國家公園內']] },
@@ -330,7 +330,7 @@ const SCENES = [
          <line x1="0" y1="-22" x2="0" y2="-10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
        </g>` +
       T(126, 1130, '石虎棲息在農田與淺山交界（多是私有地，不能直接畫成保護區）', 28, C.ink, 'start') +
-      T(126, 1178, `→ 國土生態綠網：調查分布、移除有害外來種、建生態廊道、合作發展${ts('友善農業', F.park.txt)}`, 26, C.ink, 'start'));
+      T(126, 1178, `→ 國土生態綠網：調查分布、移除有害外來種、建生態廊道、合作發展${ts('友善農業', F.park.txt)}`, 23, C.ink, 'start'));
 
     s += caption(lt, '保育廊道', F.corr.col, [
       { at: .6, segs: [['把孤島連起來']] },
@@ -356,7 +356,7 @@ const SCENES = [
           T(250, y + 66, lines[0], 26, C.ink, 'start') + T(250, y + 102, lines[1], 26, C.ink, 'start')));
     });
     s += fadeIn(lt, 3.4, card(100, 1094, 720, 122, F.park.light, F.park.col, 4, 22) +
-      T(460, 1164, `有助維護臺灣生物多樣性：${ts('設立國家公園與生態保護區', F.park.txt)}！`, 29, C.ink));
+      T(460, 1164, `有助維護臺灣生物多樣性：${ts('設立國家公園與生態保護區', F.park.txt)}！`, 28, C.ink));
     s += explorer(939, 920, .54, 'surprise', lt);
     s += popIn(lt, .6, `<g transform="scale(1.2)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#7a5a2a" stroke-width="7" stroke-linecap="round"/><polygon points="0,-96 36,-38 -36,-38" fill="#f5c400" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><text x="0" y="-48" font-size="38" font-weight="900" text-anchor="middle" fill="${C.ink}">!</text></g>`, 895, 942);
 

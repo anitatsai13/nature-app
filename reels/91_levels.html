@@ -114,40 +114,43 @@ const LEVELS = [
 
 function ladder(lt, o = {}) {
   const mini = !!o.mini;
-  const x = o.x ?? 110, y = o.y ?? 635, w = o.w ?? (mini ? 530 : 860), h = o.h ?? (mini ? 104 : 340);
+  const x = o.x ?? 60, y = o.y ?? 630, w = o.w ?? (mini ? 530 : 960), h = o.h ?? (mini ? 104 : 336);
   const row = o.row || 'both', at = o.at ?? 4;
   let s = card(x, y, w, h, '#fff', C.ink, mini ? 3 : 4, 20);
   const drawRow = (isPlant, ry, rh) => {
+    const midY = ry + rh / 2;
     const label = isPlant ? '植物' : '動物';
-    s += T(x + (mini ? 32 : 44), ry + rh / 2 + 8, label, mini ? 20 : 22, isPlant ? F.organ.txt : F.sys.txt);
-    const startX = x + (mini ? 56 : (o.down ? 240 : 96));
-    const bw = mini ? 98 : (o.down ? 104 : 132), gap = mini ? 8 : 18;
+    const lblFs = mini ? 22 : 28;
+    s += T(x + (mini ? 34 : 46), midY + lblFs * .35, label, lblFs, isPlant ? F.organ.txt : F.sys.txt);
+    const startX = x + (mini ? 64 : (o.down ? 256 : 104));
+    const bw = mini ? 98 : (o.down ? 124 : 152), gap = mini ? 8 : 14;
     if (!mini && o.down && isPlant) {
       ['原子', '分子'].forEach((nm, di) => {
-        const dx = x + 84 + di * 72;
-        s += `<rect x="${dx}" y="${ry + 28}" width="58" height="44" rx="10" fill="#f2f0ec" stroke="#bbb" stroke-width="2.5"/>` + T(dx + 29, ry + 56, nm, 20, '#777');
+        const dx = x + 92 + di * 76, bh0 = 56;
+        s += `<rect x="${dx}" y="${midY - bh0 / 2}" width="68" height="${bh0}" rx="10" fill="#f2f0ec" stroke="#bbb" stroke-width="2.5"/>` + T(dx + 34, midY + 9, nm, 26, '#777');
       });
     }
     LEVELS.forEach(([nm, kk], idx) => {
       const bx = startX + idx * (bw + gap);
-      const bh = mini ? 42 : 68;
-      const stepY = mini ? ry + (rh - bh) / 2 + (2 - idx) * 2 : ry + (4 - idx) * 6;
+      const bh = mini ? 46 : 72;
+      const stepY = midY - bh / 2;
       if (isPlant && idx === 3) {
         s += `<rect x="${bx}" y="${stepY}" width="${bw}" height="${bh}" rx="10" fill="#f7f7f7" stroke="#bbb" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-        if (!mini) s += cross(bx + bw / 2, stepY + bh / 2, .55);
+        if (!mini) s += cross(bx + bw / 2, midY, .55);
         return;
       }
       const lit = idx <= at;
       const col = kk === 'ok' ? C.ok : F[kk].col;
       const fill = lit ? (kk === 'ok' ? C.okL : F[kk].light) : '#f4f4f2';
       const txt = lit ? (kk === 'ok' ? C.ok : F[kk].txt) : '#aaa';
+      const nmFs = mini ? 21 : (nm.length > 2 ? 26 : 32);
       s += `<rect x="${bx}" y="${stepY}" width="${bw}" height="${bh}" rx="10" fill="${fill}" stroke="${lit ? col : '#ccc'}" stroke-width="${lit ? 3.5 : 2.5}"/>`;
-      s += T(bx + bw / 2, stepY + (mini ? 28 : 42), nm, mini ? 20 : 20, txt);
+      s += T(bx + bw / 2, midY + nmFs * .35, nm, nmFs, txt);
     });
   };
   if (row === 'both') {
-    drawRow(true, y + 12, h / 2 - 16);
-    drawRow(false, y + h / 2 + 4, h / 2 - 16);
+    drawRow(true, y + 10, h / 2 - 22);
+    drawRow(false, y + h / 2 + 12, h / 2 - 22);
   } else {
     drawRow(row === 'plant', y + 10, h - 20);
   }
@@ -214,12 +217,12 @@ const SCENES = [
   // P3 組成層次 (10s)
   { dur: 10, ch: '層次', f(lt) {
     const at = Math.min(4, Math.floor(Math.max(0, lt - .3) / .5));
-    let s = ladder(lt, { row: 'both', at, down: true, y: 635, h: 330 });
-    s += fadeIn(lt, 2.5, T(768, 744, '植物沒有器官系統！', 26, C.exc));
-    s += fadeIn(lt, 3.6, card(110, 990, 860, 240, '#fff', F.tis.col, 3.5, 22) +
-      T(540, 1044, '排序題：a 分子、b 細胞、c 原子、d 器官、e 組織、f 個體', 27, C.ink) +
-      T(540, 1112, '由小到大排成一排：', 27, '#666') +
-      T(540, 1172, `${ts('原子(c) ＜ 分子(a) ＜ 細胞(b) ＜ 組織(e) ＜ 器官(d) ＜ 個體(f)', F.tis.txt)}`, 23, F.tis.txt));
+    let s = ladder(lt, { row: 'both', at, down: true, y: 630, h: 336 });
+    s += fadeIn(lt, 2.5, T(790, 804, '植物沒有器官系統！', 30, C.exc));
+    s += fadeIn(lt, 3.6, card(60, 990, 960, 240, '#fff', F.tis.col, 3.5, 22) +
+      T(540, 1046, '排序題：a 分子、b 細胞、c 原子、d 器官、e 組織、f 個體', 30, C.ink) +
+      T(540, 1114, '由小到大排成一排：', 30, '#666') +
+      T(540, 1178, `${ts('原子(c) ＜ 分子(a) ＜ 細胞(b) ＜ 組織(e) ＜ 器官(d) ＜ 個體(f)', F.tis.txt)}`, 28, F.tis.txt));
     s += caption(lt, '組成層次', F.tis.col, [
       { at: 2.5, segs: [['植物'], seg('sys', '沒有', 2.5)] },
       { at: 3.2, segs: [['器官系統']] },
@@ -389,7 +392,7 @@ const SCENES = [
     ];
     sum.forEach(([hd, desc, kk, x, y], i) => {
       s += fadeIn(lt, .4 + i * .35, card(x, y, 415, 96, '#fff', F[kk].col, 3.5, 16) +
-        pillL(x + 12, y + 46, hd, kk, 26) + (()=>{ const pw = pillW(hd, 20), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(20, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, 26, C.ink, 'start') + T(tx, y + 68, l2, 26, C.ink, 'start') : T(tx, y + 54, l1, 26, C.ink, 'start'); })());
+        pillL(x + 12, y + 46, hd, kk, 24) + (()=>{ const pw = pillW(hd, 24), tx = x + 18 + pw, avail = 415 - (tx - x) - 10; const seps=['；','、','，','：',' ']; let l1=desc,l2=''; if(W(desc)*20>avail){ let best=-1,bd=999,mid=desc.length/2; for(let j=2;j<desc.length-2;j++){ if(seps.includes(desc[j])&&Math.abs(j-mid)<bd){best=j+1;bd=Math.abs(j-mid);} } if(best>0){l1=desc.slice(0,best).trim();l2=desc.slice(best).trim();} else{let c=Math.ceil(desc.length/2);l1=desc.slice(0,c);l2=desc.slice(c);} } const fs2 = Math.min(24, Math.floor(avail / Math.max(W(l1), W(l2)||1))); return l2 ? T(tx, y + 38, l1, fs2, C.ink, 'start') + T(tx, y + 68, l2, fs2, C.ink, 'start') : T(tx, y + 54, l1, fs2, C.ink, 'start'); })());
     });
     const hop = Math.max(0, Math.sin(lt * 7)) * 10;
     s += popIn(lt, 2.0, cellChar({ x: 0, y: -hop, s: .3, t: lt, mood: 'proud' }) + dropper(38, 6 - hop, .55), 540, 1225);

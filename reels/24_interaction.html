@@ -117,19 +117,19 @@ function relStrip(act) {
   RELS.forEach(([kk, nm, sg, col, light], j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || act === kk || (Array.isArray(act) && act.includes(kk));
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? light : '#f5f1ea'}" stroke="${on ? col : '#d9cdbd'}" stroke-width="4"/>`;
-    s += T(x + w / 2, 558, nm, 21, on ? C.ink : '#a89c8e') + T(x + w / 2, 584, sg, 20, on ? col : '#b9ab9c');
+    s += T(x + w / 2, 558, nm, 26, on ? C.ink : '#a89c8e') + T(x + w / 2, 584, sg, 25, on ? col : '#b9ab9c');
   });
   return s;
 }
 function signBadge(x, y, sg) {
   const col = sg === '＋' ? PLUS : sg === '－' ? MINUS : ZERO;
-  return `<circle cx="${x}" cy="${y}" r="20" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + T(x, y + 8, sg, 24, '#fff');
+  return `<circle cx="${x}" cy="${y}" r="20" fill="${col}" stroke="${C.ink}" stroke-width="3"/>` + T(x, y + 8, sg, 30, '#fff');
 }
 function relCard(x, y, w, h, icA, nmA, sgA, icB, nmB, sgB, mid, col = C.ink, bg = '#fff') {
   let s = card(x, y, w, h, bg, col, 4);
   s += G(x + 120, y + h * .44, 1.1, icA) + signBadge(x + 170, y + 34, sgA) + T(x + 120, y + h - 18, nmA, nmA.length > 8 ? 20 : 23);
   s += G(x + w - 120, y + h * .44, 1.1, icB) + signBadge(x + w - 50, y + 34, sgB) + T(x + w - 120, y + h - 18, nmB, nmB.length > 8 ? 20 : 23);
-  s += pill(x + w / 2, y + h * .45, mid, sgB === '＋' ? 'plus' : sgB === '0' ? 'zero' : 'minus', 24);
+  s += pill(x + w / 2, y + h * .45, mid, sgB === '＋' ? 'plus' : sgB === '0' ? 'zero' : 'minus', 30);
   return s;
 }
 

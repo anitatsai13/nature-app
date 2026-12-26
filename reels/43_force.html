@@ -102,7 +102,7 @@ function routeStrip(act) {
   ROUTE.forEach((nm, j) => {
     const x = x0 + j * (w + gap), on = act === 'all' || act === j;
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.push.light : '#f5f1ea'}" stroke="${on ? F.push.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
-    s += T(x + w / 2, 574, nm, 26, on ? F.push.txt : '#a89c8e');
+    s += T(x + w / 2, 574, nm, 32, on ? F.push.txt : '#a89c8e');
   });
   return s;
 }
@@ -115,7 +115,7 @@ function spring(lt, x, y, o = {}) {
   pts += `L${x} ${y + 12 + len} v12`;
   let s = `<rect x="${x - 28}" y="${y - 8}" width="56" height="10" rx="4" fill="#8e7f71" ${SW}/>`;
   s += `<path d="${pts}" fill="none" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>`;
-  if (w) s += `<rect x="${x - 24}" y="${y + 24 + len}" width="48" height="36" rx="8" fill="${F.push.light}" stroke="${F.push.col}" stroke-width="3.5"/>` + T(x, y + 49 + len, w, 18, F.push.txt);
+  if (w) s += `<rect x="${x - 24}" y="${y + 24 + len}" width="48" height="36" rx="8" fill="${F.push.light}" stroke="${F.push.col}" stroke-width="3.5"/>` + T(x, y + 49 + len, w, 23, F.push.txt);
   return s;
 }
 
@@ -207,7 +207,7 @@ const SCENES = [
       T(540, 1036, `虎克定律（彈性限度內）：${ts('伸長量與外力成正比', F.push.txt)}`, 35) +
       T(540, 1078, 'F₁ ÷ ΔX₁ ＝ F₂ ÷ ΔX₂ ＝ 定值', 31, C.ink));
     s += fadeIn(lt, 3.6, card(110, 1112, 860, 102, '#fff', C.exc, 3.5) +
-      T(540, 1156, '超過彈性限度就無法恢復原狀 → 彈簧秤／磅秤（2 kg）有秤量限制', 29, C.exc));
+      T(540, 1156, '超過彈性限度就無法恢復原狀 → 彈簧秤／磅秤（2 kg）有秤量限制', 28, C.exc));
     s += caption(lt, '虎克定律', F.push.txt, [{ at: 1.5, segs: [['伸長量和外力']] }, { at: 3.0, segs: [['成'], seg('push', '正比', 3.2)] }]);
     return s;
   } },
@@ -221,9 +221,9 @@ const SCENES = [
       T(318, 1035, '算式：5 ÷ 2 × 20 ＝ 50 gw', 33, F.push.txt));
     s += fadeIn(lt, 2.0, card(555, 625, 415, 465, F.push.light, F.push.col, 4) +
       pill(762, 672, '例題二：求空盤彈簧長', 'push', 31) +
-      T(762, 755, '物重：0  |  50  |  70  |  100 gw', 28, C.ink) +
+      T(762, 755, '物重：0  |  50  |  70  |  100 gw', 27, C.ink) +
       T(762, 815, '全長：？ |  16  |  18  |  21 cm', 28, F.push.txt) +
-      T(762, 910, '每多 20 gw 伸長 2 cm → 10 gw＝1 cm', 25, C.ink) +
+      T(762, 910, '每多 20 gw 伸長 2 cm → 10 gw＝1 cm', 23, C.ink) +
       T(762, 970, '50 gw 伸長 5 cm', 28, C.ink) +
       T(762, 1035, '空盤 ＝ 16 － 5 ＝ 11 cm', 33, C.exc));
     s += fadeIn(lt, 4.0, card(110, 1112, 860, 96, C.excL, C.exc, 4) +
@@ -244,7 +244,7 @@ const SCENES = [
       force(490, 945, 220, 0, F.push.col, 'F ＝ 30 gw') +
       T(490, 976, '作用點 A', 26, C.ink) +
       pill(260, 855, '① 作用點（箭尾）', 'neutral', 27) +
-      pill(540, 855, '② 大小（箭頭長度＋單位）', 'push', 27) +
+      pill(540, 855, '② 大小（箭頭長度＋單位）', 'push', 18) +
       pill(820, 855, '③ 方向（箭頭尖）', 'push', 27));
     s += fadeIn(lt, 3.2, card(110, 1102, 860, 102, F.push.light, F.push.col, 4) +
       T(540, 1146, '力的三要素：大小、方向、作用點', 36, F.push.txt) +
@@ -276,12 +276,12 @@ const SCENES = [
       (lt < 1.5 ? force(504, 725, 120, 0, F.sup.col, '乙 100') + force(504, 755, 70, 0, F.grav.col, '丙 50') :
       force(504, 725, 180, 0, F.net.col, '合力 丁＝150 gw')));
     s += fadeIn(lt, 1.8, card(110, 845, 415, 150, F.sup.light, F.sup.col, 3.5) +
-      T(318, 902, '同方向：F合 ＝ F甲 ＋ F乙', 32, F.sup.txt) + T(318, 954, '方向相同直接相加', 28, C.ink) +
+      T(318, 902, '同方向：F合 ＝ F甲 ＋ F乙', 31, F.sup.txt) + T(318, 954, '方向相同直接相加', 28, C.ink) +
       card(555, 845, 415, 150, F.net.light, F.net.col, 3.5) +
-      T(762, 902, '反方向：F合 ＝ F甲 － F乙', 32, F.net.txt) + T(762, 954, '方向跟較大的力相同', 28, C.ink));
+      T(762, 902, '反方向：F合 ＝ F甲 － F乙', 31, F.net.txt) + T(762, 954, '方向跟較大的力相同', 28, C.ink));
     s += fadeIn(lt, 3.2, T(540, 1042, '大小相等又反向 → 合力 ＝ 0（就是平衡！）', 33, F.sup.txt));
     s += fadeIn(lt, 4.2, card(110, 1075, 860, 130, '#fff', C.ink, 3.5) +
-      T(540, 1126, '練習：鐵環三支彈簧秤平衡，左邊 F₁＝80 gw、右邊 F₂＝50 gw', 31, C.ink) +
+      T(540, 1126, '練習：鐵環三支彈簧秤平衡，左邊 F₁＝80 gw、右邊 F₂＝50 gw', 30, C.ink) +
       T(540, 1176, `還需要向右 F₃ ＝ 80 － 50 ＝ ${ts('30 gw', F.net.txt)}`, 33));
     s += caption(lt, '合力', F.net.txt, [{ at: 1.5, segs: [['同向相加']] }, { at: 3.0, segs: [['反向'], seg('net', '相減', 3.2)] }]);
     return s;
@@ -315,7 +315,7 @@ const SCENES = [
     s += fadeIn(lt, 1.4, force(660, 870, 90, 270, F.net.col, '合力 3 gw 向上（3格）'));
     s += fadeIn(lt, 2.6, force(660, 870, 90, 90, F.sup.col, '繩子拉力 3 gw 向下（3格）'));
     s += fadeIn(lt, 3.6, card(110, 1128, 860, 82, F.sup.light, F.sup.col, 3.5) +
-      T(540, 1179, '拉住氣球的繩子拉力 ＝ 與合力大小相等、方向相反、同一直線', 32, F.sup.txt));
+      T(540, 1179, '拉住氣球的繩子拉力 ＝ 與合力大小相等、方向相反、同一直線', 30, F.sup.txt));
     s += caption(lt, '氣球練習', F.sup.txt, [{ at: 1.5, segs: [['合力向上']] }, { at: 3.0, segs: [['繩子就'], seg('sup', '向下', 3.2), ['拉']] }]);
     return s;
   } },

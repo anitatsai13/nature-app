@@ -78,7 +78,7 @@ const card = (x, y, w, h, fill = '#fff', stroke = C.ink, sw = 4, r = 22) => `<re
 const G = (x, y, s, inner) => `<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
 const T = text;
 const SW = `stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"`;
-const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.gas.col}" ${SW}/>${T(0, 9, '!', 18, C.ink)}`);
+const warnTri = (x, y, s = 1) => G(x, y, s, `<polygon points="0,-16 15,12 -15,12" fill="${F.gas.col}" ${SW}/>${T(0, 9, '!', 23, C.ink)}`);
 
 // 戴護目鏡的小碳
 function carbGog(o) {
@@ -100,7 +100,7 @@ function acidStrip(act) {
     const bCol = j === 3 ? '#9a5b25' : '#fff';
     s += `<rect x="${x}" y="535" width="${w}" height="58" rx="14" fill="${on ? F.acid.light : '#f5f1ea'}" stroke="${on ? F.acid.col : '#d9cdbd'}" stroke-width="${on ? 4.5 : 3}"/>`;
     s += G(x + 34, 565, .9, `<rect x="-9" y="-6" width="18" height="22" rx="4" fill="${bCol}" ${SW}/><rect x="-5" y="-14" width="10" height="8" rx="2" fill="#8e7f71" ${SW}/>`) +
-      T(x + 118, 574, nm, 26, on ? F.acid.txt : '#a89c8e');
+      T(x + 118, 574, nm, 32, on ? F.acid.txt : '#a89c8e');
   });
   return s;
 }
@@ -111,7 +111,7 @@ function teams(lt, o = {}) {
   const opA = side === 'base' ? .35 : 1, opN = side === 'both' ? 1 : .35, opB = side === 'acid' ? .35 : 1;
   let s = `<g opacity="${opA}">` + card(110, 620, 360, 440, F.acid.light, F.acid.col, 4) +
     `<path d="M140 690 V635 L200 652 L140 669" fill="${F.acid.col}" ${SW}/>` + T(290, 668, '酸隊（H⁺）', 28, F.acid.txt) + `</g>`;
-  s += `<g opacity="${opN}">` + card(480, 620, 120, 440, F.neu.light, F.neu.col, 3.5) + T(540, 668, '中性', 24, F.neu.txt) + `</g>`;
+  s += `<g opacity="${opN}">` + card(480, 620, 120, 440, F.neu.light, F.neu.col, 3.5) + T(540, 668, '中性', 30, F.neu.txt) + `</g>`;
   s += `<g opacity="${opB}">` + card(610, 620, 360, 440, F.base.light, F.base.col, 4) +
     `<path d="M640 690 V635 L700 652 L640 669" fill="${F.base.col}" ${SW}/>` + T(790, 668, '鹼隊（OH⁻）', 28, F.base.txt) + `</g>`;
   return s;
@@ -136,12 +136,12 @@ function tubes(lt, o = {}) {
     } else if (lt >= 1.4) {
       s += cross(x, 938, .75);
     }
-    s += T(x, 978, nm, 24, react ? F.acid.txt : C.mute);
+    s += T(x, 978, nm, 30, react ? F.acid.txt : C.mute);
   });
   return s;
 }
 
-const tubeMini = (col, lbl) => `<rect x="-14" y="-36" width="28" height="72" rx="14" fill="#fff" ${SW}/><rect x="-10" y="-4" width="20" height="36" rx="10" fill="${col}"/>${T(0, 56, lbl, 22, C.ink)}`;
+const tubeMini = (col, lbl) => `<rect x="-14" y="-36" width="28" height="72" rx="14" fill="#fff" ${SW}/><rect x="-10" y="-4" width="20" height="36" rx="10" fill="${col}"/>${T(0, 56, lbl, 28, C.ink)}`;
 
 /* ====== 各頁 ====== */
 const SCENES = [
@@ -190,7 +190,7 @@ const SCENES = [
   { dur: 9, ch: '實驗', f: lt => {   // 4 酸＋鎂帶
     let s = acidStrip(null) + fadeIn(lt, .2, pill(540, 650, '各 5 毫升 ＋ 1 公分鎂帶', 'neutral', 31) + tubes(lt, { add: 'mg', react: [1, 1, 0, 0] }));
     s += fadeIn(lt, 3.0, card(110, 1010, 415, 110, F.gas.light, F.gas.col, 4) +
-      T(318, 1054, `火柴靠近管口 → ${ts('「啵！」爆鳴', C.exc)}`, 31) + T(318, 1096, '氫氣：可燃！', 31, F.gas.txt));
+      T(318, 1054, `火柴靠近管口 → ${ts('「啵！」爆鳴', C.exc)}`, 28) + T(318, 1096, '氫氣：可燃！', 31, F.gas.txt));
     s += fadeIn(lt, 4.0, card(555, 1010, 415, 110, '#fff', C.ink, 3.5) +
       T(762, 1054, '鋅片也會產生氫氣', 31, F.acid.txt) + T(762, 1096, '銅、銀、金不會產生氫氣', 28, C.ink, 'middle', 800));
     s += fadeIn(lt, 4.8, T(540, 1164, '鎂 ＋ 鹽酸 → 氯化鎂 ＋ 氫氣', 31, C.mute, 'middle', 700) +
@@ -200,7 +200,7 @@ const SCENES = [
   } },
   { dur: 10, ch: '酸的定義', f: lt => {   // 5 酸的定義
     let s = acidStrip(null) + fadeIn(lt, .2, card(110, 618, 860, 118, F.acid.light, F.acid.col, 4) +
-      T(540, 666, `溶於水後，增加水溶液中${ts('氫離子（H⁺）', F.acid.txt)}濃度＝酸性物質`, 36) +
+      T(540, 666, `溶於水後，增加水溶液中${ts('氫離子（H⁺）', F.acid.txt)}濃度＝酸性物質`, 34) +
       T(540, 712, '酸要溶於水才會表現酸性', 31, C.mute, 'middle', 800));
     const eqs = [
       ['氯化氫 → ', 'H⁺', ' ＋ Cl⁻'],
@@ -262,7 +262,7 @@ const SCENES = [
     let s = acidStrip(act);
     s += fadeIn(lt, .3, card(110, 625, 415, 595, F.acid.light, F.acid.col, 4) +
       pill(318, 672, '鹽酸（HCl 水溶液）', 'acid', 31) +
-      T(134, 735, '• 實驗室 37%，無色、有刺激性', 28, C.ink, 'start') +
+      T(134, 735, '• 實驗室 37%，無色、有刺激性', 26, C.ink, 'start') +
       T(134, 785, '• 開蓋冒酸霧，勿吸入或碰觸', 28, C.exc, 'start') +
       T(134, 835, '• 工業鹽酸含雜質呈淡黃色', 28, C.ink, 'start') +
       T(134, 885, '  用來清洗金屬表面', 28, C.ink, 'start') +
@@ -288,12 +288,12 @@ const SCENES = [
     s += fadeIn(lt, .6, card(110, 695, 860, 185, '#fff', C.ink, 4) +
       pillL(132, 735, '① 脫水性', 'acid', 31) +
       `<rect x="140" y="782" width="44" height="44" rx="6" fill="#2b2b2b" ${SW}/>` +
-      T(205, 795, '濃硫酸滴方糖 → 變黑色的碳；在白紙畫 → 焦黑', 28, C.ink, 'start') +
-      T(205, 835, '把氫和氧以 2：1 拉成水（稀硫酸烘乾才慢慢變黑）', 27, C.mute, 'start'));
+      T(205, 795, '濃硫酸滴方糖 → 變黑色的碳；在白紙畫 → 焦黑', 18, C.ink, 'start') +
+      T(205, 835, '把氫和氧以 2：1 拉成水（稀硫酸烘乾才慢慢變黑）', 18, C.mute, 'start'));
     s += fadeIn(lt, 2.2, card(110, 898, 860, 175, F.acid.light, F.acid.col, 4) +
       pillL(132, 938, '② 稀釋方法', 'acid', 31) +
-      check(315, 938, .65) + T(348, 946, '硫酸緩緩倒入水並攪拌', 31, C.ok, 'start') +
-      cross(675, 938, .65) + T(708, 946, '水倒入硫酸會噴濺！', 31, C.exc, 'start') +
+      check(315, 938, .65) + T(348, 946, '硫酸緩緩倒入水並攪拌', 18, C.ok, 'start') +
+      cross(675, 938, .65) + T(708, 946, '水倒入硫酸會噴濺！', 27, C.exc, 'start') +
       T(540, 1020, '因為稀釋放出大量的熱，且硫酸密度比水大', 29, C.ink));
     s += fadeIn(lt, 3.8, card(110, 1090, 860, 118, '#fff', C.ink, 3.5) +
       T(540, 1134, '常見用途', 31, F.acid.txt) +
@@ -349,8 +349,8 @@ const SCENES = [
         pill(x + 207, y + 52, nm, 'acid', 36) + T(x + 207, y + 130, desc, 33, C.ink));
     });
     s += fadeIn(lt, 2.0, card(110, 1065, 650, 118, '#fff', C.ink, 4) +
-      T(435, 1114, `酸＋大理岩 → ${ts('二氧化碳', F.gas.txt)}`, 33) +
-      T(435, 1158, `酸＋鎂、鋅 → ${ts('氫氣', F.gas.txt)}`, 33));
+      T(435, 1114, `酸＋大理岩 → ${ts('二氧化碳', F.gas.txt)}`, 18) +
+      T(435, 1158, `酸＋鎂、鋅 → ${ts('氫氣', F.gas.txt)}`, 18));
     s += carbGog({ x: 875, y: 1125, s: .32, t: lt, mood: 'happy' });
     s += caption(lt, '總整理', C.ok, [{ at: 1.5, segs: [['收藏起來']] }, { at: 2.5, segs: [['考前再看一遍', C.ok, C.okL], ['！']] }]);
     return s;
